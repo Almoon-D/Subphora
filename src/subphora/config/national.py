@@ -7,7 +7,7 @@ against the other sections by ``Settings``.
 """
 
 import re
-from datetime import date
+from datetime import date, timedelta
 from itertools import pairwise
 from pathlib import Path
 from typing import Self
@@ -223,8 +223,52 @@ class GroundMotion(Section):
         return self.directory if self.directory.is_absolute() else root / self.directory
 
 
+class Rainfall(Section):
+    """AEMET's climate stations: each one's monthly totals of the last complete
+    hydrological year against its normal. A context layer of points, not a model input."""
+
+    service: str
+    inventory_path: str = Field(pattern=r"^/")
+    # Formatted with {first} and {last} (years) and {station} (AEMET's indicativo).
+    monthly_path: str = Field(pattern=r"^/.*\{first\}.*\{last\}.*\{station\}")
+    normals_path: str = Field(pattern=r"^/.*\{station\}")
+    year_start_month: int = Field(ge=1, le=12)
+    min_normal_years: PositiveInt
+    rate_limit_wait_s: float = Field(ge=0)
+    rate_limit_retries: int = Field(ge=0)
+    normals_cache_lifetime_s: PositiveInt
+    # Written in the build's output directory.
+    file: str = Field(pattern=r"^[a-z0-9_.-]+\.json$")
+    visible: bool
+    opacity: float = Field(ge=0, le=1)
+    tap_radius_px: PositiveInt
+    # Percent of the normal.
+    breaks: list[float] = Field(min_length=1)
+    colours: list[str]
+
+    @model_validator(mode="after")
+    def _classes(self) -> Self:
+        if any(later <= earlier for earlier, later in pairwise(self.breaks)):
+            raise ValueError("rainfall: breaks must rise strictly")
+        if len(self.colours) != len(self.breaks) + 1:
+            raise ValueError("rainfall: one more colour than breaks")
+        bad = [c for c in self.colours if not re.match(_COLOUR, c)]
+        if bad:
+            raise ValueError(f"rainfall: {bad} are not #rrggbb colours")
+        return self
+
+    def hydrological_year(self, today: date) -> tuple[date, date]:
+        """The first and last day of the last hydrological year that has ended by
+        ``today``'s month (the current month is never complete)."""
+        start_year = today.year - 1 if today.month >= self.year_start_month else today.year - 2
+        first = date(start_year, self.year_start_month, 1)
+        end = date(start_year + 1, self.year_start_month, 1) - timedelta(days=1)
+        return first, end
+
+
 class ContextLayers(Section):
     ground_motion: GroundMotion
+    rainfall: Rainfall
 
 
 # The dataset each input variable is made from (the build's mechanics).

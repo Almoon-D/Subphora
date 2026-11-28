@@ -37,6 +37,11 @@ through Earth Search (decision 0041). Findings observed on 2026-11-24 and 2026-1
 - A band file is a 10,980 × 10,980 tile at 10 m (SCL at 20 m) in WGS 84 / UTM
   (`EPSG:32630` for zone 30), 1024-pixel blocks, overviews ×2, ×4, ×8, ×16: a read at
   80 m fetches only the ×8 overview. `(GDAL /vsicurl/ B04.tif, 2026-11-27)`
+- A read at 10 m of only the pixels under a box fetches the full-resolution blocks under
+  it: the box −3.66, 39.03, −3.56, 39.11 (about 9 km by 9 km around Daimiel) gave
+  895 × 872 pixels of `B04` from `S2B_30SVJ_20250830_0_L2A` in 1.3 s from the cloud
+  session. The detailed map reads its window this way (decision 0045).
+  `(GDAL /vsicurl/ B04.tif with a window, 2026-11-28)`
 - Scene classification classes used as clear land: 4 (vegetation) and 5 (not vegetated);
   clouds, shadows, water and snow are left out (ESA's L2A product definition).
 - A late-summer composite over Daimiel (5 summers, 2 scenes each) shows the Tablas wetland

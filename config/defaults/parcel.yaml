@@ -88,6 +88,14 @@ bedding:
 # The national water-point inventory, read within this distance of the area: at least the
 # water-point lookup's last break and the confidence's evidence_none_beyond_m (checked),
 # so neither reads a capped distance as a near one.
+# The late-summer vegetation anomaly at the bands' 10 m (the national map reads the 80 m
+# overview), only around an area whose domain the national validation admitted it in.
+# The anomaly's 2 km neighbourhood (national.yaml) lies inside the 2 km buffer.
+vegetation:
+  read_cell_m: 10
+  # About 7.5 m on the ground in Spain.
+  irrigation_raster_px: 1024
+
 water_points_radius_m: 10000
 
 # Candidate spots (MASTER_PLAN §4.3): the best cells of the area by index among those
@@ -108,6 +116,8 @@ layers:
   - terrain-slope
   - terrain-drainage
   - terrain-wetness
+  # Drawn only where a domain of the area admitted it (and so it was read).
+  - vegetation-anomaly
 image_max_px: 2048
 
 # Jobs: how many areas compute at once (each in its own worker process), how soon the page

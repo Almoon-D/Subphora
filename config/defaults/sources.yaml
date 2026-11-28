@@ -1050,7 +1050,9 @@ services:
     knowledge: docs/knowledge/aemet.md
     needs_key: true
     key_env: AEMET_API_KEY
-    politeness: {max_concurrent: 1, min_interval_s: 1.0, cache_lifetime_s: 86400}
+    # About 24 requests a minute per key, the second step (the `datos` URL) counted too;
+    # beyond, HTTP 429 until the next minute (docs/knowledge/aemet.md).
+    politeness: {max_concurrent: 1, min_interval_s: 2.6, cache_lifetime_s: 86400}
     sample:
       description: the inventory of climate stations
       path: /valores/climatologicos/inventarioestaciones/todasestaciones

@@ -101,9 +101,15 @@ async def serve(
     settings: Settings, root: Path, spain: FakeSpain | None = None
 ) -> AsyncIterator[httpx.AsyncClient]:
     """The API on the synthetic Spain, its detailed maps computed in a thread."""
-    transport = (spain or FakeSpain()).transport()
+    spain = spain or FakeSpain()
     with ThreadPoolExecutor(max_workers=1) as executor:
-        app = create_app(settings, root=root, transport=transport, executor=executor)
+        app = create_app(
+            settings,
+            root=root,
+            transport=spain.transport(),
+            executor=executor,
+            band_reader=spain.read_band,
+        )
         async with app.router.lifespan_context(app), signed_in(app, settings, root) as client:
             yield client
 

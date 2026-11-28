@@ -47,6 +47,8 @@ def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> Parce
             legend=legend(layer),
         )
         for layer in (tiles.layer(layer_id) for layer_id in settings.parcel.layers)
+        # Only the layers this area's map drew (not the vegetation where it was not read).
+        if layer.variable in job.analysis.layers
     ]
     update = settings.wells.update
     base = tiles.layer(update.legend_layer)

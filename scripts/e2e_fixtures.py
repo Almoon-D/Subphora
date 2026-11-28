@@ -14,6 +14,8 @@ tests/national_support.py (no network): ``uv run python scripts/e2e_fixtures.py`
 - The legal panel at the Daimiel point's centre: ``legal-daimiel.json``.
 - The cross-section under a 1.2 km line running east through the Daimiel point, across the
   synthetic fault: ``section-daimiel.json``.
+- The recent-rainfall layer read from the recorded AEMET answers of tests/fixtures/aemet/
+  (Madrid Retiro and Almería airport, the year to September 2026): ``rainfall.json``.
 
 The fixtures recorded from real services (areas, search, map) are not touched.
 """
@@ -38,9 +40,11 @@ from subphora.api import create_app  # noqa: E402
 from subphora.domain.depth import LevelsSource  # noqa: E402
 from subphora.domain.piezometry import Piezometer, PiezometryDataset  # noqa: E402
 from subphora.services.national import NationalBuilder, resolve_region  # noqa: E402
+from subphora.services.rainfall import RainfallBuilder, rainfall_path, write_rainfall  # noqa: E402
 from subphora.sources import CatalogueClient  # noqa: E402
 from subphora.store import FileCache  # noqa: E402
 from subphora.store.piezometry import write_piezometry  # noqa: E402
+from tests.aemet_support import FakeAemet  # noqa: E402
 from tests.national_support import FakeSpain, small_settings, terrain_elevation  # noqa: E402
 from tests.support import signed_in  # noqa: E402
 
@@ -65,6 +69,10 @@ SYNTHETIC_READING = {
     "pump": "stopped",
     "pump_minutes": 600,
 }
+# The day the rainfall layer is read: its year is October 2025 to September 2026.
+RAINFALL_DAY = datetime(2026, 11, 28, 22, 0, tzinfo=UTC)
+# The recorded stations kept: the two with a full year.
+RAINFALL_BOX = (-4.0, 36.0, -2.0, 41.0)
 # A 1.2 km line running east through the Daimiel point (area-point-daimiel.json).
 SECTION_LINE = {"start": [-3.6184, 39.0675], "end": [-3.6046, 39.0675]}
 
@@ -141,6 +149,16 @@ async def section(api: httpx.AsyncClient) -> None:
     _write("section-daimiel.json", answer.json())
 
 
+async def rainfall(settings: Any, root: Path) -> None:
+    aemet = FakeAemet()
+    async with CatalogueClient(settings.sources, __version__, aemet.transport()) as client:
+        builder = RainfallBuilder(
+            client, settings, FileCache(root / "cache"), aemet.key, clock=lambda: RAINFALL_DAY
+        )
+        layer = await builder.build(RAINFALL_BOX)
+    write_rainfall(rainfall_path(settings, root), layer)
+
+
 async def main(root: Path) -> None:
     settings = small_settings()
     spain = FakeSpain(wells=WELL_SPACING_M)
@@ -154,13 +172,21 @@ async def main(root: Path) -> None:
     if report.failed:
         raise SystemExit(f"the build failed: {report.failed}")
     _levels(root, settings.piezometry.output)
+    await rainfall(settings, root)
     point = json.loads((FIXTURES / "area-point-daimiel.json").read_text(encoding="utf-8"))
     campos = json.loads((FIXTURES / "area-sigpac-campos.json").read_text(encoding="utf-8"))
     transport = FakeSpain(whole_body=True).transport()
     with ThreadPoolExecutor(max_workers=1) as executor:
-        app = create_app(settings, root=root, transport=transport, executor=executor)
+        app = create_app(
+            settings,
+            root=root,
+            transport=transport,
+            executor=executor,
+            band_reader=FakeSpain().read_band,
+        )
         async with app.router.lifespan_context(app), signed_in(app, settings, root) as api:
             _write("national.json", (await api.get("/api/national")).json())
+            _write("rainfall.json", (await api.get("/api/national/rainfall")).json())
             explained = await api.get("/api/national/explain", params={"lon": -3.70, "lat": 40.42})
             _write("explain-madrid.json", explained.json())
             lon, lat = point["centre"]

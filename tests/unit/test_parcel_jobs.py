@@ -127,7 +127,7 @@ async def test_a_point_gets_its_map_candidates_and_layers(
     summary = analysis["summary"]
     present = {c["criterion"] for c in summary["contributions"]}
     assert {"lineaments", "bedding_dip", "slope", "permeability"} <= present
-    # The vegetation anomaly is computed for the national map only (no domain admitted it).
+    # No domain admitted the vegetation anomaly: it is not read, nor drawn, here.
     assert [m["criterion"] for m in summary["missing"]] == ["vegetation", "piezometric_depth"]
     assert summary["kind"] == "index"
     assert summary["mean_index"] == pytest.approx(
@@ -137,7 +137,8 @@ async def test_a_point_gets_its_map_candidates_and_layers(
     # Layers: one image per layer, with the national legend; last, the index updated with
     # the owner's wells (tests/unit/test_wells.py).
     ids = [layer["id"] for layer in body["layers"]]
-    assert ids == [*settings.parcel.layers, settings.wells.update.layer_id]
+    drawn = [i for i in settings.parcel.layers if i != "vegetation-anomaly"]
+    assert ids == [*drawn, settings.wells.update.layer_id]
     assert body["layers"][0]["image"] == f"/api/parcel/{area_id}/layers/potential-index"
     assert body["layers"][0]["legend"][0] == {"min": None, "max": 0.2, "colour": "#ffffcc"}
     assert image.status_code == 200
@@ -178,7 +179,7 @@ async def test_a_missing_detailed_input_lowers_confidence(
     without = partial["job"]["analysis"]["summary"]
     assert {m["criterion"]: m["reason"] for m in without["missing"]} == {
         "bedding_dip": "no_data",
-        "vegetation": "no_dataset",
+        "vegetation": "not_admitted",
         "piezometric_depth": "no_dataset",
     }
     assert without["mean_confidence"]["value"] < with_dip["mean_confidence"]["value"]

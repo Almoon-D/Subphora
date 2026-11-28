@@ -153,6 +153,7 @@ class FakeSpain:
         self.green_m = green_m
         # The band files the build asked GDAL to read.
         self.bands_read: list[str] = []
+        self.boxes_read: list[tuple[float, float, float, float] | None] = []
         # Hosts whose every request times out.
         self.timeout = timeout
         self.requests: list[httpx.Request] = []
@@ -343,14 +344,29 @@ class FakeSpain:
         return _collection([item], links=[])
 
     def read_band(
-        self, client: CatalogueClient, band: Band, cell_m: float, _resampling: object
+        self,
+        client: CatalogueClient,
+        band: Band,
+        cell_m: float,
+        _resampling: object,
+        box: tuple[float, float, float, float] | None = None,
     ) -> BandRead:
-        """The synthetic scene's band over the region at ``cell_m``, after the same host
-        check the real reader makes."""
+        """The synthetic scene's band over the region at ``cell_m``, or only under ``box``
+        (degrees), after the same host check the real reader makes."""
         client.ensure_allowed(httpx.URL(band.href))
         self.bands_read.append(band.href)
+        self.boxes_read.append(box)
         west, north = 400_000.0, 4_520_000.0
         width, height = round(80_000 / cell_m), round(90_000 / cell_m)
+        if box is not None:
+            to_utm = Transformer.from_crs("EPSG:4326", _VALLEY_CRS, always_xy=True)
+            xs_box, ys_box = to_utm.transform([box[0], box[2]], [box[3], box[1]])
+            left = max(0, int((min(xs_box) - west) // cell_m))
+            top = max(0, int((north - max(ys_box)) // cell_m))
+            right = min(width, int((max(xs_box) - west) // cell_m) + 1)
+            bottom = min(height, int((north - min(ys_box)) // cell_m) + 1)
+            west, north = west + left * cell_m, north - top * cell_m
+            width, height = max(1, right - left), max(1, bottom - top)
         xs = west + (np.arange(width) + 0.5) * cell_m
         green = np.broadcast_to(np.abs(xs - _VALLEY_X) <= self.green_m, (height, width))
         name = band.href.rsplit("/", 1)[-1]

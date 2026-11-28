@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // What the switched-on layers hold at the tapped point, each with its source and date.
-import type { ExplainResult, FeatureInfo, InfoResult, ParcelExplainResult } from "../api.ts";
-import { formatDate, lookup, t } from "../i18n/index.ts";
+import type { ExplainResult, FeatureInfo, InfoResult, ParcelExplainResult, RainfallLayer, StationRainfall } from "../api.ts";
+import { formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
 import { NationalExplanation, ParcelExplanationView } from "./Explanation.tsx";
 import { describeDetail } from "./LayerPanel.tsx";
+import { millimetres, monthText } from "./rainfall.ts";
 
 /** Idle: no tap yet (the panel is not shown); nothing: a tap with no layer to ask. */
 export type Tap =
@@ -16,6 +17,8 @@ export type Tap =
       national: ExplainResult | null;
       /** The selected area's detailed map, when the tap falls on it. */
       parcel: ParcelExplainResult | null;
+      /** The rainfall station the tap fell on, with its layer. */
+      rainfall?: { station: StationRainfall; layer: RainfallLayer } | null;
     };
 
 function Value({ value }: { value: string }) {
@@ -89,6 +92,59 @@ function Result({ result }: { result: InfoResult }) {
   );
 }
 
+/** A rainfall station: the year's total against its normal, or why there is no comparison. */
+function RainfallStationView({ station, layer }: { station: StationRainfall; layer: RainfallLayer }) {
+  const from = monthText(layer.first_month);
+  const to = monthText(layer.last_month);
+  return (
+    <li className="info-layer" data-station={station.station} data-state={station.state}>
+      <h3>{t("rainfall.heading", { name: station.name })}</h3>
+      <p className="note">
+        {station.altitude_m === null
+          ? t("rainfall.stationNoAltitude", { station: station.station, province: station.province })
+          : t("rainfall.station", {
+              station: station.station,
+              province: station.province,
+              altitude: formatNumber(station.altitude_m),
+            })}
+      </p>
+      <dl>
+        <div>
+          <dt>{t("rainfall.total", { from, to })}</dt>
+          <dd>{millimetres(station.total_mm)}</dd>
+        </div>
+        {station.normal_mm !== null && station.normal_years !== null && (
+          <div>
+            <dt>{t("rainfall.normal", { years: station.normal_years })}</dt>
+            <dd>{millimetres(station.normal_mm)}</dd>
+          </div>
+        )}
+        {station.percent_of_normal !== null && (
+          <div>
+            <dt>{t("rainfall.percent")}</dt>
+            <dd>{`${formatNumber(station.percent_of_normal)}\u00a0%`}</dd>
+          </div>
+        )}
+      </dl>
+      {station.state !== "compared" && <p className="note">{t(`rainfall.state.${station.state}`)}</p>}
+      <details>
+        <summary>{t("rainfall.months")}</summary>
+        <dl>
+          {station.months.map((month) => (
+            <div key={month.month}>
+              <dt>{monthText(month.month)}</dt>
+              <dd>{millimetres(month.total_mm)}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+      <p className="note">
+        {t("rainfall.source", { attribution: layer.source.attribution, date: formatDate(layer.source.retrieved_at) })}
+      </p>
+    </li>
+  );
+}
+
 export function InfoPanel({ tap }: { tap: Tap }) {
   if (tap.state === "idle") {
     return null;
@@ -102,6 +158,7 @@ export function InfoPanel({ tap }: { tap: Tap }) {
         <ul>
           {tap.parcel && <ParcelExplanationView result={tap.parcel} />}
           {tap.national && <NationalExplanation result={tap.national} />}
+          {tap.rainfall && <RainfallStationView station={tap.rainfall.station} layer={tap.rainfall.layer} />}
           {tap.results.map((result) => (
             <Result key={result.layerId} result={result} />
           ))}

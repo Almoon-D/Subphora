@@ -1,0 +1,182 @@
+{
+  "built": true,
+  "layer": {
+    "first_month": "2025-10-01",
+    "last_month": "2026-09-01",
+    "built_at": "2026-11-28T22:00:00Z",
+    "source": {
+      "service_id": "aemet-opendata",
+      "publisher": "Agencia Estatal de Meteorología (AEMET)",
+      "attribution": "© AEMET",
+      "retrieved_at": "2026-11-28T22:00:00Z"
+    },
+    "stations": [
+      {
+        "station": "3195",
+        "name": "MADRID, RETIRO",
+        "province": "MADRID",
+        "longitude": -3.6777777777777776,
+        "latitude": 40.41138888888889,
+        "altitude_m": 667.0,
+        "months": [
+          {
+            "month": "2025-10-01",
+            "total_mm": 32.9
+          },
+          {
+            "month": "2025-11-01",
+            "total_mm": 56.1
+          },
+          {
+            "month": "2025-12-01",
+            "total_mm": 33.7
+          },
+          {
+            "month": "2026-01-01",
+            "total_mm": 88.6
+          },
+          {
+            "month": "2026-02-01",
+            "total_mm": 99.0
+          },
+          {
+            "month": "2026-03-01",
+            "total_mm": 41.9
+          },
+          {
+            "month": "2026-04-01",
+            "total_mm": 22.0
+          },
+          {
+            "month": "2026-05-01",
+            "total_mm": 48.3
+          },
+          {
+            "month": "2026-06-01",
+            "total_mm": 26.5
+          },
+          {
+            "month": "2026-07-01",
+            "total_mm": 3.3
+          },
+          {
+            "month": "2026-08-01",
+            "total_mm": 4.6
+          },
+          {
+            "month": "2026-09-01",
+            "total_mm": 3.4
+          }
+        ],
+        "total_mm": 460.3,
+        "normal_mm": 416.8,
+        "normal_years": 30,
+        "percent_of_normal": 110.43666026871401,
+        "state": "compared"
+      },
+      {
+        "station": "6325O",
+        "name": "ALMERÍA AEROPUERTO",
+        "province": "ALMERIA",
+        "longitude": -2.3569444444444447,
+        "latitude": 36.84638888888889,
+        "altitude_m": 21.0,
+        "months": [
+          {
+            "month": "2025-10-01",
+            "total_mm": 3.1
+          },
+          {
+            "month": "2025-11-01",
+            "total_mm": 18.0
+          },
+          {
+            "month": "2025-12-01",
+            "total_mm": 42.1
+          },
+          {
+            "month": "2026-01-01",
+            "total_mm": 53.2
+          },
+          {
+            "month": "2026-02-01",
+            "total_mm": 15.1
+          },
+          {
+            "month": "2026-03-01",
+            "total_mm": 10.3
+          },
+          {
+            "month": "2026-04-01",
+            "total_mm": 4.4
+          },
+          {
+            "month": "2026-05-01",
+            "total_mm": 4.5
+          },
+          {
+            "month": "2026-06-01",
+            "total_mm": 0.0
+          },
+          {
+            "month": "2026-07-01",
+            "total_mm": 0.0
+          },
+          {
+            "month": "2026-08-01",
+            "total_mm": 1.0
+          },
+          {
+            "month": "2026-09-01",
+            "total_mm": 0.3
+          }
+        ],
+        "total_mm": 152.0,
+        "normal_mm": 197.5,
+        "normal_years": 30,
+        "percent_of_normal": 76.9620253164557,
+        "state": "compared"
+      }
+    ]
+  },
+  "classes": [
+    {
+      "min": null,
+      "max": 50.0,
+      "colour": "#8c510a"
+    },
+    {
+      "min": 50.0,
+      "max": 75.0,
+      "colour": "#d8b365"
+    },
+    {
+      "min": 75.0,
+      "max": 90.0,
+      "colour": "#f6e8c3"
+    },
+    {
+      "min": 90.0,
+      "max": 110.0,
+      "colour": "#f5f5f5"
+    },
+    {
+      "min": 110.0,
+      "max": 125.0,
+      "colour": "#c7eae5"
+    },
+    {
+      "min": 125.0,
+      "max": 150.0,
+      "colour": "#5ab4ac"
+    },
+    {
+      "min": 150.0,
+      "max": null,
+      "colour": "#01665e"
+    }
+  ],
+  "visible": false,
+  "opacity": 0.9,
+  "tap_radius_px": 12
+}

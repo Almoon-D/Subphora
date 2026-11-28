@@ -374,6 +374,16 @@ def test_the_parcel_settings_load() -> None:
     assert parcel.jobs.output_path(Path("/root")) == Path("/root/data/parcels")
 
 
+def test_the_buffer_holds_the_vegetation_neighbourhood(config_dir: Path) -> None:
+    edit(config_dir, "parcel.yaml", lambda d: d["vegetation"].update(read_cell_m=10))
+    edit(
+        config_dir,
+        "national.yaml",
+        lambda d: d["datasets"]["vegetation"].update(neighbourhood_m=3000),
+    )
+    refused(config_dir, "must hold the vegetation anomaly's neighbourhood_m")
+
+
 @pytest.mark.parametrize(
     ("change", "match"),
     [

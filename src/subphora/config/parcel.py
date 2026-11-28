@@ -57,6 +57,16 @@ class BeddingDataset(Section):
     ageing: str = Field(min_length=1)
 
 
+class ParcelVegetation(Section):
+    """The national map's late-summer composite read again around the area at the bands'
+    full resolution (decision 0045), with a finer irrigation mask. Read only where the
+    national validation admitted the criterion in a domain of the area."""
+
+    read_cell_m: PositiveFloat
+    # Pixels a zoom-12 SIGPAC tile is burnt into (the national map's is coarser).
+    irrigation_raster_px: PositiveInt
+
+
 class CandidateSettings(Section):
     count: PositiveInt
     min_confidence: float = Field(ge=0, le=1)
@@ -81,6 +91,7 @@ class ParcelSettings(Section):
     terrain: ParcelTerrain
     faults: FaultsDataset
     bedding: BeddingDataset
+    vegetation: ParcelVegetation
     water_points_radius_m: PositiveFloat
     candidates: CandidateSettings
     layers: list[str] = Field(min_length=1)

@@ -242,6 +242,11 @@ button.link[aria-current="true"] {
   background: repeating-linear-gradient(45deg, #eee 0 3px, #9a9a9a 3px 5px);
 }
 
+.swatch.ring {
+  border-width: 2px;
+  border-radius: 50%;
+}
+
 @media (width <= 700px) {
   .app {
     flex-direction: column;

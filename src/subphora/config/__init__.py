@@ -285,6 +285,11 @@ class Settings(Section):
             self.national.context.ground_motion.service,
             "download",
         )
+        rainfall = self._catalogued(
+            "national.context.rainfall", self.national.context.rainfall.service, "rest"
+        )
+        if rainfall.key_env is None:
+            raise ValueError("national.context.rainfall: its service takes no key")
         return self
 
     @model_validator(mode="after")
@@ -333,6 +338,11 @@ class Settings(Section):
                 )
         if parcel.water_points_radius_m < self.model.confidence.evidence_none_beyond_m:
             raise ValueError("parcel.water_points_radius_m is below evidence_none_beyond_m")
+        if self.national.datasets.vegetation.neighbourhood_m > parcel.buffer_m:
+            raise ValueError(
+                "parcel.buffer_m must hold the vegetation anomaly's neighbourhood_m "
+                "(national.yaml): the area's cells compare with the land around them"
+            )
         return self
 
     @model_validator(mode="after")

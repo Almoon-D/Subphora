@@ -13,6 +13,10 @@
 - The job reads the national map's validation of the domains near the area and the
   imported piezometric levels; a new national build or a new import changes the area's id,
   so its map is computed again.
+- Where that validation admitted the late-summer vegetation anomaly in a domain near the
+  area, the job reads the same Sentinel-2 composite again over the area's window only, at
+  the bands' full resolution, with a finer irrigation mask (decision 0045); elsewhere it
+  reads none.
 """
 
 import asyncio
@@ -27,7 +31,7 @@ from pathlib import Path
 
 from subphora import __version__
 from subphora.config import Settings
-from subphora.config.national import TerrainCoverage
+from subphora.config.national import TerrainCoverage, VegetationDataset
 from subphora.domain.aoi import AreaOfInterest, PointGeometry
 from subphora.domain.parcel_map import (
     AreaAnalysis,
@@ -37,6 +41,7 @@ from subphora.domain.parcel_map import (
     ParcelFailure,
     ParcelJob,
 )
+from subphora.domain.potential import InputSource, Variable
 from subphora.domain.validation import MEASURED, DomainValidation
 from subphora.geo.grid import (
     Bounds,
@@ -56,7 +61,9 @@ from subphora.services.legal import LegalService
 from subphora.services.national_map import estimate_at
 from subphora.services.parcel_compute import ParcelInputs, ParcelJobSpec, compute_parcel
 from subphora.services.piezometry import piezometer_points
+from subphora.services.vegetation import BandReader, VegetationFetcher, VegetationInput
 from subphora.sources import CatalogueClient
+from subphora.sources.sentinel import read_band
 from subphora.store import FileCache
 from subphora.store.file_cache import Clock, utc_now
 from subphora.store.national import map_path, read_manifest, read_manifests
@@ -125,8 +132,10 @@ class ParcelMapService:
         executor: Executor,
         legal: LegalService,
         clock: Clock = utc_now,
+        band_reader: BandReader = read_band,
     ) -> None:
         self._inputs = InputFetcher(client, settings, cache, clock)
+        self._vegetation = VegetationFetcher(client, self._inputs, band_reader)
         self._legal = legal
         self._settings = settings
         self._parcel = settings.parcel
@@ -361,10 +370,12 @@ class ParcelMapService:
             ),
             inputs.soil(national.soil, window.bounds, crs),
         )
-        (permeability, bodies, points, faults, bedding), (terrain, soil) = await asyncio.gather(
-            features, rasters
-        )
         validations = await asyncio.to_thread(self._validations, area_bounds, crs)
+        (
+            (permeability, bodies, points, faults, bedding),
+            (terrain, soil),
+            vegetation,
+        ) = await asyncio.gather(features, rasters, self._detailed_vegetation(window, validations))
         levels = await asyncio.to_thread(read_piezometry, self._levels_path)
         reach = self._settings.piezometry.water_table.max_distance_m
         piezometers = (
@@ -387,6 +398,8 @@ class ParcelMapService:
             "faults": inputs.source(parcel.faults.service, parcel.faults.detail, faults[1]),
             "bedding": inputs.source(parcel.bedding.service, parcel.bedding.detail, bedding[1]),
         }
+        if vegetation is not None:
+            sources["vegetation"] = self._vegetation_source(vegetation)
         return ParcelJobSpec(
             root=self._root,
             area_id=plan.area_id,
@@ -414,8 +427,40 @@ class ParcelMapService:
                 water_points=points[0],
                 faults=faults[0],
                 bedding=bedding[0],
+                vegetation=None if vegetation is None else vegetation.composites,
+                irrigated_share=None if vegetation is None else vegetation.irrigated_share,
             ),
         )
+
+    def _vegetation_dataset(self) -> VegetationDataset:
+        """The national composite's recipe, read at the detailed map's resolution."""
+        national = self._settings.national.datasets.vegetation
+        detailed = self._parcel.vegetation
+        irrigation = national.irrigation.model_copy(
+            update={"raster_px": detailed.irrigation_raster_px}
+        )
+        return national.model_copy(
+            update={"read_cell_m": detailed.read_cell_m, "irrigation": irrigation}
+        )
+
+    async def _detailed_vegetation(
+        self, window: GridWindow, validations: dict[str, DomainValidation]
+    ) -> VegetationInput | None:
+        """The vegetation around the area, or None when no domain near it admitted the
+        criterion (it is then not part of the model there, and nothing is read)."""
+        gated = {
+            c.id for c in self._settings.model.gated if c.variable is Variable.VEGETATION_ANOMALY
+        }
+        if not any(gated & v.admitted for v in validations.values()):
+            return None
+        dataset = self._vegetation_dataset()
+        return await self._vegetation.fetch(dataset, window, self._clock().date(), clip=True)
+
+    def _vegetation_source(self, vegetation: VegetationInput) -> InputSource:
+        """Dated by its oldest answer; its edition is the last summer composited."""
+        dataset = self._settings.national.datasets.vegetation
+        detail = dataset.detail.model_copy(update={"edition": vegetation.summers[-1]})
+        return self._inputs.source(dataset.pixels_service, detail, vegetation.fetched)
 
     def _validations(self, bounds: Bounds, crs: str) -> dict[str, DomainValidation]:
         """Per domain, the national map's validation from the regions that overlap the

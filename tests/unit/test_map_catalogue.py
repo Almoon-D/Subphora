@@ -212,7 +212,9 @@ def test_the_browser_test_fixtures_match_the_api() -> None:
         done = ParcelAnswer.model_validate_json((fixtures / name).read_bytes())
         assert done.job.analysis is not None
         settings = load_settings()
-        layers = [*settings.parcel.layers, settings.wells.update.layer_id]
+        # The vegetation was admitted in no domain of the synthetic Spain: not drawn.
+        drawn = [i for i in settings.parcel.layers if i != "vegetation-anomaly"]
+        layers = [*drawn, settings.wells.update.layer_id]
         assert [layer.id for layer in done.layers] == layers
     tapped = ParcelExplanation.model_validate_json(
         (fixtures / "explain-parcel-daimiel.json").read_bytes()

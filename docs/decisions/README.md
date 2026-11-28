@@ -6,6 +6,7 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
+| [0045](0045-recent-rainfall-and-detailed-vegetation.md) | Recent rainfall at AEMET's stations; the vegetation anomaly at 10 m where admitted | accepted |
 | [0044](0044-rest-time-is-not-stability.md) | The rest time is a setting; time alone is labelled, never taken as stability | accepted |
 | [0043](0043-owner-levels-offline-and-private.md) | The owner's water levels: typed offline, kept at rest, private beside the public | accepted; rest rule amended by 0044 |
 | [0042](0042-field-instrument-path.md) | No field instrument: contracted surveys when a spot needs one | accepted |

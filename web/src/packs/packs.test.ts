@@ -333,6 +333,7 @@ describe("the service worker", () => {
     expect(routeOf(at("/assets/index-abc.js"), "GET", origin)).toBe("shell");
     expect(routeOf(at("/api/map"), "GET", origin)).toBe("shell");
     expect(routeOf(at("/api/national"), "GET", origin)).toBe("shell");
+    expect(routeOf(at("/api/national/rainfall"), "GET", origin)).toBe("shell");
     expect(routeOf(at("/api/national/tiles/potential-index/9/1/2"), "GET", origin)).toBe("stored");
     expect(routeOf(at("/api/parcel/abc/layers/potential-index"), "GET", origin)).toBe("stored");
     expect(routeOf(new URL("https://www.ign.es/wmts/pnoa-ma?x=1"), "GET", origin)).toBe("stored");

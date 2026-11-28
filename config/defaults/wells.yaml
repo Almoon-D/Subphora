@@ -95,11 +95,16 @@ csv:
 # readings are summarised as the public piezometers' are (piezometry.yaml), and its level
 # enters the water table only inside its own groundwater body, beside the public
 # piezometry, never written into it. A reading taken while pumping never enters, nor one
-# whose pump state is unknown, nor one taken less than min_rest_minutes after the pump
-# stopped (the level is still recovering); a stopped pump with no time stated counts as
-# at rest. min_rest_minutes is a starting judgement, not a measured recovery time.
+# whose pump state is unknown, nor one with the pump stopped for no stated time, nor one
+# taken less than rest.min_stopped_minutes after the pump stopped (the level is still
+# recovering). Time alone does not show that the level has stopped moving: a level from
+# such readings says "at rest by time only, not checked stable" wherever it shows, and with
+# rest.trust_time_alone false none of them enters (decision 0044). min_stopped_minutes is a
+# starting judgement, not a measured recovery time; config/owner.yaml can change both.
 levels:
-  min_rest_minutes: 120
+  rest:
+    min_stopped_minutes: 120
+    trust_time_alone: true
   # One reading is enough for a level (the owner reads a few, not hundreds).
   summary:
     recent_years: 5

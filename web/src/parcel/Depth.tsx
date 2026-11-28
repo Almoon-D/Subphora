@@ -58,7 +58,10 @@ export function Depth({ depth }: { depth: DepthEstimate }) {
               count: level.readings,
               from: formatDate(level.first),
               to: formatDate(level.last),
-            })}
+            })}{" "}
+            <span className="rest-check" data-rest-check={level.rest}>
+              {t(`detailed.restCheck.${level.rest}`)}
+            </span>
           </li>
         ))}
       </ul>
@@ -69,7 +72,9 @@ export function Depth({ depth }: { depth: DepthEstimate }) {
 const LEFT_OUT_ORDER: readonly LevelLeftOut[] = [
   "pumping",
   "pump_unknown",
+  "rest_unstated",
   "recovering",
+  "not_checked_stable",
   "too_old",
   "outside_area",
   "no_ground_elevation",
@@ -81,7 +86,7 @@ export function DepthHere({ depth }: { depth: DepthWithWells }) {
   const own = depth.with_wells.own_levels.length;
   const left = LEFT_OUT_ORDER.flatMap((reason) => {
     const count = depth.left_out[reason] ?? 0;
-    return count > 0 ? [t(`detailed.leftOut.${reason}`, { count })] : [];
+    return count > 0 ? [t(`detailed.leftOut.${reason}`, { count, minutes: depth.min_stopped_minutes })] : [];
   });
   return (
     <div className="depth-here" data-own-levels={own}>

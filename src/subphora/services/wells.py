@@ -33,7 +33,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from subphora.config import Settings
-from subphora.domain.depth import OwnLevel
+from subphora.domain.depth import OwnLevel, RestCheck
 from subphora.domain.parcel_map import ParcelError, ParcelExplanation, ParcelFailure
 from subphora.domain.potential import Variable
 from subphora.domain.validation import NO_BODY, DomainValidation
@@ -291,6 +291,7 @@ class WellsService:
             public=depth_at(*site, public, table, karst, sources),
             with_wells=depth_at(*site, [*public, *points], table, karst, sources, own),
             left_out=left_out,
+            min_stopped_minutes=self._wells.levels.rest.min_stopped_minutes,
         )
 
     def _unusable(self, reading: WellReading) -> LevelLeftOut | None:
@@ -299,9 +300,13 @@ class WellsService:
             return LevelLeftOut.PUMPING
         if reading.pump is PumpState.UNKNOWN:
             return LevelLeftOut.PUMP_UNKNOWN
-        rest = self._wells.levels.min_rest_minutes
-        if reading.pump_minutes is not None and reading.pump_minutes < rest:
+        rest = self._wells.levels.rest
+        if reading.pump_minutes is None:
+            return LevelLeftOut.REST_UNSTATED
+        if reading.pump_minutes < rest.min_stopped_minutes:
             return LevelLeftOut.RECOVERING
+        if not rest.trust_time_alone:
+            return LevelLeftOut.NOT_CHECKED_STABLE
         return None
 
     def _own_levels(
@@ -345,6 +350,7 @@ class WellsService:
                 readings=summarised.count,
                 first=summarised.first,
                 last=summarised.last,
+                rest=RestCheck.TIME_ONLY,
             )
             own[well.id] = level
             points.append(

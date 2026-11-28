@@ -161,6 +161,10 @@ test("a tap on the detailed map explains its cell", async ({ page }) => {
   await expect(withWells).toContainText("Profundidad del agua: unos 28 m");
   await expect(withWells).toContainText("de 2 piezómetro(s)");
   await expect(withWells).toContainText("Tu pozo a 40 m: agua a 29,50 m bajo el suelo (1 lectura(s), del 20 de noviembre de 2026");
+  // Time alone is not taken for a level that stopped moving: the level says so.
+  await expect(withWells.locator('[data-rest-check="time_only"]')).toContainText(
+    "no se ha comprobado que el nivel se haya estabilizado",
+  );
   expect(mocks.explained[0]?.pathname).toBe(`/api/parcel/${DAIMIEL_ID}/explain`);
 });
 

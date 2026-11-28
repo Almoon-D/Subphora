@@ -737,12 +737,18 @@ export interface OwnLevel {
   readings: number;
   first: string;
   last: string;
+  /** What shows its readings were at rest: today only the time since the pump stopped. */
+  rest: RestCheck;
 }
+
+export type RestCheck = "time_only";
 
 export type LevelLeftOut =
   | "pumping"
   | "pump_unknown"
+  | "rest_unstated"
   | "recovering"
+  | "not_checked_stable"
   | "too_old"
   | "outside_area"
   | "no_ground_elevation"
@@ -753,6 +759,8 @@ export interface DepthWithWells {
   public: DepthEstimate;
   with_wells: DepthEstimate;
   left_out: Partial<Record<LevelLeftOut, number>>;
+  /** The minutes with the pump stopped before a reading counts as at rest (settings). */
+  min_stopped_minutes: number;
 }
 
 export interface LevelsSource {

@@ -9,6 +9,7 @@ reading in the logs, the report or an unticked export. Every well and place is s
 import contextlib
 import io
 import logging
+import shutil
 import uuid
 import zipfile
 from datetime import UTC, datetime
@@ -18,7 +19,7 @@ from typing import Any
 import pytest
 from pydantic import ValidationError
 
-from subphora.config import Settings
+from subphora.config import CONFIG_DIR, Settings, load_settings
 from subphora.domain.wells import (
     LevelReference,
     MeasuredBy,
@@ -260,7 +261,7 @@ async def test_a_reading_at_rest_moves_the_depth_at_its_well_and_one_while_pumpi
 ) -> None:
     write_levels(settings, tmp_path)
     w = well()
-    rest = settings.wells.levels.min_rest_minutes
+    rest = settings.wells.levels.rest.min_stopped_minutes
     async with serve(settings, tmp_path, FakeSpain(whole_body=True)) as client:
         _, done = await analyse(client, point_area())
         area_id = done["job"]["id"]
@@ -269,7 +270,10 @@ async def test_a_reading_at_rest_moves_the_depth_at_its_well_and_one_while_pumpi
         pumping = reading(w.id, depth=2.0, pump=PumpState.RUNNING, pump_minutes=60)
         unknown = reading(w.id, depth=2.0, pump=PumpState.UNKNOWN, pump_minutes=None)
         recovering = reading(w.id, depth=2.0, pump_minutes=rest - 1)
-        await client.post("/api/wells/readings", content=batch(pumping, unknown, recovering))
+        unstated = reading(w.id, depth=2.0, pump_minutes=None)
+        await client.post(
+            "/api/wells/readings", content=batch(pumping, unknown, recovering, unstated)
+        )
         excluded = await explain(client, area_id)
         at_rest = reading(w.id, depth=13.0)
         await client.post("/api/wells/readings", content=batch(at_rest))
@@ -283,9 +287,16 @@ async def test_a_reading_at_rest_moves_the_depth_at_its_well_and_one_while_pumpi
     # With no reading, both are the public depth.
     assert before["with_wells"] == public
     assert before["left_out"] == {}
-    # Pumping, an unknown pump, and a pump stopped too short a while: none enters.
+    # Pumping, an unknown pump, a pump stopped too short a while or for no stated time:
+    # none enters.
     assert excluded["with_wells"] == public
-    assert excluded["left_out"] == {"pumping": 1, "pump_unknown": 1, "recovering": 1}
+    assert excluded["left_out"] == {
+        "pumping": 1,
+        "pump_unknown": 1,
+        "recovering": 1,
+        "rest_unstated": 1,
+    }
+    assert excluded["min_stopped_minutes"] == rest
     # A reading at rest at the well: the depth there is its own, 13 m below a casing top
     # 0.5 m above the ground.
     depth = moved["with_wells"]
@@ -296,6 +307,8 @@ async def test_a_reading_at_rest_moves_the_depth_at_its_well_and_one_while_pumpi
     assert level["well_id"] == w.id
     assert level["distance_m"] < 1.0
     assert level["readings"] == 1
+    # Only time shows it was at rest, and the level says so.
+    assert level["rest"] == "time_only"
     assert (level["first"], level["last"]) == ("2026-11-20", "2026-11-20")
     assert level["ground_m"] - level["level_m"] == pytest.approx(12.5)
     assert depth["water_table"]["piezometers"] == 1
@@ -311,6 +324,58 @@ async def test_a_reading_at_rest_moves_the_depth_at_its_well_and_one_while_pumpi
     # The area's stored map and its candidates keep the public depth.
     for candidate in analysis["candidates"]:
         assert candidate["depth"]["own_levels"] == []
+
+
+def with_rest(settings: Settings, **rest: Any) -> Settings:
+    levels = settings.wells.levels
+    changed = levels.model_copy(update={"rest": levels.rest.model_copy(update=rest)})
+    wells = settings.wells.model_copy(update={"levels": changed})
+    return settings.model_copy(update={"wells": wells})
+
+
+def test_the_owner_sets_the_rest_time_and_whether_time_alone_is_trusted(
+    tmp_path: Path,
+) -> None:
+    config_dir = tmp_path / "config"
+    shutil.copytree(CONFIG_DIR / "defaults", config_dir / "defaults")
+    shutil.copytree(CONFIG_DIR / "legal", config_dir / "legal")
+    (config_dir / "owner.yaml").write_text(
+        "wells:\n  levels:\n    rest:\n      min_stopped_minutes: 45\n"
+        "      trust_time_alone: false\n"
+    )
+    rest = load_settings(config_dir).wells.levels.rest
+    assert (rest.min_stopped_minutes, rest.trust_time_alone) == (45, False)
+    assert load_settings().wells.levels.rest.min_stopped_minutes == 120
+    (config_dir / "owner.yaml").write_text(
+        "wells:\n  levels:\n    rest:\n      min_stopped_minutes: -1\n"
+    )
+    with pytest.raises(ValidationError, match="min_stopped_minutes"):
+        load_settings(config_dir)
+
+
+async def test_the_rest_time_is_the_settings_and_time_alone_counts_only_when_trusted(
+    settings: Settings, tmp_path: Path
+) -> None:
+    write_levels(settings, tmp_path)
+    w = well()
+    short = with_rest(settings, min_stopped_minutes=30)
+    distrust = with_rest(settings, min_stopped_minutes=30, trust_time_alone=False)
+    async with serve(short, tmp_path, FakeSpain(whole_body=True)) as client:
+        _, done = await analyse(client, point_area())
+        area_id = done["job"]["id"]
+        await client.put(f"/api/wells/{w.id}", content=body(w))
+        await client.post("/api/wells/readings", content=batch(reading(w.id, pump_minutes=45)))
+        shorter = await explain(client, area_id)
+    async with serve(distrust, tmp_path, FakeSpain(whole_body=True)) as client:
+        untrusted = await explain(client, area_id)
+    # 45 minutes stopped is at rest when the owner sets 30: the well makes the depth there.
+    assert shorter["min_stopped_minutes"] == 30
+    assert shorter["left_out"] == {}
+    (level,) = shorter["with_wells"]["own_levels"]
+    assert level["rest"] == "time_only"
+    # Not trusting time alone, nothing has checked the level stopped moving: none enters.
+    assert untrusted["with_wells"] == untrusted["public"]
+    assert untrusted["left_out"] == {"not_checked_stable": 1}
 
 
 async def test_a_level_enters_only_inside_its_own_area_and_body_and_stands_without_public_data(
@@ -362,7 +427,7 @@ def test_a_level_of_another_body_is_never_used(settings: Settings) -> None:
     )
     from datetime import date
 
-    from subphora.domain.depth import OwnLevel
+    from subphora.domain.depth import OwnLevel, RestCheck
 
     own = {
         "w": OwnLevel(
@@ -375,6 +440,7 @@ def test_a_level_of_another_body_is_never_used(settings: Settings) -> None:
             readings=1,
             first=date(2026, 1, 1),
             last=date(2026, 1, 1),
+            rest=RestCheck.TIME_ONLY,
         )
     }
     site = (0.0, 0.0, 600.0)

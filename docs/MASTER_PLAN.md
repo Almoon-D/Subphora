@@ -239,7 +239,8 @@ body from piezometric levels, with uncertainty growing with distance and "unknow
 maximum distance (in `config/`). The owner's wells read with the pump at rest join them as
 private levels of their own body, computed when asked beside the public depth, never
 written into the public data, and never from a reading taken while pumping (decision
-0043). Depth = ground elevation (LiDAR) − water-table elevation,
+0043); time since the pump stopped is labelled as the only evidence of rest, never as a
+stable level (decision 0044). Depth = ground elevation (LiDAR) − water-table elevation,
 with propagated uncertainty, flagged as unreliable in karst. Drilling cost = depth range ×
 cost per metre plus fixed costs (`Decimal`, in `config/` with source and date).
 

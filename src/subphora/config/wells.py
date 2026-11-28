@@ -123,10 +123,18 @@ class CsvSettings(Section):
         return self
 
 
+class RestSettings(Section):
+    """When a reading with the pump stopped counts as at rest: after how many minutes, and
+    whether time alone is trusted (no check shows that the level stopped moving)."""
+
+    min_stopped_minutes: int = Field(ge=0)
+    trust_time_alone: bool
+
+
 class OwnLevelsSettings(Section):
     """The owner's readings as private levels of the depth to water."""
 
-    min_rest_minutes: int = Field(ge=0)
+    rest: RestSettings
     summary: LevelSummary
 
 

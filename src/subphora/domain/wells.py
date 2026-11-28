@@ -292,8 +292,13 @@ class LevelLeftOut(StrEnum):
     PUMPING = "pumping"
     # The pump's state is not known: it may have been running.
     PUMP_UNKNOWN = "pump_unknown"
+    # The pump had stopped, for no stated time: it may still be recovering.
+    REST_UNSTATED = "rest_unstated"
     # The pump had stopped less than the settings' rest time before: still recovering.
     RECOVERING = "recovering"
+    # Stopped long enough, but the settings do not trust time alone, and nothing checked
+    # that the level had stopped moving.
+    NOT_CHECKED_STABLE = "not_checked_stable"
     # The well's readings at rest are too old or too few for a level.
     TOO_OLD = "too_old"
     # The well lies outside the detailed map's grid: its ground and body are not known.
@@ -313,6 +318,8 @@ class DepthWithWells(DomainModel):
     public: DepthEstimate
     with_wells: DepthEstimate
     left_out: dict[LevelLeftOut, int]
+    # The settings' minutes with the pump stopped before a reading counts as at rest.
+    min_stopped_minutes: int = Field(ge=0)
 
     @model_validator(mode="after")
     def _apart(self) -> Self:

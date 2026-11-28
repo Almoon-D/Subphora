@@ -411,10 +411,12 @@
           "high_m": -526.5,
           "readings": 1,
           "first": "2026-11-20",
-          "last": "2026-11-20"
+          "last": "2026-11-20",
+          "rest": "time_only"
         }
       ]
     },
-    "left_out": {}
+    "left_out": {},
+    "min_stopped_minutes": 120
   }
 }

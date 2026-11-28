@@ -1,6 +1,6 @@
 # 0043 — The owner's water levels: typed offline, kept at rest, private beside the public
 
-- Date: 2026-11-27 · Status: accepted · MASTER_PLAN §4.3, §4.7; 0031, 0036, 0040, 0042
+- Date: 2026-11-27 · Status: accepted; rest rule amended by 0044 · MASTER_PLAN §4.3, §4.7; 0031, 0036, 0040, 0042
 - Decision: a reading states its reference (ground, or casing top and its height), who read
   it, and the pump (stopped, running, unknown) with its minutes. It goes to IndexedDB with an
   outbox entry, then in batches to `POST /api/wells/readings`; the device keeps the registry

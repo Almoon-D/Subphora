@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // What the layer panel switches, and which layers draw and answer a tap at a zoom. A
 // theme's regional layers follow its switch and opacity: one panel entry per theme.
-import type { LayerDetail, MapConfig, NationalMap, Overlay, RegionalOverlay } from "../api.ts";
+import type { LayerDetail, MapConfig, NationalMap, Overlay, RainfallMap, RegionalOverlay } from "../api.ts";
 
 export interface LayerState {
   visible: boolean;
@@ -16,10 +16,18 @@ export interface MapLayers {
   overlays: Record<string, LayerState>;
   /** The national map's layers (none when it could not be read). */
   national: Record<string, LayerState>;
+  /** AEMET's recent rainfall at its stations (context, not a model input). */
+  rainfall: LayerState;
 }
 
+const HIDDEN: LayerState = { visible: false, opacity: 1 };
+
 /** The layers as the configuration starts them: the first base map, the configured states. */
-export function initialLayers(config: MapConfig, national: NationalMap | null = null): MapLayers {
+export function initialLayers(
+  config: MapConfig,
+  national: NationalMap | null = null,
+  rainfall: RainfallMap | null = null,
+): MapLayers {
   const first = config.base_maps[0];
   if (!first) {
     throw new Error("the map configuration has no base map");
@@ -29,6 +37,7 @@ export function initialLayers(config: MapConfig, national: NationalMap | null = 
     cadastre: { visible: config.cadastre.visible, opacity: config.cadastre.opacity },
     overlays: Object.fromEntries(config.overlays.map((o) => [o.id, { visible: o.visible, opacity: o.opacity }])),
     national: Object.fromEntries((national?.layers ?? []).map((l) => [l.id, { visible: l.visible, opacity: l.opacity }])),
+    rainfall: rainfall?.built ? { visible: rainfall.visible, opacity: rainfall.opacity } : HIDDEN,
   };
 }
 

@@ -336,6 +336,43 @@ async def test_a_band_is_read_at_the_coarser_cell_with_its_transform_scaled(
     assert opened[0] == f"/vsicurl/{COGS}/x/B04.tif"
 
 
+async def test_a_band_is_read_under_a_box_at_full_resolution(
+    settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    import rasterio
+
+    from subphora.sources import sentinel
+
+    _band_file(tmp_path / "B04.tif", "EPSG:32630")
+    real_open = rasterio.open
+    monkeypatch.setattr(
+        sentinel.rasterio,
+        "open",
+        lambda name, *a, **k: real_open(tmp_path / name.rsplit("/", 1)[-1], *a, **k),
+    )
+    to_degrees = Transformer.from_crs("EPSG:32630", "EPSG:4326", always_xy=True)
+    # 100 m by 200 m inside the 600 m by 1000 m band, 200 m from its west and north edges.
+    west, north = to_degrees.transform(500_200, 4_299_800)
+    east, south = to_degrees.transform(500_300, 4_299_600)
+    band = Band(f"{COGS}/x/B04.tif", 1.0, 0.0, 0)
+    async with CatalogueClient(
+        settings.sources, __version__, httpx.MockTransport(_never)
+    ) as client:
+        read = read_band(client, band, 10.0, Resampling.nearest, (west, south, east, north))
+        # The whole pixels under the box (a degree box covers a little more in UTM).
+        rows, columns = read.data.shape
+        assert 20 <= rows <= 23 and 10 <= columns <= 13
+        assert read.transform.a == pytest.approx(10)
+        assert 500_180 <= read.transform.c <= 500_200
+        assert 4_299_800 <= read.transform.f <= 4_299_820
+        # Its pixels are the band's own, unresampled: row-major numbering of the file.
+        first_row = round((4_300_000 - read.transform.f) / 10)
+        first_column = round((read.transform.c - 500_000) / 10)
+        assert read.data[0, 0] == first_row * 60 + first_column
+        with pytest.raises(BandReadError, match="outside the band"):
+            read_band(client, band, 10.0, Resampling.nearest, (10.0, 40.0, 10.1, 40.1))
+
+
 def _never(request: httpx.Request) -> httpx.Response:
     raise AssertionError(f"unexpected request {request.url}")
 
@@ -357,7 +394,12 @@ class FakeBands:
         self.fail = fail
 
     def __call__(
-        self, client: CatalogueClient, band: Band, cell_m: float, _resampling: Resampling
+        self,
+        client: CatalogueClient,
+        band: Band,
+        cell_m: float,
+        _resampling: Resampling,
+        _box: tuple[float, float, float, float] | None = None,
     ) -> BandRead:
         client.ensure_allowed(httpx.URL(band.href))
         if self.fail:

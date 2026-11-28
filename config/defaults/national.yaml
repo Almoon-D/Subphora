@@ -151,6 +151,33 @@ context:
     service: egms
     directory: data/egms
     pattern: "EGMS_L3_*_100km_U_*.tif"
+  # AEMET's climate stations: the monthly totals of the last complete hydrological year
+  # against the station's normal (docs/knowledge/aemet.md). Points, never interpolated;
+  # read with the owner's key ($AEMET_API_KEY), by `subphora national rainfall`.
+  rainfall:
+    service: aemet-opendata
+    inventory_path: /valores/climatologicos/inventarioestaciones/todasestaciones
+    monthly_path: "/valores/climatologicos/mensualesanuales/datos/anioini/{first}/aniofin/{last}/estacion/{station}"
+    normals_path: "/valores/climatologicos/normales/estacion/{station}"
+    # The hydrological year runs October to September.
+    year_start_month: 10
+    # A station's normal counts only with this many years behind it (AEMET states them).
+    min_normal_years: 20
+    # A "limit reached" answer (HTTP 429) is asked again after this wait, this many times.
+    rate_limit_wait_s: 61
+    rate_limit_retries: 3
+    # Normals do not change between builds: kept a year. The year's totals take the
+    # catalogue's lifetime (a late correction shows the next day).
+    normals_cache_lifetime_s: 31536000
+    file: rainfall.json
+    # On the map: off when it opens; a tap this many screen pixels from a station reads it.
+    visible: false
+    opacity: 0.9
+    tap_radius_px: 12
+    # The map's colours, by the year's total as a percentage of the normal: drier (brown)
+    # to wetter (blue).
+    breaks: [50, 75, 90, 110, 125, 150]
+    colours: ["#8c510a", "#d8b365", "#f6e8c3", "#f5f5f5", "#c7eae5", "#5ab4ac", "#01665e"]
 
 # The build: worker processes for the grids and tiles (0: one per CPU), and where the grids
 # and tiles are written (relative to the repository root; data/ is git-ignored).

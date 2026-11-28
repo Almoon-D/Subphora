@@ -178,7 +178,7 @@ async def test_a_missing_detailed_input_lowers_confidence(
     without = partial["job"]["analysis"]["summary"]
     assert {m["criterion"]: m["reason"] for m in without["missing"]} == {
         "bedding_dip": "no_data",
-        "vegetation": "no_dataset",
+        "vegetation": "not_admitted",
         "piezometric_depth": "no_dataset",
     }
     assert without["mean_confidence"]["value"] < with_dip["mean_confidence"]["value"]

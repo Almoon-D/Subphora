@@ -52,6 +52,7 @@ who is signed in, and the health check, the only routes open without one).
   record is stored and only if it is the file the record declared.
 """
 
+import asyncio
 import logging
 import os
 import tempfile
@@ -89,6 +90,7 @@ from subphora.domain.legal import LegalStatus
 from subphora.domain.parcel_map import JobState, ParcelError, ParcelExplanation, ParcelFailure
 from subphora.domain.parcels import Position
 from subphora.domain.potential import CellExplanation, NationalError, NationalFailure
+from subphora.domain.rainfall import RainfallMap
 from subphora.domain.section import CrossSection, SectionError, SectionFailure
 from subphora.domain.wells import (
     Change,
@@ -115,10 +117,13 @@ from subphora.services.legal import LegalService
 from subphora.services.national_map import NationalMapService
 from subphora.services.parcel import ParcelMapService
 from subphora.services.parcels import ParcelService
+from subphora.services.rainfall import rainfall_map, rainfall_path, read_rainfall
 from subphora.services.section import SectionService
+from subphora.services.vegetation import BandReader
 from subphora.services.wells import WellsService
 from subphora.sources import CatalogueClient
 from subphora.sources.client import Transport
+from subphora.sources.sentinel import read_band
 from subphora.store import FileCache
 
 _log = logging.getLogger(__name__)
@@ -230,9 +235,11 @@ def create_app(
     root: Path = REPO_ROOT,
     transport: Transport | None = None,
     executor: Executor | None = None,
+    band_reader: BandReader = read_band,
 ) -> FastAPI:
-    """The application; ``transport`` replaces the network and ``executor`` the worker
-    processes of the detailed maps in tests."""
+    """The application; ``transport`` replaces the network, ``executor`` the worker
+    processes of the detailed maps and ``band_reader`` GDAL's reader of Sentinel-2 bands
+    in tests."""
 
     @asynccontextmanager
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
@@ -253,7 +260,7 @@ def create_app(
             app.state.national = NationalMapService(settings, root)
             app.state.legal = LegalService(app.state.layers, settings)
             app.state.parcel = ParcelMapService(
-                client, settings, cache, root, workers, app.state.legal
+                client, settings, cache, root, workers, app.state.legal, band_reader=band_reader
             )
             app.state.section = SectionService(client, settings, cache, root)
             app.state.field = FieldService(settings, root)
@@ -411,6 +418,16 @@ def create_app(
             media_type=_PNG,
             headers={"Cache-Control": f"public, max-age={max_age}"},
         )
+
+    @app.get("/api/national/rainfall")
+    async def national_rainfall() -> RainfallMap:
+        """AEMET's stations: the last hydrological year against the normal (context)."""
+        try:
+            layer = await asyncio.to_thread(read_rainfall, rainfall_path(settings, root))
+        except ValueError as exc:
+            _log.warning("the rainfall layer cannot be read: %s", exc)
+            layer = None
+        return rainfall_map(settings.national.context.rainfall, layer)
 
     @app.get("/api/national/explain")
     async def national_explain(

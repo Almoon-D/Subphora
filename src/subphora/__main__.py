@@ -76,6 +76,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         "degrees (repeatable)",
     )
     target.add_argument("--all", action="store_true", help="every province of Spain")
+    rainfall = national_sub.add_parser(
+        "rainfall",
+        help="read AEMET's stations: the last hydrological year's rainfall against the "
+        "normal, a context layer of the map (needs $AEMET_API_KEY)",
+    )
+    rainfall.add_argument(
+        "--box",
+        metavar="W,S,E,N",
+        help="only the stations inside this box in degrees (default: every station)",
+    )
     piezometry = sub.add_parser("piezometry", help="the piezometric levels (depth to water)")
     piezometry_sub = piezometry.add_subparsers(dest="piezometry_command", required=True)
     piezometry_import = piezometry_sub.add_parser(
@@ -115,6 +125,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _users(settings, args.users_command, args)
     if args.command == "backup":
         return _backup(settings, args.backup_command, getattr(args, "archive", None))
+    if args.command == "national" and args.national_command == "rainfall":
+        return _national_rainfall(settings, args.box)
     if args.command == "national":
         return _national_build(settings, args.region, all_provinces=args.all)
     if args.command == "piezometry":
@@ -362,6 +374,61 @@ def _national_build(settings: Settings, specs: list[str] | None, *, all_province
         if report.built:
             print(f"Written to {builder.output}")
         return EXIT_FAILED_CHECK if report.failed else 0
+
+    return asyncio.run(run())
+
+
+def _box(text: str) -> tuple[float, float, float, float] | None:
+    try:
+        west, south, east, north = (float(part) for part in text.split(","))
+    except ValueError:
+        return None
+    if not (-180 <= west < east <= 180 and -90 <= south < north <= 90):
+        return None
+    return west, south, east, north
+
+
+def _national_rainfall(settings: Settings, box_text: str | None) -> int:
+    import os
+
+    from subphora.config import REPO_ROOT
+    from subphora.domain.rainfall import RainfallState
+    from subphora.services.fetching import UpstreamFailure
+    from subphora.services.rainfall import RainfallBuilder, rainfall_path, write_rainfall
+    from subphora.store import FileCache
+
+    box = None if box_text is None else _box(box_text)
+    if box_text is not None and box is None:
+        print(f"not a box west,south,east,north in degrees: {box_text!r}")
+        return EXIT_USAGE
+    service = settings.sources.service(settings.national.context.rainfall.service)
+    key = os.environ.get(service.key_env or "", "")
+    if not key:
+        print(f"FAILED: ${service.key_env} is not set (the owner's AEMET key)")
+        return EXIT_FAILED_CHECK
+
+    async def run() -> int:
+        async with CatalogueClient(settings.sources, __version__) as client:
+            cache = FileCache(settings.store.cache_path(REPO_ROOT))
+            builder = RainfallBuilder(client, settings, cache, key)
+            try:
+                layer = await builder.build(box)
+            except UpstreamFailure as exc:
+                print(f"FAILED: {exc.detail}")
+                return EXIT_FAILED_CHECK
+        path = rainfall_path(settings, REPO_ROOT)
+        await asyncio.to_thread(write_rainfall, path, layer)
+        counts = dict.fromkeys(RainfallState, 0)
+        for station in layer.stations:
+            counts[station.state] += 1
+        print(
+            f"{len(layer.stations)} stations, {layer.first_month:%Y-%m} to "
+            f"{layer.last_month:%Y-%m}: {counts[RainfallState.COMPARED]} compared with "
+            f"their normal, {counts[RainfallState.NO_NORMAL]} without a normal, "
+            f"{counts[RainfallState.INCOMPLETE_YEAR]} with months missing"
+        )
+        print(f"Written to {path}")
+        return 0
 
     return asyncio.run(run())
 

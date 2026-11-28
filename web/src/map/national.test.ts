@@ -46,6 +46,7 @@ function layers(visible: Record<string, boolean>): MapLayers {
     cadastre: { visible: false, opacity: 1 },
     overlays: {},
     national: Object.fromEntries(Object.entries(visible).map(([id, on]) => [id, { visible: on, opacity: 1 }])),
+    rainfall: { visible: false, opacity: 1 },
   };
 }
 

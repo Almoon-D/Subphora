@@ -444,6 +444,59 @@ export async function fetchNational(fetchFn: Fetch = fetch): Promise<NationalMap
   return (await response.json()) as NationalMap;
 }
 
+/** Why a station's year is or is not compared with its normal. */
+export type RainfallState = "compared" | "incomplete_year" | "no_normal";
+
+export interface MonthTotal {
+  /** The month's first day (YYYY-MM-DD). */
+  month: string;
+  /** Null: AEMET published no total for the month. */
+  total_mm: number | null;
+}
+
+/** One AEMET station's last hydrological year against its normal: a point, never interpolated. */
+export interface StationRainfall {
+  station: string;
+  name: string;
+  province: string;
+  longitude: number;
+  latitude: number;
+  altitude_m: number | null;
+  months: MonthTotal[];
+  total_mm: number | null;
+  normal_mm: number | null;
+  normal_years: number | null;
+  percent_of_normal: number | null;
+  state: RainfallState;
+}
+
+export interface RainfallLayer {
+  first_month: string;
+  last_month: string;
+  built_at: string;
+  source: Provenance;
+  stations: StationRainfall[];
+}
+
+/** The recent-rainfall context layer (not a model input); `built` is false before the first build. */
+export interface RainfallMap {
+  built: boolean;
+  layer: RainfallLayer | null;
+  /** Colours by the year's total as a percentage of the normal. */
+  classes: LegendClass[];
+  visible: boolean;
+  opacity: number;
+  tap_radius_px: number;
+}
+
+export async function fetchRainfall(fetchFn: Fetch = fetch): Promise<RainfallMap> {
+  const response = await fetchFn("/api/national/rainfall");
+  if (!response.ok) {
+    throw new Error(`GET /api/national/rainfall answered ${String(response.status)}`);
+  }
+  return (await response.json()) as RainfallMap;
+}
+
 /** An input's value at a cell: a number, a category, or absent (no feature there). */
 export interface InputValue {
   number: number | null;

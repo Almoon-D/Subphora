@@ -10,9 +10,12 @@ scored, explained or drawn.
 
 The skill of each domain comes from the national map's validation (the area is far too
 small to validate on its own); each candidate gets its depth to water from the imported
-piezometers of its own groundwater body, and the drilling cost of that depth.
+piezometers of its own groundwater body, and the drilling cost of that depth. The
+late-summer vegetation anomaly is read only where that validation admitted it in a domain
+of the area: elsewhere no dataset is read and the criterion is not part of the model.
 """
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
@@ -24,8 +27,8 @@ from numpy.typing import NDArray
 
 from subphora.config.depth import DrillingSettings, PiezometrySettings
 from subphora.config.legal import Texts as LegalTexts
-from subphora.config.model import ModelSettings
-from subphora.config.national import NationalSettings, TileLayer
+from subphora.config.model import Criterion, ModelSettings
+from subphora.config.national import NationalSettings, TileLayer, VegetationDataset
 from subphora.config.parcel import ParcelSettings
 from subphora.domain.depth import LevelsSource
 from subphora.domain.layers import LayerDetail
@@ -62,6 +65,7 @@ from subphora.geo.raster import (
 )
 from subphora.geo.render import overlay_image
 from subphora.geo.terrain import derive
+from subphora.geo.vegetation import anomaly
 from subphora.model import (
     Category,
     Evaluation,
@@ -111,6 +115,7 @@ PARCEL_VARIABLE_DATASET: dict[Variable, str] = {
     Variable.WATER_POINT_DISTANCE_M: "water_points",
     Variable.LINEAMENT_DENSITY: "faults",
     Variable.BEDDING_DIP_DEG: "bedding",
+    Variable.VEGETATION_ANOMALY: "vegetation",
 }
 
 
@@ -126,6 +131,10 @@ class ParcelInputs:
     water_points: list[dict[str, Any]]
     faults: list[dict[str, Any]]
     bedding: list[dict[str, Any]]
+    # The late-summer composites around the area (GeoTIFFs) and the share of each cell of
+    # the window in irrigated enclosures; None when no domain of the area admitted it.
+    vegetation: list[bytes] | None = None
+    irrigated_share: FloatGrid | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -209,11 +218,23 @@ def bedding_dips(spec: ParcelJobSpec) -> tuple[list[tuple[float, float]], list[f
     return positions, dips
 
 
+def read_datasets(spec: ParcelJobSpec) -> dict[Variable, str]:
+    """The dataset of each input variable read for this area (every one but those left
+    out, such as a vegetation anomaly no domain of the area admitted)."""
+    return {v: d for v, d in PARCEL_VARIABLE_DATASET.items() if d in spec.sources}
+
+
 def _details(spec: ParcelJobSpec) -> dict[str, tuple[LayerDetail, str]]:
     """Per dataset: its stated detail and ageing profile."""
     national = spec.national.datasets
     parcel = spec.parcel
+    vegetation = spec.sources.get("vegetation")
     return {
+        # Its edition is the last summer composited, stated with the source.
+        "vegetation": (
+            national.vegetation.detail if vegetation is None else vegetation.detail,
+            national.vegetation.ageing,
+        ),
         "permeability": (national.permeability.detail, national.permeability.ageing),
         "terrain": (parcel.terrain.detail, parcel.terrain.ageing),
         "soil": (national.soil.detail, national.soil.ageing),
@@ -230,11 +251,12 @@ def _details(spec: ParcelJobSpec) -> dict[str, tuple[LayerDetail, str]]:
 def _quality(spec: ParcelJobSpec) -> dict[str, Quality]:
     settings = spec.model.confidence
     details = _details(spec)
+    datasets = read_datasets(spec)
     result = {}
     for criterion in spec.model.criteria:
-        if criterion.variable not in PARCEL_VARIABLE_DATASET:
+        if criterion.variable not in datasets:
             continue
-        detail, ageing = details[PARCEL_VARIABLE_DATASET[criterion.variable]]
+        detail, ageing = details[datasets[criterion.variable]]
         result[criterion.id] = dataset_quality(
             detail,
             spec.window.cell_m,
@@ -291,12 +313,31 @@ def _grids(spec: ParcelJobSpec) -> tuple[dict[Variable, FloatGrid], dict[Variabl
         ),
         Variable.GROUNDWATER_BODY: body,
     }
+    if spec.inputs.vegetation is not None and spec.inputs.irrigated_share is not None:
+        grids[Variable.VEGETATION_ANOMALY] = vegetation_grid(
+            window, spec.inputs.vegetation, spec.inputs.irrigated_share, national.vegetation
+        )
     categories = {
         Variable.PERMEABILITY_CLASS: permeability_categories,
         Variable.GROUNDWATER_STATUS: groundwater_categories,
         Variable.GROUNDWATER_BODY: body_categories,
     }
     return grids, categories
+
+
+def vegetation_grid(
+    window: GridWindow,
+    composites: list[bytes],
+    irrigated_share: FloatGrid,
+    dataset: VegetationDataset,
+) -> FloatGrid:
+    """The anomaly on the area's window from composites read at the bands' resolution:
+    each cell takes its 10 m pixel (nearest, never smoothed), irrigated cells are masked,
+    and each is compared with the dry land within ``neighbourhood_m``, which the buffer
+    holds."""
+    values = warped(window, composites, math.nan, Resampling.nearest)
+    irrigated = np.asarray(irrigated_share) >= dataset.irrigation.masked_share
+    return anomaly(values, irrigated, window.cell_m, dataset.neighbourhood_m)
 
 
 def _crop(window: GridWindow, inside: NDArray[np.bool_]) -> tuple[GridWindow, tuple[slice, slice]]:
@@ -347,10 +388,11 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     grids[Variable.INDEX] = evaluation.index.astype(np.float32)
     grids[Variable.CONFIDENCE] = evaluation.confidence.astype(np.float32)
     grids[Variable.SKILL] = np.where(np.isnan(evaluation.index), np.nan, skill).astype(np.float32)
+    datasets = read_datasets(spec)
     sources = {
-        c.id: spec.sources[PARCEL_VARIABLE_DATASET[c.variable]]
+        c.id: spec.sources[datasets[c.variable]]
         for c in spec.model.criteria
-        if c.variable in PARCEL_VARIABLE_DATASET
+        if c.variable in datasets
     }
     caps = {
         Variable.DRAINAGE_DISTANCE_M: spec.parcel.buffer_m,
@@ -386,7 +428,13 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     write_outline(spec.root, spec.area_id, spec.area)
     if spec.levels is not None:
         _write_depth(spec, window, grids, body_categories)
-    layers = [spec.national.tiles.layer(layer_id) for layer_id in spec.parcel.layers]
+    # A layer of an input not read here (the vegetation, where no domain admitted it) is
+    # not drawn.
+    layers = [
+        layer
+        for layer in (spec.national.tiles.layer(layer_id) for layer_id in spec.parcel.layers)
+        if layer.variable in grids
+    ]
     corners = _write_images(spec, window, grids, layers)
     candidates, no_candidates = _candidates(
         spec, window, grids, inside, categories, quality, by_domain
@@ -492,10 +540,11 @@ def _candidates(
         assessed_at=spec.built_at,
         disclaimer=spec.legal.disclaimer,
     )
+    datasets = read_datasets(spec)
     sources = {
-        c.id: spec.sources[PARCEL_VARIABLE_DATASET[c.variable]]
+        c.id: spec.sources[datasets[c.variable]]
         for c in spec.model.criteria
-        if c.variable in PARCEL_VARIABLE_DATASET
+        if c.variable in datasets
     }
     caps = {
         Variable.DRAINAGE_DISTANCE_M: spec.parcel.buffer_m,
@@ -584,6 +633,7 @@ def _summary(
     validations: dict[str, DomainValidation],
 ) -> AreaSummary:
     means = area_means(spec.model, evaluation, inside)
+    datasets = read_datasets(spec)
     contributions = tuple(
         CriterionSummary(
             criterion=c.id,
@@ -596,21 +646,24 @@ def _summary(
         for c in spec.model.criteria
         if c.id in means.criteria
     )
-    missing = tuple(
-        MissingInput(
-            criterion=c.id,
-            weight=c.weight,
-            reason=MissingReason.NO_DATASET
-            if c.variable not in PARCEL_VARIABLE_DATASET
-            else MissingReason.NO_DATA,
-        )
-        for c in spec.model.criteria
-        if c.id not in means.criteria
-    )
     domains = domain_codes(grids[Variable.GROUNDWATER_BODY], body_categories)
     keys = domain_keys(body_categories)
     present = sorted({int(code) for code in np.unique(domains[inside])})
     touched = tuple(validations[keys[code][0]] for code in present)
+    admitted = frozenset().union(*(v.admitted for v in touched))
+
+    def reason(criterion: Criterion) -> MissingReason:
+        if criterion.gated and criterion.id not in admitted:
+            return MissingReason.NOT_ADMITTED
+        if criterion.variable not in datasets:
+            return MissingReason.NO_DATASET
+        return MissingReason.NO_DATA
+
+    missing = tuple(
+        MissingInput(criterion=c.id, weight=c.weight, reason=reason(c))
+        for c in spec.model.criteria
+        if c.id not in means.criteria
+    )
     return AreaSummary(
         cells=means.cells,
         scored_cells=means.scored_cells,

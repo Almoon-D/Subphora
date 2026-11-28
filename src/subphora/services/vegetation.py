@@ -95,20 +95,25 @@ def select_scenes(
     }
 
 
-# Reads one band of a scene at a cell size (``sources.sentinel.read_band``); tests swap
-# in a synthetic one, since GDAL's range reader is not behind the mocked transport.
-type BandReader = Callable[[CatalogueClient, Band, float, GdalResampling], BandRead]
+type Box = tuple[float, float, float, float]
+# Reads one band of a scene at a cell size, whole or under a box in degrees
+# (``sources.sentinel.read_band``); tests swap in a synthetic one, since GDAL's range
+# reader is not behind the mocked transport.
+type BandReader = Callable[[CatalogueClient, Band, float, GdalResampling, Box | None], BandRead]
 
 
 def _scene_ndvi(
-    client: CatalogueClient, scene: Scene, dataset: VegetationDataset, reader: BandReader
+    client: CatalogueClient,
+    scene: Scene,
+    dataset: VegetationDataset,
+    reader: BandReader,
+    box: Box | None,
 ) -> tuple[FloatGrid, Affine, str]:
     bands = dataset.bands
-    red = reader(client, scene.bands[bands.red], dataset.read_cell_m, GdalResampling.average)
-    nir = reader(client, scene.bands[bands.nir], dataset.read_cell_m, GdalResampling.average)
-    scl = reader(
-        client, scene.bands[bands.scene_class], dataset.read_cell_m, GdalResampling.nearest
-    )
+    cell = dataset.read_cell_m
+    red = reader(client, scene.bands[bands.red], cell, GdalResampling.average, box)
+    nir = reader(client, scene.bands[bands.nir], cell, GdalResampling.average, box)
+    scl = reader(client, scene.bands[bands.scene_class], cell, GdalResampling.nearest, box)
     rows = min(red.data.shape[0], nir.data.shape[0], scl.data.shape[0])
     columns = min(red.data.shape[1], nir.data.shape[1], scl.data.shape[1])
     red_band, nir_band = scene.bands[bands.red], scene.bands[bands.nir]
@@ -129,14 +134,16 @@ def tile_composite(
     years: dict[int, list[Scene]],
     dataset: VegetationDataset,
     reader: BandReader = read_band,
+    box: Box | None = None,
 ) -> bytes:
-    """The NDVI composite of one Sentinel-2 tile's scenes, as GeoTIFF. Blocks."""
+    """The NDVI composite of one Sentinel-2 tile's scenes, whole or under ``box``
+    (degrees), as GeoTIFF. Blocks."""
     summers: list[list[FloatGrid]] = []
     reference: tuple[Affine, str, tuple[int, ...]] | None = None
     for scenes in years.values():
         arrays = []
         for scene in scenes:
-            values, transform, crs = _scene_ndvi(client, scene, dataset, reader)
+            values, transform, crs = _scene_ndvi(client, scene, dataset, reader, box)
             if reference is None:
                 reference = (transform, crs, values.shape)
             shape = reference[2]
@@ -151,10 +158,13 @@ def tile_composite(
     return write_geotiff(composite(summers, dataset.min_years), transform, crs)
 
 
-def _composite_key(tile: str, years: dict[int, list[Scene]], dataset: VegetationDataset) -> str:
+def _composite_key(
+    tile: str, years: dict[int, list[Scene]], dataset: VegetationDataset, box: Box | None
+) -> str:
     recipe = [
         tile,
         f"cell={dataset.read_cell_m}",
+        "box=" + ("all" if box is None else ",".join(f"{v:.6f}" for v in box)),
         f"classes={sorted(dataset.valid_scene_classes)}",
         f"min_years={dataset.min_years}",
         *(scene.id for scenes in years.values() for scene in scenes),
@@ -215,16 +225,17 @@ class VegetationFetcher:
         years: dict[int, list[Scene]],
         dataset: VegetationDataset,
         slots: asyncio.Semaphore,
+        box: Box | None,
     ) -> Fetched:
         service = self._inputs.service(dataset.pixels_service)
-        key = _composite_key(tile, years, dataset)
+        key = _composite_key(tile, years, dataset, box)
         hit = await self._inputs.recall(service, key)
         if hit is not None:
             return hit
         async with slots:
             try:
                 content = await asyncio.to_thread(
-                    tile_composite, self._client, years, dataset, self._reader
+                    tile_composite, self._client, years, dataset, self._reader, box
                 )
             except (BandReadError, HostNotAllowedError) as exc:
                 raise InputFailure(f"{service.publisher}: {exc}") from exc
@@ -293,9 +304,12 @@ class VegetationFetcher:
         return share, [f for answers in found for f in answers]
 
     async def fetch(
-        self, dataset: VegetationDataset, window: GridWindow, today: date
+        self, dataset: VegetationDataset, window: GridWindow, today: date, *, clip: bool = False
     ) -> VegetationInput:
-        """The composites over the window and its irrigation share; raises InputFailure."""
+        """The composites over the window and its irrigation share; raises InputFailure.
+
+        ``clip`` reads only the window's part of each band (a detailed map's area at full
+        resolution) instead of the whole tile at ``read_cell_m`` (a build region)."""
         summers = dataset.season.summers(today, dataset.years)
         bbox = lon_lat_bounds(window.bounds, window.crs)
         searched = await asyncio.gather(*(self._search(dataset, bbox, year) for year in summers))
@@ -306,7 +320,10 @@ class VegetationFetcher:
             self._inputs.service(dataset.pixels_service).politeness.max_concurrent
         )
         composites = await asyncio.gather(
-            *(self._composite(tile, years, dataset, slots) for tile, years in chosen.items())
+            *(
+                self._composite(tile, years, dataset, slots, bbox if clip else None)
+                for tile, years in chosen.items()
+            )
         )
         share, masks = await self._irrigation(dataset, window)
         return VegetationInput(

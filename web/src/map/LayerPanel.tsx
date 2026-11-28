@@ -2,7 +2,7 @@
 // The layer panel: the base-map switch, then the cadastre and the official layers by group,
 // one entry per theme, each with its toggle, opacity, legend, zoom range and sources: the
 // national layer and, where one qualifies, the regional layers drawn over it in their areas.
-import type { LayerDetail, MapConfig, NationalLayer, NationalMap, Overlay } from "../api.ts";
+import type { LayerDetail, MapConfig, NationalLayer, NationalMap, Overlay, RainfallMap } from "../api.ts";
 import { formatDate, lookup, t } from "../i18n/index.ts";
 import {
   type LayerState,
@@ -14,11 +14,14 @@ import {
   withOverlay,
 } from "./layers.ts";
 import { legendText } from "./national.ts";
+import { monthText, percentClassText, stationCounts, UNCOMPARED_COLOUR } from "./rainfall.ts";
 
 interface Props {
   config: MapConfig;
   /** Null when the national map could not be read. */
   national: NationalMap | null;
+  /** Null when the rainfall layer could not be read. */
+  rainfall: RainfallMap | null;
   layers: MapLayers;
   zoom: number;
   onChange: (layers: MapLayers) => void;
@@ -239,7 +242,86 @@ function NationalControls({
   );
 }
 
-export function LayerPanel({ config, national, layers, zoom, onChange }: Props) {
+/** AEMET's recent rainfall: points at its stations, the last hydrological year against
+ * each one's normal; context, never a model input. */
+function RainfallControls({
+  rainfall,
+  layers,
+  onChange,
+}: {
+  rainfall: RainfallMap | null;
+  layers: MapLayers;
+  onChange: (layers: MapLayers) => void;
+}) {
+  const title = t("layer.rainfall-recent");
+  const layer = rainfall?.layer ?? null;
+  const state = layers.rainfall;
+  const counts = stationCounts(rainfall);
+  return (
+    <fieldset className="rainfall" data-built={String(rainfall?.built === true)}>
+      <legend>{t("group.rainfall")}</legend>
+      <p className="note">{t("rainfall.kindNote")}</p>
+      {!layer && <p className="note hint">{t(rainfall ? "rainfall.notBuilt" : "rainfall.unavailable")}</p>}
+      {layer && (
+        <ul>
+          <li className="layer" data-layer="rainfall-recent">
+            <label className="toggle">
+              <input
+                type="checkbox"
+                checked={state.visible}
+                onChange={(event) => {
+                  onChange({ ...layers, rainfall: { ...state, visible: event.target.checked } });
+                }}
+              />
+              {title}
+            </label>
+            <p className="note">
+              {t("rainfall.year", { from: monthText(layer.first_month), to: monthText(layer.last_month) })}
+            </p>
+            {state.visible && (
+              <>
+                <Opacity
+                  title={title}
+                  state={state}
+                  onChange={(opacity) => {
+                    onChange({ ...layers, rainfall: { ...state, opacity } });
+                  }}
+                />
+                <div className="national-legend" data-legend="rainfall-recent">
+                  <p className="note">{t("rainfall.unit")}</p>
+                  <ul>
+                    {rainfall?.classes.map((item) => (
+                      <li key={item.colour}>
+                        <span className="swatch" style={{ background: item.colour }} aria-hidden="true" />
+                        {percentClassText(item)}
+                      </li>
+                    ))}
+                    <li>
+                      <span className="swatch ring" style={{ borderColor: UNCOMPARED_COLOUR }} aria-hidden="true" />
+                      {t("rainfall.uncompared")}
+                    </li>
+                  </ul>
+                </div>
+                <p className="note">
+                  {t("rainfall.counts", {
+                    compared: counts.compared,
+                    noNormal: counts.no_normal,
+                    incomplete: counts.incomplete_year,
+                  })}
+                </p>
+              </>
+            )}
+            <p className="note source">
+              {t("rainfall.source", { attribution: layer.source.attribution, date: formatDate(layer.source.retrieved_at) })}
+            </p>
+          </li>
+        </ul>
+      )}
+    </fieldset>
+  );
+}
+
+export function LayerPanel({ config, national, rainfall, layers, zoom, onChange }: Props) {
   const cadastreTitle = t("layer.cadastre");
   return (
     <section className="layers" aria-labelledby="layers-heading">
@@ -285,6 +367,7 @@ export function LayerPanel({ config, national, layers, zoom, onChange }: Props) 
         <p className="note source">{t("layers.source", { attribution: config.cadastre.attribution })}</p>
       </fieldset>
       <NationalControls national={national} layers={layers} onChange={onChange} />
+      <RainfallControls rainfall={rainfall} layers={layers} onChange={onChange} />
       {overlaysByGroup(config).map(([group, overlays]) => (
         <fieldset key={group}>
           <legend>{lookup(`group.${group}`, group)}</legend>

@@ -1,0 +1,38 @@
+[
+ {
+  "latitud": "394924N",
+  "provincia": "ILLES BALEARS",
+  "altitud": "490",
+  "indicativo": "B013X",
+  "nombre": "ESCORCA, LLUC",
+  "indsinop": "08304",
+  "longitud": "025309E"
+ },
+ {
+  "latitud": "275915N",
+  "provincia": "LAS PALMAS",
+  "altitud": "344",
+  "indicativo": "C648N",
+  "nombre": "TELDE, CENTRO FORESTAL DORAMAS",
+  "indsinop": "",
+  "longitud": "152728W"
+ },
+ {
+  "latitud": "402441N",
+  "provincia": "MADRID",
+  "altitud": "667",
+  "indicativo": "3195",
+  "nombre": "MADRID, RETIRO",
+  "indsinop": "08222",
+  "longitud": "034040W"
+ },
+ {
+  "latitud": "365047N",
+  "provincia": "ALMERIA",
+  "altitud": "21",
+  "indicativo": "6325O",
+  "nombre": "ALMERÍA AEROPUERTO",
+  "indsinop": "08487",
+  "longitud": "022125W"
+ }
+]

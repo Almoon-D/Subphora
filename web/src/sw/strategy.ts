@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // How the service worker answers each request (decision 0037): the app itself (its page,
-// its scripts, /api/map and /api/national) from the network, kept for the next time, and
+// its scripts, /api/map, /api/national and its rainfall) from the network, kept for the next time, and
 // from what was kept when the network fails, errs or is too slow; a pack's files and the
 // API's other answers the same way but never kept outside their pack; requests that change
 // something (the field outbox), searches and the session always go to the network. With no coverage the
@@ -13,7 +13,7 @@ export const SHELL_CACHE = "subphora-shell";
  * not touched by the service worker. */
 export type Route = "shell" | "stored" | "network";
 
-const SHELL_API = new Set(["/api/map", "/api/national"]);
+const SHELL_API = new Set(["/api/map", "/api/national", "/api/national/rainfall"]);
 // Answers that are never worth an old copy: searches, the field outbox and the session.
 const LIVE_API = ["/api/search", "/api/aoi/", "/api/field/", "/api/section", "/api/auth/"];
 

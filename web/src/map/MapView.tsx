@@ -32,6 +32,7 @@ import {
   type NationalMap,
   type ParcelLayer,
   type Position,
+  type RainfallMap,
 } from "../api.ts";
 import { lookup, t } from "../i18n/index.ts";
 import { describeParcel } from "../parcel/parcel.ts";
@@ -41,6 +42,7 @@ import { CLIP_PROTOCOL, clipHandler, clipTemplate } from "./clip.ts";
 import { describeOverlays, describeRegional, type MapLayers, overlayTiles } from "./layers.ts";
 import { isBlocked } from "../legal/legal.ts";
 import { describeNational } from "./national.ts";
+import { rainfallFeatures } from "./rainfall.ts";
 import { circle } from "../field/geodesy.ts";
 import type { Fix, Target } from "../field/records.ts";
 
@@ -63,6 +65,9 @@ const DRAFT = "draft";
 const DRAFT_COLOUR = "#ff3b30";
 const FIELD = "field";
 const FIELD_COLOUR = "#00a2ff";
+const RAINFALL = "rainfall";
+const RAINFALL_RADIUS_PX = 6;
+const RAINFALL_STROKE = "#333333";
 // The accuracy circle's vertices.
 const CIRCLE_VERTICES = 64;
 
@@ -91,6 +96,8 @@ interface Props {
   config: MapConfig;
   /** The national map; its layers are drawn only once it is built. */
   national: NationalMap | null;
+  /** AEMET's recent rainfall at its stations; drawn only once built. */
+  rainfall: RainfallMap | null;
   area: AreaOfInterest | null;
   parcel: ParcelDrawing | null;
   layers: MapLayers;
@@ -223,8 +230,30 @@ function showArea(map: MaplibreMap, area: AreaOfInterest | null): void {
   );
 }
 
+/** The rainfall stations as points: a filled circle coloured by the year against the
+ * normal, a grey ring where there is no comparison. */
+function addRainfall(map: MaplibreMap, rainfall: RainfallMap | null, state: MapLayers["rainfall"]): void {
+  const attribution = rainfall?.layer?.source.attribution ?? "";
+  map.addSource(RAINFALL, { type: "geojson", data: rainfallFeatures(rainfall), ...(attribution ? { attribution } : {}) });
+  map.addLayer({
+    id: RAINFALL,
+    type: "circle",
+    source: RAINFALL,
+    layout: { visibility: visibility(state.visible && rainfall?.built === true) },
+    paint: {
+      "circle-radius": RAINFALL_RADIUS_PX,
+      "circle-color": ["get", "colour"],
+      "circle-opacity": ["case", ["get", "compared"], state.opacity, 0],
+      "circle-stroke-color": ["case", ["get", "compared"], RAINFALL_STROKE, ["get", "colour"]],
+      "circle-stroke-width": 2,
+      "circle-stroke-opacity": state.opacity,
+    },
+  });
+}
+
 /** The selected area (none yet), the drawing and field mode, on top of every raster layer. */
-function addVectorLayers(map: MaplibreMap): void {
+function addVectorLayers(map: MaplibreMap, rainfall: RainfallMap | null, state: MapLayers["rainfall"]): void {
+  addRainfall(map, rainfall, state);
   showArea(map, null);
   map.addSource(FIELD, { type: "geojson", data: EMPTY });
   map.addLayer({
@@ -374,7 +403,19 @@ function drawnNational(national: NationalMap | null): NationalMap["layers"] {
 }
 
 /** Apply the panel's choices to the map's layers. */
-function applyLayers(map: MaplibreMap, config: MapConfig, national: NationalMap | null, layers: MapLayers): void {
+function applyLayers(
+  map: MaplibreMap,
+  config: MapConfig,
+  national: NationalMap | null,
+  rainfall: RainfallMap | null,
+  layers: MapLayers,
+): void {
+  if (map.getLayer(RAINFALL)) {
+    const { visible, opacity } = layers.rainfall;
+    map.setLayoutProperty(RAINFALL, "visibility", visibility(visible && rainfall?.built === true));
+    map.setPaintProperty(RAINFALL, "circle-opacity", ["case", ["get", "compared"], opacity, 0]);
+    map.setPaintProperty(RAINFALL, "circle-stroke-opacity", opacity);
+  }
   for (const layer of drawnNational(national)) {
     const state = layers.national[layer.id];
     map.setLayoutProperty(nationalId(layer.id), "visibility", visibility(state?.visible === true));
@@ -487,6 +528,7 @@ function initialStyle(config: MapConfig, national: NationalMap | null, layers: M
 export function MapView({
   config,
   national,
+  rainfall,
   area,
   parcel,
   layers,
@@ -583,7 +625,7 @@ export function MapView({
       }
     });
     map.on("load", () => {
-      addVectorLayers(map);
+      addVectorLayers(map, rainfall, layersRef.current.rainfall);
       setLoaded(true);
       onZoomRef.current(map.getZoom());
       setCadastreReached(refreshCadastre(map, cadastre, layersRef.current));
@@ -593,15 +635,15 @@ export function MapView({
       mapRef.current = null;
       map.remove();
     };
-  }, [config, national]);
+  }, [config, national, rainfall]);
 
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !loaded) {
       return;
     }
-    applyLayers(map, config, national, layers);
-  }, [layers, loaded, config, national]);
+    applyLayers(map, config, national, rainfall, layers);
+  }, [layers, loaded, config, national, rainfall]);
 
   // Only switching the cadastre on or off asks Catastro for an image; opacity does not.
   const cadastreOn = layers.cadastre.visible;
@@ -749,6 +791,7 @@ export function MapView({
         data-overlays={loaded ? describeOverlays(config, layers) : ""}
         data-regional={loaded ? describeRegional(config, layers) : ""}
         data-national={loaded ? describeNational(national, layers) : ""}
+        data-rainfall={loaded && layers.rainfall.visible && rainfall?.built ? String(rainfall.layer?.stations.length ?? 0) : ""}
         data-parcel={loaded ? describeParcel(analysis, parcelLayer?.id ?? null) : ""}
         data-field={loaded ? describeField(field) : ""}
       />

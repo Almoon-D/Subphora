@@ -16,6 +16,7 @@ import {
   fetchFeatureInfo,
   fetchMapConfig,
   fetchNational,
+  fetchRainfall,
   fetchParcel,
   fetchParcelExplanation,
   fetchSection,
@@ -24,6 +25,7 @@ import {
   type NationalMap,
   type ParcelExplainResult,
   type Position,
+  type RainfallMap,
   resolveArea,
   searchText,
   startParcel,
@@ -38,6 +40,7 @@ import { LayerPanel } from "./map/LayerPanel.tsx";
 import { initialLayers, type MapLayers, queryableOverlays } from "./map/layers.ts";
 import { type Draft, type FieldDrawing, mapWorkerUrl, MapView, type ParcelDrawing } from "./map/MapView.tsx";
 import { nationalAnswersTap } from "./map/national.ts";
+import { stationAt } from "./map/rainfall.ts";
 import { Comparison } from "./parcel/Comparison.tsx";
 import {
   analysisOf,
@@ -251,6 +254,7 @@ export function App() {
   const [config, setConfig] = useState<MapConfig | null>(null);
   // Null when the national map could not be read: the rest of the page works without it.
   const [national, setNational] = useState<NationalMap | null>(null);
+  const [rainfall, setRainfall] = useState<RainfallMap | null>(null);
   const [configFailed, setConfigFailed] = useState(false);
   const [query, setQuery] = useState("");
   const [search, setSearch] = useState<Search>({ state: "idle" });
@@ -304,11 +308,12 @@ export function App() {
   }, [field]);
 
   useEffect(() => {
-    Promise.all([fetchMapConfig(), fetchNational().catch(() => null)]).then(
-      ([loaded, nationalMap]) => {
+    Promise.all([fetchMapConfig(), fetchNational().catch(() => null), fetchRainfall().catch(() => null)]).then(
+      ([loaded, nationalMap, rainfallMap]) => {
         setConfig(loaded);
         setNational(nationalMap);
-        setLayers(initialLayers(loaded, nationalMap));
+        setRainfall(rainfallMap);
+        setLayers(initialLayers(loaded, nationalMap, rainfallMap));
       },
       () => {
         setConfigFailed(true);
@@ -370,8 +375,10 @@ export function App() {
     const asked = queryableOverlays(config, layers, lon, lat, tapZoom);
     const askNational = nationalAnswersTap(national, layers, lon, lat);
     const detailed = onAnalysis(selectedAnalysis, lon, lat) ? selectedAnalysis : null;
+    const station = layers.rainfall.visible ? stationAt(rainfall, lon, lat, tapZoom) : null;
+    const rainfallTap = station && rainfall?.layer ? { station, layer: rainfall.layer } : null;
     const count = ++tapCount.current;
-    if (asked.length === 0 && !askNational && !detailed) {
+    if (asked.length === 0 && !askNational && !detailed && !rainfallTap) {
       setTap({ state: "nothing" });
       return;
     }
@@ -386,7 +393,7 @@ export function App() {
       Promise.all(asked.map((o) => fetchFeatureInfo(o.id, lon, lat, tapZoom))),
     ]);
     if (count === tapCount.current) {
-      setTap({ state: "done", results, national: nationalResult, parcel: parcelResult });
+      setTap({ state: "done", results, national: nationalResult, parcel: parcelResult, rainfall: rainfallTap });
     }
   }
 
@@ -648,7 +655,14 @@ export function App() {
         {config && layers && (
           <>
             <InfoPanel tap={tap} />
-            <LayerPanel config={config} national={national} layers={layers} zoom={zoom} onChange={setLayers} />
+            <LayerPanel
+              config={config}
+              national={national}
+              rainfall={rainfall}
+              layers={layers}
+              zoom={zoom}
+              onChange={setLayers}
+            />
           </>
         )}
         {configFailed && (
@@ -664,6 +678,7 @@ export function App() {
           <MapView
             config={config}
             national={national}
+            rainfall={rainfall}
             area={area}
             parcel={drawing}
             layers={layers}

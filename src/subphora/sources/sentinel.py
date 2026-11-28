@@ -26,6 +26,8 @@ from affine import Affine
 from numpy.typing import NDArray
 from rasterio.enums import Resampling
 from rasterio.errors import RasterioIOError
+from rasterio.warp import transform_bounds
+from rasterio.windows import Window, from_bounds
 
 from subphora.sources.client import CatalogueClient
 
@@ -147,10 +149,15 @@ def parse_scene_page(content: bytes, wanted: tuple[str, ...]) -> ScenePage:
 
 
 def read_band(
-    client: CatalogueClient, band: Band, cell_m: float, resampling: Resampling
+    client: CatalogueClient,
+    band: Band,
+    cell_m: float,
+    resampling: Resampling,
+    box: tuple[float, float, float, float] | None = None,
 ) -> BandRead:
-    """The whole band at ``cell_m`` (GDAL picks the overview); raises BandReadError or
-    HostNotAllowedError. Blocks."""
+    """The band at ``cell_m`` (GDAL picks the overview, or reads the full-resolution
+    blocks), whole or only the part under ``box`` (degrees: west, south, east, north);
+    raises BandReadError or HostNotAllowedError. Blocks."""
     client.ensure_allowed(httpx.URL(band.href))
     options = {
         "GDAL_DISABLE_READDIR_ON_OPEN": "EMPTY_DIR",
@@ -165,15 +172,32 @@ def read_band(
                 raise BandReadError(f"{band.href}: no CRS")
             native = abs(dataset.transform.a)
             factor = max(1.0, cell_m / native)
-            height = max(1, math.ceil(dataset.height / factor))
-            width = max(1, math.ceil(dataset.width / factor))
-            data = dataset.read(1, out_shape=(height, width), resampling=resampling)
-            transform = dataset.transform @ Affine.scale(
-                dataset.width / width, dataset.height / height
+            window = Window(0, 0, dataset.width, dataset.height)
+            if box is not None:
+                window = _box_window(dataset, box)
+            height = max(1, math.ceil(window.height / factor))
+            width = max(1, math.ceil(window.width / factor))
+            data = dataset.read(1, window=window, out_shape=(height, width), resampling=resampling)
+            transform = dataset.window_transform(window) @ Affine.scale(
+                window.width / width, window.height / height
             )
             return BandRead(data=np.asarray(data), transform=transform, crs=str(dataset.crs))
     except RasterioIOError as exc:
         raise BandReadError(f"{band.href}: {exc}") from exc
+
+
+def _box_window(dataset: Any, box: tuple[float, float, float, float]) -> Window:
+    """The whole pixels of the band under a box in degrees; raises BandReadError when
+    the box misses the band."""
+    west, south, east, north = transform_bounds("EPSG:4326", dataset.crs, *box)
+    window = from_bounds(west, south, east, north, dataset.transform)
+    column = max(0, math.floor(window.col_off))
+    row = max(0, math.floor(window.row_off))
+    right = min(dataset.width, math.ceil(window.col_off + window.width))
+    bottom = min(dataset.height, math.ceil(window.row_off + window.height))
+    if right <= column or bottom <= row:
+        raise BandReadError("the box lies outside the band")
+    return Window(column, row, right - column, bottom - row)
 
 
 __all__ = [

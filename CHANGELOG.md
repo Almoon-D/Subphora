@@ -7,6 +7,15 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.21.1] - 2026-11-28
+
+- How long the pump must be stopped before one of your readings counts (120 minutes) is now
+  a setting you can change in `config/owner.yaml`.
+- Time alone is never shown as a settled level: each of your wells in the depth says it is
+  "at rest only by time, not checked stable", and you can choose to leave such readings out.
+- A reading with the pump stopped but no time stated no longer counts; the phone form says so.
+- The tooling (uv) and the server image move to the newest uv.
+
 ## [0.21.0] - 2026-11-27
 
 - A water level can be typed at the well with no coverage: it is saved on the phone first

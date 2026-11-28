@@ -52,10 +52,18 @@ class LevelsSource(DomainModel):
         return self
 
 
+class RestCheck(StrEnum):
+    """What shows that a level's readings were taken at rest."""
+
+    # Only the time since the pump stopped: nothing checked that the level stopped moving.
+    TIME_ONLY = "time_only"
+
+
 class OwnLevel(DomainModel):
     """One of the owner's wells as a private level: the water-table elevation its readings at
     rest give (m above sea level; ground from the area's terrain model, minus the depth
-    below the ground), their range, how many and when, and its distance to the spot."""
+    below the ground), their range, how many and when, what shows they were at rest, and
+    its distance to the spot."""
 
     well_id: str = Field(min_length=1)
     distance_m: float = Field(ge=0)
@@ -66,6 +74,7 @@ class OwnLevel(DomainModel):
     readings: int = Field(ge=1)
     first: date
     last: date
+    rest: RestCheck
 
     @model_validator(mode="after")
     def _ordered(self) -> Self:

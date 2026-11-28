@@ -7,6 +7,19 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.22.0] - 2026-11-28
+
+- The map has a new "Lluvia reciente (AEMET)" layer: each AEMET weather station as a point,
+  coloured by how much it rained from October to September against what is normal there.
+- A tap on a station gives the year's rain, the station's normal and the percentage, and
+  the rain month by month; a station with months missing or no normal of its own says so
+  instead of guessing.
+- On the server, `subphora national rainfall` downloads the layer with your AEMET key (all
+  of Spain takes a few hours the first time).
+- Where the national map found that late-summer vegetation helps, a detailed map now reads
+  it at 10 m around the area and lists it among its inputs; elsewhere it says it was not
+  admitted there.
+
 ## [0.21.1] - 2026-11-28
 
 - How long the pump must be stopped before one of your readings counts (120 minutes) is now

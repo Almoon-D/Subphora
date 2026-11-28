@@ -361,7 +361,8 @@ async def test_a_band_is_read_under_a_box_at_full_resolution(
         read = read_band(client, band, 10.0, Resampling.nearest, (west, south, east, north))
         # The whole pixels under the box (a degree box covers a little more in UTM).
         rows, columns = read.data.shape
-        assert 20 <= rows <= 23 and 10 <= columns <= 13
+        assert 20 <= rows <= 23
+        assert 10 <= columns <= 13
         assert read.transform.a == pytest.approx(10)
         assert 500_180 <= read.transform.c <= 500_200
         assert 4_299_800 <= read.transform.f <= 4_299_820

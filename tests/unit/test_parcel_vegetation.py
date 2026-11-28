@@ -104,12 +104,14 @@ async def test_an_admitting_domain_reads_the_area_at_10_m_and_lists_the_vegetati
     (validation,) = [v for v in summary["validation"] if v["domain"] == BODY]
     assert [t["outcome"] for t in validation["trials"]] == ["improves"]
     assert "vegetation_anomaly" in analysis["layers"]
+    assert "vegetation-anomaly" in [layer["id"] for layer in body["layers"]]
     assert analysis["sources"]["vegetation"]["service_id"] == "sentinel-cogs"
     # Every band was read over the area's window only, at the bands' full resolution.
     assert spain.bands_read
     assert all(box is not None for box in spain.boxes_read)
     west, south, east, north = spain.boxes_read[0] or (0, 0, 0, 0)
-    assert east - west < 0.1 and north - south < 0.1
+    assert east - west < 0.1
+    assert north - south < 0.1
 
 
 async def test_without_an_admitting_domain_nothing_is_read_and_it_says_not_admitted(
@@ -125,5 +127,6 @@ async def test_without_an_admitting_domain_nothing_is_read_and_it_says_not_admit
     missing = {m["criterion"]: m["reason"] for m in summary["missing"]}
     assert missing["vegetation"] == "not_admitted"
     assert "vegetation_anomaly" not in body["job"]["analysis"]["layers"]
+    assert "vegetation-anomaly" not in [layer["id"] for layer in body["layers"]]
     assert "vegetation" not in body["job"]["analysis"]["sources"]
     assert spain.bands_read == []

@@ -23,13 +23,13 @@
 | 13 | `docs/sessions/done/13-deployment.md` | Opus 5.5, high | done — version 1 |
 | 14 | `docs/sessions/done/14-well-registry-learning.md` | Opus 5.5, high | done |
 | 15 | `docs/sessions/done/15-satellite-climate.md` | Opus 5.5, high | done |
-| 15a | `docs/sessions/15a-recent-rainfall-and-detailed-vegetation.md` | Opus 5.5, high | next (needs the owner's AEMET key) |
+| 15a | `docs/sessions/done/15a-recent-rainfall-and-detailed-vegetation.md` | Opus 5.5, high | done |
 | 16 | `docs/sessions/done/16-hardware-planning.md` | Opus 5.5, high | done (decision 0042: no instrument) |
 | 17 | `docs/sessions/done/17-water-levels-in-the-field.md` | Opus 5.5, high | done |
 | maintenance | `docs/sessions/maintenance.md` | Opus 5.5, medium | when needed |
 
-The build path of `MASTER_PLAN.md` §6 is done but for 15a, which waits for the owner's
-AEMET key.
+The build path of `MASTER_PLAN.md` §6 is done. Next: the maintenance session when needed
+(`make prompt S=maintenance`), or a new session the owner asks for.
 
 ## Live verification queue
 
@@ -133,8 +133,14 @@ AEMET key.
   and the groundwater bodies' scale; their confidence uses the "unknown" value until a
   record states them (IGN, MITECO). Queued by 05; unblocked by the IGN's answer or the
   WCS's metadata naming its coverage.
-- VERIFY-LIVE(keyed-services): `aemet-opendata` is "not checked"
-  until the owner's key exists (session 15a). Queued by 01.
+- VERIFY-LIVE(rainfall-all): on the mini PC, with `AEMET_API_KEY` set, the owner runs
+  `uv run subphora national rainfall` once for all 926 stations (about 2.7 h cold, from
+  then on about half) and checks the points on the map. Almería (19 stations) was read
+  live from the cloud (15a).
+- VERIFY-LIVE(vegetation-detail): a detailed map inside Medio-Bajo Andarax (Almería), the
+  domain whose national validation admitted the vegetation, lists it among its inputs
+  with the 10 m Sentinel-2 source; needs the national map of ES-AL on the same machine.
+  Queued by 15a.
 
 ## Follow-ups
 
@@ -142,6 +148,10 @@ AEMET key.
 
 - A hired survey's results (a sounding's layers, a tomography section) have no place in the
   app yet; a session could import them as evidence once the owner has one. (16)
+- `subphora sources check` still marks AEMET "not checked" (it sends no key); it could send
+  the key from the environment, as the rainfall command does. (15a)
+- The offline packs do not carry the rainfall points beyond the app's own copy of the
+  layer; a pack could hold them if the owner wants rainfall in the field. (15a)
 
 - Field mode's panel has no well readings: the owner leaves field mode to type one (the
   outbox sends it either way). A new well still needs a connection; only readings go
@@ -282,6 +292,22 @@ AEMET key.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### 15a — Recent rainfall and the vegetation anomaly on the detailed map (2026-11-28, version 0.22.0)
+
+- Landed (decision 0045): `subphora national rainfall [--box]` reads, with the owner's key,
+  every AEMET station's monthly totals of the last hydrological year and its normal, into
+  `data/national/rainfall.json`; `GET /api/national/rainfall`; the map's "Lluvia reciente"
+  points by percent of normal, grey rings where months or the normal are missing, and a tap
+  on a station with its months. Context only, never interpolated.
+- Landed: the detailed map reads the Sentinel-2 composite at 10 m over its window, with a
+  7.5 m irrigation mask, only where the national validation admitted the vegetation near
+  the area; elsewhere it reads nothing and lists it as "not admitted".
+- Live findings (docs/knowledge/aemet.md): two steps, ISO-8859-15, about 24 requests a
+  minute with both steps counted, HTTP 429 after; `datos` links expire; few secondary
+  stations have a 30-year normal (Almería: 1 of 19 compared). A 10 m window of a band
+  reads in about a second (copernicus.md).
+- VERIFY-LIVE: keyed-services done (the key works); rainfall-all and vegetation-detail new.
 
 ### Maintenance — Rest time of the owner's readings (2026-11-28, version 0.21.1)
 

@@ -8,7 +8,13 @@ The model receives grids and never fetches anything: it imports neither ``source
 ``store`` (an import-linter contract), so it is tested on synthetic grids.
 """
 
-from subphora.model.candidates import AreaMeans, CriterionMeans, area_means, select_candidates
+from subphora.model.candidates import (
+    AreaMeans,
+    CriterionMeans,
+    area_means,
+    complete_cells,
+    select_candidates,
+)
 from subphora.model.depth import (
     DepthGrid,
     PiezometerPoint,
@@ -39,6 +45,7 @@ __all__ = [
     "PiezometerPoint",
     "Quality",
     "area_means",
+    "complete_cells",
     "confidence_of",
     "dataset_quality",
     "depth_at",

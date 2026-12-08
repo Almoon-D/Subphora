@@ -2,18 +2,24 @@
 """Candidate spots and the area's means (MASTER_PLAN §4.3).
 
 - Candidates: the cells of the area with the highest index among those whose confidence
-  reaches the minimum, each at least the minimum separation from every better one. Equal
-  indices are ordered by confidence, then north to south and west to east.
+  reaches the minimum, each at least the minimum separation from every better one. A cell
+  that lacks an input most of the area has is never a candidate: the weights renormalise
+  over what is present, so a missing low-suitability input would raise its index. Equal
+  indices are ordered by confidence, then by the mean index of their neighbourhood (a spot
+  inside a good zone before one on its margin or on the area's edge), then north to south
+  and west to east.
 - The area's means over its scored cells: the index, each criterion's share of the weight
   (zero where its input is missing) and contribution, the share of cells where each input
   is present, and the confidence components. Means are linear, so the mean index is the
   sum of the mean contributions, as at a cell.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 import numpy as np
 from numpy.typing import NDArray
+from scipy.ndimage import uniform_filter
 
 from subphora.config.model import ModelSettings
 from subphora.domain.potential import ComponentId
@@ -30,15 +36,29 @@ def select_candidates(
     count: int,
     min_confidence: float,
     min_separation_m: float,
+    complete: Mask | None = None,
+    neighbourhood_m: float = 0.0,
 ) -> list[tuple[int, int]]:
-    """The (row, column) of up to ``count`` candidates, best first."""
+    """The (row, column) of up to ``count`` candidates, best first.
+
+    ``complete`` marks the cells that may be candidates for their inputs (see
+    ``complete_cells``); ``neighbourhood_m`` is the half-width of the square whose mean
+    index breaks ties, cells outside the area or unscored counting as zero.
+    """
     eligible = inside & ~np.isnan(index) & (np.nan_to_num(confidence, nan=-1.0) >= min_confidence)
+    if complete is not None:
+        eligible &= complete
     rows, columns = np.nonzero(eligible)
     if rows.size == 0:
         return []
-    # lexsort sorts by its last key first: index, then confidence, both descending; the
-    # row-major position (nonzero's order) breaks the remaining ties.
-    order = np.lexsort((-confidence[rows, columns], -index[rows, columns]))
+    scored = np.where(inside, np.nan_to_num(index, nan=0.0), 0.0)
+    half = round(neighbourhood_m / cell_m)
+    surround = uniform_filter(scored, size=2 * half + 1, mode="constant", cval=0.0)
+    # lexsort sorts by its last key first: index, then confidence, then the neighbourhood,
+    # all descending; the row-major position (nonzero's order) breaks the remaining ties.
+    order = np.lexsort(
+        (-surround[rows, columns], -confidence[rows, columns], -index[rows, columns])
+    )
     chosen: list[tuple[int, int]] = []
     separation_cells = min_separation_m / cell_m
     for position in order:
@@ -48,6 +68,21 @@ def select_candidates(
             if len(chosen) == count:
                 break
     return chosen
+
+
+def complete_cells(
+    suitability: Mapping[str, NDArray[np.floating]], inside: Mask, share: float
+) -> Mask:
+    """The cells that hold every input present in at least ``share`` of the area."""
+    complete = np.ones(inside.shape, dtype=bool)
+    cells = int(inside.sum())
+    if cells == 0:
+        return complete
+    for grid in suitability.values():
+        present = ~np.isnan(grid)
+        if int((present & inside).sum()) >= share * cells:
+            complete &= present
+    return complete
 
 
 @dataclass(frozen=True, slots=True)

@@ -73,6 +73,7 @@ from subphora.model import (
     PiezometerPoint,
     Quality,
     area_means,
+    complete_cells,
     confidence_of,
     dataset_quality,
     depth_at,
@@ -436,8 +437,11 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
         if layer.variable in grids
     ]
     corners = _write_images(spec, window, grids, layers)
+    complete = complete_cells(
+        evaluation.suitability, inside, spec.parcel.candidates.min_input_share
+    )
     candidates, no_candidates = _candidates(
-        spec, window, grids, inside, categories, quality, by_domain
+        spec, window, grids, inside, complete, categories, quality, by_domain
     )
     analysis = AreaAnalysis(
         id=spec.area_id,
@@ -516,6 +520,7 @@ def _candidates(
     window: GridWindow,
     grids: dict[Variable, FloatGrid],
     inside: NDArray[np.bool_],
+    complete: NDArray[np.bool_],
     categories: dict[Variable, list[Category]],
     quality: dict[str, Quality],
     validations: dict[str, DomainValidation],
@@ -530,6 +535,8 @@ def _candidates(
         settings.count,
         settings.min_confidence,
         settings.min_separation_m,
+        complete=complete,
+        neighbourhood_m=settings.neighbourhood_m,
     )
     if not cells:
         scored = bool((inside & ~np.isnan(index)).any())

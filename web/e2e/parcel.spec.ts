@@ -209,3 +209,12 @@ test("two areas with their detailed maps are compared side by side", async ({ pa
   );
   await expect(panel(page)).not.toContainText("national build");
 });
+
+test("an input missing from a sliver of the area never reads as present in all of it", async ({ page }) => {
+  const sliver = DAIMIEL.replace('"present_share": 1.0', '"present_share": 0.998');
+  await mockApi(page, () => ({ status: 200, body: sliver }), {});
+  await openWith(page, [POINT]);
+  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await expect(panel(page)).toHaveAttribute("data-state", "done");
+  await expect(panel(page).locator("[data-partial]")).toContainText("solo hay dato en el 99 % del área");
+});

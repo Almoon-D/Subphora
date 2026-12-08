@@ -852,6 +852,40 @@ export interface Candidate {
   depth: DepthEstimate;
   /** Exactly when the depth is estimated. */
   cost: DrillingCost | null;
+  /** The depth "if the trend continues": context beside the depth, never a forecast. */
+  scenario: DepthScenario;
+}
+
+export type ScenarioUnknown = "not_computed" | "depth_unknown" | "not_enough_years";
+
+/** The depth at a horizon if the trend continues, with its range (m below ground). */
+export interface ScenarioHorizon {
+  years: number;
+  depth_m: number;
+  low_m: number;
+  high_m: number;
+}
+
+/** A spot's depth in 10 and 20 years "if the last N years' trend continues" (decision
+ * 0049): its piezometers' trends weighted as the depth weights them; or why there is none. */
+export interface DepthScenario {
+  state: "scenario" | "unknown";
+  reason: ScenarioUnknown | null;
+  window_years: number | null;
+  min_years: number | null;
+  /** The public piezometers the depth uses, and those of them with a trend. */
+  piezometers: number;
+  with_trend: number;
+  /** Metres per year; positive rises. */
+  slope_m_per_year: number | null;
+  slope_low: number | null;
+  slope_high: number | null;
+  shortest_years: number | null;
+  longest_years: number | null;
+  first: string | null;
+  last: string | null;
+  confidence: number | null;
+  horizons: ScenarioHorizon[];
 }
 
 export interface CriterionSummary {

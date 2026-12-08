@@ -56,6 +56,12 @@ basins:
       date: Fecha
       # Static levels only: dynamic and affected ones are read while a well pumps.
       level: "Niv. Valid. Estática (m.s.n.m.)"
+    # A row with one of these and no static level was read while pumping: left out, and
+    # the national reading of that piezometer and day with it.
+    pumping_columns: ["Niv. Valid. Dinámica (m.s.n.m.)", "Niv. Valid. Afectada (m.s.n.m.)"]
+    # The national reading of that month is the same one within this many metres (a month
+    # can hold a static and a dynamic reading).
+    flag_within_m: 0.05
   - format: guadiana_monthly_depths
     service: chguadiana-piezometry
     input: "data/piezometry/basins/Red Oficial Guadiana OCTUBRE 2026.xlsx"
@@ -71,6 +77,12 @@ basins:
       # The ground elevation from MDT05, which turns each depth into a level.
       ground: Z (MDT 5 M)
       body_label: MASA DE AGUA SUBTERRÁNEA
+    # The sheet's legend colours these readings; they are left out, and the national
+    # reading of that piezometer and month with them (docs/knowledge/water-authorities.md).
+    left_out_legend: ["Nivel dinámico o medida dudosa", "Medida errónea (eliminada)"]
+    # One reading a month: the national reading of that month is the same one (their
+    # ground elevations differ, so their levels do too).
+    flag_within_m: null
 
 # A piezometer's level: the median of its measurements in the `recent_years` before its
 # last one, with the quantiles below as its seasonal range. It is left out with fewer than
@@ -81,6 +93,23 @@ summary:
   max_age_years: 15
   low_quantile: 0.1
   high_quantile: 0.9
+
+# A piezometer's trend (decision 0049): on the monthly means of the `window_years` before
+# its last measurement, a straight line plus an annual cycle; its interval (`confidence`)
+# from a moving-block bootstrap of the residuals (`block_months`, `samples`, `seed`). With
+# fewer than `min_years` between the first and last month, fewer than `min_months` months,
+# or a last measurement older than `max_age_years`, there is no trend, and it says why.
+# A spot's scenario: its depth in `horizons_years` "if the trend continues", never past 20.
+trend:
+  window_years: 15
+  min_years: 10
+  min_months: 60
+  max_age_years: 5
+  block_months: 12
+  samples: 1000
+  confidence: 0.95
+  seed: 21
+  horizons_years: [10, 20]
 
 # The water table at a spot: inverse-distance weighting (this power) of the nearest
 # `max_piezometers` piezometers of the spot's groundwater body within `max_distance_m`;

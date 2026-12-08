@@ -775,7 +775,24 @@
             "sources": [],
             "own_levels": []
           },
-          "cost": null
+          "cost": null,
+          "scenario": {
+            "state": "unknown",
+            "reason": "depth_unknown",
+            "window_years": null,
+            "min_years": null,
+            "piezometers": 0,
+            "with_trend": 0,
+            "slope_m_per_year": null,
+            "slope_low": null,
+            "slope_high": null,
+            "shortest_years": null,
+            "longest_years": null,
+            "first": null,
+            "last": null,
+            "confidence": null,
+            "horizons": []
+          }
         },
         {
           "rank": 2,
@@ -1283,7 +1300,24 @@
             "sources": [],
             "own_levels": []
           },
-          "cost": null
+          "cost": null,
+          "scenario": {
+            "state": "unknown",
+            "reason": "depth_unknown",
+            "window_years": null,
+            "min_years": null,
+            "piezometers": 0,
+            "with_trend": 0,
+            "slope_m_per_year": null,
+            "slope_low": null,
+            "slope_high": null,
+            "shortest_years": null,
+            "longest_years": null,
+            "first": null,
+            "last": null,
+            "confidence": null,
+            "horizons": []
+          }
         },
         {
           "rank": 3,
@@ -1791,7 +1825,24 @@
             "sources": [],
             "own_levels": []
           },
-          "cost": null
+          "cost": null,
+          "scenario": {
+            "state": "unknown",
+            "reason": "depth_unknown",
+            "window_years": null,
+            "min_years": null,
+            "piezometers": 0,
+            "with_trend": 0,
+            "slope_m_per_year": null,
+            "slope_low": null,
+            "slope_high": null,
+            "shortest_years": null,
+            "longest_years": null,
+            "first": null,
+            "last": null,
+            "confidence": null,
+            "horizons": []
+          }
         },
         {
           "rank": 4,
@@ -2299,7 +2350,24 @@
             "sources": [],
             "own_levels": []
           },
-          "cost": null
+          "cost": null,
+          "scenario": {
+            "state": "unknown",
+            "reason": "depth_unknown",
+            "window_years": null,
+            "min_years": null,
+            "piezometers": 0,
+            "with_trend": 0,
+            "slope_m_per_year": null,
+            "slope_low": null,
+            "slope_high": null,
+            "shortest_years": null,
+            "longest_years": null,
+            "first": null,
+            "last": null,
+            "confidence": null,
+            "horizons": []
+          }
         },
         {
           "rank": 5,
@@ -2807,7 +2875,24 @@
             "sources": [],
             "own_levels": []
           },
-          "cost": null
+          "cost": null,
+          "scenario": {
+            "state": "unknown",
+            "reason": "depth_unknown",
+            "window_years": null,
+            "min_years": null,
+            "piezometers": 0,
+            "with_trend": 0,
+            "slope_m_per_year": null,
+            "slope_low": null,
+            "slope_high": null,
+            "shortest_years": null,
+            "longest_years": null,
+            "first": null,
+            "last": null,
+            "confidence": null,
+            "horizons": []
+          }
         }
       ],
       "no_candidates": null,

@@ -96,6 +96,11 @@ def main(argv: Sequence[str] | None = None) -> int:
     piezometry_import.add_argument(
         "--file", metavar="PATH", help="the downloaded .zip or .accdb instead of the configured one"
     )
+    piezometry_trend = piezometry_sub.add_parser(
+        "trend",
+        help="one imported piezometer's water-table trend and seasonal cycle, with its interval",
+    )
+    piezometry_trend.add_argument("code", help="the piezometer's code, e.g. 04.04.002")
     field = sub.add_parser("field", help="the field observations synced to this server")
     field_sub = field.add_subparsers(dest="field_command", required=True)
     field_sub.add_parser(
@@ -129,6 +134,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _national_rainfall(settings, args.box)
     if args.command == "national":
         return _national_build(settings, args.region, all_provinces=args.all)
+    if args.command == "piezometry" and args.piezometry_command == "trend":
+        return _piezometry_trend(settings, args.code)
     if args.command == "piezometry":
         return _piezometry_import(settings, args.file)
     if args.command == "field":
@@ -434,6 +441,7 @@ def _national_rainfall(settings: Settings, box_text: str | None) -> int:
 
 
 def _piezometry_import(settings: Settings, file: str | None) -> int:
+    from collections import Counter
     from datetime import UTC, datetime
     from pathlib import Path
 
@@ -459,11 +467,61 @@ def _piezometry_import(settings: Settings, file: str | None) -> int:
             f"  {source.service_id} ({source.file_name}): {used} piezometers, "
             f"levels {source.levels_from} to {source.levels_to}"
         )
+    trends = Counter(p.trend.reason or "computed" for p in dataset.piezometers)
+    flagged = sum(p.trend.left_out_flagged for p in dataset.piezometers)
+    print(
+        f"Trends over the last {settings.piezometry.trend.window_years:g} years: "
+        f"{trends.pop('computed', 0)} computed; "
+        + ", ".join(f"{count} {reason}" for reason, count in sorted(trends.items()))
+        + f"; {flagged} readings flagged as pumping, doubtful or wrong left out"
+    )
     imported = {s.service_id for s in dataset.sources}
     for basin in settings.piezometry.basins:
         if basin.service not in imported:
             print(f"  {basin.service}: not imported ({basin.input} missing or no level kept)")
     print(f"Written to {settings.piezometry.output_path(REPO_ROOT)}")
+    return 0
+
+
+def _piezometry_trend(settings: Settings, code: str) -> int:
+    from subphora.config import REPO_ROOT
+    from subphora.store.piezometry import read_piezometry
+
+    try:
+        dataset = read_piezometry(settings.piezometry.output_path(REPO_ROOT))
+    except ValueError as exc:
+        print(f"FAILED: {exc}")
+        return EXIT_FAILED_CHECK
+    if dataset is None:
+        print("FAILED: no levels imported yet: run `subphora piezometry import`")
+        return EXIT_FAILED_CHECK
+    found = [p for p in dataset.piezometers if code in {p.code, p.id}]
+    if not found:
+        print(f"FAILED: no imported piezometer has the code {code!r}")
+        return EXIT_FAILED_CHECK
+    for p in found:
+        trend = p.trend
+        print(f"{p.code} {p.name} ({p.body_label or p.body}), sources {', '.join(p.sources)}")
+        print(f"  level {p.level_m:.2f} m a.s.l. ({p.level_low_m:.2f} to {p.level_high_m:.2f})")
+        if trend.first is not None and trend.last is not None:
+            print(
+                f"  window {trend.first} to {trend.last} ({trend.years or 0:.1f} years, "
+                f"{trend.months} months; last {trend.window_years:g} years at most)"
+            )
+        print(f"  {trend.left_out_flagged} readings flagged as pumping, doubtful or wrong left out")
+        if trend.state != "computed":
+            print(f"  no trend: {trend.reason}")
+            continue
+        level = f"{trend.confidence:.0%}"
+        print(
+            f"  trend {trend.slope_m_per_year:+.3f} m/year "
+            f"({level}: {trend.slope_low:+.3f} to {trend.slope_high:+.3f})"
+        )
+        print(
+            f"  seasonal cycle ±{trend.seasonal_m:.2f} m "
+            f"({level}: {trend.seasonal_low:.2f} to {trend.seasonal_high:.2f}), "
+            f"highest in month {trend.high_month}"
+        )
     return 0
 
 

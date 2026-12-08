@@ -4,7 +4,9 @@ tests/national_support.py (no network): ``uv run python scripts/e2e_fixtures.py`
 
 - A national build of two synthetic boxes, in Madrid and around Daimiel, with productive
   boreholes along their valley floors: ``national.json`` and ``explain-madrid.json``.
-- Synthetic piezometric levels near Daimiel (made-up values, public place).
+- Synthetic piezometric levels near Daimiel (made-up values, public place): the first
+  piezometer's made-up 15-year series falls 0.4 m a year (its trend), the second's two
+  years are not enough for one.
 - The detailed maps of the Daimiel point and the Campos enclosure on that synthetic Spain:
   ``parcel-queued.json``, ``parcel-daimiel.json``, ``explain-parcel-daimiel.json``,
   ``soil-daimiel.json``, ``past-water-daimiel.json`` and ``parcel-campos.json``. Campos
@@ -23,6 +25,7 @@ The fixtures recorded from real services (areas, search, map) are not touched.
 
 import asyncio
 import json
+import math
 import sys
 import tempfile
 from concurrent.futures import ThreadPoolExecutor
@@ -38,8 +41,10 @@ from pyproj import Transformer  # noqa: E402
 
 from subphora import __version__  # noqa: E402
 from subphora.api import create_app  # noqa: E402
+from subphora.config.depth import TrendSettings  # noqa: E402
 from subphora.domain.depth import LevelsSource  # noqa: E402
 from subphora.domain.piezometry import Piezometer, PiezometryDataset  # noqa: E402
+from subphora.model.trend import level_trend  # noqa: E402
 from subphora.services.national import NationalBuilder, resolve_region  # noqa: E402
 from subphora.services.rainfall import RainfallBuilder, rainfall_path, write_rainfall  # noqa: E402
 from subphora.sources import CatalogueClient  # noqa: E402
@@ -78,12 +83,29 @@ RAINFALL_BOX = (-4.0, 36.0, -2.0, 41.0)
 SECTION_LINE = {"start": [-3.6184, 39.0675], "end": [-3.6046, 39.0675]}
 
 
-def _levels(root: Path, path: Path) -> None:
+def _levels(root: Path, path: Path, trend: TrendSettings) -> None:
     to_valley = Transformer.from_crs("EPSG:4326", "EPSG:25830", always_xy=True)
+    today = date(2026, 11, 26)
 
-    def piezometer(key: int, lon: float, lat: float) -> Piezometer:
+    def series(level: float, years: int, slope: float) -> list[tuple[date, float]]:
+        # One made-up reading a month to December 2024, ending at ``level``, with a
+        # 1 m seasonal cycle and a small alternating wobble.
+        months = years * 12
+        return [
+            (
+                date(2024 - (months - 1 - i) // 12, 12 - (months - 1 - i) % 12, 15),
+                level
+                - slope * (months - 1 - i) / 12
+                + math.cos(2 * math.pi * (i % 12) / 12)
+                + 0.2 * (-1) ** i,
+            )
+            for i in range(months)
+        ]
+
+    def piezometer(key: int, lon: float, lat: float, years: int) -> Piezometer:
         x, y = to_valley.transform(lon, lat)
         level = terrain_elevation(x, y) - DEPTH_BELOW_GROUND_M
+        levels = series(level, years, -0.4)
         return Piezometer(
             id=str(key),
             code=f"SYN.{key}",
@@ -100,6 +122,7 @@ def _levels(root: Path, path: Path) -> None:
             first=date(2023, 1, 15),
             last=date(2024, 12, 15),
             sources=("miteco-piezometry-db",),
+            trend=level_trend(str(key), levels, trend, today),
         )
 
     write_piezometry(
@@ -123,8 +146,8 @@ def _levels(root: Path, path: Path) -> None:
             levels_read=48,
             left_out=0,
             piezometers=(
-                piezometer(1, -3.625, 39.06),
-                piezometer(2, -3.60, 39.075),
+                piezometer(1, -3.625, 39.06, 15),
+                piezometer(2, -3.60, 39.075, 2),
             ),
         ),
     )
@@ -172,7 +195,7 @@ async def main(root: Path) -> None:
             report = await builder.build(regions, executor, 2)
     if report.failed:
         raise SystemExit(f"the build failed: {report.failed}")
-    _levels(root, settings.piezometry.output)
+    _levels(root, settings.piezometry.output, settings.piezometry.trend)
     await rainfall(settings, root)
     point = json.loads((FIXTURES / "area-point-daimiel.json").read_text(encoding="utf-8"))
     campos = json.loads((FIXTURES / "area-sigpac-campos.json").read_text(encoding="utf-8"))

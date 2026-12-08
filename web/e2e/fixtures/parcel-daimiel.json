@@ -820,6 +820,36 @@
             "fixed_high": "3000",
             "source": "Per metre: 38 EUR/m for a cased borehole of about 180 mm (administrativando.es, March 2023) up to 120 EUR/m, an expert allowance for hard rock and wider casing (cronoshare.com, January 2026, quotes 60-500 EUR/m without method or diameter). Fixed: 350 EUR to install the pump (habitissimo.es, September 2026) up to 3,000 EUR adding mobilisation, project and permits, which no source priced (expert default). Not a quote: VERIFY-LIVE(drilling-prices).",
             "priced_on": "2026-11-26"
+          },
+          "scenario": {
+            "state": "scenario",
+            "reason": null,
+            "window_years": 15.0,
+            "min_years": 10.0,
+            "piezometers": 2,
+            "with_trend": 1,
+            "slope_m_per_year": -0.40044569030316857,
+            "slope_low": -0.40076343547847526,
+            "slope_high": -0.4001379846690813,
+            "shortest_years": 14.915811088295689,
+            "longest_years": 14.915811088295689,
+            "first": "2010-01-15",
+            "last": "2024-12-15",
+            "confidence": 0.95,
+            "horizons": [
+              {
+                "years": 10,
+                "depth_m": 37.45835181649439,
+                "low_m": 33.59780428835924,
+                "high_m": 41.31899974004173
+              },
+              {
+                "years": 20,
+                "depth_m": 41.46280871952608,
+                "low_m": 37.59918413505006,
+                "high_m": 45.32663409482648
+              }
+            ]
           }
         },
         {
@@ -1366,6 +1396,36 @@
             "fixed_high": "3000",
             "source": "Per metre: 38 EUR/m for a cased borehole of about 180 mm (administrativando.es, March 2023) up to 120 EUR/m, an expert allowance for hard rock and wider casing (cronoshare.com, January 2026, quotes 60-500 EUR/m without method or diameter). Fixed: 350 EUR to install the pump (habitissimo.es, September 2026) up to 3,000 EUR adding mobilisation, project and permits, which no source priced (expert default). Not a quote: VERIFY-LIVE(drilling-prices).",
             "priced_on": "2026-11-26"
+          },
+          "scenario": {
+            "state": "scenario",
+            "reason": null,
+            "window_years": 15.0,
+            "min_years": 10.0,
+            "piezometers": 2,
+            "with_trend": 1,
+            "slope_m_per_year": -0.40044569030316857,
+            "slope_low": -0.40076343547847526,
+            "slope_high": -0.4001379846690813,
+            "shortest_years": 14.915811088295689,
+            "longest_years": 14.915811088295689,
+            "first": "2010-01-15",
+            "last": "2024-12-15",
+            "confidence": 0.95,
+            "horizons": [
+              {
+                "years": 10,
+                "depth_m": 36.34096717684289,
+                "low_m": 32.584218123460204,
+                "high_m": 40.09781662563776
+              },
+              {
+                "years": 20,
+                "depth_m": 40.345424079874576,
+                "low_m": 36.58559797015102,
+                "high_m": 44.10545098042251
+              }
+            ]
           }
         },
         {
@@ -1912,6 +1972,36 @@
             "fixed_high": "3000",
             "source": "Per metre: 38 EUR/m for a cased borehole of about 180 mm (administrativando.es, March 2023) up to 120 EUR/m, an expert allowance for hard rock and wider casing (cronoshare.com, January 2026, quotes 60-500 EUR/m without method or diameter). Fixed: 350 EUR to install the pump (habitissimo.es, September 2026) up to 3,000 EUR adding mobilisation, project and permits, which no source priced (expert default). Not a quote: VERIFY-LIVE(drilling-prices).",
             "priced_on": "2026-11-26"
+          },
+          "scenario": {
+            "state": "scenario",
+            "reason": null,
+            "window_years": 15.0,
+            "min_years": 10.0,
+            "piezometers": 2,
+            "with_trend": 1,
+            "slope_m_per_year": -0.40044569030316857,
+            "slope_low": -0.40076343547847526,
+            "slope_high": -0.4001379846690813,
+            "shortest_years": 14.915811088295689,
+            "longest_years": 14.915811088295689,
+            "first": "2010-01-15",
+            "last": "2024-12-15",
+            "confidence": 0.95,
+            "horizons": [
+              {
+                "years": 10,
+                "depth_m": 39.43092028944633,
+                "low_m": 35.45087162486081,
+                "high_m": 43.411069349444034
+              },
+              {
+                "years": 20,
+                "depth_m": 43.435377192478015,
+                "low_m": 39.45225147155163,
+                "high_m": 47.41870370422878
+              }
+            ]
           }
         },
         {
@@ -2458,6 +2548,36 @@
             "fixed_high": "3000",
             "source": "Per metre: 38 EUR/m for a cased borehole of about 180 mm (administrativando.es, March 2023) up to 120 EUR/m, an expert allowance for hard rock and wider casing (cronoshare.com, January 2026, quotes 60-500 EUR/m without method or diameter). Fixed: 350 EUR to install the pump (habitissimo.es, September 2026) up to 3,000 EUR adding mobilisation, project and permits, which no source priced (expert default). Not a quote: VERIFY-LIVE(drilling-prices).",
             "priced_on": "2026-11-26"
+          },
+          "scenario": {
+            "state": "scenario",
+            "reason": null,
+            "window_years": 15.0,
+            "min_years": 10.0,
+            "piezometers": 2,
+            "with_trend": 1,
+            "slope_m_per_year": -0.40044569030316857,
+            "slope_low": -0.40076343547847526,
+            "slope_high": -0.4001379846690813,
+            "shortest_years": 14.915811088295689,
+            "longest_years": 14.915811088295689,
+            "first": "2010-01-15",
+            "last": "2024-12-15",
+            "confidence": 0.95,
+            "horizons": [
+              {
+                "years": 10,
+                "depth_m": 36.30083655281438,
+                "low_m": 32.62443709244937,
+                "high_m": 39.97733640859158
+              },
+              {
+                "years": 20,
+                "depth_m": 40.30529345584607,
+                "low_m": 36.625816939140186,
+                "high_m": 43.98497076337633
+              }
+            ]
           }
         },
         {
@@ -3004,6 +3124,36 @@
             "fixed_high": "3000",
             "source": "Per metre: 38 EUR/m for a cased borehole of about 180 mm (administrativando.es, March 2023) up to 120 EUR/m, an expert allowance for hard rock and wider casing (cronoshare.com, January 2026, quotes 60-500 EUR/m without method or diameter). Fixed: 350 EUR to install the pump (habitissimo.es, September 2026) up to 3,000 EUR adding mobilisation, project and permits, which no source priced (expert default). Not a quote: VERIFY-LIVE(drilling-prices).",
             "priced_on": "2026-11-26"
+          },
+          "scenario": {
+            "state": "scenario",
+            "reason": null,
+            "window_years": 15.0,
+            "min_years": 10.0,
+            "piezometers": 2,
+            "with_trend": 1,
+            "slope_m_per_year": -0.40044569030316857,
+            "slope_low": -0.40076343547847526,
+            "slope_high": -0.4001379846690813,
+            "shortest_years": 14.915811088295689,
+            "longest_years": 14.915811088295689,
+            "first": "2010-01-15",
+            "last": "2024-12-15",
+            "confidence": 0.95,
+            "horizons": [
+              {
+                "years": 10,
+                "depth_m": 41.91866485661327,
+                "low_m": 37.81331655345875,
+                "high_m": 46.02411355517998
+              },
+              {
+                "years": 20,
+                "depth_m": 45.92312175964496,
+                "low_m": 41.814696400149565,
+                "high_m": 50.03174790996473
+              }
+            ]
           }
         }
       ],

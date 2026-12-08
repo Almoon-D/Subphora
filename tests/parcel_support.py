@@ -2,10 +2,11 @@
 """Areas of interest and settings for the detailed-map tests, on the synthetic Spain of
 ``national_support`` (public, made-up places: hard rule 6)."""
 
+import math
 from collections.abc import AsyncIterator, Sequence
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 from typing import Any
 
@@ -16,6 +17,8 @@ from subphora.api import create_app
 from subphora.config import Settings
 from subphora.domain.aoi import AoiOrigin, AreaOfInterest
 from subphora.domain.provenance import Provenance
+from subphora.domain.trend import LevelTrend, TrendUnknown
+from subphora.model.trend import level_trend
 from tests.national_support import FakeSpain, small_settings
 from tests.support import signed_in
 
@@ -114,15 +117,50 @@ async def serve(
             yield client
 
 
-def write_levels(settings: Settings, root: Path) -> None:
-    """Two piezometers of the synthetic body near Madrid, and one of another body nearer."""
-    from datetime import UTC, date, datetime
+def falling_series(level: float, years: int, slope: float) -> list[tuple[date, float]]:
+    """A made-up monthly series to December 2024 ending near ``level``, moving ``slope`` m a
+    year, with a 1 m seasonal cycle peaking in January and a small alternating wobble."""
+    months = years * 12
+    return [
+        (
+            date(2024 - (months - 1 - i) // 12, 12 - (months - 1 - i) % 12, 15),
+            level
+            - slope * (months - 1 - i) / 12
+            + math.cos(2 * math.pi * (i % 12) / 12)
+            + 0.2 * (-1) ** i,
+        )
+        for i in range(months)
+    ]
 
+
+def no_trend(settings: Settings) -> LevelTrend:
+    """The trend of a piezometer with two years of levels: not enough years."""
+    return LevelTrend(
+        state="unknown",
+        reason=TrendUnknown.NOT_ENOUGH_YEARS,
+        window_years=settings.piezometry.trend.window_years,
+        left_out_flagged=0,
+        first=date(2023, 1, 15),
+        last=date(2024, 12, 15),
+        years=1.9,
+        months=24,
+        confidence=settings.piezometry.trend.confidence,
+        samples=settings.piezometry.trend.samples,
+    )
+
+
+def write_levels(settings: Settings, root: Path) -> None:
+    """Two piezometers of the synthetic body near Madrid, and one of another body nearer;
+    the first has 12 years of levels falling 0.5 m a year, the others too few for a trend."""
     from subphora.domain.depth import LevelsSource
     from subphora.domain.piezometry import Piezometer, PiezometryDataset
     from subphora.store.piezometry import write_piezometry
 
+    trend = settings.piezometry.trend
+    today = date(2026, 11, 26)
+
     def piezometer(key: int, lon: float, level: float, body: str) -> Piezometer:
+        computed = level_trend(str(key), falling_series(level, 12, -0.5), trend, today)
         return Piezometer(
             id=str(key),
             code=str(key),
@@ -139,6 +177,7 @@ def write_levels(settings: Settings, root: Path) -> None:
             first=date(2024, 1, 1),
             last=date(2024, 12, 1),
             sources=("miteco-piezometry-db",),
+            trend=computed if key == 1 else no_trend(settings),
         )
 
     write_piezometry(

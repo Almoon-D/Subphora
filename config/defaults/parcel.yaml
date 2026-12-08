@@ -100,11 +100,16 @@ water_points_radius_m: 10000
 
 # Candidate spots (MASTER_PLAN §4.3): the best cells of the area by index among those
 # whose confidence reaches min_confidence (the "medium" label's threshold), each at least
-# min_separation_m from a better one.
+# min_separation_m from a better one. A cell lacking an input that at least min_input_share
+# of the area has is not a candidate (its renormalised index would rise for the missing
+# input). Equal indices go to the cell whose square of half-width neighbourhood_m has the
+# higher mean index, so a candidate sits inside a good zone, not on its edge.
 candidates:
   count: 5
   min_confidence: 0.4
   min_separation_m: 50
+  min_input_share: 0.5
+  neighbourhood_m: 50
 
 # The map layers published at the grid's resolution: national.yaml tile layers, coloured
 # and explained by the same legends. Each is one image over the grid, at most

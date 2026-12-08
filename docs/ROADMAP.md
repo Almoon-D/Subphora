@@ -36,6 +36,10 @@ The build path of `MASTER_PLAN.md` §6 is done. Next: the maintenance session wh
 <!-- VERIFY-LIVE(<what>) items: the check, the session that queued it, the condition that
      unblocks it. Removed when verified. -->
 
+- VERIFY-LIVE(section-map-visible): on a phone and a desktop browser, draw a cross-section
+  and check the map stays visible above the open sheet (headless Chrome showed it blank
+  while its WebGL buffer held the imagery). Queued by maintenance 0.22.2.
+
 - VERIFY-LIVE(owner-wells): on the mini PC, the owner logs real wells (or imports the
   spreadsheet of their records: its columns, delimiter and date format are not known) and
   checks that "Índice actualizado con tus pozos" moves the map around them by a believable
@@ -292,6 +296,17 @@ The build path of `MASTER_PLAN.md` §6 is done. Next: the maintenance session wh
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Maintenance — Candidate spots off the area's edge (2026-12-08, version 0.22.2)
+
+- Landed (decision 0046): candidates need every input present in at least half the area,
+  and equal indices go to the cell whose 50 m neighbourhood scores best. Live check on a
+  250 m disc in the Antequera plain: before, five candidates on the rim (one lacking
+  permeability, index 0.76); after, five inside, 148-184 m from the centre.
+- Landed: a partial input's share is rounded down ("99 %", never "100 %").
+- Checked, not a bug: the map looked blank behind the open cross-section in headless
+  Chrome, but its WebGL buffer held the imagery (a capture artefact). VERIFY-LIVE(section-
+  map-visible): confirm on a phone that the map shows above the open section.
 
 ### Maintenance — Two findings of a browser walkthrough (2026-12-08, version 0.22.1)
 

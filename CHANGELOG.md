@@ -7,6 +7,14 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.22.2] - 2026-12-08
+
+- The candidate spots of a detailed map no longer line up on the edge of the area: among
+  equally good cells, the one in the middle of the good zone comes first.
+- A cell where an input is missing (permeability, say) can no longer become a candidate by
+  scoring higher for what is not known there.
+- "Solo hay dato en el 100 %" no longer appears: a share just short of all reads 99 %.
+
 ## [0.22.1] - 2026-12-08
 
 - A detailed map whose groundwater body has no national map yet now says so in Spanish,

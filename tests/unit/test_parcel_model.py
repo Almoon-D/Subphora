@@ -39,6 +39,7 @@ from subphora.model import (
     InputGrids,
     Quality,
     area_means,
+    complete_cells,
     confidence_of,
     evaluate,
     explain_cell,
@@ -94,6 +95,40 @@ def test_equal_indices_are_ordered_by_confidence_then_position() -> None:
         (0, 0),
         (1, 1),
     ]
+
+
+def test_equal_indices_go_to_the_middle_of_their_zone_not_its_edge() -> None:
+    # A plateau of equal index whose northern row touches the area's edge: the old
+    # north-to-south tie-break chose that edge; the neighbourhood chooses the middle.
+    index = np.full((9, 9), 0.5)
+    index[1:6, 2:7] = 0.7
+    confidence = np.full((9, 9), 0.6)
+    inside = np.zeros((9, 9), dtype=bool)
+    inside[1:, :] = True
+    chosen = select_candidates(index, confidence, inside, 10, 1, 0.4, 0, neighbourhood_m=20)
+    assert chosen == [(3, 4)]
+    # Without a neighbourhood, the top-left cell of the plateau wins, as before.
+    assert select_candidates(index, confidence, inside, 10, 1, 0.4, 0) == [(1, 2)]
+
+
+def test_a_cell_missing_an_input_the_area_has_is_never_a_candidate() -> None:
+    inside = np.ones((3, 3), dtype=bool)
+    permeability = np.full((3, 3), 0.55)
+    permeability[0, 0] = np.nan  # its weight renormalises over the rest: a higher index
+    rare = np.full((3, 3), np.nan)
+    rare[2, 2] = 0.9  # present in one cell of nine: not required elsewhere
+    complete = complete_cells({"permeability": permeability, "rare": rare}, inside, 0.5)
+    assert not complete[0, 0]
+    assert complete[1, 1]
+    assert complete[2, 2]
+    index = np.full((3, 3), 0.6)
+    index[0, 0] = 0.9
+    confidence = np.full((3, 3), 0.6)
+    assert select_candidates(index, confidence, inside, 10, 1, 0.4, 0, complete=complete) != [
+        (0, 0)
+    ]
+    # An empty area requires nothing.
+    assert complete_cells({"permeability": permeability}, np.zeros((3, 3), dtype=bool), 0.5).all()
 
 
 def _grids(values: dict[Variable, Any], shape: tuple[int, int]) -> InputGrids:

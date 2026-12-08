@@ -73,7 +73,8 @@ function Summary({ analysis }: { analysis: AreaAnalysis }) {
             <li key={c.criterion} data-partial={c.criterion}>
               {t("detailed.partial", {
                 title: lookup(`criterion.${c.criterion}`, c.criterion),
-                share: percent(c.present_share),
+                // Rounded down, so a share short of all never reads "100 %".
+                share: `${formatNumber(Math.floor(c.present_share * 100))}\u00a0%`,
               })}
             </li>
           ))}

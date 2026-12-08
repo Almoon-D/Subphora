@@ -143,6 +143,31 @@ datasets:
     detail: {cell_m: 10}
     ageing: vegetation
 
+  # Evidence of past water (decision 0048): the places of IGN's Nomenclátor (NGBE) whose
+  # names speak of water. The WFS is asked with a name filter (any of `words`, case
+  # ignored) inside each tile of tile_deg degrees; it counts a place once per name it
+  # joins, so an answer may hold max_rows rows, and one whose places fall short of the
+  # count a hits request reports is refused (docs/knowledge/ign-cnig.md). A place is kept
+  # only where a whole word of one of its names is a word with one of the endings ("Pozuelo"
+  # and "Fuentidueña" are not), and its INSPIRE type is not a town, a road or an
+  # administrative unit named after the water. GML, not GeoJSON: the GeoJSON output repeats
+  # a place once per joined row and stops at the count.
+  past_water:
+    service: ign-ngbe-wfs
+    type_name: gn:NamedPlace
+    name_path: gn:name/gn:GeographicalName/gn:spelling/gn:SpellingOfName/gn:text
+    geometry_path: gn:geometry
+    namespaces: {gn: "http://inspire.ec.europa.eu/schemas/gn/4.0"}
+    words: [fuente, pozo, noria, charca, laguna, aljibe, manantial, nacimiento]
+    endings: ["", "s", "es"]
+    exclude_types: [populatedPlace, transportNetwork, administrativeUnit]
+    tile_deg: 0.5
+    max_rows: 50000
+    # Most names come from the 1:25,000 topographic base (sourceOfName MITMA.IGN.BTN25);
+    # names carry no single edition.
+    detail: {scale_denominator: 25000}
+    ageing: toponymy
+
 # Context layers the build grids and publishes, never model inputs (decision 0003).
 context:
   # EGMS Ortho, vertical component: the owner downloads the 100 km tiles over his area

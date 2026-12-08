@@ -16,6 +16,7 @@ import {
   fetchFeatureInfo,
   fetchMapConfig,
   fetchNational,
+  fetchPastWater,
   fetchRainfall,
   fetchParcel,
   fetchParcelExplanation,
@@ -26,6 +27,7 @@ import {
   type NationalMap,
   type ParcelExplainResult,
   type Position,
+  type PastWaterResult,
   type RainfallMap,
   type SoilResult,
   resolveArea,
@@ -43,6 +45,7 @@ import { initialLayers, type MapLayers, queryableOverlays } from "./map/layers.t
 import { type Draft, type FieldDrawing, mapWorkerUrl, MapView, type ParcelDrawing } from "./map/MapView.tsx";
 import { nationalAnswersTap } from "./map/national.ts";
 import { stationAt } from "./map/rainfall.ts";
+import { placeAt } from "./parcel/pastWater.ts";
 import { Comparison } from "./parcel/Comparison.tsx";
 import {
   analysisOf,
@@ -270,6 +273,10 @@ export function App() {
   // Each area's detailed map, by area key; and the layer of it drawn (undefined: the default).
   const [parcels, setParcels] = useState<Record<string, ParcelView>>({});
   const [parcelLayer, setParcelLayer] = useState<string | null | undefined>(undefined);
+  // The places named for water around each detailed map, by its address, and whether they
+  // are drawn (decision 0048).
+  const [pastWaters, setPastWaters] = useState<Record<string, PastWaterResult>>({});
+  const [pastWaterShown, setPastWaterShown] = useState(false);
   // The cross-section under the last drawn line, and that line.
   const [section, setSection] = useState<SectionView | null>(null);
   const [sectionLine, setSectionLine] = useState<[Position, Position] | null>(null);
@@ -383,8 +390,11 @@ export function App() {
     const detailed = onAnalysis(selectedAnalysis, lon, lat) ? selectedAnalysis : null;
     const station = layers.rainfall.visible ? stationAt(rainfall, lon, lat, tapZoom) : null;
     const rainfallTap = station && rainfall?.layer ? { station, layer: rainfall.layer } : null;
+    const shownPlaces = drawing?.pastWater ?? null;
+    const place = shownPlaces ? placeAt(shownPlaces, lon, lat, tapZoom, pastWaterInfo?.tap_radius_px ?? 0) : null;
+    const pastWaterTap = place && shownPlaces ? { place, source: shownPlaces } : null;
     const count = ++tapCount.current;
-    if (asked.length === 0 && !askNational && !detailed && !rainfallTap) {
+    if (asked.length === 0 && !askNational && !detailed && !rainfallTap && !pastWaterTap) {
       setTap({ state: "nothing" });
       return;
     }
@@ -401,7 +411,15 @@ export function App() {
       Promise.all(asked.map((o) => fetchFeatureInfo(o.id, lon, lat, tapZoom))),
     ]);
     if (count === tapCount.current) {
-      setTap({ state: "done", results, national: nationalResult, parcel: parcelResult, soil: soilResult, rainfall: rainfallTap });
+      setTap({
+        state: "done",
+        results,
+        national: nationalResult,
+        parcel: parcelResult,
+        soil: soilResult,
+        rainfall: rainfallTap,
+        pastWater: pastWaterTap,
+      });
     }
   }
 
@@ -500,14 +518,34 @@ export function App() {
   const selectedAnalysis = analysisOf(parcelView);
   const parcelLayers = parcelView?.state === "answered" ? parcelView.answer.layers : [];
   const chosenLayer = parcelLayer === undefined ? initialParcelLayer(parcelLayers) : parcelLayer;
+  const pastWaterInfo = parcelView?.state === "answered" && selectedAnalysis ? (parcelView.answer.past_water ?? null) : null;
+  const pastWaterResult = pastWaterInfo ? (pastWaters[pastWaterInfo.url] ?? null) : null;
   const drawing: ParcelDrawing | null = selectedAnalysis
     ? {
         analysis: selectedAnalysis,
         layer: parcelLayers.find((l) => l.id === chosenLayer) ?? null,
         relief: parcelView?.state === "answered" ? (parcelView.answer.relief ?? null) : null,
         soil: tap.state === "done" && tap.soil?.ok ? tap.soil.profile : null,
+        pastWater: pastWaterShown && pastWaterResult?.ok ? pastWaterResult.pastWater : null,
       }
     : null;
+  // The places named for water are read once per detailed map, when it has some.
+  const pastWaterUrl = pastWaterInfo?.state === "drawn" ? pastWaterInfo.url : null;
+  const pastWaterRead = pastWaterUrl !== null && pastWaterUrl in pastWaters;
+  useEffect(() => {
+    if (pastWaterUrl === null || pastWaterRead) {
+      return;
+    }
+    let current = true;
+    void fetchPastWater(pastWaterUrl).then((result) => {
+      if (current) {
+        setPastWaters((known) => ({ ...known, [pastWaterUrl]: result }));
+      }
+    });
+    return () => {
+      current = false;
+    };
+  }, [pastWaterUrl, pastWaterRead]);
   const searching = search.state === "searching";
   const fieldDrawing: FieldDrawing | null = field.on ? { fix: located.fix, target: field.target, follow } : null;
   return (
@@ -644,6 +682,9 @@ export function App() {
               void onStartParcel(area);
             }}
             onLayer={setParcelLayer}
+            pastWater={pastWaterResult}
+            pastWaterShown={pastWaterShown}
+            onPastWater={setPastWaterShown}
           />
         )}
         <WellsPanel tapped={tapped} onChanged={onWellsChanged} db={fieldDb} outbox={outbox} />

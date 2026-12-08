@@ -192,6 +192,7 @@ def test_the_explanation_of_a_cell_matches_the_grid() -> None:
         "lineaments": MissingReason.NO_DATASET,
         "bedding_dip": MissingReason.NO_DATASET,
         "vegetation": MissingReason.NO_DATASET,
+        "past_water": MissingReason.NO_DATASET,
         "piezometric_depth": MissingReason.NO_DATASET,
         "soil": MissingReason.NO_DATA,
     }

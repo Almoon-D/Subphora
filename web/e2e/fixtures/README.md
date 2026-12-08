@@ -24,6 +24,7 @@ explanation and the detailed maps come from the synthetic Spain and are regenera
 | `parcel-campos.json` | the same for `area-sigpac-campos.json`, outside the national build and far from every piezometer: not validated, depth unknown |
 | `explain-parcel-daimiel.json` | `GET /api/parcel/{id}/explain` at the Daimiel map's first candidate, after one synthetic productive well was logged 40 m east of it with one made-up reading at rest (its `updated` value and its `depth`, public and with the well) |
 | `soil-daimiel.json` | `GET /api/parcel/{id}/soil` at the Daimiel point: the six SoilGrids layers of the synthetic soil, their available water, and the synthetic MAGNA unit below 2 m |
+| `past-water-daimiel.json` | `GET /api/parcel/{id}/past-water` of the Daimiel map: the synthetic Nomenclátor's one well 300 m from the point (made-up name); its `area_id` is the Daimiel map's. `parcel-daimiel.json` and `parcel-campos.json` carry the matching `past_water` answer and context layer (drawn, and empty), added on 2026-12-08 |
 | `section-daimiel.json` | `POST /api/section` along a 1.2 km line running east through the Daimiel point, on the synthetic services: three units, a projected contact, the fault, a borehole and the water table |
 | `legal-daimiel.json` | `GET /api/legal` at the Daimiel point's centre (region ES-CM) on the synthetic services: the synthetic body in poor status, Tajo plan and regional law not loaded, distances not measured |
 

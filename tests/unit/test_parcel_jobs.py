@@ -127,8 +127,13 @@ async def test_a_point_gets_its_map_candidates_and_layers(
     summary = analysis["summary"]
     present = {c["criterion"] for c in summary["contributions"]}
     assert {"lineaments", "bedding_dip", "slope", "permeability"} <= present
-    # No domain admitted the vegetation anomaly: it is not read, nor drawn, here.
-    assert [m["criterion"] for m in summary["missing"]] == ["vegetation", "piezometric_depth"]
+    # No domain admitted the vegetation anomaly (not read, nor drawn, here) nor the past
+    # water (read as context, never scored).
+    assert [m["criterion"] for m in summary["missing"]] == [
+        "vegetation",
+        "past_water",
+        "piezometric_depth",
+    ]
     assert summary["kind"] == "index"
     assert summary["mean_index"] == pytest.approx(
         sum(c["mean_contribution"] for c in summary["contributions"]), abs=1e-4
@@ -181,6 +186,7 @@ async def test_a_missing_detailed_input_lowers_confidence(
     assert {m["criterion"]: m["reason"] for m in without["missing"]} == {
         "bedding_dip": "no_data",
         "vegetation": "not_admitted",
+        "past_water": "not_admitted",
         "piezometric_depth": "no_dataset",
     }
     assert without["mean_confidence"]["value"] < with_dip["mean_confidence"]["value"]

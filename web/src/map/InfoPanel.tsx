@@ -1,7 +1,18 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // What the switched-on layers hold at the tapped point, each with its source and date.
-import type { ExplainResult, FeatureInfo, InfoResult, ParcelExplainResult, RainfallLayer, SoilResult, StationRainfall } from "../api.ts";
+import type {
+  ExplainResult,
+  FeatureInfo,
+  InfoResult,
+  ParcelExplainResult,
+  PastWater,
+  PastWaterPoint,
+  RainfallLayer,
+  SoilResult,
+  StationRainfall,
+} from "../api.ts";
 import { formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
+import { PastWaterPlaceView } from "../parcel/PastWater.tsx";
 import { SoilProfileView } from "../parcel/SoilProfileView.tsx";
 import { NationalExplanation, ParcelExplanationView } from "./Explanation.tsx";
 import { describeDetail } from "./LayerPanel.tsx";
@@ -22,6 +33,8 @@ export type Tap =
       soil?: SoilResult | null;
       /** The rainfall station the tap fell on, with its layer. */
       rainfall?: { station: StationRainfall; layer: RainfallLayer } | null;
+      /** The place named for water the tap fell on, with where it came from. */
+      pastWater?: { place: PastWaterPoint; source: PastWater } | null;
     };
 
 function Value({ value }: { value: string }) {
@@ -160,6 +173,7 @@ export function InfoPanel({ tap }: { tap: Tap }) {
       {tap.state === "done" && (
         <ul>
           {tap.parcel && <ParcelExplanationView result={tap.parcel} />}
+          {tap.pastWater && <PastWaterPlaceView place={tap.pastWater.place} source={tap.pastWater.source} />}
           {tap.soil && <SoilProfileView result={tap.soil} />}
           {tap.national && <NationalExplanation result={tap.national} />}
           {tap.rainfall && <RainfallStationView station={tap.rainfall.station} layer={tap.rainfall.layer} />}

@@ -51,6 +51,7 @@ from subphora.domain.parcel_map import (
     SiteDistance,
 )
 from subphora.domain.parcels import LocalPoint
+from subphora.domain.past_water import PastWater, PastWaterPoint
 from subphora.domain.potential import (
     AUXILIARY,
     CATEGORICAL,
@@ -62,7 +63,13 @@ from subphora.domain.potential import (
 )
 from subphora.domain.soil import SoilProfile
 from subphora.domain.validation import MEASURED, NO_BODY, DomainValidation
-from subphora.geo.grid import GridWindow, geometry_bounds, lon_lat_bounds, transform_xy
+from subphora.geo.grid import (
+    GridWindow,
+    geometry_bounds,
+    lon_lat_bounds,
+    transform_points,
+    transform_xy,
+)
 from subphora.geo.raster import (
     FloatGrid,
     Geometry,
@@ -118,6 +125,7 @@ from subphora.store.parcels import (
     write_depth,
     write_image,
     write_outline,
+    write_past_water,
 )
 
 _LON_LAT = "EPSG:4326"
@@ -125,6 +133,7 @@ _INSIDE = 1.0
 # The context datasets' keys among the job's sources and failures.
 SOIL_PROFILE = "soil_profile"
 SURFACE_WATER = "surface_water"
+PAST_WATER = "past_water"
 
 # The dataset each input variable is read from on the detailed map.
 PARCEL_VARIABLE_DATASET: dict[Variable, str] = {
@@ -139,6 +148,7 @@ PARCEL_VARIABLE_DATASET: dict[Variable, str] = {
     Variable.LINEAMENT_DENSITY: "faults",
     Variable.BEDDING_DIP_DEG: "bedding",
     Variable.VEGETATION_ANOMALY: "vegetation",
+    Variable.PAST_WATER_DISTANCE_M: PAST_WATER,
 }
 
 
@@ -162,6 +172,8 @@ class ParcelInputs:
     # None when they could not be read (the reason is in the spec's context_failures).
     soil_profile: dict[str, list[bytes]] | None = None
     surface_water: bytes | None = None
+    # The places named for water around the area (decision 0048); None when not read.
+    past_water: list[PastWaterPoint] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -191,7 +203,7 @@ class ParcelJobSpec:
     piezometers: list[PiezometerPoint]
     levels: dict[str, LevelsSource] | None
     soil: SoilSettings
-    # Per context dataset not read (SOIL_PROFILE, SURFACE_WATER): why.
+    # Per context dataset not read (SOIL_PROFILE, SURFACE_WATER, PAST_WATER): why.
     context_failures: dict[str, str]
 
 
@@ -273,6 +285,7 @@ def _details(spec: ParcelJobSpec) -> dict[str, tuple[LayerDetail, str]]:
             national.groundwater_bodies.ageing,
         ),
         "water_points": (national.water_points.detail, national.water_points.ageing),
+        PAST_WATER: (national.past_water.detail, national.past_water.ageing),
         "faults": (parcel.faults.detail, parcel.faults.ageing),
         "bedding": (parcel.bedding.detail, parcel.bedding.ageing),
     }
@@ -343,6 +356,14 @@ def _grids(spec: ParcelJobSpec) -> tuple[dict[Variable, FloatGrid], dict[Variabl
         ),
         Variable.GROUNDWATER_BODY: body,
     }
+    if spec.inputs.past_water is not None:
+        grids[Variable.PAST_WATER_DISTANCE_M] = distance_to_points(
+            window,
+            transform_points(
+                [(p.longitude, p.latitude) for p in spec.inputs.past_water], _LON_LAT, window.crs
+            ),
+            parcel.past_water.radius_m,
+        )
     if spec.inputs.vegetation is not None and spec.inputs.irrigated_share is not None:
         grids[Variable.VEGETATION_ANOMALY] = vegetation_grid(
             window, spec.inputs.vegetation, spec.inputs.irrigated_share, national.vegetation
@@ -436,6 +457,7 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     caps = {
         Variable.DRAINAGE_DISTANCE_M: spec.parcel.buffer_m,
         Variable.WATER_POINT_DISTANCE_M: spec.parcel.water_points_radius_m,
+        Variable.PAST_WATER_DISTANCE_M: spec.parcel.past_water.radius_m,
     }
     manifest = RegionManifest(
         region_id=spec.area_id,
@@ -465,6 +487,7 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     )
     write_region(spec.root, manifest, dict(grids))
     write_outline(spec.root, spec.area_id, spec.area)
+    _write_past_water(spec)
     if spec.levels is not None:
         _write_depth(spec, window, grids, body_categories)
     # A layer of an input not read here (the vegetation, where no domain admitted it) is
@@ -532,6 +555,24 @@ def _context_grids(spec: ParcelJobSpec, stack: SoilStack | None) -> dict[Variabl
     return grids
 
 
+def _write_past_water(spec: ParcelJobSpec) -> None:
+    """The places named for water around the area, with their source, for its map."""
+    source = spec.sources.get(PAST_WATER)
+    if spec.inputs.past_water is None or source is None:
+        return
+    write_past_water(
+        spec.root,
+        PastWater(
+            area_id=spec.area_id,
+            points=tuple(spec.inputs.past_water),
+            publisher=source.publisher,
+            attribution=source.attribution,
+            retrieved_at=source.retrieved_at,
+            words=tuple(spec.national.datasets.past_water.words),
+        ),
+    )
+
+
 def _context(spec: ParcelJobSpec, grids: dict[Variable, FloatGrid]) -> tuple[ContextLayer, ...]:
     layers = []
     for key, layer in (
@@ -549,6 +590,19 @@ def _context(spec: ParcelJobSpec, grids: dict[Variable, FloatGrid]) -> tuple[Con
         layers.append(
             ContextLayer(
                 layer_id=layer.id, state=ContextState.DRAWN if drawn else ContextState.EMPTY
+            )
+        )
+    past_layer = spec.parcel.past_water.layer_id
+    failure = spec.context_failures.get(PAST_WATER)
+    if failure is not None:
+        layers.append(
+            ContextLayer(layer_id=past_layer, state=ContextState.UNAVAILABLE, detail=failure)
+        )
+    elif spec.inputs.past_water is not None:
+        layers.append(
+            ContextLayer(
+                layer_id=past_layer,
+                state=ContextState.DRAWN if spec.inputs.past_water else ContextState.EMPTY,
             )
         )
     return tuple(layers)

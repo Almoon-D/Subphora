@@ -2,7 +2,9 @@
 
 Hosts `www.ign.es`, `servicios.idee.es`, `www.cartociudad.es`, `centrodedescargas.cnig.es`.
 Catalogue ids: `ign-pnoa-wmts`, `ign-pnoa-wms`, `ign-base-wmts`, `ign-mdt-wcs`,
-`cartociudad`, `cnig-downloads`. Findings observed on 2026-11-24.
+`cartociudad`, `cnig-downloads`, and for evidence of past water `ign-ngbe-wfs`,
+`ign-historical-ortho-wms`, `ign-first-edition-wms`, `ign-drafts-wms`. Findings observed on
+2026-11-24, the last four on 2026-12-08.
 
 ## PNOA orthophoto
 
@@ -90,6 +92,60 @@ Catalogue ids: `ign-pnoa-wmts`, `ign-pnoa-wms`, `ign-base-wmts`, `ign-mdt-wcs`,
 - `reverseGeocode?lon=&lat=` finds only an address near the point: it answered HTTP 204 for
   a rural point in Granada (37.0 N, 3.0 W) as for Lisbon, so it cannot tell whether a
   point is in Spain. `(GET /reverseGeocode, 2026-11-25)`
+
+## Nomenclátor (NGBE)
+
+- INSPIRE WFS `https://www.ign.es/wfs-inspire/ngbe`, WFS 2.0.0 and 1.1.0, one feature type
+  `gn:NamedPlace` (1,167,214 places); outputs GML 3.2, GML 3.1.1 and `application/geo+json`;
+  `ImplementsResultPaging` TRUE; access constraint "CC BY 4.0 ign.es"; no CORS. CRS listed
+  include EPSG:4326, 4258, 3857, 3035 and 25828-25831. `(GetCapabilities, 2026-12-08)`
+- A place has `localType` (Spanish kind: "Hidrónimo puntual", "Edificación", "Paraje",
+  "Camino y vía pecuaria", "Núcleos de población"…), an INSPIRE `type` href
+  (`hydrography`, `building`, `landform`, `transportNetwork`, `populatedPlace`,
+  `administrativeUnit`…), one or more `GeographicalName` with `sourceOfName` (mostly
+  `MITMA.IGN.BTN25`), a point, and `beginLifespanVersion`. `(GetFeature, 2026-12-08)`
+- A FES 2.0 `FILTER` works: `PropertyIsLike` on
+  `gn:name/gn:GeographicalName/gn:spelling/gn:SpellingOfName/gn:text` with
+  `matchCase="false"`, inside `fes:Or`, and with `fes:BBOX` on `gn:geometry`. Spain-wide
+  hits: fuente 26,503, pozo 6,647, laguna 3,877, manantial 1,865, charca 1,684, noria 503,
+  aljibe 332, nacimiento 189. All eight words over all of Spain did not answer within
+  120 s; the same over a province-sized box (Málaga, 0.9° × 1.7°) answered in 4-16 s.
+  An envelope in `urn:ogc:def:crs:EPSG::4326` takes latitude first; with
+  `srsName=EPSG:4326` the answer's `gml:pos` is longitude first. `(GetFeature, 2026-12-08)`
+- **Rows, not places.** The service joins a place's names and counts rows: `count` limits
+  rows, `startIndex` pages by rows (a page of 300 rows held 116 places), the `next` link is
+  missing from pages that are not the last, and `count=5000` over the Málaga box answered
+  771 of the 840 places that `resultType=hits` counted. `count=50000` answered all 840.
+  The GeoJSON output repeats a place once per row (one visitor centre 3,021 times) and
+  ignores `srsName` (always longitude, latitude). So the app reads GML in tiles of 0.5°,
+  checks each answer against its hits count and refuses a short one. `(GetFeature,
+  2026-12-08)`
+- The words match inside other words ("Pozoblanco", "Fuentidueña") and name towns, roads
+  and municipalities after a spring ("Fuente de Piedra", "Camino de Bobadilla a Fuente de
+  Piedra"): the app keeps only whole words and leaves out `populatedPlace`,
+  `transportNetwork` and `administrativeUnit`. Around the Laguna de Fuente de Piedra 10 of
+  15 answered places were kept (`tests/fixtures/ngbe/`). `(GetFeature, 2026-12-08)`
+
+## Historical maps and the American flight
+
+- WMS `https://www.ign.es/wms/pnoa-historico`: the historical orthophotos, among them
+  `AMS_1956-1957` ("Americano (Serie B, 1956-1957)", 0.5 m in Cantabria, País Vasco, La
+  Rioja and parts of Aragón and Castilla-La Mancha, 1 m elsewhere), `Interministerial_1973-1986`,
+  `Nacional_1981-1986` and PNOA by year. EPSG:3857 served; JPEG with CORS `*` and a one-year
+  cache. GetFeatureInfo in `application/vnd.ogc.gml` (msGMLOutput) or text gives `Fecha`
+  ("1956-1957") and `Res` (m); JSON is refused. "CC BY 4.0 scne.es". `(GetCapabilities,
+  GetMap, GetFeatureInfo, 2026-12-08)`
+- WMS `https://www.ign.es/wms/primera-edicion-mtn`: `MTN50` (first edition of the 1:50,000
+  sheets, 1875-1968), `MTN25`, `catastrones`. EPSG:3857 and CORS `*`. GetFeatureInfo gives
+  the sheet (`NumHoja`, `nombreHoja`), its year (`Anyo`) and later editions. Springs are
+  drawn and named on it ("Fuente de la Zarza" near Ardales, sheet 1038, 1917). "CC BY 4.0
+  ign.es". `(GetCapabilities, GetMap, GetFeatureInfo, 2026-12-08)`
+- WMS `https://www.ign.es/wms/minutas-cartograficas`: `Minutas` (the drafts and
+  planimetries, 1870-1950). EPSG:3857 and CORS `*`. GetFeatureInfo gives `tipodoc`
+  ("Planimetría"), `fechadoc` (1874-01-01) and the province. Its access constraint states no
+  CC BY: "access in any case provided the authorship and ownership of the IGN are
+  mentioned: «© Instituto Geográfico Nacional de España»". Not stored offline.
+  `(GetCapabilities, GetMap, GetFeatureInfo, 2026-12-08)`
 
 ## Licence and attribution
 

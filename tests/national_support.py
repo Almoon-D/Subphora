@@ -62,6 +62,16 @@ _QUANTILE_FACTOR = {"Q0.05": 0.6, "Q0.5": 1.0, "Q0.95": 1.4}
 _NO_SOIL_X = -1.0e9
 # A small area in Madrid (degrees), the boundary of the synthetic province.
 MADRID = (-3.71, 40.41, -3.69, 40.43)
+# Places of the synthetic Nomenclátor answered wherever a box holds them (public places, the
+# names made up): a well 300 m from the Daimiel point of the browser tests; a spring 300 m
+# from the Madrid point of the detailed-map tests, with a town and a farm beside it whose
+# names do not count.
+_NAMED_PLACES = [
+    ("4", "Pozo de la Noria", "Hidrónimo puntual", "hydrography", -3.608, 39.069),
+    ("5", "Fuente del Berro", "Hidrónimo puntual", "hydrography", -3.6965, 40.4205),
+    ("6", "Fuente Vaqueros", "Núcleos de población", "populatedPlace", -3.6955, 40.4205),
+    ("7", "Cortijo Pozoblanco", "Edificación", "building", -3.6945, 40.4205),
+]
 _NUMBER = r"(-?\d+(?:\.\d+)?)"
 
 
@@ -138,6 +148,45 @@ def _square(west: float, south: float, east: float, north: float) -> dict[str, A
     return {"type": "Polygon", "coordinates": [ring]}
 
 
+_GML_PLACE = """<wfs:member><gn:NamedPlace gml:id="ES.IGN.NGBE.{id}">
+<gn:beginLifespanVersion>2023-07-13T00:00:00</gn:beginLifespanVersion>
+<gn:geometry><gml:Point srsName="EPSG:4326"><gml:pos>{lon:.6f} {lat:.6f}</gml:pos></gml:Point>
+</gn:geometry>
+<gn:localType><gmd:LocalisedCharacterString locale="es-ES">{kind}</gmd:LocalisedCharacterString>
+</gn:localType>
+<gn:name><gn:GeographicalName><gn:sourceOfName>MITMA.IGN.BTN25</gn:sourceOfName>
+<gn:spelling><gn:SpellingOfName><gn:text>{name}</gn:text></gn:SpellingOfName></gn:spelling>
+</gn:GeographicalName></gn:name>
+<gn:type xlink:href="https://inspire.ec.europa.eu/codelist/NamedPlaceTypeValue/{type}"/>
+</gn:NamedPlace></wfs:member>"""
+
+
+def named_places_gml(
+    places: list[tuple[str, str, str, str, float, float]], request: httpx.Request
+) -> bytes:
+    """The NGBE WFS's answer: a hits count, or the places in GML 3.2."""
+    hits = request.url.params.get("resultType") == "hits"
+    members = (
+        ""
+        if hits
+        else "".join(
+            _GML_PLACE.format(id=i, name=n, kind=k, type=t, lon=x, lat=y)
+            for i, n, k, t, x, y in places
+        )
+    )
+    returned = 0 if hits else len(places)
+    return (
+        '<?xml version="1.0" encoding="UTF-8"?>'
+        '<wfs:FeatureCollection xmlns:wfs="http://www.opengis.net/wfs/2.0" '
+        'xmlns:gml="http://www.opengis.net/gml/3.2" '
+        'xmlns:gn="http://inspire.ec.europa.eu/schemas/gn/4.0" '
+        'xmlns:gmd="http://www.isotc211.org/2005/gmd" '
+        'xmlns:xlink="http://www.w3.org/1999/xlink" '
+        f'numberMatched="{len(places)}" numberReturned="{returned}">{members}'
+        "</wfs:FeatureCollection>"
+    ).encode()
+
+
 def _collection(features: list[dict[str, Any]], **extra: Any) -> httpx.Response:
     return httpx.Response(200, json={"type": "FeatureCollection", "features": features, **extra})
 
@@ -156,6 +205,7 @@ class FakeSpain:
         whole_body: bool = False,
         green_m: float = 600.0,
         no_soil_x: float = _NO_SOIL_X,
+        past_water: frozenset[str] | None = None,
     ) -> None:
         self.fail = fail or {}
         self.bedding = bedding
@@ -164,6 +214,8 @@ class FakeSpain:
         self.whole_body = whole_body
         self.green_m = green_m
         self.no_soil_x = no_soil_x
+        # The Nomenclátor's places answered, by id (None: all of them).
+        self.past_water = past_water
         # The band files the build asked GDAL to read.
         self.bands_read: list[str] = []
         self.boxes_read: list[tuple[float, float, float, float] | None] = []
@@ -209,9 +261,27 @@ class FakeSpain:
             return self._scenes(request)
         if host == "sigpac-hubcloud.es" and path.startswith("/mvt/"):
             return httpx.Response(404, content=b"<html>404 - File or directory not found.</html>")
+        if host == "www.ign.es" and path == "/wfs-inspire/ngbe":
+            return self._named_places(request)
         if host == "www.ign.es":
             return _collection([_feature(_square(*MADRID), nationalCode="34132800000")])
         return httpx.Response(404)
+
+    def _named_places(self, request: httpx.Request) -> httpx.Response:
+        """The Nomenclátor: a spring at the box's centre, a town and a farm whose names
+        hold the words only in part or name a town; answered in GML, as the WFS does."""
+        corners = re.findall(rf"Corner>{_NUMBER} {_NUMBER}<", request.url.params["FILTER"])
+        (south, west), (north, east) = ((float(a), float(b)) for a, b in corners)
+        lon, lat = (west + east) / 2, (south + north) / 2
+        places = [
+            ("1", "Fuente de la Zarza", "Hidrónimo puntual", "hydrography", lon, lat),
+            ("2", "Fuente Vaqueros", "Núcleos de población", "populatedPlace", lon + 0.01, lat),
+            ("3", "Cortijo Pozoblanco", "Edificación", "building", lon, lat + 0.01),
+        ]
+        places += [p for p in _NAMED_PLACES if west <= p[4] <= east and south <= p[5] <= north]
+        if self.past_water is not None:
+            places = [p for p in places if p[0] in self.past_water]
+        return httpx.Response(200, content=named_places_gml(places, request))
 
     def _soil(self, request: httpx.Request) -> httpx.Response:
         box = _subsets(request, "X", "Y")

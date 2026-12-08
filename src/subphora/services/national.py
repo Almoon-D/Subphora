@@ -44,6 +44,7 @@ from subphora.services.national_compute import (
     compute_region,
     render_tiles,
 )
+from subphora.services.past_water import read_past_water
 from subphora.services.vegetation import BandReader, VegetationFetcher, VegetationInput
 from subphora.sources import CatalogueClient
 from subphora.sources.boundaries import boundary_params, parse_boundary
@@ -223,7 +224,7 @@ class NationalBuilder:
         )
         inputs = self._inputs
         terrain_dataset = datasets.terrain
-        permeability, terrain, soil, bodies, points, vegetation = await asyncio.gather(
+        downloads = asyncio.gather(
             inputs.arcgis(
                 datasets.permeability.service,
                 datasets.permeability.path,
@@ -253,6 +254,12 @@ class NationalBuilder:
             ),
             self._vegetation.fetch(datasets.vegetation, window, self._clock().date()),
         )
+        (
+            (permeability, terrain, soil, bodies, points, vegetation),
+            past_water,
+        ) = await asyncio.gather(
+            downloads, read_past_water(inputs, datasets.past_water, window.bounds, window.crs)
+        )
         ground_motion = await asyncio.to_thread(
             ground_motion_files, national.context.ground_motion, self._root, window
         )
@@ -275,6 +282,7 @@ class NationalBuilder:
                 "groundwater_bodies": self._source("groundwater_bodies", bodies[1]),
                 "water_points": self._source("water_points", points[1]),
                 "vegetation": self._vegetation_source(vegetation),
+                "past_water": self._source("past_water", past_water[1]),
             },
             inputs=RegionInputs(
                 boundary=boundary,
@@ -286,6 +294,7 @@ class NationalBuilder:
                 vegetation=vegetation.composites,
                 irrigated_share=vegetation.irrigated_share,
                 ground_motion=ground_motion,
+                past_water=[(p.longitude, p.latitude) for p in past_water[0]],
             ),
         )
 

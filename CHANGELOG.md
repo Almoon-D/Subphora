@@ -7,6 +7,20 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.24.0] - 2026-12-08
+
+- The detailed map can show the places whose names speak of water (fuente, pozo, noria,
+  charca, laguna, aljibe, manantial, nacimiento) from IGN's Nomenclátor; a tap on one gives
+  its name, kind, where the name comes from and its date.
+- Towns, roads and municipalities named after a spring are left out, and so are words
+  inside other words ("Pozoblanco").
+- A new layer group, "Huellas de agua pasada": the first edition of the 1:50,000 map
+  (1875-1968), the cartographic drafts (1870-1950) and the American flight of 1956-57, to
+  compare with today's orthophoto. A tap gives the sheet and its year, or the flight.
+- The distance to those places is tried against known wells in each aquifer area, like
+  the summer vegetation: it counts only where it measurably improves the results, and
+  nowhere by default.
+
 ## [0.23.0] - 2026-12-08
 
 - A tap on the detailed map now shows the soil to 2 m ("Perfil del suelo"): clay, sand,

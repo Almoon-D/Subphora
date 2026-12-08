@@ -14,6 +14,8 @@ Layout under the jobs' output directory (git-ignored, hard rule 6):
   grid's CRS, which the 3D view's elevation tiles are encoded from.
 - ``soil/<id>.tif``: SoilGrids' coverages over the area on their own 250 m grid, a band
   per coverage named by it (decision 0047).
+- ``past_water/<id>.json``: the places of IGN's Nomenclátor named for water around the
+  area, with their source (decision 0048); only when they were read.
 - ``analyses/<id>.json``: the area's analysis (summary and candidates). It is written
   last, so an area without one was never finished and is computed again.
 
@@ -30,6 +32,7 @@ import rasterio
 from numpy.typing import NDArray
 
 from subphora.domain.parcel_map import AreaAnalysis
+from subphora.domain.past_water import PastWater
 from subphora.store.national import write_bytes, write_json
 
 _ANALYSES = "analyses"
@@ -135,6 +138,28 @@ def write_image(root: Path, area_id: str, layer_id: str, png: bytes) -> None:
     write_bytes(image_path(root, area_id, layer_id), png)
 
 
+def past_water_path(root: Path, area_id: str) -> Path:
+    return root / "past_water" / f"{area_id}.json"
+
+
+def write_past_water(root: Path, past_water: PastWater) -> None:
+    write_json(past_water_path(root, past_water.area_id), past_water)
+
+
+def read_past_water(root: Path, area_id: str) -> PastWater | None:
+    """The area's named places of past water, or None when none were read; raises
+    ValueError for a file that cannot be read."""
+    path = past_water_path(root, area_id)
+    try:
+        content = path.read_bytes()
+    except FileNotFoundError:
+        return None
+    try:
+        return PastWater.model_validate_json(content)
+    except ValueError as exc:
+        raise ValueError(f"{path.name}: {exc}") from exc
+
+
 def write_analysis(root: Path, analysis: AreaAnalysis) -> None:
     """The commit: the area is finished once this is written."""
     write_json(analysis_path(root, analysis.id), analysis)
@@ -159,12 +184,15 @@ __all__ = [
     "depth_path",
     "image_path",
     "outline_path",
+    "past_water_path",
     "read_analysis",
     "read_outline",
+    "read_past_water",
     "soil_path",
     "write_analysis",
     "write_dem",
     "write_depth",
     "write_image",
     "write_outline",
+    "write_past_water",
 ]

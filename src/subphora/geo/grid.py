@@ -33,6 +33,18 @@ def transform_xy(x: float, y: float, source: str, target: str) -> tuple[float, f
     return float(out_x), float(out_y)
 
 
+def transform_points(
+    points: list[tuple[float, float]], source: str, target: str
+) -> list[tuple[float, float]]:
+    """Positions (x first) from ``source`` to ``target``, all at once."""
+    if not points:
+        return []
+    xs, ys = _transformer(source, target).transform(
+        [p[0] for p in points], [p[1] for p in points], errcheck=True
+    )
+    return [(float(x), float(y)) for x, y in zip(xs, ys, strict=True)]
+
+
 def transform_bounds(bounds: Bounds, source: str, target: str) -> Bounds:
     """The box in ``target`` that encloses ``bounds`` (x first in both)."""
     west, south, east, north = _transformer(source, target).transform_bounds(

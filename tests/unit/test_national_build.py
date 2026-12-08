@@ -116,10 +116,12 @@ async def test_the_build_writes_grids_tiles_and_the_map(settings: Settings, tmp_
     }
     assert (built.validated, built.chance, built.unmeasured) == (0, 0, 2)
     assert np.isnan(bands["skill"]).all()
-    # Nothing measured, so the vegetation anomaly entered no domain, and each says why.
+    # Nothing measured, so neither the vegetation anomaly nor the past water entered a
+    # domain, and each says why.
     for validation in manifest.validation:
         assert [(t.criterion, t.outcome) for t in validation.trials] == [
-            ("vegetation", TrialOutcome.NOT_MEASURED)
+            ("vegetation", TrialOutcome.NOT_MEASURED),
+            ("past_water", TrialOutcome.NOT_MEASURED),
         ]
     # The anomaly is a band (and a map layer) whether or not it entered the model: the
     # synthetic valley floor stays greener than the dry land around it.

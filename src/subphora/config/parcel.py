@@ -115,6 +115,15 @@ class Relief(Section):
         return self
 
 
+class ParcelPastWater(Section):
+    """The places named for water around an area (decision 0048): read ``radius_m`` around
+    it, drawn as the context layer ``layer_id``, a tap within ``tap_radius_px`` reads one."""
+
+    radius_m: PositiveFloat
+    layer_id: str = Field(pattern=r"^[a-z0-9]+(-[a-z0-9]+)*$")
+    tap_radius_px: PositiveInt
+
+
 class ParcelSettings(Section):
     resolution_m: PositiveFloat
     point_radius_m: PositiveFloat
@@ -125,6 +134,7 @@ class ParcelSettings(Section):
     bedding: BeddingDataset
     vegetation: ParcelVegetation
     water_points_radius_m: PositiveFloat
+    past_water: ParcelPastWater
     candidates: CandidateSettings
     layers: list[str] = Field(min_length=1)
     image_max_px: PositiveInt

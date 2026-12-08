@@ -104,6 +104,37 @@ class WaterPointsDataset(Dataset):
     page_size: PositiveInt
 
 
+class PastWaterDataset(Dataset):
+    """The places of IGN's Nomenclátor whose names speak of water (decision 0048): asked
+    for by a name filter over tiles of ``tile_deg``, each answer checked against the count
+    the service reports, then kept only where a whole word of the name is one of ``words``
+    (with one of ``endings``) and the place is not of a kind in ``exclude_types``."""
+
+    type_name: str = Field(min_length=1)
+    # The FES path of a place's name, and the namespaces its prefixes stand for.
+    name_path: str = Field(min_length=1)
+    geometry_path: str = Field(min_length=1)
+    namespaces: dict[str, str] = Field(min_length=1)
+    words: list[str] = Field(min_length=1)
+    endings: list[str] = Field(min_length=1)
+    # INSPIRE NamedPlaceTypeValue codes left out: a town or a road named after a spring is
+    # not one.
+    exclude_types: list[str]
+    tile_deg: PositiveFloat = Field(le=2)
+    # The rows one answer may hold: the service counts a place once per name it joins.
+    max_rows: PositiveInt
+
+    @model_validator(mode="after")
+    def _words(self) -> Self:
+        bad = [w for w in self.words if not re.fullmatch(r"[a-zñ]+", w)]
+        if bad:
+            raise ValueError(f"past_water: {bad} are not lower-case words")
+        prefixes = {p.split(":", 1)[0] for p in (self.name_path, self.geometry_path)}
+        if not prefixes <= set(self.namespaces):
+            raise ValueError("past_water: a path's prefix has no namespace")
+        return self
+
+
 _MONTH_DAY = r"^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$"
 
 
@@ -197,6 +228,7 @@ class Datasets(Section):
     groundwater_bodies: GroundwaterBodiesDataset
     water_points: WaterPointsDataset
     vegetation: VegetationDataset
+    past_water: PastWaterDataset
 
     def all(self) -> dict[str, Dataset]:
         return {
@@ -206,6 +238,7 @@ class Datasets(Section):
             "groundwater_bodies": self.groundwater_bodies,
             "water_points": self.water_points,
             "vegetation": self.vegetation,
+            "past_water": self.past_water,
         }
 
 
@@ -282,6 +315,7 @@ VARIABLE_DATASET: dict[Variable, str] = {
     Variable.GROUNDWATER_STATUS: "groundwater_bodies",
     Variable.WATER_POINT_DISTANCE_M: "water_points",
     Variable.VEGETATION_ANOMALY: "vegetation",
+    Variable.PAST_WATER_DISTANCE_M: "past_water",
 }
 
 

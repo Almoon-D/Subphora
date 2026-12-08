@@ -8,12 +8,14 @@ since is drawn at once."""
 from subphora.api.national import LegendClass, legend
 from subphora.config import Settings
 from subphora.domain import DomainModel
-from subphora.domain.parcel_map import ParcelJob
+from subphora.domain.parcel_map import ContextState, ParcelJob
 from subphora.domain.potential import Variable
 
 # The API's route of a layer's image, and of the 3D view's elevation tiles.
 PARCEL_IMAGE = "/api/parcel/{area_id}/layers/{layer_id}"
 PARCEL_ELEVATION = "/api/parcel/{area_id}/elevation/{{z}}/{{x}}/{{y}}.png"
+# The places named for water around it (decision 0048).
+PARCEL_PAST_WATER = "/api/parcel/{area_id}/past-water"
 
 
 class ParcelLayer(DomainModel):
@@ -46,12 +48,26 @@ class ParcelRelief(DomainModel):
     column: SoilColumn
 
 
+class ParcelPastWater(DomainModel):
+    """The places named for water around a finished detailed map (decision 0048): the
+    context layer's id and state, where to read them, and a tap's reach on screen."""
+
+    layer_id: str
+    state: ContextState
+    detail: str | None
+    url: str
+    tap_radius_px: int
+
+
 class ParcelAnswer(DomainModel):
     job: ParcelJob
     # The layers to draw over the area; none until the job is done.
     layers: tuple[ParcelLayer, ...]
     # The 3D view; None until the job is done.
     relief: ParcelRelief | None = None
+    # The places named for water; None until the job is done, or for a map made before
+    # they were read.
+    past_water: ParcelPastWater | None = None
 
 
 def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> ParcelAnswer:
@@ -90,6 +106,8 @@ def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> Parce
         )
     )
     relief = settings.parcel.relief
+    past = settings.parcel.past_water
+    context = next((c for c in job.analysis.context if c.layer_id == past.layer_id), None)
     return ParcelAnswer(
         job=job,
         layers=tuple(layers),
@@ -101,5 +119,14 @@ def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> Parce
             exaggeration=relief.exaggeration,
             pitch_deg=relief.pitch_deg,
             column=SoilColumn(**relief.column.model_dump()),
+        ),
+        past_water=None
+        if context is None
+        else ParcelPastWater(
+            layer_id=past.layer_id,
+            state=context.state,
+            detail=context.detail,
+            url=PARCEL_PAST_WATER.format(area_id=job.id),
+            tap_radius_px=past.tap_radius_px,
         ),
     )

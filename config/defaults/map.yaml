@@ -72,7 +72,7 @@ cadastre:
 # shown, by the names the service gives them. Anything else (geometry, internal ids,
 # misleading fields, or a field a service adds later) never reaches the browser.
 overlays:
-  groups: [water, geology, soil, climate]
+  groups: [water, geology, soil, climate, past]
   tile_size: 256
   # The deepest zoom requested; MapLibre enlarges the last level beyond it.
   max_zoom: 18
@@ -313,3 +313,44 @@ overlays:
         info_format: application/json
         parser: geojson
         fields: ["GRAY_INDEX"]
+    # Evidence of past water (decision 0048): IGN's historical maps, on which springs,
+    # wells, water wheels and ponds are drawn and named, and the 1956-57 American flight,
+    # to compare with today's orthophoto. Seen by eye: nothing is read off them. A tap
+    # gives the sheet and its year, or the flight's dates and resolution.
+    - id: first-edition-mtn50
+      group: past
+      detail: {scale_denominator: 50000}
+      service: ign-first-edition-wms
+      layer: MTN50
+      opacity: 1.0
+      min_zoom: 11
+      legend: {kind: none}
+      info:
+        info_format: application/vnd.ogc.gml
+        parser: gml
+        fields: ["NumHoja", "nombreHoja", "Anyo", "Ediciones"]
+    - id: cartographic-drafts
+      group: past
+      detail: {}
+      service: ign-drafts-wms
+      layer: Minutas
+      opacity: 1.0
+      min_zoom: 11
+      legend: {kind: none}
+      info:
+        info_format: application/vnd.ogc.gml
+        parser: gml
+        fields: ["tipodoc", "fechadoc", "nombre_provincia"]
+    - id: american-flight
+      group: past
+      detail: {edition: 1957}
+      service: ign-historical-ortho-wms
+      layer: AMS_1956-1957
+      opacity: 1.0
+      min_zoom: 11
+      legend: {kind: none}
+      info:
+        info_format: application/vnd.ogc.gml
+        parser: gml
+        # The flight's dates and the orthophoto's resolution in metres.
+        fields: ["Fecha", "Res"]

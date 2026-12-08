@@ -1008,10 +1008,20 @@ export interface ParcelRelief {
   column: { height_per_m: number; side_m: number; rock_m: number };
 }
 
+/** The places named for water around a finished detailed map (decision 0048). */
+export interface ParcelPastWater {
+  layer_id: string;
+  state: "drawn" | "empty" | "unavailable";
+  detail: string | null;
+  url: string;
+  tap_radius_px: number;
+}
+
 export interface ParcelAnswer {
   job: ParcelJob;
   layers: ParcelLayer[];
   relief?: ParcelRelief | null;
+  past_water?: ParcelPastWater | null;
 }
 
 export type ParcelResult = { ok: true; answer: ParcelAnswer } | { ok: false; failure: ParcelFailure };
@@ -1126,6 +1136,42 @@ export async function fetchSoilProfile(id: string, lon: number, lat: number, fet
   const query = new URLSearchParams({ lon: lon.toFixed(7), lat: lat.toFixed(7) });
   const answer = await askParcel(() => fetchFn(`/api/parcel/${encodeURIComponent(id)}/soil?${query.toString()}`));
   return answer.ok ? { ok: true, profile: answer.body as SoilProfile } : answer;
+}
+
+/** A place whose name in IGN's Nomenclátor speaks of water (decision 0048): evidence that
+ * water was found there once, never that it is there today. */
+export interface PastWaterPoint {
+  id: string;
+  name: string;
+  /** The word the name holds ("fuente"). */
+  word: string;
+  /** The Nomenclátor's kind of place ("Hidrónimo puntual", "Edificación"). */
+  kind: string;
+  /** Where the name was taken from ("MITMA.IGN.BTN25"); empty when not given. */
+  name_source: string;
+  longitude: number;
+  latitude: number;
+  /** When the Nomenclátor's record began (ISO date); null when not given. */
+  recorded: string | null;
+}
+
+/** The places named for water around a detailed map, with where they came from. */
+export interface PastWater {
+  area_id: string;
+  points: PastWaterPoint[];
+  publisher: string;
+  attribution: string;
+  retrieved_at: string;
+  words: string[];
+}
+
+export type PastWaterResult = { ok: true; pastWater: PastWater } | { ok: false; failure: ParcelFailure };
+
+/** The places named for water around a finished detailed map, at the address its answer
+ * gives. */
+export async function fetchPastWater(url: string, fetchFn: Fetch = fetch): Promise<PastWaterResult> {
+  const answer = await askParcel(() => fetchFn(url));
+  return answer.ok ? { ok: true, pastWater: answer.body as PastWater } : answer;
 }
 
 // ── The interpretive cross-section (POST /api/section) ─────────────────────────────────

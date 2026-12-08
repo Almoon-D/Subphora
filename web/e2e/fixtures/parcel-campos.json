@@ -2932,6 +2932,11 @@
           "layer_id": "surface-water",
           "state": "empty",
           "detail": null
+        },
+        {
+          "layer_id": "past-water",
+          "state": "empty",
+          "detail": null
         }
       ],
       "soil": {
@@ -3523,5 +3528,12 @@
       "side_m": 12.0,
       "rock_m": 1.0
     }
+  },
+  "past_water": {
+    "layer_id": "past-water",
+    "state": "empty",
+    "detail": null,
+    "url": "/api/parcel/787a133302ad16d2/past-water",
+    "tap_radius_px": 12
   }
 }

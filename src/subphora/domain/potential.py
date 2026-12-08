@@ -42,6 +42,9 @@ class Variable(StrEnum):
     # How much greener a cell stays in late summer than the dry land around it, irrigated
     # land masked (Sentinel-2 NDVI over several summers; session 15).
     VEGETATION_ANOMALY = "vegetation_anomaly"
+    # How far a cell lies from the nearest place whose name in IGN's Nomenclátor speaks of
+    # water (fuente, pozo, noria...): where people once found water (session 19).
+    PAST_WATER_DISTANCE_M = "past_water_distance_m"
     # The groundwater body drawn at a cell (its code; -1 outside every body): the
     # hydrogeological domain the model is validated in. Not a criterion's input.
     GROUNDWATER_BODY = "groundwater_body"
@@ -66,7 +69,11 @@ CATEGORICAL: frozenset[Variable] = frozenset(
 )
 # Variables that are distances, capped at how far their input was read ("at least this far").
 DISTANCES: frozenset[Variable] = frozenset(
-    {Variable.DRAINAGE_DISTANCE_M, Variable.WATER_POINT_DISTANCE_M}
+    {
+        Variable.DRAINAGE_DISTANCE_M,
+        Variable.WATER_POINT_DISTANCE_M,
+        Variable.PAST_WATER_DISTANCE_M,
+    }
 )
 # The model's results, not inputs.
 RESULTS: frozenset[Variable] = frozenset({Variable.INDEX, Variable.CONFIDENCE, Variable.SKILL})

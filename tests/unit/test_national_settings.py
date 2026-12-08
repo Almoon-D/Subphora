@@ -31,7 +31,7 @@ def refused(config_dir: Path, match: str) -> None:
 def test_the_real_settings_load() -> None:
     settings = load_settings()
     assert sum(c.weight for c in settings.model.criteria if not c.gated) == pytest.approx(1)
-    assert [c.id for c in settings.model.gated] == ["vegetation"]
+    assert [c.id for c in settings.model.gated] == ["vegetation", "past_water"]
     assert settings.national.grid_of_region("ES-CN").crs == "EPSG:5635"
     assert settings.national.grid_of_region("ES-AN").crs == "EPSG:3035"
 

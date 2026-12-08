@@ -27,21 +27,14 @@
 | 16 | `docs/sessions/done/16-hardware-planning.md` | Opus 5.5, high | done (decision 0042: no instrument) |
 | 17 | `docs/sessions/done/17-water-levels-in-the-field.md` | Opus 5.5, high | done |
 | 18 | `docs/sessions/done/18-soil-water-and-3d-view.md` | Opus 5.5, high | done |
-| 19 | to write from the entry below | Opus 5.5, high | next |
+| 19 | `docs/sessions/done/19-evidence-of-past-water.md` | Opus 5.5, high | done |
 | 20 | to write from the entry below | Opus 5.5, high | after VERIFY-LIVE(egms-*) |
-| 21 | to write from the entry below | Opus 5.5, high | after 19 |
+| 21 | to write from the entry below | Opus 5.5, high | next |
 | maintenance | `docs/sessions/maintenance.md` | Opus 5.5, medium | when needed |
 
 The build path of `MASTER_PLAN.md` §6 is done; sessions 18–21 were added at the owner's
 request (2026-12-08). Each next session writes its own prompt from its entry below, in the
 format of `docs/sessions/TEMPLATE.md`, then runs it.
-
-**19 — Evidence of past water.** Names in IGN's Nomenclátor (NGBE) that contain fuente,
-pozo, noria, charca, laguna, aljibe or manantial; springs and wells drawn on IGN's
-historical maps; and the 1956–57 American flight as a base map to compare with today,
-where IGN's terms allow. First as evidence points and context layers, each with its source
-and date; then a validation trial in the manner of decision 0041 (per aquifer domain,
-admitted only where it adds measured skill) before anything enters the index.
 
 **20 — Ground motion as evidence.** EGMS seasonal vertical motion and long-term
 subsidence, as a validation trial per aquifer domain in the manner of decision 0041. Runs
@@ -61,6 +54,12 @@ materials.
 
 <!-- VERIFY-LIVE(<what>) items: the check, the session that queued it, the condition that
      unblocks it. Removed when verified. -->
+
+- VERIFY-LIVE(past-water-map): in the browser, make the detailed map of a point near
+  Fuente de Piedra (37.13, -4.73) and turn on "Huellas de agua pasada": the points named for
+  water are drawn with their word counts; a tap names the place, its word and source; the
+  three historical layers (MTN50 first edition, drafts, 1956–57 flight) draw from zoom 11.
+  Queued by 19.
 
 - VERIFY-LIVE(soil-tap): in the browser, on the dev server or the mini PC, make the
   detailed map of a point on the Antequera plain (37.045, -4.650) and tap it: six layers to
@@ -185,6 +184,11 @@ materials.
 
 <!-- Out-of-scope findings: one line each, with the session that found it. -->
 
+- The report and the offline pack do not carry the past-water points yet; the pack could
+  hold them once the owner wants them in the field. (19)
+- `scripts/e2e_fixtures.py` regenerates the legal parts of the browser fixtures, which
+  drifted from the code; only the parcel fixtures were patched by hand. Regenerate and fix
+  the e2e assertions together. (19)
 - A hired survey's results (a sounding's layers, a tomography section) have no place in the
   app yet; a session could import them as evidence once the owner has one. (16)
 - `subphora sources check` still marks AEMET "not checked" (it sends no key); it could send
@@ -331,6 +335,23 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### 19 — Evidence of past water (2026-12-08, version 0.24.0)
+
+- Landed (decision 0048): the places of IGN's Nomenclátor named for water (fuente, pozo,
+  noria, charca, laguna, aljibe, manantial, nacimiento as whole words; no towns, roads or
+  administrative units), read in GML tiles of 0.5° checked against their hits count. On the
+  detailed map: the layer "Huellas de agua pasada" with word counts and a tap view.
+- Landed: the distance to the nearest place as criterion `past_water`, `admission:
+  validated`, tried per domain like the vegetation. A "Mapas antiguos" group: first-edition
+  MTN50, cartographic drafts, the 1956–57 American flight (WMS, from zoom 11).
+- Live findings: NGBE counts rows, not places (paging loses places, GeoJSON repeats them);
+  CC BY 4.0, no CORS. The three WMS offer 3857 and CORS; the drafts state only "© IGN".
+  Almería cold build 36 min (59 NGBE tiles): `past_water` improves 1 of 4 validated
+  domains (Cuenca del Río Nacimiento, AUC +0.009, 95 % 0.004–0.015); no gain in Campo de
+  Níjar, Medio-Bajo Andarax, Campo de Dalías.
+- Deferred: past-water points in the report and the pack (Follow-ups).
+- VERIFY-LIVE: past-water-map new.
 
 ### 18 — Soil profile, soil water and the 3D view (2026-12-08, version 0.23.0)
 

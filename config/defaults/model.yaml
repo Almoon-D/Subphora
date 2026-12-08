@@ -179,6 +179,30 @@ criteria:
         the mean of the non-irrigated land within 2 km, over several summers; class
         limits and values are an expert default.
 
+  # Evidence of past water (decision 0048): a place named for a spring, a well, a water
+  # wheel, a pond or a cistern says that people found water there once. Like the
+  # vegetation, it enters a hydrogeological domain only where the validation with it beats
+  # the validation without it; no domain admits it by default.
+  - id: past_water
+    weight: 0.05
+    weight_source: >-
+      Expert default, half the weight of the water-point inventory it resembles: a name
+      is weaker evidence than a recorded well; it counts only where validation shows it
+      adds skill.
+    admission: validated
+    variable: past_water_distance_m
+    lookup:
+      kind: breaks
+      unit: m
+      breaks: [250, 500, 1000, 2000]
+      values: [1.0, 0.8, 0.6, 0.5, 0.4]
+      source: >-
+        Distance to the nearest place of IGN's Nomenclátor named fuente, pozo, noria,
+        charca, laguna, aljibe, manantial or nacimiento. Toponyms record springs and wells
+        that maps and memory kept, some long dry; within a few hundred metres they point
+        to where water was found. Class limits and values are an expert default; beyond
+        2 km a name says little, so the value falls towards the middle rather than to 0.
+
   - id: piezometric_depth
     weight: 0.10
     weight_source: Expert default.
@@ -231,3 +255,5 @@ confidence:
     inventory: {full_years: 10, zero_years: 50}
     # Vegetation changes with land use and drought: a composite ages in a few years.
     vegetation: {full_years: 2, zero_years: 10}
+    # A place name keeps the memory of water for centuries; it says nothing of today's.
+    toponymy: {full_years: 50, zero_years: 200}

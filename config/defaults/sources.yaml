@@ -314,6 +314,74 @@ services:
       expect_content_type: text/html
       expect_text: "Centro de Descargas"
 
+  # Evidence of past water (session 19, decision 0048).
+  - id: ign-ngbe-wfs
+    name: Nomenclátor Geográfico Básico de España, NGBE (INSPIRE WFS)
+    publisher: Instituto Geográfico Nacional (IGN)
+    kind: wfs
+    coverage: [ES]
+    base_url: https://www.ign.es/wfs-inspire/ngbe
+    layers: [gn:NamedPlace]
+    crs: [EPSG:4326, EPSG:4258, EPSG:3857, EPSG:3035, EPSG:25829, EPSG:25830, EPSG:25831]
+    web_mercator: true
+    cors: false
+    licence: CC BY 4.0 ign.es
+    attribution: "NGBE CC-BY 4.0 ign.es"
+    terms_url: https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf
+    knowledge: docs/knowledge/ign-cnig.md
+    politeness: {max_concurrent: 2, min_interval_s: 0.5, cache_lifetime_s: 2592000}
+    # CC BY 4.0 allows copying and storing, with the attribution kept (ign-cnig.md).
+    offline: allowed
+
+  - id: ign-historical-ortho-wms
+    name: Historical orthophotos, American flight 1956-57 (WMS)
+    publisher: Instituto Geográfico Nacional (IGN)
+    kind: wms
+    coverage: [ES]
+    base_url: https://www.ign.es/wms/pnoa-historico
+    layers: [AMS_1956-1957]
+    crs: [EPSG:3857, EPSG:4326, EPSG:25829, EPSG:25830, EPSG:25831]
+    web_mercator: true
+    cors: true
+    licence: CC BY 4.0 scne.es
+    attribution: "Vuelo Americano Serie B 1956-1957 CC-BY 4.0 scne.es"
+    terms_url: https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf
+    knowledge: docs/knowledge/ign-cnig.md
+    politeness: {max_concurrent: 6, min_interval_s: 0.0, cache_lifetime_s: 2592000}
+
+  - id: ign-first-edition-wms
+    name: First edition of the MTN50, 1875-1968 (WMS)
+    publisher: Instituto Geográfico Nacional (IGN)
+    kind: wms
+    coverage: [ES]
+    base_url: https://www.ign.es/wms/primera-edicion-mtn
+    layers: [MTN50]
+    crs: [EPSG:3857, EPSG:4326]
+    web_mercator: true
+    cors: true
+    licence: CC BY 4.0 ign.es
+    attribution: "Primera edición MTN50 CC-BY 4.0 ign.es"
+    terms_url: https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf
+    knowledge: docs/knowledge/ign-cnig.md
+    politeness: {max_concurrent: 6, min_interval_s: 0.0, cache_lifetime_s: 2592000}
+
+  - id: ign-drafts-wms
+    name: Cartographic drafts (minutas), 1870-1950 (WMS)
+    publisher: Instituto Geográfico Nacional (IGN)
+    kind: wms
+    coverage: [ES]
+    base_url: https://www.ign.es/wms/minutas-cartograficas
+    layers: [Minutas]
+    crs: [EPSG:3857, EPSG:4326]
+    web_mercator: true
+    cors: true
+    # Its capabilities state no CC BY: access with the authorship named (ign-cnig.md).
+    licence: "Access with attribution (service's AccessConstraints)"
+    attribution: "© Instituto Geográfico Nacional de España"
+    terms_url: https://www.ign.es/wms/minutas-cartograficas?SERVICE=WMS&REQUEST=GetCapabilities
+    knowledge: docs/knowledge/ign-cnig.md
+    politeness: {max_concurrent: 6, min_interval_s: 0.0, cache_lifetime_s: 2592000}
+
   # ── IGME (docs/knowledge/igme.md) ─────────────────────────────────────────────────────
   - id: igme-magna-wms
     name: MAGNA 1:50,000 geological map (WMS)

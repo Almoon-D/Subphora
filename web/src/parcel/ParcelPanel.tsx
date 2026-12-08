@@ -7,7 +7,7 @@
 import { useState } from "react";
 
 import { packPath, reportPath } from "../api.ts";
-import type { AreaAnalysis, Candidate, DrillingCost, ParcelFailure, ParcelLayer } from "../api.ts";
+import type { AreaAnalysis, Candidate, DrillingCost, ParcelFailure, ParcelLayer, PastWaterResult } from "../api.ts";
 import { formatArea, formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
 import {
   ConfidenceBreakdown,
@@ -21,6 +21,7 @@ import { legendText, percent } from "../map/national.ts";
 import { isBlocked } from "../legal/legal.ts";
 import { LegalStatusView } from "../legal/LegalPanel.tsx";
 import { Depth } from "./Depth.tsx";
+import { PastWaterSection } from "./PastWater.tsx";
 import type { ParcelView } from "./parcel.ts";
 
 interface Props {
@@ -28,6 +29,10 @@ interface Props {
   layer: string | null;
   onStart: () => void;
   onLayer: (id: string | null) => void;
+  /** The places named for water, once read, and whether they are drawn. */
+  pastWater?: PastWaterResult | null;
+  pastWaterShown?: boolean;
+  onPastWater?: (shown: boolean) => void;
 }
 
 /** The area's mean index with its mean confidence, or why it has none. */
@@ -267,7 +272,7 @@ function Failure({ failure, onStart }: { failure: ParcelFailure; onStart: () => 
   );
 }
 
-function Body({ view, layer, onStart, onLayer }: Props) {
+function Body({ view, layer, onStart, onLayer, pastWater, pastWaterShown, onPastWater }: Props) {
   if (!view) {
     return (
       <>
@@ -295,6 +300,14 @@ function Body({ view, layer, onStart, onLayer }: Props) {
     <>
       <Summary analysis={job.analysis} />
       <Layers layers={layers} layer={layer} onLayer={onLayer} />
+      {view.answer.past_water && (
+        <PastWaterSection
+          info={view.answer.past_water}
+          result={pastWater ?? null}
+          shown={pastWaterShown ?? false}
+          onShow={onPastWater ?? (() => undefined)}
+        />
+      )}
       <Candidates analysis={job.analysis} />
       <Downloads analysis={job.analysis} />
       <p className="note">{t("detailed.built", { date: formatDate(job.analysis.built_at) })}</p>

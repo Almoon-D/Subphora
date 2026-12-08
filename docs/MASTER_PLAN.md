@@ -207,8 +207,9 @@ without network.
 lithology and permeability, structure (faults, lineament density, and the dip of permeable
 layers where it is recorded), terrain (slope, topographic wetness index, drainage proximity),
 soil infiltration capacity, groundwater-body status, distance to and yield of known
-water points, piezometric depth, and the late-summer vegetation anomaly, which enters
-only the domains where validation shows it adds skill (decision 0041).
+water points, piezometric depth, the late-summer vegetation anomaly (decision 0041) and the
+distance to places named for water in IGN's Nomenclátor (decision 0048); these last two
+enter only the domains where validation shows they add skill.
 
 **Score.** A weighted linear combination over the inputs available at that cell, with the
 weights renormalised over what is present. Until it is calibrated (session 07) the score is a
@@ -368,5 +369,6 @@ Each session ends in something the owner can see or run. The table with status i
 | 16 | Hardware planning | Options compared with prices; the owner decides |
 | 17 | Water levels in the field | A level typed at the well with no coverage reaches the registry and the depth to water |
 | 18 | Soil profile, soil water and 3D view | A tap shows the soil to 2 m with its available water in mm; the detailed map tilts in 3D (context, not the index) |
+| 19 | Evidence of past water | Places named for water, the historical maps and the 1956-57 flight on the map; the names tried per domain before they count |
 
 Copyright (c) 2026 Almoon-D. All rights reserved.

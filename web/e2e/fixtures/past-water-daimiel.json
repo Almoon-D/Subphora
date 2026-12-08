@@ -1,0 +1,28 @@
+{
+  "area_id": "d3e0cb6e394da068",
+  "points": [
+    {
+      "id": "ES.IGN.NGBE.4",
+      "name": "Pozo de la Noria",
+      "word": "pozo",
+      "kind": "Hidrónimo puntual",
+      "name_source": "MITMA.IGN.BTN25",
+      "longitude": -3.608,
+      "latitude": 39.069,
+      "recorded": "2023-07-13"
+    }
+  ],
+  "publisher": "Instituto Geográfico Nacional (IGN)",
+  "attribution": "NGBE CC-BY 4.0 ign.es",
+  "retrieved_at": "2026-12-08T17:51:51.039311Z",
+  "words": [
+    "fuente",
+    "pozo",
+    "noria",
+    "charca",
+    "laguna",
+    "aljibe",
+    "manantial",
+    "nacimiento"
+  ]
+}

@@ -31,6 +31,8 @@ who is signed in, and the health check, the only routes open without one).
   with its available water and the geological map's unit under it (context, decision
   0047); ``GET /api/parcel/{id}/elevation/{z}/{x}/{y}.png``: the 3D view's Terrarium
   elevation tiles of the area's window.
+- ``GET /api/parcel/{id}/past-water``: the places of IGN's Nomenclátor named for water
+  around the area, with their source (context, decision 0048).
 - ``GET /api/parcel/{id}/report.pdf``: the area's PDF report; ``GET
   /api/parcel/{id}/pack.zip?media=``: the export pack (the PDF, a GeoPackage, COGs and CSV
   tables; photos and voice memos only with ``media=true``, the owner's wells there only
@@ -93,6 +95,7 @@ from subphora.domain.layers import LayerError, LayerFailure, LayerFeatureInfo
 from subphora.domain.legal import LegalStatus
 from subphora.domain.parcel_map import JobState, ParcelError, ParcelExplanation, ParcelFailure
 from subphora.domain.parcels import Position
+from subphora.domain.past_water import PastWater
 from subphora.domain.potential import CellExplanation, NationalError, NationalFailure
 from subphora.domain.rainfall import RainfallMap
 from subphora.domain.section import CrossSection, SectionError, SectionFailure
@@ -482,6 +485,10 @@ def create_app(
         request: Request,
     ) -> SoilProfile:
         return await parcel(request).soil(area_id, lon, lat)
+
+    @app.get("/api/parcel/{area_id}/past-water")
+    async def parcel_past_water(area_id: Annotated[str, _AREA_ID], request: Request) -> PastWater:
+        return await parcel(request).past_water(area_id)
 
     @app.get("/api/parcel/{area_id}/elevation/{z}/{x}/{y}.png", response_class=Response)
     async def parcel_elevation(

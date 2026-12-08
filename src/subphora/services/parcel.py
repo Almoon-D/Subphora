@@ -41,6 +41,7 @@ from subphora.domain.parcel_map import (
     ParcelFailure,
     ParcelJob,
 )
+from subphora.domain.past_water import PastWater, PastWaterPoint
 from subphora.domain.potential import InputSource, Variable
 from subphora.domain.soil import SoilProfile
 from subphora.domain.validation import MEASURED, DomainValidation
@@ -62,12 +63,14 @@ from subphora.services.inputs import Features, InputFailure, InputFetcher
 from subphora.services.legal import LegalService
 from subphora.services.national_map import estimate_at
 from subphora.services.parcel_compute import (
+    PAST_WATER,
     SOIL_PROFILE,
     SURFACE_WATER,
     ParcelInputs,
     ParcelJobSpec,
     compute_parcel,
 )
+from subphora.services.past_water import read_past_water
 from subphora.services.piezometry import piezometer_points
 from subphora.services.soil import SoilDownload, SoilFetcher, profile_at
 from subphora.services.vegetation import BandReader, VegetationFetcher, VegetationInput
@@ -77,6 +80,7 @@ from subphora.store import FileCache
 from subphora.store.file_cache import Clock, utc_now
 from subphora.store.national import map_path, read_bands, read_manifest, read_manifests
 from subphora.store.parcels import dem_path, image_path, read_analysis, write_analysis
+from subphora.store.parcels import read_past_water as read_past_water_file
 from subphora.store.piezometry import read_piezometry
 
 _log = logging.getLogger(__name__)
@@ -386,7 +390,7 @@ class ParcelMapService:
             (permeability, bodies, points, faults, bedding),
             (terrain, soil),
             vegetation,
-            (profile, surface),
+            (profile, surface, past_water),
         ) = await asyncio.gather(
             features,
             rasters,
@@ -429,6 +433,12 @@ class ParcelMapService:
             sources[SURFACE_WATER] = inputs.source(
                 surface_water.service, surface_water.detail, [surface[1]]
             )
+        if isinstance(past_water, InputFailure):
+            failures[PAST_WATER] = past_water.detail
+        else:
+            sources[PAST_WATER] = inputs.source(
+                national.past_water.service, national.past_water.detail, past_water[1]
+            )
         return ParcelJobSpec(
             root=self._root,
             area_id=plan.area_id,
@@ -462,14 +472,21 @@ class ParcelMapService:
                 irrigated_share=None if vegetation is None else vegetation.irrigated_share,
                 soil_profile=None if isinstance(profile, InputFailure) else profile.windows,
                 surface_water=None if isinstance(surface, InputFailure) else surface[0],
+                past_water=None if isinstance(past_water, InputFailure) else past_water[0],
             ),
         )
 
     async def _context(
         self, plan: AreaPlan
-    ) -> tuple[SoilDownload | InputFailure, tuple[bytes, Fetched] | InputFailure]:
-        """The soil profile's coverages over the area and the surface water over its
-        window (decision 0047): context, so a failure is kept as the reason, never fatal."""
+    ) -> tuple[
+        SoilDownload | InputFailure,
+        tuple[bytes, Fetched] | InputFailure,
+        tuple[list[PastWaterPoint], list[Fetched]] | InputFailure,
+    ]:
+        """The soil profile's coverages over the area, the surface water over its window
+        (decision 0047) and the places named for water around it (0048): context, so a
+        failure is kept as the reason, never fatal. A past-water criterion a domain
+        admitted is then missing there, and says so."""
 
         async def kept[T](read: Awaitable[T]) -> T | InputFailure:
             try:
@@ -478,11 +495,19 @@ class ParcelMapService:
                 _log.warning("area %s: context not read: %s", plan.area_id, exc.detail)
                 return exc
 
-        profile, surface = await asyncio.gather(
-            kept(self._soil.profile_stack(plan.area_bounds, plan.window.crs)),
+        crs = plan.window.crs
+        return await asyncio.gather(
+            kept(self._soil.profile_stack(plan.area_bounds, crs)),
             kept(self._soil.surface_water(plan.window)),
+            kept(
+                read_past_water(
+                    self._inputs,
+                    self._settings.national.datasets.past_water,
+                    buffered(plan.area_bounds, self._parcel.past_water.radius_m),
+                    crs,
+                )
+            ),
         )
-        return profile, surface
 
     def _vegetation_dataset(self) -> VegetationDataset:
         """The national composite's recipe, read at the detailed map's resolution."""
@@ -580,6 +605,23 @@ class ParcelMapService:
         profile = await profile_at(self._root, area_id, lon, lat, source, self._settings)
         below = await self._soil.below(lon, lat, analysis.crs)
         return profile.model_copy(update={"below": below})
+
+    async def past_water(self, area_id: str) -> PastWater:
+        """The places named for water around the area (decision 0048); raises ParcelError
+        (CONTEXT_UNAVAILABLE when they were not read)."""
+        analysis = await self._done(area_id)
+        try:
+            found = await asyncio.to_thread(read_past_water_file, self._root, area_id)
+        except ValueError as exc:
+            raise ParcelError(ParcelFailure.UNREADABLE, str(exc)) from exc
+        if found is None:
+            layer_id = self._parcel.past_water.layer_id
+            gap = next((c for c in analysis.context if c.layer_id == layer_id), None)
+            detail = gap.detail if gap is not None and gap.detail else "they were not read"
+            raise ParcelError(
+                ParcelFailure.CONTEXT_UNAVAILABLE, f"the places named for water: {detail}"
+            )
+        return found
 
     async def elevation_tile(self, area_id: str, z: int, x: int, y: int) -> bytes:
         """A Terrarium elevation tile of the area's window, for the 3D view."""

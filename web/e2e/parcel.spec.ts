@@ -17,6 +17,7 @@ const CAMPOS_DONE = fixture("parcel-campos.json");
 const EXPLAIN = fixture("explain-parcel-daimiel.json");
 const LEGAL = fixture("legal-daimiel.json");
 const SOIL = fixture("soil-daimiel.json");
+const PAST_WATER = fixture("past-water-daimiel.json");
 const DAIMIEL_ID = (JSON.parse(DAIMIEL) as { job: { id: string } }).job.id;
 const CAMPOS_ID = (JSON.parse(CAMPOS_DONE) as { job: { id: string } }).job.id;
 const PNG = Buffer.from(
@@ -69,6 +70,9 @@ async function mockApi(page: Page, start: (label: string) => Answer, done: Recor
     mocks.soil.push(new URL(route.request().url()));
     return route.fulfill({ contentType: "application/json", body: SOIL });
   });
+  await page.route("**/api/parcel/*/past-water", (route) =>
+    route.fulfill({ contentType: "application/json", body: PAST_WATER }),
+  );
   await page.route("**/api/parcel/*/elevation/**", (route) => {
     mocks.elevation.push(new URL(route.request().url()).pathname);
     return route.fulfill({ contentType: "image/png", body: PNG });
@@ -216,6 +220,23 @@ test("a tap shows the soil profile to 2 m, and the map tilts in 3D with its laye
   expect(mocks.elevation[0]).toMatch(new RegExp(`^/api/parcel/${DAIMIEL_ID}/elevation/\\d+/\\d+/\\d+\\.png$`));
   await page.getByRole("button", { name: "Volver a 2D" }).click();
   await expect(map(page)).toHaveAttribute("data-relief", "off");
+});
+
+test("the places named for water are drawn on the detailed map when asked for", async ({ page }) => {
+  await mockApi(page, () => ({ status: 200, body: DAIMIEL }), {});
+  await openWith(page, [POINT]);
+  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:potential-index:5`);
+  const section = panel(page).locator(".past-water");
+  await expect(section).toHaveAttribute("data-past-water-state", "drawn");
+  await expect(section).toContainText("no dice que la haya hoy");
+  // Off until asked for; then its one place is drawn, and the words are counted.
+  await expect(map(page)).toHaveAttribute("data-past-water", "");
+  await section.locator("[data-past-water-toggle]").check();
+  await expect(map(page)).toHaveAttribute("data-past-water", "1");
+  await expect(section.locator("[data-past-water-words]")).toHaveText("pozo: 1");
+  await section.locator("[data-past-water-toggle]").uncheck();
+  await expect(map(page)).toHaveAttribute("data-past-water", "");
 });
 
 test("a refused area and a failed job say why and can be asked again", async ({ page }) => {

@@ -27,7 +27,7 @@ from subphora.config.national import (
 from subphora.config.validation import ValidationSettings
 from subphora.domain.potential import InputSource, Variable
 from subphora.domain.validation import ValidationState
-from subphora.geo.grid import GridWindow, transform_bounds, transform_geometry
+from subphora.geo.grid import GridWindow, transform_bounds, transform_geometry, transform_points
 from subphora.geo.raster import (
     FloatGrid,
     Geometry,
@@ -77,6 +77,8 @@ class RegionInputs:
     irrigated_share: FloatGrid
     # The EGMS vertical-velocity GeoTIFFs over the window that the owner imported.
     ground_motion: list[bytes]
+    # The places named for water (decision 0048), in degrees (longitude first).
+    past_water: list[tuple[float, float]]
 
 
 @dataclass(frozen=True, slots=True)
@@ -255,6 +257,14 @@ def _water_points(job: RegionJob) -> FloatGrid:
     return distance_to(mask, job.window.cell_m, job.national.buffer_m)
 
 
+def past_water_grid(
+    window: GridWindow, places: list[tuple[float, float]], cap_m: float
+) -> FloatGrid:
+    """Metres from each cell to the nearest place named for water, at most ``cap_m``."""
+    positions = transform_points(places, _LON_LAT, window.crs)
+    return distance_to(points_mask(window, positions), window.cell_m, cap_m)
+
+
 def _quality(job: RegionJob) -> dict[str, Quality]:
     settings = job.model.confidence
     result = {}
@@ -337,6 +347,9 @@ def compute_region(job: RegionJob) -> RegionResult:
         Variable.WATER_POINT_DISTANCE_M: _water_points(job),
         Variable.GROUNDWATER_BODY: body,
         Variable.VEGETATION_ANOMALY: vegetation_grid(job),
+        Variable.PAST_WATER_DISTANCE_M: past_water_grid(
+            window, job.inputs.past_water, job.national.buffer_m
+        ),
     }
     if job.inputs.ground_motion:
         grids[Variable.GROUND_MOTION_MM_YR] = ground_motion_grid(window, job.inputs.ground_motion)

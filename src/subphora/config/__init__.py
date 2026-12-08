@@ -254,6 +254,7 @@ class Settings(Section):
             "groundwater_bodies": "wfs",
             "water_points": "rest",
             "vegetation": "rest",
+            "past_water": "wfs",
         }
         for name, dataset in datasets.all().items():
             key = f"national.datasets.{name}"
@@ -278,6 +279,12 @@ class Settings(Section):
             raise ValueError(
                 f"national.datasets.groundwater_bodies: {service.id} lacks {bodies.srs}"
             )
+        self._catalogued(
+            "national.datasets.past_water",
+            datasets.past_water.service,
+            "wfs",
+            datasets.past_water.type_name,
+        )
         vegetation = datasets.vegetation
         self._catalogued("national.datasets.vegetation", vegetation.pixels_service, "download")
         self._catalogued(
@@ -328,6 +335,7 @@ class Settings(Section):
                 "water_points_radius_m",
                 parcel.water_points_radius_m,
             ),
+            Variable.PAST_WATER_DISTANCE_M: ("past_water.radius_m", parcel.past_water.radius_m),
         }
         for criterion in self.model.criteria:
             reach = reaches.get(criterion.variable) if criterion.variable else None

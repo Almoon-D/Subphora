@@ -97,6 +97,13 @@ vegetation:
   irrigation_raster_px: 1024
 
 water_points_radius_m: 10000
+# The places of IGN's Nomenclátor named for water (decision 0048): read radius_m around the
+# area (the distance criterion and the map's points need no more), drawn as the layer
+# layer_id; a tap this many screen pixels from one reads its name, kind, source and date.
+past_water:
+  radius_m: 5000
+  layer_id: past-water
+  tap_radius_px: 12
 
 # Candidate spots (MASTER_PLAN §4.3): the best cells of the area by index among those
 # whose confidence reaches min_confidence (the "medium" label's threshold), each at least

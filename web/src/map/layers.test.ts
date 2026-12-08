@@ -123,8 +123,9 @@ describe("reachesZoom", () => {
 describe("overlaysByGroup", () => {
   it("keeps the groups' and the layers' order", () => {
     const groups = overlaysByGroup(MAP);
-    expect(groups.map(([group]) => group)).toEqual(["water", "geology", "soil", "climate"]);
+    expect(groups.map(([group]) => group)).toEqual(["water", "geology", "soil", "climate", "past"]);
     expect(groups[2]?.[1].map((o) => o.id)).toEqual(["soil-clay"]);
+    expect(groups[4]?.[1].map((o) => o.id)).toEqual(["first-edition-mtn50", "cartographic-drafts", "american-flight"]);
   });
 });
 

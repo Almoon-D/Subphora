@@ -377,6 +377,61 @@ def test_the_vegetation_enters_only_the_domains_where_it_improves_the_validation
     assert all(r.trials == () for r in plain)
 
 
+def test_the_past_water_enters_only_where_names_lie_near_the_wells() -> None:
+    """Decision 0048: the distance to a place named for water is tried like the vegetation,
+    beside it, and enters a domain only where it adds measured skill."""
+    window = GridWindow(crs="EPSG:25830", cell_m=1000, west=0, north=100_000, width=100, height=100)
+    columns = np.tile(np.arange(100), (100, 1)).astype(np.float32)
+    body = np.where(columns < 50, 0.0, 1.0).astype(np.float32)
+    # In the west the wells sit in a strip of springs and wells named on the map; in the
+    # east every cell is as far from a name.
+    distance = np.where(columns < 50, np.where(columns >= 40, 100.0, 5000.0), 1500.0)
+    grids = {
+        Variable.SLOPE_DEG: np.full((100, 100), 10.0, dtype=np.float32),
+        Variable.WATER_POINT_DISTANCE_M: np.full((100, 100), 100.0, dtype=np.float32),
+        Variable.GROUNDWATER_BODY: body,
+        Variable.PAST_WATER_DISTANCE_M: distance.astype(np.float32),
+    }
+    categories = {
+        Variable.GROUNDWATER_BODY: [Category("ES0", "West (ES0)"), Category("ES1", "East (ES1)")]
+    }
+    generator = rng(5)
+    west = list(
+        zip(
+            generator.uniform(40_000, 50_000, 80).tolist(),
+            generator.uniform(0, 100_000, 80).tolist(),
+            strict=True,
+        )
+    )
+    east = list(
+        zip(
+            generator.uniform(50_000, 100_000, 80).tolist(),
+            generator.uniform(0, 100_000, 80).tolist(),
+            strict=True,
+        )
+    )
+    quality = {name: Quality(1.0, 1.0) for name in ("slope", "water_points", "past_water")}
+    results, _ = validate_region(
+        "box",
+        window,
+        grids,
+        categories,
+        MODEL,
+        quality,
+        Wells(productive=west + east, dry=[]),
+        VALIDATION,
+        WHEN,
+    )
+    by_domain = {r.domain: r for r in results}
+    (west_trial,) = by_domain["ES0"].trials
+    (east_trial,) = by_domain["ES1"].trials
+    assert west_trial.criterion == "past_water"
+    assert west_trial.outcome is TrialOutcome.IMPROVES
+    assert east_trial.outcome is TrialOutcome.NO_GAIN
+    assert by_domain["ES0"].admitted == {"past_water"}
+    assert by_domain["ES1"].admitted == frozenset()
+
+
 def test_the_paired_gain_scores_the_same_points_and_a_trial_states_it_consistently() -> None:
     generator = rng(5)
     productive = labelled(generator.normal(0.6, 0.1, 100))

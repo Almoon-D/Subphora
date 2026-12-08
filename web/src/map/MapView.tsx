@@ -32,12 +32,14 @@ import {
   type NationalMap,
   type ParcelLayer,
   type ParcelRelief,
+  type PastWater,
   type SoilProfile,
   type Position,
   type RainfallMap,
 } from "../api.ts";
 import { lookup, t } from "../i18n/index.ts";
 import { describeParcel } from "../parcel/parcel.ts";
+import { pastWaterFeatures } from "../parcel/pastWater.ts";
 import { areaHeading } from "../search/areas.ts";
 import { cadastreImageUrl, cadastreVisible, imageSize, type MercatorBox } from "./cadastre.ts";
 import { CLIP_PROTOCOL, clipHandler, clipTemplate } from "./clip.ts";
@@ -70,6 +72,9 @@ const FIELD = "field";
 const FIELD_COLOUR = "#00a2ff";
 const RELIEF = "relief";
 const COLUMN = "soil-column";
+const PAST_WATER = "past-water";
+const PAST_WATER_RADIUS_PX = 5;
+const PAST_WATER_COLOUR = "#1f78b4";
 const RAINFALL = "rainfall";
 const RAINFALL_RADIUS_PX = 6;
 const RAINFALL_STROKE = "#333333";
@@ -97,6 +102,8 @@ export interface ParcelDrawing {
   analysis: AreaAnalysis;
   layer: ParcelLayer | null;
   relief?: ParcelRelief | null;
+  /** The places named for water around it, when shown (decision 0048). */
+  pastWater?: PastWater | null;
   soil?: SoilProfile | null;
 }
 
@@ -388,6 +395,32 @@ function showRelief(map: MaplibreMap, relief: ParcelRelief | null): void {
 
 /** The soil column at the tapped point in 3D: the geological unit (paler) under the soil
  * layers, each extruded between its base and top; none removes it. */
+/** The places named for water as rings over the detailed map; none removes them. */
+function showPastWater(map: MaplibreMap, pastWater: PastWater | null): void {
+  if (map.getLayer(PAST_WATER)) {
+    map.removeLayer(PAST_WATER);
+  }
+  if (map.getSource(PAST_WATER)) {
+    map.removeSource(PAST_WATER);
+  }
+  if (!pastWater) {
+    return;
+  }
+  map.addSource(PAST_WATER, { type: "geojson", data: pastWaterFeatures(pastWater), attribution: pastWater.attribution });
+  map.addLayer({
+    id: PAST_WATER,
+    type: "circle",
+    source: PAST_WATER,
+    paint: {
+      "circle-radius": PAST_WATER_RADIUS_PX,
+      "circle-color": "#ffffff",
+      "circle-opacity": 0.6,
+      "circle-stroke-color": PAST_WATER_COLOUR,
+      "circle-stroke-width": 2,
+    },
+  });
+}
+
 function showColumn(map: MaplibreMap, features: FeatureCollection | null): void {
   for (const id of [`${COLUMN}-rock`, `${COLUMN}-soil`]) {
     if (map.getLayer(id)) {
@@ -799,6 +832,15 @@ export function MapView({
     };
   }, [analysis, loaded]);
 
+  const pastWater = parcel?.pastWater ?? null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded) {
+      return;
+    }
+    showPastWater(map, pastWater);
+  }, [pastWater, loaded]);
+
   // The 3D view: off until asked for, and only where WebGL2 can draw it.
   const relief = parcel?.relief ?? null;
   const soil = parcel?.soil ?? null;
@@ -917,6 +959,7 @@ export function MapView({
         data-rainfall={loaded && layers.rainfall.visible && rainfall?.built ? String(rainfall.layer?.stations.length ?? 0) : ""}
         data-parcel={loaded ? describeParcel(analysis, parcelLayer?.id ?? null) : ""}
         data-field={loaded ? describeField(field) : ""}
+        data-past-water={loaded && pastWater ? String(pastWater.points.length) : ""}
         data-relief={relief ? (webGl2 ? (shown3d ? "on" : "off") : "unavailable") : ""}
         data-pitch={String(pitch)}
         data-column={shown3d && soil ? String(soil.layers.length) : ""}

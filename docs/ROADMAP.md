@@ -62,11 +62,10 @@ materials.
 <!-- VERIFY-LIVE(<what>) items: the check, the session that queued it, the condition that
      unblocks it. Removed when verified. -->
 
-- VERIFY-LIVE(soil-tap): on the dev server or the mini PC, make the detailed map of a point
-  on the Antequera plain (37.045, -4.650): the first map takes about 2 minutes more while
-  SoilGrids answers its 108 reads. A tap shows six layers to 2 m with the water in mm and
-  its range (the live cell gives about 255 mm, 33–529), and the MAGNA unit below. Queued
-  by 18.
+- VERIFY-LIVE(soil-tap): in the browser, on the dev server or the mini PC, make the
+  detailed map of a point on the Antequera plain (37.045, -4.650) and tap it: six layers to
+  2 m, the water in mm with its range, the MAGNA unit below. The API side was checked live
+  on 2026-12-08 (below). Queued by 18.
 
 - VERIFY-LIVE(relief-phone): on a phone, "Ver en 3D" tilts the detailed map over the MDT05
   relief with its layers draped, a tap stands the soil column, and pinch-tilt works; on a
@@ -344,7 +343,9 @@ materials.
 - Landed: the 3D view: Terrarium tiles of the area's MDT05 window, "Ver en 3D", a pitch
   slider, the soil column at the tap; 2D with a note without WebGL2.
 - Live findings: all 108 coverages answer; a 4326 output is resampled, the native grid is
-  not; ISRIC's REST query answers again. JRC GSW tiles are CC BY 4.0, read by range.
+  not; ISRIC's REST query answers again. JRC GSW tiles are CC BY 4.0, read by range. A live
+  Antequera map took 120 s; its tap: complete, 255 mm (33–529), MAGNA "Arcillas arenosas
+  con cantos (cono aluvial)"; its elevation tile answered.
 - Added sessions 19–21 to "What runs next" at the owner's request.
 - VERIFY-LIVE: soil-tap and relief-phone new.
 

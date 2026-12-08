@@ -24,6 +24,7 @@ from subphora.domain.potential import (
     PotentialEstimate,
     Variable,
 )
+from subphora.domain.soil import SoilProfile
 from subphora.domain.validation import DomainValidation
 from subphora.domain.wells import DepthWithWells, WellUpdate
 
@@ -132,6 +133,30 @@ class AreaSummary(DomainModel):
         return self
 
 
+class ContextState(StrEnum):
+    # Read and drawn over the area.
+    DRAWN = "drawn"
+    # Read, but it holds no value inside the area (no soil mapped, never water seen).
+    EMPTY = "empty"
+    # Not read: the service failed; ``detail`` says how.
+    UNAVAILABLE = "unavailable"
+
+
+class ContextLayer(DomainModel):
+    """A context layer of the detailed map (decision 0047): drawn beside the index, never
+    an input of it."""
+
+    layer_id: str = Field(min_length=1)
+    state: ContextState
+    detail: str | None = None
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if (self.state is ContextState.UNAVAILABLE) != (self.detail is not None):
+            raise ValueError("only an unavailable layer says why")
+        return self
+
+
 class AreaAnalysis(DomainModel):
     """The detailed map of one area: its grid, summary and candidates."""
 
@@ -155,6 +180,10 @@ class AreaAnalysis(DomainModel):
     sources: dict[str, InputSource]
     # The terrain model read (MDT05 until MDT02's download is verified).
     terrain_model: str = Field(min_length=1)
+    # The context layers (soil water, surface water) and what became of each.
+    context: tuple[ContextLayer, ...] = ()
+    # The soil profile at the area's centre, for the report; None when it was not read.
+    soil: SoilProfile | None = None
 
     @model_validator(mode="after")
     def _candidates(self) -> Self:
@@ -187,6 +216,8 @@ class ParcelFailure(StrEnum):
     UPSTREAM_TIMEOUT = "upstream_timeout"
     COMPUTING_FAILED = "computing_failed"
     UNREADABLE = "unreadable"
+    # A context of the area (its soil profile) was not read when the map was made.
+    CONTEXT_UNAVAILABLE = "context_unavailable"
 
 
 # The failures a job ends in; the others refuse a request.

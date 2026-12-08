@@ -27,6 +27,7 @@ from subphora.config.report import ReportSettings
 from subphora.config.search import SearchSettings
 from subphora.config.section import SectionSettings
 from subphora.config.server import ApiSettings, StoreSettings
+from subphora.config.soil import QUANTILES, SoilSettings
 from subphora.config.sources import Service, SourcesSettings, host_of
 from subphora.config.validation import ValidationSettings
 from subphora.config.wells import WellsSettings
@@ -57,6 +58,7 @@ __all__ = [
     "Section",
     "SectionSettings",
     "Settings",
+    "SoilSettings",
     "SourcesSettings",
     "StoreSettings",
     "ValidationSettings",
@@ -93,6 +95,7 @@ class Settings(Section):
     auth: AuthSettings
     backup: BackupSettings
     wells: WellsSettings
+    soil: SoilSettings
 
     @model_validator(mode="after")
     def _validation_and_depth_consistent(self) -> Self:
@@ -343,6 +346,28 @@ class Settings(Section):
                 "parcel.buffer_m must hold the vegetation anomaly's neighbourhood_m "
                 "(national.yaml): the area's cells compare with the land around them"
             )
+        return self
+
+    @model_validator(mode="after")
+    def _soil_sources_consistent(self) -> Self:
+        """Every soil property is read from a catalogued WCS that lists each of its depths
+        and quantiles; the surface water from a catalogued download; and the two context
+        layers' ids are no other layer's (decision 0047)."""
+        profile = self.soil.profile
+        for prop, source in profile.properties.items():
+            for depth in profile.depths:
+                for which in QUANTILES:
+                    self._catalogued(
+                        f"soil.profile.properties.{prop}",
+                        source.service,
+                        "wcs",
+                        profile.coverage(prop, depth, which),
+                    )
+        self._catalogued("soil.surface_water", self.soil.surface_water.service, "download")
+        taken = {layer.id for layer in self.national.tiles.layers} | {self.wells.update.layer_id}
+        clashing = sorted({layer.id for layer in self.soil.layers} & taken)
+        if clashing:
+            raise ValueError(f"soil: layer ids {clashing} are already taken")
         return self
 
     @model_validator(mode="after")

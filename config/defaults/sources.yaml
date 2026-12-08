@@ -919,7 +919,8 @@ services:
     kind: wcs
     coverage: [ES]
     base_url: https://maps.isric.org/mapserv?map=/map/clay.map
-    layers: [clay_0-5cm_mean, clay_5-15cm_mean]
+    # The national map's topsoil mean, and the soil profile's quantiles (soil.yaml).
+    layers: [clay_0-5cm_mean, clay_0-5cm_Q0.05, clay_0-5cm_Q0.5, clay_0-5cm_Q0.95, clay_5-15cm_Q0.05, clay_5-15cm_Q0.5, clay_5-15cm_Q0.95, clay_15-30cm_Q0.05, clay_15-30cm_Q0.5, clay_15-30cm_Q0.95, clay_30-60cm_Q0.05, clay_30-60cm_Q0.5, clay_30-60cm_Q0.95, clay_60-100cm_Q0.05, clay_60-100cm_Q0.5, clay_60-100cm_Q0.95, clay_100-200cm_Q0.05, clay_100-200cm_Q0.5, clay_100-200cm_Q0.95]
     crs: [EPSG:4326, ESRI:54052]
     cors: true
     licence: CC BY 4.0
@@ -927,6 +928,111 @@ services:
     terms_url: https://www.isric.org/about/data-policy
     knowledge: docs/knowledge/soil.md
     politeness: {max_concurrent: 1, min_interval_s: 1.0, cache_lifetime_s: 31536000}
+
+  - id: soilgrids-sand-wcs
+    name: SoilGrids 250 m, sand content (WCS)
+    publisher: ISRIC World Soil Information
+    kind: wcs
+    coverage: [ES]
+    base_url: https://maps.isric.org/mapserv?map=/map/sand.map
+    # Read on SoilGrids' own grid for the soil profile (soil.yaml, decision 0047).
+    layers: [sand_0-5cm_Q0.05, sand_0-5cm_Q0.5, sand_0-5cm_Q0.95, sand_5-15cm_Q0.05, sand_5-15cm_Q0.5, sand_5-15cm_Q0.95, sand_15-30cm_Q0.05, sand_15-30cm_Q0.5, sand_15-30cm_Q0.95, sand_30-60cm_Q0.05, sand_30-60cm_Q0.5, sand_30-60cm_Q0.95, sand_60-100cm_Q0.05, sand_60-100cm_Q0.5, sand_60-100cm_Q0.95, sand_100-200cm_Q0.05, sand_100-200cm_Q0.5, sand_100-200cm_Q0.95]
+    crs: [EPSG:4326, ESRI:54052]
+    cors: true
+    licence: CC BY 4.0
+    attribution: "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0"
+    terms_url: https://www.isric.org/about/data-policy
+    knowledge: docs/knowledge/soil.md
+    politeness: {max_concurrent: 1, min_interval_s: 1.0, cache_lifetime_s: 31536000}
+    offline: allowed
+    sample:
+      description: four native 250 m cells of the median at 30-60 cm in the Antequera plain
+      params: {SERVICE: WCS, VERSION: 2.0.1, REQUEST: GetCoverage, COVERAGEID: sand_30-60cm_Q0.5, FORMAT: image/tiff, SUBSET: ["X(260750,261250)", "Y(4123500,4124000)"]}
+      expect_content_type: image/tiff
+
+  - id: soilgrids-silt-wcs
+    name: SoilGrids 250 m, silt content (WCS)
+    publisher: ISRIC World Soil Information
+    kind: wcs
+    coverage: [ES]
+    base_url: https://maps.isric.org/mapserv?map=/map/silt.map
+    # Read on SoilGrids' own grid for the soil profile (soil.yaml, decision 0047).
+    layers: [silt_0-5cm_Q0.05, silt_0-5cm_Q0.5, silt_0-5cm_Q0.95, silt_5-15cm_Q0.05, silt_5-15cm_Q0.5, silt_5-15cm_Q0.95, silt_15-30cm_Q0.05, silt_15-30cm_Q0.5, silt_15-30cm_Q0.95, silt_30-60cm_Q0.05, silt_30-60cm_Q0.5, silt_30-60cm_Q0.95, silt_60-100cm_Q0.05, silt_60-100cm_Q0.5, silt_60-100cm_Q0.95, silt_100-200cm_Q0.05, silt_100-200cm_Q0.5, silt_100-200cm_Q0.95]
+    crs: [EPSG:4326, ESRI:54052]
+    cors: true
+    licence: CC BY 4.0
+    attribution: "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0"
+    terms_url: https://www.isric.org/about/data-policy
+    knowledge: docs/knowledge/soil.md
+    politeness: {max_concurrent: 1, min_interval_s: 1.0, cache_lifetime_s: 31536000}
+    offline: allowed
+    sample:
+      description: four native 250 m cells of the median at 30-60 cm in the Antequera plain
+      params: {SERVICE: WCS, VERSION: 2.0.1, REQUEST: GetCoverage, COVERAGEID: silt_30-60cm_Q0.5, FORMAT: image/tiff, SUBSET: ["X(260750,261250)", "Y(4123500,4124000)"]}
+      expect_content_type: image/tiff
+
+  - id: soilgrids-soc-wcs
+    name: SoilGrids 250 m, soil organic carbon (WCS)
+    publisher: ISRIC World Soil Information
+    kind: wcs
+    coverage: [ES]
+    base_url: https://maps.isric.org/mapserv?map=/map/soc.map
+    # Read on SoilGrids' own grid for the soil profile (soil.yaml, decision 0047).
+    layers: [soc_0-5cm_Q0.05, soc_0-5cm_Q0.5, soc_0-5cm_Q0.95, soc_5-15cm_Q0.05, soc_5-15cm_Q0.5, soc_5-15cm_Q0.95, soc_15-30cm_Q0.05, soc_15-30cm_Q0.5, soc_15-30cm_Q0.95, soc_30-60cm_Q0.05, soc_30-60cm_Q0.5, soc_30-60cm_Q0.95, soc_60-100cm_Q0.05, soc_60-100cm_Q0.5, soc_60-100cm_Q0.95, soc_100-200cm_Q0.05, soc_100-200cm_Q0.5, soc_100-200cm_Q0.95]
+    crs: [EPSG:4326, ESRI:54052]
+    cors: true
+    licence: CC BY 4.0
+    attribution: "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0"
+    terms_url: https://www.isric.org/about/data-policy
+    knowledge: docs/knowledge/soil.md
+    politeness: {max_concurrent: 1, min_interval_s: 1.0, cache_lifetime_s: 31536000}
+    offline: allowed
+    sample:
+      description: four native 250 m cells of the median at 30-60 cm in the Antequera plain
+      params: {SERVICE: WCS, VERSION: 2.0.1, REQUEST: GetCoverage, COVERAGEID: soc_30-60cm_Q0.5, FORMAT: image/tiff, SUBSET: ["X(260750,261250)", "Y(4123500,4124000)"]}
+      expect_content_type: image/tiff
+
+  - id: soilgrids-bdod-wcs
+    name: SoilGrids 250 m, bulk density of the fine earth (WCS)
+    publisher: ISRIC World Soil Information
+    kind: wcs
+    coverage: [ES]
+    base_url: https://maps.isric.org/mapserv?map=/map/bdod.map
+    # Read on SoilGrids' own grid for the soil profile (soil.yaml, decision 0047).
+    layers: [bdod_0-5cm_Q0.05, bdod_0-5cm_Q0.5, bdod_0-5cm_Q0.95, bdod_5-15cm_Q0.05, bdod_5-15cm_Q0.5, bdod_5-15cm_Q0.95, bdod_15-30cm_Q0.05, bdod_15-30cm_Q0.5, bdod_15-30cm_Q0.95, bdod_30-60cm_Q0.05, bdod_30-60cm_Q0.5, bdod_30-60cm_Q0.95, bdod_60-100cm_Q0.05, bdod_60-100cm_Q0.5, bdod_60-100cm_Q0.95, bdod_100-200cm_Q0.05, bdod_100-200cm_Q0.5, bdod_100-200cm_Q0.95]
+    crs: [EPSG:4326, ESRI:54052]
+    cors: true
+    licence: CC BY 4.0
+    attribution: "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0"
+    terms_url: https://www.isric.org/about/data-policy
+    knowledge: docs/knowledge/soil.md
+    politeness: {max_concurrent: 1, min_interval_s: 1.0, cache_lifetime_s: 31536000}
+    offline: allowed
+    sample:
+      description: four native 250 m cells of the median at 30-60 cm in the Antequera plain
+      params: {SERVICE: WCS, VERSION: 2.0.1, REQUEST: GetCoverage, COVERAGEID: bdod_30-60cm_Q0.5, FORMAT: image/tiff, SUBSET: ["X(260750,261250)", "Y(4123500,4124000)"]}
+      expect_content_type: image/tiff
+
+  - id: soilgrids-cfvo-wcs
+    name: SoilGrids 250 m, coarse fragments (volume) (WCS)
+    publisher: ISRIC World Soil Information
+    kind: wcs
+    coverage: [ES]
+    base_url: https://maps.isric.org/mapserv?map=/map/cfvo.map
+    # Read on SoilGrids' own grid for the soil profile (soil.yaml, decision 0047).
+    layers: [cfvo_0-5cm_Q0.05, cfvo_0-5cm_Q0.5, cfvo_0-5cm_Q0.95, cfvo_5-15cm_Q0.05, cfvo_5-15cm_Q0.5, cfvo_5-15cm_Q0.95, cfvo_15-30cm_Q0.05, cfvo_15-30cm_Q0.5, cfvo_15-30cm_Q0.95, cfvo_30-60cm_Q0.05, cfvo_30-60cm_Q0.5, cfvo_30-60cm_Q0.95, cfvo_60-100cm_Q0.05, cfvo_60-100cm_Q0.5, cfvo_60-100cm_Q0.95, cfvo_100-200cm_Q0.05, cfvo_100-200cm_Q0.5, cfvo_100-200cm_Q0.95]
+    crs: [EPSG:4326, ESRI:54052]
+    cors: true
+    licence: CC BY 4.0
+    attribution: "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0"
+    terms_url: https://www.isric.org/about/data-policy
+    knowledge: docs/knowledge/soil.md
+    politeness: {max_concurrent: 1, min_interval_s: 1.0, cache_lifetime_s: 31536000}
+    offline: allowed
+    sample:
+      description: four native 250 m cells of the median at 30-60 cm in the Antequera plain
+      params: {SERVICE: WCS, VERSION: 2.0.1, REQUEST: GetCoverage, COVERAGEID: cfvo_30-60cm_Q0.5, FORMAT: image/tiff, SUBSET: ["X(260750,261250)", "Y(4123500,4124000)"]}
+      expect_content_type: image/tiff
 
   - id: soilgrids-wms
     name: SoilGrids 250 m, clay content (WMS)
@@ -960,6 +1066,25 @@ services:
       description: the dataset's landing page
       expect_content_type: text/html
       expect_text: "registration"
+
+  # ── Surface water (docs/knowledge/jrc.md) ─────────────────────────────────────────────
+  - id: jrc-gsw
+    name: JRC Global Surface Water, occurrence 1984-2021 (GeoTIFF tiles)
+    publisher: European Commission, Joint Research Centre
+    kind: download
+    coverage: [ES]
+    base_url: https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/Aggregated/LATEST/occurrence/tiles/
+    licence: CC BY 4.0 (the Commission's reuse policy, Decision 2011/833/EU)
+    attribution: "EC JRC/Google, Global Surface Water (Pekel et al. 2016), CC BY 4.0"
+    terms_url: https://jeodpp.jrc.ec.europa.eu/ftp/jrc-opendata/GSWE/copyright.txt
+    knowledge: docs/knowledge/jrc.md
+    # Tiled 256-pixel GeoTIFFs: GDAL reads the blocks under a window by HTTP ranges.
+    politeness: {max_concurrent: 2, min_interval_s: 0.5, cache_lifetime_s: 31536000}
+    offline: allowed
+    sample:
+      description: the listing of the occurrence tiles
+      expect_content_type: text/html
+      expect_text: "occurrence-0000160000-0000680000.tif"
 
   # ── Copernicus (docs/knowledge/copernicus.md) ─────────────────────────────────────────
   - id: copernicus-stac

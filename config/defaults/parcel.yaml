@@ -125,6 +125,24 @@ layers:
   - vegetation-anomaly
 image_max_px: 2048
 
+# The 3D view (decision 0047): the terrain read for the area's window (MDT05) served as
+# Terrarium elevation tiles, the detailed map's layer draped on it, exaggerated this much
+# and tilted this far. MDT05's 5 m cells are about one tile pixel at zoom 15; MapLibre
+# stretches the last zoom's tiles beyond it.
+relief:
+  exaggeration: 1.5
+  pitch_deg: 60
+  tile_size: 256
+  min_zoom: 8
+  max_zoom: 15
+  # At a tapped point, the soil profile drawn as a column standing on the ground, every
+  # metre drawn height_per_m times taller: the geological unit at its foot (rock_m of it,
+  # an interpretation), the 2 m of soil above with the surface layer on top, side_m wide.
+  column:
+    height_per_m: 25
+    side_m: 12
+    rock_m: 1.0
+
 # Jobs: how many areas compute at once (each in its own worker process), how soon the page
 # asks again for a running one, and where the results are kept (relative to the
 # repository root; data/ is git-ignored).

@@ -87,6 +87,34 @@ class JobSettings(Section):
         return self.output_dir if self.output_dir.is_absolute() else root / self.output_dir
 
 
+class SoilColumn(Section):
+    """The soil profile drawn as a column at a tapped point of the 3D view: its 2 m drawn
+    ``height_per_m`` metres high per metre of soil, ``side_m`` wide, with the geological
+    unit under it drawn ``rock_m`` of soil-metres deep."""
+
+    height_per_m: PositiveFloat
+    side_m: PositiveFloat
+    rock_m: PositiveFloat
+
+
+class Relief(Section):
+    """The 3D view of the detailed map (decision 0047): elevation tiles the server encodes
+    (Terrarium) from the terrain read for the area's window."""
+
+    exaggeration: PositiveFloat = Field(le=10)
+    pitch_deg: float = Field(gt=0, le=85)
+    tile_size: PositiveInt
+    min_zoom: int = Field(ge=0, le=22)
+    max_zoom: int = Field(ge=0, le=22)
+    column: SoilColumn
+
+    @model_validator(mode="after")
+    def _zooms(self) -> Self:
+        if self.min_zoom > self.max_zoom:
+            raise ValueError("parcel.relief: min_zoom is above max_zoom")
+        return self
+
+
 class ParcelSettings(Section):
     resolution_m: PositiveFloat
     point_radius_m: PositiveFloat
@@ -100,6 +128,7 @@ class ParcelSettings(Section):
     candidates: CandidateSettings
     layers: list[str] = Field(min_length=1)
     image_max_px: PositiveInt
+    relief: Relief
     jobs: JobSettings
 
     @model_validator(mode="after")

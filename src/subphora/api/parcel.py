@@ -11,8 +11,9 @@ from subphora.domain import DomainModel
 from subphora.domain.parcel_map import ParcelJob
 from subphora.domain.potential import Variable
 
-# The API's route of a layer's image.
+# The API's route of a layer's image, and of the 3D view's elevation tiles.
 PARCEL_IMAGE = "/api/parcel/{area_id}/layers/{layer_id}"
+PARCEL_ELEVATION = "/api/parcel/{area_id}/elevation/{{z}}/{{x}}/{{y}}.png"
 
 
 class ParcelLayer(DomainModel):
@@ -26,10 +27,31 @@ class ParcelLayer(DomainModel):
     legend: tuple[LegendClass, ...]
 
 
+class SoilColumn(DomainModel):
+    height_per_m: float
+    side_m: float
+    rock_m: float
+
+
+class ParcelRelief(DomainModel):
+    """The 3D view of a finished detailed map: Terrarium elevation tiles of its window."""
+
+    tiles: str
+    encoding: str = "terrarium"
+    tile_size: int
+    min_zoom: int
+    max_zoom: int
+    exaggeration: float
+    pitch_deg: float
+    column: SoilColumn
+
+
 class ParcelAnswer(DomainModel):
     job: ParcelJob
     # The layers to draw over the area; none until the job is done.
     layers: tuple[ParcelLayer, ...]
+    # The 3D view; None until the job is done.
+    relief: ParcelRelief | None = None
 
 
 def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> ParcelAnswer:
@@ -46,7 +68,10 @@ def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> Parce
             unit=layer.unit,
             legend=legend(layer),
         )
-        for layer in (tiles.layer(layer_id) for layer_id in settings.parcel.layers)
+        for layer in (
+            *(tiles.layer(layer_id) for layer_id in settings.parcel.layers),
+            *settings.soil.layers,
+        )
         # Only the layers this area's map drew (not the vegetation where it was not read).
         if layer.variable in job.analysis.layers
     ]
@@ -64,4 +89,17 @@ def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> Parce
             legend=legend(base),
         )
     )
-    return ParcelAnswer(job=job, layers=tuple(layers))
+    relief = settings.parcel.relief
+    return ParcelAnswer(
+        job=job,
+        layers=tuple(layers),
+        relief=ParcelRelief(
+            tiles=PARCEL_ELEVATION.format(area_id=job.id),
+            tile_size=relief.tile_size,
+            min_zoom=relief.min_zoom,
+            max_zoom=relief.max_zoom,
+            exaggeration=relief.exaggeration,
+            pitch_deg=relief.pitch_deg,
+            column=SoilColumn(**relief.column.model_dump()),
+        ),
+    )

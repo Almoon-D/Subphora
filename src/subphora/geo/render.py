@@ -12,6 +12,7 @@ from numpy.typing import NDArray
 from PIL import Image
 from rasterio.enums import Resampling
 from rasterio.warp import calculate_default_transform, reproject, transform_bounds
+from scipy.ndimage import distance_transform_edt
 
 from subphora.geo.tiles import tile_bounds
 
@@ -71,6 +72,42 @@ def colour_png(
     image.putpalette(palette)
     buffer = io.BytesIO()
     image.save(buffer, format="PNG", transparency=transparent, optimize=True)
+    return buffer.getvalue()
+
+
+def elevation_tile(
+    data: NDArray[np.float32], transform: Affine, crs: str, z: int, x: int, y: int, size: int
+) -> bytes:
+    """A Web Mercator tile of elevations encoded as Terrarium RGB (metres = R * 256 + G +
+    B / 256 - 32768), resampled bilinearly from the grid. Pixels the grid does not cover
+    take the nearest covered one, so the 3D view shows no cliff inside the tile; a tile
+    with none covered is flat at the grid's mean (no cliff to sea level around the area)."""
+    target = np.full((size, size), np.nan, dtype=np.float32)
+    reproject(
+        source=np.asarray(data, dtype=np.float32),
+        destination=target,
+        src_transform=transform,
+        src_crs=crs,
+        src_nodata=np.nan,
+        dst_transform=tile_transform(z, x, y, size),
+        dst_crs=_WEB_MERCATOR,
+        dst_nodata=np.nan,
+        resampling=Resampling.bilinear,
+    )
+    missing = np.isnan(target)
+    if missing.all():
+        covered = np.asarray(data)[~np.isnan(data)]
+        target[:] = float(covered.mean()) if covered.size else 0.0
+    elif missing.any():
+        indices = distance_transform_edt(missing, return_distances=False, return_indices=True)
+        target = target[tuple(indices)]
+    shifted = target.astype(np.float64) + 32768.0
+    red = np.floor(shifted / 256.0)
+    green = np.floor(shifted - red * 256.0)
+    blue = np.floor((shifted - np.floor(shifted)) * 256.0)
+    rgb = np.stack([red, green, blue], axis=-1).clip(0, 255).astype(np.uint8)
+    buffer = io.BytesIO()
+    Image.fromarray(rgb).save(buffer, format="PNG")
     return buffer.getvalue()
 
 

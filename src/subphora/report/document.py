@@ -25,6 +25,7 @@ from subphora.domain.depth import DepthEstimate, DrillingCost, LevelsSource
 from subphora.domain.legal import Finding, LegalState, LegalStatus, RuleSource
 from subphora.domain.parcel_map import AreaAnalysis, Candidate
 from subphora.domain.potential import Confidence, InputValue, PotentialEstimate
+from subphora.domain.soil import ProfileWater, Quantiles
 from subphora.domain.validation import MEASURED, NO_BODY, DomainValidation
 from subphora.report.catalogue import Catalogue
 from subphora.services.export import FieldRecord, MapFigure, ReportData
@@ -375,6 +376,96 @@ class _Writer:
             f'y2="{y0:.1f}" stroke="#000" stroke-width="{stroke:.1f}"/>'
             f'<text x="{x0 + stroke * 2:.1f}" y="{y0 - stroke * 2:.1f}" '
             f'font-size="{stroke * 6:.1f}">{_e(self.c.metres(length))}</text>'
+        )
+
+    def soil(self) -> str:
+        """The soil profile at the area's centre, with its available water (context,
+        decision 0047)."""
+        c, a = self.c, self.analysis
+        title = c.t("report.section.soil")
+        profile = a.soil
+        if profile is None:
+            detail = next((x.detail for x in a.context if x.detail), None)
+            reason = c.t("report.soilMissing", detail=detail or c.t("report.unknown"))
+            return _section("soil", title, _p(reason, "missing", missing="soil"))
+        parts = [
+            _p(
+                c.t(
+                    "report.soilAt",
+                    lat=c.number(profile.latitude, 5),
+                    lon=c.number(profile.longitude, 5),
+                )
+            )
+        ]
+        if profile.water is not None:
+            parts.append(f'<p class="score"><strong>{_e(self._water(profile.water))}</strong></p>')
+        else:
+            parts.append(_p(c.t(f"soil.state.{profile.state.value}"), "missing"))
+        props = ("clay", "sand", "silt", "soc", "bdod", "cfvo")
+        rows = []
+        for layer in profile.layers:
+            depth = c.t("soil.depth", top=layer.top_cm, bottom=layer.bottom_cm)
+            if layer.values is None or layer.water is None:
+                rows.append((depth, *([c.t("report.missing")] * (len(props) + 1))))
+                continue
+            values = layer.values
+            rows.append(
+                (
+                    depth,
+                    *(self._quantiles(getattr(values, p), profile.units[p]) for p in props),
+                    c.t(
+                        "soil.layerWater",
+                        mm=c.number(layer.water.mm, 0) + " mm",
+                        low=c.number(layer.water.low_mm, 0) + " mm",
+                        high=c.number(layer.water.high_mm, 0) + " mm",
+                    ),
+                )
+            )
+        parts.append(
+            _table(
+                [
+                    c.t("soil.depthHeading"),
+                    *(c.t(f"soil.short.{p}") for p in props),
+                    c.t("soil.short.water"),
+                ],
+                rows,
+                "soil",
+            )
+        )
+        parts.append(_p(c.t("soil.legend"), "note"))
+        parts.append(_p(c.t("soil.rangeNote"), "note"))
+        parts.append(
+            _p(
+                c.t(
+                    "soil.source",
+                    attribution=profile.source.attribution,
+                    cell=c.number(profile.cell_m),
+                    date=c.day(profile.source.retrieved_at),
+                ),
+                "note",
+            )
+        )
+        parts.append(_p(c.t("soil.method", method=profile.method), "note"))
+        parts.append(_p(c.t("soil.context"), "note"))
+        return _section("soil", title, "".join(parts))
+
+    def _water(self, water: ProfileWater) -> str:
+        c = self.c
+        return c.t(
+            "soil.water",
+            mm=c.number(water.mm, 0) + " mm",
+            low=c.number(water.low_mm, 0) + " mm",
+            high=c.number(water.high_mm, 0) + " mm",
+        )
+
+    def _quantiles(self, q: Quantiles, unit: str) -> str:
+        c = self.c
+        digits = 2 if unit == "kg_dm3" else 1 if unit == "g_kg" else 0
+        return c.t(
+            "soil.valueRange",
+            value=f"{c.number(q.central, digits)} {c.lookup(f'soil.unit.{unit}', unit)}",
+            low=c.number(q.low, digits),
+            high=c.number(q.high, digits),
         )
 
     def candidates(self) -> str:
@@ -873,6 +964,7 @@ def report_html(data: ReportData, catalogue: Catalogue, settings: ReportSettings
         w.summary(),
         w.maps(),
         w.candidates(),
+        w.soil(),
         w.validation(),
         w.observations(),
         w.sources(),

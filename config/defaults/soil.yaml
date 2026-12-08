@@ -1,0 +1,109 @@
+# Copyright (c) 2026 Almoon-D. All rights reserved.
+# The soil profile, the water the soil holds, and where surface water gathers (session 18,
+# decision 0047). All of it is context beside the detailed map: none of it is an input of
+# the water-potential index (model.yaml), which it does not change.
+
+# SoilGrids 2.0 read on its own 250 m grid (Interrupted Goode Homolosine), never resampled
+# to the detailed map's cells: the WCS answers native cells for a subset in the grid's
+# metres, and resamples them when asked for EPSG:4326 (docs/knowledge/soil.md).
+profile:
+  crs: "+proj=igh +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"
+  cell_m: 250
+  # Windows on a fixed grid of this size (in the grid's metres), so that neighbouring areas
+  # share cached windows; an area reads the windows its box touches.
+  window_m: 10000
+  detail: {cell_m: 250, edition: 2020}
+  # The quantiles read for every property and depth: its 90 % prediction interval and
+  # median. The median is the central value (SoilGrids' mean is skewed by its tails).
+  quantiles: {low: Q0.05, central: Q0.5, high: Q0.95}
+  # SoilGrids' six standard depths.
+  depths:
+    - {label: 0-5cm, top_cm: 0, bottom_cm: 5}
+    - {label: 5-15cm, top_cm: 5, bottom_cm: 15}
+    - {label: 15-30cm, top_cm: 15, bottom_cm: 30}
+    - {label: 30-60cm, top_cm: 30, bottom_cm: 60}
+    - {label: 60-100cm, top_cm: 60, bottom_cm: 100}
+    - {label: 100-200cm, top_cm: 100, bottom_cm: 200}
+  # Per property: its catalogued WCS, and the divisor from the mapped integers to the unit
+  # (the REST API's d_factor, docs/knowledge/soil.md).
+  properties:
+    clay: {service: soilgrids-wcs, divisor: 10, unit: pct}
+    sand: {service: soilgrids-sand-wcs, divisor: 10, unit: pct}
+    silt: {service: soilgrids-silt-wcs, divisor: 10, unit: pct}
+    soc: {service: soilgrids-soc-wcs, divisor: 10, unit: g_kg}
+    bdod: {service: soilgrids-bdod-wcs, divisor: 100, unit: kg_dm3}
+    cfvo: {service: soilgrids-cfvo-wcs, divisor: 10, unit: pct_vol}
+  # SoilGrids writes 0 where it maps no soil (sea, inland water, built-up land); the GeoTIFF
+  # states no nodata value. Organic carbon and coarse fragments can be 0 in a real soil, so
+  # a layer is "no soil" only where its central clay, sand, silt and bulk density are all 0.
+  nodata_value: 0
+
+# Plant-available water: field capacity (33 kPa) less wilting point (1500 kPa), from
+# texture and organic matter, adjusted for the measured bulk density and for the stones.
+water:
+  source: >-
+    Saxton, K.E. and Rawls, W.J. (2006). Soil water characteristic estimates by texture and
+    organic matter for hydrologic solutions. Soil Science Society of America Journal 70:
+    1569-1578, doi:10.2136/sssaj2005.0117. Table 1, equations 1-3, 5, 6 and 19.
+  # Each first estimate (the "t" of the paper) is a sum over sand S and clay C (fractions)
+  # and organic matter OM (% by weight).
+  wilting_point:
+    estimate: {sand: -0.024, clay: 0.487, om: 0.006, sand_om: 0.005, clay_om: -0.013, sand_clay: 0.068, constant: 0.031}
+    # θ1500 = t + (0.14 t - 0.02)
+    correction: {t2: 0.0, t: 0.14, constant: -0.02}
+  field_capacity:
+    estimate: {sand: -0.251, clay: 0.195, om: 0.011, sand_om: 0.006, clay_om: -0.027, sand_clay: 0.452, constant: 0.299}
+    # θ33 = t + (1.283 t² - 0.374 t - 0.015)
+    correction: {t2: 1.283, t: -0.374, constant: -0.015}
+  saturation_excess:
+    estimate: {sand: 0.278, clay: 0.034, om: 0.022, sand_om: -0.018, clay_om: -0.027, sand_clay: -0.584, constant: 0.078}
+    # θ(S-33) = t + (0.636 t - 0.107)
+    correction: {t2: 0.0, t: 0.636, constant: -0.107}
+  # θS = θ33 + θ(S-33) + sand × S + constant (equation 5).
+  saturation: {sand: -0.097, constant: 0.043}
+  # Mineral particle density (g/cm³), for the normal density (eq. 6) and the dense or loose
+  # soil's saturation (eq. 7-8).
+  particle_density: 2.65
+  # θ33 of a soil of another density: θ33 - share × (θS - θS,DF) (eq. 9).
+  density_share: 0.2
+  # The density factor DF = measured / normal density holds between these (the paper's
+  # range); a measured density beyond them is taken at the limit, and says so.
+  density_factor: [0.9, 1.3]
+  # Organic matter from SoilGrids' organic carbon: OM = carbon × this (van Bemmelen).
+  organic_matter_per_carbon: 1.724
+  # The equations were fitted on soils with at most this clay (fraction) and organic matter
+  # (%); a layer beyond them is computed and marked outside the equations' range.
+  max_clay: 0.6
+  max_organic_matter_pct: 8.0
+
+# The detailed map's layer "Agua útil del suelo (0-2 m)": the profile's available water at
+# each SoilGrids cell (central inputs), in mm, drawn on SoilGrids' 250 m cells.
+layer:
+  id: soil-water
+  variable: soil_water_mm
+  visible: false
+  opacity: 0.7
+  unit: mm
+  breaks: [100, 150, 200, 250, 300]
+  colours: ["#8c510a", "#d8b365", "#f6e8c3", "#c7eae5", "#5ab4ac", "#01665e"]
+
+# The JRC Global Surface Water occurrence: the share of the valid observations 1984-2021
+# in which a 30 m pixel held water (docs/knowledge/jrc.md). Read over the detailed map's
+# window from the 10° tile that holds it; never-water (0) and no data (255) are not drawn.
+surface_water:
+  service: jrc-gsw
+  # The tile file: its row and column offsets in pixels from 80° N, 180° W, ten digits each.
+  file: "occurrence-{row:010d}-{column:010d}.tif"
+  tile_px: 40000
+  pixel_deg: 0.00025
+  origin: [-180.0, 80.0]
+  no_data: 255
+  detail: {cell_m: 30, edition: 2021}
+  layer:
+    id: surface-water
+    variable: surface_water_pct
+    visible: false
+    opacity: 0.8
+    unit: occurrence
+    breaks: [10, 25, 50, 75]
+    colours: ["#c6dbef", "#6baed6", "#3182bd", "#08519c", "#08306b"]

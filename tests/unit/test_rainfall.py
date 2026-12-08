@@ -219,7 +219,7 @@ def _build(
     async def run() -> RainfallLayer:
         async with CatalogueClient(settings.sources, __version__, aemet.transport()) as client:
             builder = RainfallBuilder(
-                client, settings, FileCache(root / "cache"), KEY, clock=lambda: TODAY
+                client, settings, FileCache(root / "cache", lambda: TODAY), KEY, clock=lambda: TODAY
             )
             return await builder.build(box)  # type: ignore[arg-type]
 

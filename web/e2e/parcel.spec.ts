@@ -203,4 +203,9 @@ test("two areas with their detailed maps are compared side by side", async ({ pa
   await expect(rows.nth(1)).toHaveAttribute("data-compare", CAMPOS_ID);
   await expect(rows.first().locator(".score").first()).toContainText("Confianza");
   await expect(rows.first().locator("td").nth(1).locator(".score")).toHaveCount(3);
+  // A domain with no national map says so in Spanish, without the server's command.
+  await expect(panel(page).locator('[data-validation="not_validated"]').first()).toContainText(
+    "sin validar (aún no hay mapa nacional de esta zona con el que medir el acierto)",
+  );
+  await expect(panel(page)).not.toContainText("national build");
 });

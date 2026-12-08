@@ -203,6 +203,14 @@ test("a text that reads several ways asks which one is meant", async ({ page }) 
   expect(mocks.areaRequests).toEqual(["/api/aoi/place?type=Municipio&id=13039"]);
 });
 
+test("on a phone the readings to choose from scroll into view", async ({ page }) => {
+  await page.setViewportSize({ width: 412, height: 915 });
+  await mockEverything(page);
+  await page.goto("/");
+  await search(page, "Daimiel");
+  await expect(page.getByRole("button", { name: "Municipio: Daimiel, Ciudad Real (Ciudad Real)" })).toBeInViewport();
+});
+
 test("a choice can be declined", async ({ page }) => {
   await mockEverything(page);
   await page.goto("/");

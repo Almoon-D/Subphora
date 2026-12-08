@@ -23,8 +23,10 @@ from pypdf import PdfReader
 from subphora.config import REPO_ROOT, Settings
 from subphora.domain.field import ObservationKind
 from subphora.domain.legal import LegalState
+from subphora.domain.validation import NO_BODY
+from subphora.model.validation import not_validated
 from subphora.report.catalogue import Catalogue, CatalogueError
-from subphora.report.document import fetcher
+from subphora.report.document import _Writer, fetcher
 from subphora.services.export import Missing
 from tests.national_support import FakeSpain
 from tests.parcel_support import parcel_settings, point_area, serve, write_levels
@@ -149,7 +151,7 @@ async def test_the_report_and_pack_hold_everything_with_depth_and_field_records(
     # Every source with its date and attribution, and its licence from the catalogue.
     for source in analysis["sources"].values():
         assert source["attribution"] in text
-    assert "Consultado el 2" in text
+    assert re.search(r"Consultado el \d{2}/\d{2}/\d{4}", text)
     assert "Licencia:" in text
     assert "Niveles piezométricos:" in text
     # The field records of the area, not the one made elsewhere.
@@ -308,6 +310,19 @@ def test_a_missing_message_or_parameter_is_an_error() -> None:
     assert c.lookup("report.nothing", "fallback") == "fallback"
     with pytest.raises(CatalogueError):
         Catalogue.load(REPO_ROOT / "pyproject.toml", parcel_settings().report.zone("x"))
+
+
+def test_an_unvalidated_domain_reads_in_spanish_without_the_server_reason() -> None:
+    writer = _Writer.__new__(_Writer)
+    writer.c = catalogue()
+    reason = "No national map holds this domain: run `subphora national build` for it."
+    [outside] = writer.validation_text(
+        not_validated(NO_BODY, "Outside every groundwater body", reason)
+    )
+    assert outside.startswith("Fuera de toda masa de agua subterránea: sin validar")
+    [body] = writer.validation_text(not_validated("ES040MSBT000030599", "Vegas Bajas", reason))
+    assert body.startswith("Vegas Bajas: sin validar")
+    assert "national build" not in outside + body
 
 
 def test_every_message_the_report_names_is_in_the_catalogue() -> None:

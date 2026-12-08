@@ -25,7 +25,7 @@ from subphora.domain.depth import DepthEstimate, DrillingCost, LevelsSource
 from subphora.domain.legal import Finding, LegalState, LegalStatus, RuleSource
 from subphora.domain.parcel_map import AreaAnalysis, Candidate
 from subphora.domain.potential import Confidence, InputValue, PotentialEstimate
-from subphora.domain.validation import MEASURED, DomainValidation
+from subphora.domain.validation import MEASURED, NO_BODY, DomainValidation
 from subphora.report.catalogue import Catalogue
 from subphora.services.export import FieldRecord, MapFigure, ReportData
 
@@ -136,12 +136,13 @@ class _Writer:
         c = self.c
         auc = validation.auc
         params: dict[str, str | int | float] = {
-            "label": validation.label,
+            "label": c.t("validation.no_body")
+            if validation.domain == NO_BODY
+            else validation.label,
             "productive": validation.productive,
             "value": "" if auc is None else c.score(auc.value),
             "low": "" if auc is None else c.score(auc.low),
             "high": "" if auc is None else c.score(auc.high),
-            "reason": validation.labels_source,
         }
         lines = [c.lookup(f"validation.{validation.state.value}", validation.state.value, **params)]
         if validation.state in MEASURED:

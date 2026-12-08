@@ -7,6 +7,12 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.25.1] - 2026-12-08
+
+- In the 3D view the note about the relief stays on the map instead of covering the side
+  panel (desktop) or running off the screen (phone), and the 3D button is readable over
+  the imagery.
+
 ## [0.25.0] - 2026-12-08
 
 - Each candidate spot now shows, beside its depth to water, what that depth would be in

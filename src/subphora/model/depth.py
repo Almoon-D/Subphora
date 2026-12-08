@@ -34,6 +34,7 @@ from subphora.domain.depth import (
     OwnLevel,
     WaterTable,
 )
+from subphora.domain.trend import LevelTrend
 
 # Nearer than this, a piezometer stands at the spot: its level is taken alone.
 _AT_SPOT_M = 1.0
@@ -55,9 +56,11 @@ class PiezometerPoint:
     sources: tuple[str, ...] = ()
     # The owner's well it is, for a private level (no public source).
     well_id: str | None = None
+    # Its water-table trend, for a public piezometer (decision 0049).
+    trend: LevelTrend | None = None
 
 
-def _nearest(
+def nearest_piezometers(
     x: float,
     y: float,
     body: str,
@@ -74,6 +77,11 @@ def _nearest(
     return near[:1] if near and near[0][0] < _AT_SPOT_M else near
 
 
+def piezometer_weight(distance_m: float, settings: WaterTableSettings) -> float:
+    """A piezometer's inverse-distance weight at a spot (1 when it stands there)."""
+    return 1.0 if distance_m < _AT_SPOT_M else 1 / distance_m**settings.power
+
+
 def water_table(
     x: float,
     y: float,
@@ -84,11 +92,11 @@ def water_table(
 ) -> WaterTable | None:
     """The water table at (x, y) from ``body``'s piezometers; None when none is within the
     maximum distance."""
-    near = _nearest(x, y, body, piezometers, settings)
+    near = nearest_piezometers(x, y, body, piezometers, settings)
     if not near:
         return None
     nearest = near[0][0]
-    weights = [1.0 if d < _AT_SPOT_M else 1 / d**settings.power for d, _ in near]
+    weights = [piezometer_weight(d, settings) for d, _ in near]
     total = sum(weights)
     level = sum(w * p.level_m for w, (_, p) in zip(weights, near, strict=True)) / total
     spread = (
@@ -134,7 +142,7 @@ def depth_at(
     table = water_table(x, y, body[0], body[1], piezometers, settings)
     if table is None:
         return unknown(DepthUnknown.NO_PIEZOMETER_NEARBY)
-    near = _nearest(x, y, body[0], piezometers, settings)
+    near = nearest_piezometers(x, y, body[0], piezometers, settings)
     used = {s for _, p in near for s in p.sources}
     wells = [
         own[p.well_id].model_copy(update={"distance_m": d})

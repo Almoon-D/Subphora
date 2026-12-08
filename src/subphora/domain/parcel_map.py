@@ -25,6 +25,7 @@ from subphora.domain.potential import (
     Variable,
 )
 from subphora.domain.soil import SoilProfile
+from subphora.domain.trend import NOT_COMPUTED, DepthScenario
 from subphora.domain.validation import DomainValidation
 from subphora.domain.wells import DepthWithWells, WellUpdate
 
@@ -62,6 +63,9 @@ class Candidate(DomainModel):
     depth: DepthEstimate
     # The cost of drilling to that depth; exactly when the depth is estimated.
     cost: DrillingCost | None
+    # The depth "if the trend continues", context beside the depth (decision 0049); an
+    # analysis made before trends says so.
+    scenario: DepthScenario = NOT_COMPUTED
 
     @model_validator(mode="after")
     def _scored(self) -> Self:
@@ -69,6 +73,8 @@ class Candidate(DomainModel):
             raise ValueError("a candidate has a score")
         if (self.cost is not None) != (self.depth.state == "estimated"):
             raise ValueError("a candidate has a cost exactly when its depth is estimated")
+        if self.scenario.state == "scenario" and self.depth.state != "estimated":
+            raise ValueError("a candidate's scenario starts from its estimated depth")
         return self
 
 

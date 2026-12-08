@@ -6,7 +6,9 @@ and the basin authorities' spreadsheets (MASTER_PLAN §4.3, depth), written by
 A piezometer's level is the median of its measurements over the recent window the import
 settings name, with the 10th and 90th percentiles as its seasonal range, whichever source
 measured them; it names the sources of the levels in that window. A piezometer without
-enough recent measurements is left out, never filled in.
+enough recent measurements is left out, never filled in. Each piezometer carries its
+water-table trend over a longer window, or why it has none (decision 0049); readings its
+sources mark as taken while pumping are in neither.
 """
 
 from datetime import date
@@ -16,6 +18,7 @@ from pydantic import Field, model_validator
 
 from subphora.domain import DomainModel
 from subphora.domain.depth import LevelsSource
+from subphora.domain.trend import LevelTrend
 
 
 class Piezometer(DomainModel):
@@ -38,6 +41,7 @@ class Piezometer(DomainModel):
     last: date
     # The services whose levels fall in the summarised window.
     sources: tuple[str, ...] = Field(min_length=1)
+    trend: LevelTrend
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:

@@ -23,6 +23,7 @@ from pathlib import Path
 from zipfile import BadZipFile
 
 from openpyxl import load_workbook
+from openpyxl.worksheet.worksheet import Worksheet
 
 _ACCESS_SUFFIXES = (".accdb", ".mdb")
 _DATE_FORMAT = "%Y-%m-%d"
@@ -90,11 +91,10 @@ def zip_members(path: Path, pattern: str) -> list[str]:
         return sorted(n for n in archive.namelist() if fnmatch.fnmatch(Path(n).name, pattern))
 
 
-def workbook_rows(
-    path: Path, sheet: str | None = None, member: str | None = None
-) -> Iterator[tuple[object, ...]]:
-    """The rows of one sheet (the first when ``sheet`` is None) of the workbook ``path``,
-    or of the workbook ``member`` inside the zip ``path``, as tuples of cell values."""
+@contextmanager
+def _worksheet(path: Path, sheet: str | None, member: str | None) -> Iterator[Worksheet]:
+    """One sheet (the first when ``sheet`` is None) of the workbook ``path``, or of the
+    workbook ``member`` inside the zip ``path``, opened read-only."""
     if not path.is_file():
         raise PiezometryReadError(f"{path} does not exist: download it by hand first")
     name = member or path.name
@@ -111,6 +111,41 @@ def workbook_rows(
         if sheet is not None and sheet not in book.sheetnames:
             raise PiezometryReadError(f"{name} has no sheet {sheet!r} (it has {book.sheetnames})")
         worksheet = book[sheet] if sheet is not None else book.worksheets[0]
-        yield from worksheet.iter_rows(values_only=True)
+        yield worksheet
     finally:
         book.close()
+
+
+def workbook_rows(
+    path: Path, sheet: str | None = None, member: str | None = None
+) -> Iterator[tuple[object, ...]]:
+    """The rows of one sheet (the first when ``sheet`` is None) of the workbook ``path``,
+    or of the workbook ``member`` inside the zip ``path``, as tuples of cell values."""
+    with _worksheet(path, sheet, member) as worksheet:
+        yield from worksheet.iter_rows(values_only=True)
+
+
+def _fill(cell: object) -> str | None:
+    """A cell's solid fill colour as a key ("FFFFFF00", or "theme:7:0.6"), or None."""
+    fill = getattr(cell, "fill", None)
+    if fill is None or fill.fill_type != "solid":
+        return None
+    colour = fill.fgColor
+    if colour.type == "rgb":
+        return str(colour.rgb)
+    if colour.type == "theme":
+        return f"theme:{colour.theme}:{round(float(colour.tint), 2)}"
+    return f"{colour.type}:{colour.value}"
+
+
+def workbook_fills(
+    path: Path, sheet: str
+) -> Iterator[tuple[tuple[object, ...], tuple[str | None, ...]]]:
+    """The rows of one sheet of the workbook ``path``: each cell's value and its solid
+    fill colour (see ``_fill``), for files that mark readings by colour."""
+    with _worksheet(path, sheet, None) as worksheet:
+        for row in worksheet.iter_rows():
+            yield (
+                tuple(getattr(cell, "value", None) for cell in row),
+                tuple(_fill(cell) for cell in row),
+            )

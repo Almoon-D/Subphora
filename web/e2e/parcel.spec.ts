@@ -129,6 +129,14 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   await expect(candidates.first()).toContainText("posible karst");
   await expect(candidates.first().locator('[data-levels-source="miteco-piezometry-db"]')).toContainText("Niveles del");
   await expect(candidates.first()).toContainText("Coste de perforación: entre");
+  // Beside the depth, the depth in 10 and 20 years if the trend continues: no forecast.
+  const scenario = candidates.first().locator('[data-scenario="scenario"]');
+  await expect(scenario).toContainText("Si la tendencia sigue (escenario, no previsión)");
+  await expect(scenario).toContainText("-0,40 m al año (baja");
+  await expect(scenario.locator('[data-horizon="10"]')).toContainText("En 10 años: unos");
+  await expect(scenario.locator('[data-horizon="20"]')).toContainText("En 20 años: unos");
+  await expect(scenario).toContainText("De 1 de 2 piezómetro(s)");
+  await expect(scenario).toContainText("No es una previsión");
   await expect(panel(page).locator('[data-validation="validated"]').first()).toContainText("AUC");
   await expect(page.locator(".candidate-marker")).toHaveCount(5);
   // The report and the pack are downloads; the pack takes the photos only when ticked.

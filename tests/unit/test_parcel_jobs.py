@@ -119,6 +119,9 @@ async def test_a_point_gets_its_map_candidates_and_layers(
         assert candidate["depth"]["state"] == "unknown"
         assert candidate["depth"]["reason"] == "not_imported"
         assert candidate["cost"] is None
+        # No depth, no scenario from it.
+        assert candidate["scenario"]["state"] == "unknown"
+        assert candidate["scenario"]["reason"] == "depth_unknown"
     xy = [(c["local"]["x"], c["local"]["y"]) for c in candidates]
     for i, a in enumerate(xy):
         for b in xy[i + 1 :]:
@@ -422,6 +425,17 @@ async def test_a_map_takes_the_national_skill_and_gives_each_candidate_depth_and
         cost = candidate["cost"]
         assert cost["currency"] == "EUR"
         assert float(cost["low"]) < float(cost["high"])
+        # Beside the depth, the scenario from the one piezometer with a trend (0.5 m a
+        # year down): 5 m deeper in 10 years, 10 m in 20.
+        scenario = candidate["scenario"]
+        assert scenario["state"] == "scenario"
+        assert (scenario["piezometers"], scenario["with_trend"]) == (2, 1)
+        assert scenario["slope_m_per_year"] == pytest.approx(-0.5, abs=0.02)
+        ten, twenty = scenario["horizons"]
+        assert (ten["years"], twenty["years"]) == (10, 20)
+        assert ten["depth_m"] == pytest.approx(depth["depth_m"] + 5, abs=0.3)
+        assert twenty["depth_m"] == pytest.approx(depth["depth_m"] + 10, abs=0.5)
+        assert ten["low_m"] <= ten["depth_m"] <= ten["high_m"]
     assert explained.json()["estimate"] == first["estimate"]
 
 

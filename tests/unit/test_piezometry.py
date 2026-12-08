@@ -17,15 +17,23 @@ from subphora.__main__ import main
 from subphora.config import Settings, load_settings
 from subphora.config.depth import ChjBasin, GuadianaBasin
 from subphora.domain.piezometry import Piezometer, PiezometryDataset
+from subphora.domain.trend import TrendUnknown
+from subphora.model.trend import level_trend
 from subphora.services.basin_levels import read_basin
-from subphora.services.piezometry import import_piezometry, piezometer_points, summarise
+from subphora.services.piezometry import (
+    _Station,
+    import_piezometry,
+    piezometer_points,
+    summarise,
+)
 from subphora.sources.piezometry import (
     PiezometryReadError,
     access_file,
     export_table,
     workbook_rows,
 )
-from subphora.store.piezometry import read_piezometry
+from subphora.store.piezometry import read_piezometry, write_piezometry
+from tests.parcel_support import falling_series, no_trend
 from tests.unit.test_depth import SOURCE
 
 FIXTURES = Path(__file__).resolve().parents[1] / "fixtures" / "piezometry"
@@ -159,6 +167,7 @@ def _point() -> Piezometer:
         first=date(2024, 1, 1),
         last=date(2024, 6, 1),
         sources=(SOURCE.service_id,),
+        trend=no_trend(load_settings()),
     )
 
 
@@ -304,7 +313,7 @@ def test_jucar_static_levels_are_read_across_its_workbooks() -> None:
     assert found.stations["08.29.057"].body is None
     # The months alternate between the two workbooks; both are read.
     assert found.rows_read == 126
-    # Two rows hold only a dynamic level (read while pumping): skipped.
+    # Two rows hold no level at all (as in the download): skipped.
     assert len(found.levels["08.01.002"]) + len(found.levels["08.02.001"]) == 124
 
 
@@ -400,6 +409,7 @@ def test_a_guadiana_sheet_skips_notes_and_needs_the_ground(tmp_path: Path) -> No
     """Cells that are not numbers are skipped, a "12,5" reads as 12.5, and a station with
     no ground elevation gives no level (none is guessed)."""
     from openpyxl import Workbook
+    from openpyxl.styles import PatternFill
 
     basin = _basin(GuadianaBasin)
     columns = basin.columns
@@ -425,12 +435,152 @@ def test_a_guadiana_sheet_skips_notes_and_needs_the_ground(tmp_path: Path) -> No
     stations.append([None, 500000, 4400000, 650.0, "BULLAQUE"])
     path = tmp_path / "guadiana.xlsx"
     book.save(path)
+    # Without its legend, the colours that flag readings cannot be read: refused.
+    with pytest.raises(PiezometryReadError, match="no coloured legend"):
+        read_basin(basin, path)
+    yellow, red = (PatternFill(fill_type="solid", fgColor=c) for c in ("FFFFFF00", "FFFF0000"))
+    levels.cell(1, 12, basin.left_out_legend[0]).fill = yellow
+    levels.cell(2, 12, basin.left_out_legend[1].upper()).fill = red
+    # A yellow month is flagged, never a level.
+    levels.cell(3, 8, 11.0).fill = yellow
+    book.save(path)
     found = read_basin(basin, path)
+    assert found.flagged["X.1"] == [(date(2026, 5, 1), 689.0)]
     assert set(found.stations) == {"X.1", "X.2", "X.3"}
     assert found.levels["X.1"] == [(date(2026, 1, 1), 690.0), (date(2026, 2, 1), 687.5)]
     assert "X.2" not in found.levels
-    # Months read: X.1's four filled cells (a NaN is saved empty) and X.2's one.
-    assert found.rows_read == 5
+    # Months read: X.1's five filled cells (the flagged one too) and X.2's one.
+    assert found.rows_read == 6
     no_months = basin.model_copy(update={"header_row": 3})
     with pytest.raises(PiezometryReadError, match="lacks the columns"):
         read_basin(no_months, path)
+
+
+# ── Readings flagged as pumping, and the trend per piezometer (decision 0049) ──────
+
+
+def test_a_guadiana_month_coloured_as_dynamic_is_flagged_not_a_level() -> None:
+    found = read_basin(_basin(GuadianaBasin), BASINS / "Red Oficial Guadiana OCTUBRE 2026.xlsx")
+    ((month, level),) = found.flagged["04.01.013"]
+    assert month == date(2025, 7, 1)
+    ground = found.stations["04.01.013"].ground_m
+    assert ground is not None
+    assert level == pytest.approx(ground - 61.94)
+    assert month not in dict(found.levels["04.01.013"])
+    assert set(found.flagged) == {"04.01.013"}
+
+
+def test_jucar_rows_with_only_a_dynamic_level_are_flagged(tmp_path: Path) -> None:
+    """A row with a dynamic or affected level and no static one is a flagged reading; a
+    row with both keeps its static level."""
+    from openpyxl import Workbook
+
+    basin = _basin(ChjBasin)
+    columns = basin.columns
+    dynamic, affected = basin.pumping_columns
+    book = Workbook()
+    sheet = book.active
+    assert sheet is not None
+    sheet.append([columns.code, columns.date, columns.level, dynamic, affected])
+    sheet.append(["08.01.002", datetime(2024, 7, 10), None, 98.5, None])
+    sheet.append(["08.01.002", datetime(2024, 8, 10), None, None, 97.0])
+    sheet.append(["08.01.002", datetime(2024, 9, 10), 101.0, 96.0, None])
+    sheet.append(["08.01.002", datetime(2024, 10, 10), None, None, None])
+    workbook = tmp_path / "levels.xlsx"
+    book.save(workbook)
+    archive = tmp_path / "chj.zip"
+    with (
+        zipfile.ZipFile(archive, "w") as out,
+        zipfile.ZipFile(BASINS / basin.input.name) as source,
+    ):
+        out.writestr(basin.stations_member, source.read(basin.stations_member))
+        out.write(workbook, "F71_D7_Medida en campo_1.xlsx")
+    found = read_basin(basin, archive)
+    assert found.flagged["08.01.002"] == [(date(2024, 7, 10), 98.5), (date(2024, 8, 10), 97.0)]
+    assert found.levels["08.01.002"] == [(date(2024, 9, 10), 101.0)]
+    missing = basin.model_copy(update={"pumping_columns": ["Niv. Bombeo"]})
+    with pytest.raises(PiezometryReadError, match=r"lacks the columns \['Niv. Bombeo'\]"):
+        read_basin(missing, archive)
+
+
+def test_another_sources_copy_of_a_flagged_reading_is_dropped() -> None:
+    station = _Station(
+        id="1",
+        code="a",
+        name="",
+        body="B",
+        body_label="",
+        longitude=0.0,
+        latitude=0.0,
+        ground_m=None,
+        levels={},
+    )
+    station.add(
+        [(date(2024, 7, 31), 100.0), (date(2024, 8, 31), 105.0), (date(2024, 9, 30), 90.0)],
+        NATIONAL,
+    )
+    station.add([(date(2024, 8, 12), 105.02), (date(2024, 10, 9), 91.0)], JUCAR)
+    # Júcar flags July's and August's dynamic readings: July's national reading is the
+    # same one (within 5 cm), August's is not (a static level of that month).
+    station.flag([(date(2024, 7, 10), 100.03), (date(2024, 8, 10), 98.0)], JUCAR, 0.05)
+    # Guadiana flags September and October (one reading a month): any other source's
+    # reading of September goes; its own month is never its own copy.
+    station.flag([(date(2024, 9, 1), None)], GUADIANA, None)
+    station.flag([(date(2024, 10, 1), 80.0)], JUCAR, 0.05)
+    kept = station.kept()
+    assert sorted(kept) == [date(2024, 8, 12), date(2024, 8, 31), date(2024, 10, 9)]
+    assert station.left_out_flagged == 4
+    station.flag([(date(2024, 8, 20), 105.0)], GUADIANA, None)
+    # Júcar's own static reading of August is not Júcar's copy, but Guadiana's month
+    # takes every other source's August reading.
+    assert sorted(station.kept()) == [date(2024, 10, 9)]
+
+
+def test_each_imported_piezometer_carries_its_trend_or_why_not(
+    tmp_path: Path,
+    fake_mdb_export: str,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    settings = settings_for(database(tmp_path), fake_mdb_export, tmp_path, basins=BASINS)
+    dataset = import_piezometry(settings, tmp_path, NOW)
+    # The excerpts hold two or three years of levels: never enough for a trend.
+    assert {p.trend.reason for p in dataset.piezometers} == {TrendUnknown.NOT_ENOUGH_YEARS}
+    assert all(p.trend.window_years == 15 for p in dataset.piezometers)
+    monkeypatch.setattr("subphora.__main__.load_settings", lambda: settings)
+    assert main(["piezometry", "trend", "04.01.017"]) == 0
+    printed = capsys.readouterr().out
+    assert "04.01.017 Los Porches" in printed
+    assert "no trend: not_enough_years" in printed
+    assert main(["piezometry", "trend", "99.99.999"]) == 1
+    assert "no imported piezometer has the code" in capsys.readouterr().out
+    # A computed trend prints its slope, interval and cycle.
+    porches = next(p for p in dataset.piezometers if p.code == "04.01.017")
+    computed = level_trend(
+        "x", falling_series(600.0, 15, -0.4), settings.piezometry.trend, NOW.date()
+    )
+    write_piezometry(
+        settings.piezometry.output_path(tmp_path),
+        dataset.model_copy(
+            update={"piezometers": (porches.model_copy(update={"trend": computed}),)}
+        ),
+    )
+    monkeypatch.setattr("subphora.config.REPO_ROOT", tmp_path)
+    assert main(["piezometry", "trend", "04.01.017"]) == 0
+    printed = capsys.readouterr().out
+    assert "trend -0.40" in printed
+    assert "highest in month 1" in printed
+
+
+def test_the_trend_command_needs_imported_levels(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    settings = settings_for(tmp_path / "x.zip", "mdb-export", tmp_path)
+    monkeypatch.setattr("subphora.__main__.load_settings", lambda: settings)
+    assert main(["piezometry", "trend", "a"]) == 1
+    assert "run `subphora piezometry import`" in capsys.readouterr().out
+    out = settings.piezometry.output_path(tmp_path)
+    out.parent.mkdir(parents=True)
+    out.write_text("{}")
+    assert main(["piezometry", "trend", "a"]) == 1
+    assert "import` again" in capsys.readouterr().out

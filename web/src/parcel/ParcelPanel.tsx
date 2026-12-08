@@ -22,6 +22,7 @@ import { isBlocked } from "../legal/legal.ts";
 import { LegalStatusView } from "../legal/LegalPanel.tsx";
 import { Depth } from "./Depth.tsx";
 import { PastWaterSection } from "./PastWater.tsx";
+import { Scenario } from "./Scenario.tsx";
 import type { ParcelView } from "./parcel.ts";
 
 interface Props {
@@ -180,6 +181,7 @@ function CandidateItem({ candidate }: { candidate: Candidate }) {
       </p>
       <LegalStatusView status={legal} />
       <Depth depth={candidate.depth} />
+      <Scenario scenario={candidate.scenario} />
       {candidate.cost && <Cost cost={candidate.cost} />}
       <details>
         <summary>{t("detailed.why")}</summary>

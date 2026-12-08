@@ -102,6 +102,7 @@ from subphora.model import (
     select_candidates,
 )
 from subphora.model.soil_profile import cell_values, profile_at_cell, water_grid
+from subphora.model.trend import depth_scenario
 from subphora.services.national_compute import (
     body_grid,
     groundwater_grid,
@@ -767,6 +768,14 @@ def _candidates(
                 site=_site(values, caps),
                 depth=depth,
                 cost=drilling_cost(depth, spec.drilling),
+                scenario=depth_scenario(
+                    x,
+                    y,
+                    depth,
+                    spec.piezometers,
+                    spec.piezometry.water_table,
+                    spec.piezometry.trend,
+                ),
             )
         )
     return tuple(candidates), None

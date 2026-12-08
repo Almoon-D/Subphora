@@ -15,13 +15,20 @@ imported levels as the detailed map reads them (MASTER_PLAN §4.3, depth).
   too few measurements there, a last one older than ``max_age_years``, no monitored body
   or no coordinates in a known UTM zone. Nothing is filled in.
 - Coordinates follow the row's UTM zone (30 or 31), whatever the column names say.
+- A reading a basin file flags as taken while pumping (or doubtful, or wrong) is never a
+  level, and another source's reading of the same piezometer and month is dropped with it
+  when it is the same reading: within ``flag_within_m`` of its level (Júcar, which can
+  hold a static and a dynamic reading in one month), or any (Guadiana, one a month). The
+  national database flags nothing.
+- Each kept piezometer carries its trend over the longer window (decision 0049), from the
+  same levels.
 """
 
 import logging
 import math
 import unicodedata
 from collections import defaultdict
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
 from pathlib import Path
 
@@ -33,6 +40,7 @@ from subphora.domain.depth import LevelsSource
 from subphora.domain.piezometry import Piezometer, PiezometryDataset
 from subphora.geo.grid import transform_xy
 from subphora.model.depth import PiezometerPoint
+from subphora.model.trend import level_trend
 from subphora.services.basin_levels import BasinLevels, read_basin
 from subphora.sources.piezometry import access_file, export_table, sha256_of
 from subphora.store.piezometry import write_piezometry
@@ -119,11 +127,42 @@ class _Station:
     latitude: float
     ground_m: float | None
     levels: dict[date, tuple[float, str]]
+    # Readings a basin file flags, by month (year, month): their level, the service that
+    # flags them, and how near another source's reading of that month must be to be the
+    # same one (None: any).
+    flagged: dict[tuple[int, int], list[tuple[float | None, str, float | None]]] = field(
+        default_factory=lambda: defaultdict(list)
+    )
 
     def add(self, levels: list[tuple[date, float]], service: str) -> None:
         for day, value in levels:
             # A date measured twice keeps the first source's value (the national one).
             self.levels.setdefault(day, (value, service))
+
+    def flag(
+        self, readings: list[tuple[date, float | None]], service: str, within_m: float | None
+    ) -> None:
+        for day, level in readings:
+            self.flagged[(day.year, day.month)].append((level, service, within_m))
+
+    def _is_flagged(self, day: date, value: float, service: str) -> bool:
+        return any(
+            by != service
+            and (within is None or (level is not None and abs(value - level) <= within))
+            for level, by, within in self.flagged.get((day.year, day.month), ())
+        )
+
+    def kept(self) -> dict[date, tuple[float, str]]:
+        """Its levels without another source's copy of a flagged reading."""
+        return {
+            day: (value, service)
+            for day, (value, service) in self.levels.items()
+            if not self._is_flagged(day, value, service)
+        }
+
+    @property
+    def left_out_flagged(self) -> int:
+        return sum(len(readings) for readings in self.flagged.values())
 
 
 def _fold(text: str) -> str:
@@ -150,7 +189,7 @@ def import_piezometry(settings: Settings, root: Path, now: datetime) -> Piezomet
         files[basin.service] = (basin_path.name, sha256_of(basin_path))
         services.append(basin.service)
         levels_read += found.rows_read
-        read += _join(stations, found, basin.service, basin.crs, piezometry)
+        read += _join(stations, found, basin.service, basin.crs, basin.flag_within_m, piezometry)
     today = now.date()
     summaries = [_summarised(s, piezometry, today) for s in stations.values()]
     kept = [p for p, _ in (x for x in summaries if x is not None)]
@@ -242,6 +281,7 @@ def _join(
     found: BasinLevels,
     service: str,
     crs: str,
+    flag_within_m: float | None,
     settings: PiezometrySettings,
 ) -> int:
     """Add a basin file's levels to the stations of the same code, and its other stations
@@ -250,9 +290,11 @@ def _join(
     added = 0
     for code, station in found.stations.items():
         levels = found.levels.get(code, [])
+        flagged = found.flagged.get(code, [])
         known = stations.get(code)
         if known is not None:
             known.add(levels, service)
+            known.flag(flagged, service, flag_within_m)
             continue
         added += 1
         body = station.body or bodies.get(_fold(station.body_label))
@@ -271,6 +313,7 @@ def _join(
             levels={},
         )
         new.add(levels, service)
+        new.flag(flagged, service, flag_within_m)
         stations[f"{service}:{code}"] = new
     return added
 
@@ -280,12 +323,13 @@ def _summarised(
 ) -> tuple[Piezometer, dict[str, tuple[date, date]]] | None:
     """The piezometer's summary and, per source, the first and last day it gives in the
     summarised window; None when it is left out."""
-    levels = [(day, value) for day, (value, _) in station.levels.items()]
+    kept = station.kept()
+    levels = [(day, value) for day, (value, _) in kept.items()]
     summary = summarise(levels, settings.summary, today)
     if summary is None:
         return None
     days: dict[str, list[date]] = defaultdict(list)
-    for day, (_, service_id) in station.levels.items():
+    for day, (_, service_id) in kept.items():
         if summary.first <= day <= summary.last:
             days[service_id].append(day)
     order = [settings.service, *(b.service for b in settings.basins)]
@@ -305,6 +349,7 @@ def _summarised(
         first=summary.first,
         last=summary.last,
         sources=tuple(s for s in order if s in days),
+        trend=level_trend(station.id, levels, settings.trend, today, station.left_out_flagged),
     )
     return piezometer, {s: (min(d), max(d)) for s, d in days.items()}
 
@@ -327,6 +372,7 @@ def piezometer_points(
                     low_m=p.level_low_m,
                     high_m=p.level_high_m,
                     sources=p.sources,
+                    trend=p.trend,
                 )
             )
     return points

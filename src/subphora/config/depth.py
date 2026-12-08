@@ -72,6 +72,12 @@ class ChjBasin(Section):
     # Prepended to the workbook's body codes ("080-114") to give the EU code.
     body_prefix: str = Field(min_length=1)
     columns: ChjColumns
+    # Level columns of readings taken while a well pumps (or affected by pumping): a row
+    # with one of them and no static level is left out, with the national reading of
+    # that piezometer and day.
+    pumping_columns: list[str]
+    # Another source's reading of that month is the same one within this many metres.
+    flag_within_m: float = Field(ge=0)
 
 
 class GuadianaColumns(Section):
@@ -97,6 +103,42 @@ class GuadianaBasin(Section):
     header_row: PositiveInt
     stations_sheet: str = Field(min_length=1)
     columns: GuadianaColumns
+    # Legend labels of the levels sheet whose fill colour marks a month's reading as one
+    # to leave out (a dynamic level, a doubtful or a wrong one), with the national reading
+    # of that piezometer and month. A label missing from the sheet is a read error.
+    left_out_legend: list[str] = Field(min_length=1)
+    # Another source's reading of that month is the same one within this many metres;
+    # None: any (one reading a month).
+    flag_within_m: float | None = Field(ge=0)
+
+
+class TrendSettings(Section):
+    """A piezometer's trend and seasonality, and the depth scenarios at a spot built from
+    them (decision 0049)."""
+
+    # "The last N years": the window before a piezometer's last measurement.
+    window_years: PositiveFloat
+    # Fewer years between the window's first and last month, or fewer months with a
+    # reading, give "not enough years" / "too few months".
+    min_years: PositiveFloat
+    min_months: PositiveInt
+    # A last measurement older than this gives "too old".
+    max_age_years: PositiveFloat
+    # The moving-block bootstrap of the monthly residuals.
+    block_months: PositiveInt
+    samples: PositiveInt
+    confidence: float = Field(gt=0, lt=1)
+    seed: int = Field(ge=0)
+    # The scenario's horizons; never past 20 years (decision 0049).
+    horizons_years: list[Annotated[int, Field(ge=1, le=20)]] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _window(self) -> Self:
+        if self.min_years > self.window_years:
+            raise ValueError("trend.min_years fits inside trend.window_years")
+        if sorted(set(self.horizons_years)) != self.horizons_years:
+            raise ValueError("trend.horizons_years are distinct and ascending")
+        return self
 
 
 BasinSettings = Annotated[ChjBasin | GuadianaBasin, Field(discriminator="format")]
@@ -117,6 +159,7 @@ class PiezometrySettings(Section):
     body_separator_aliases: list[str]
     basins: list[BasinSettings]
     summary: LevelSummary
+    trend: TrendSettings
     water_table: WaterTableSettings
     karst_labels: list[str]
 

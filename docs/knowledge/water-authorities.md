@@ -88,6 +88,23 @@ Hosts catalogued from this file: `geoguadiana.chguadiana.es`, `www.chguadiana.es
   Júcar levels (140 only it holds) and 424 Guadiana's (2 only it holds). CH Ebro's 329
   per-piezometer `.xls` files end in April 2021 (4 are unreadable), and 297 of its 327
   listed piezometers are in the national database. None states a licence.
+- **Readings taken while pumping** `(owner hand downloads, inspected 2026-12-08)`. The
+  national database has no column for it (`02_Niveles`: `COD_DEM_ID`, `NOM_DEM`, `IDPIEZ`,
+  `CodIdent`, `FechaP`, `Cota_NP_msnm`, `Prof_NP_leída`, `Prof_NP_terreno`) and dates most
+  readings at a month's end. CH Júcar puts each measurement in one of four columns: of
+  the 168,178 rows, 125,177 static, 34,769 dynamic, 221 affected, 5,434 "otras", 2,556
+  empty, 21 with two. CH Guadiana marks a month's cell by colour, with a legend on the
+  levels sheet (cell `LP3` onward): yellow `FFFFFF00` "Nivel dinámico o medida dudosa"
+  (253 cells), red `FFFF0000` "Medida errónea (eliminada)" (4 cells, values kept), light
+  blue "Medidas rectificadas", orange "Piezómetros nuevos", theme colours "Captación
+  seca" and "cota de referencia". The national database holds copies of some flagged
+  readings: of its readings in a month Júcar flags, 32 % equal a dynamic level within
+  5 cm; 1,560 national readings were dropped as copies (Júcar and Guadiana together).
+- **Trends with the defaults** `(2026-12-08, files above)`: of 4,484 piezometers kept,
+  3,364 have a 10–15-year trend, 498 not enough years, 247 too few months, 375 too old.
+  Median slope −0.03 m/year (10th percentile −0.77, 90th +0.26); 1,348 fall and 588 rise
+  beyond their 95 % interval. Median annual cycle ±0.55 m, highest in March (810) or April
+  (667). Casas de la Peña (04.04.002, Rus-Valdelobos): −1.06 m/year (−1.22 to −0.89).
 - **Body codes differ between files**: the national database writes some Júcar bodies with
   "." (`ES080MSBT080.115`) where others have "-" (normalised on import, `body_separator`),
   and 38 of the 353 Júcar points it shares with CH Júcar's file sit in another body there

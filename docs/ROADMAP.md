@@ -28,8 +28,8 @@
 | 17 | `docs/sessions/done/17-water-levels-in-the-field.md` | Opus 5.5, high | done |
 | 18 | `docs/sessions/done/18-soil-water-and-3d-view.md` | Opus 5.5, high | done |
 | 19 | `docs/sessions/done/19-evidence-of-past-water.md` | Opus 5.5, high | done |
-| 20 | to write from the entry below | Opus 5.5, high | after VERIFY-LIVE(egms-*) |
-| 21 | to write from the entry below | Opus 5.5, high | next |
+| 20 | to write from the entry below | Opus 5.5, high | next, after VERIFY-LIVE(egms-*) |
+| 21 | `docs/sessions/done/21-trends-not-forecasts.md` | Opus 5.5, high | done |
 | maintenance | `docs/sessions/maintenance.md` | Opus 5.5, medium | when needed |
 
 The build path of `MASTER_PLAN.md` §6 is done; sessions 18–21 were added at the owner's
@@ -55,6 +55,11 @@ materials.
 <!-- VERIFY-LIVE(<what>) items: the check, the session that queued it, the condition that
      unblocks it. Removed when verified. -->
 
+- VERIFY-LIVE(trend-scenario): on the computer that serves the app, run
+  `subphora piezometry import` again (the file format changed: trends and flagged
+  readings), then `subphora piezometry trend 04.04.002`, and make the detailed map of a
+  point near Daimiel (39.07, -3.61): a candidate shows "Si la tendencia sigue" with its
+  10- and 20-year depths. Queued by 21.
 - VERIFY-LIVE(past-water-map): in the browser, make the detailed map of a point near
   Fuente de Piedra (37.13, -4.73) and turn on "Huellas de agua pasada": the points named for
   water are drawn with their word counts; a tap names the place, its word and source; the
@@ -184,6 +189,11 @@ materials.
 
 <!-- Out-of-scope findings: one line each, with the session that found it. -->
 
+- The report and the offline pack do not carry a candidate's trend scenario yet, and a
+  tapped point's depth has none; both could reuse `depth_scenario`. (21)
+- A scenario's horizon counts from the depth estimate, the median of the last 5 years;
+  shifting it by the years since that median would make "in 10 years" exact. (21)
+- The EGMS vertical trend beside the scenario waits on session 20. (21)
 - The report and the offline pack do not carry the past-water points yet; the pack could
   hold them once the owner wants them in the field. (19)
 - `scripts/e2e_fixtures.py` regenerates the legal parts of the browser fixtures, which
@@ -335,6 +345,22 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### 21 — Trends, not forecasts (2026-12-08, version 0.25.0)
+
+- Landed (decision 0049): per piezometer, the trend and annual cycle of the last 15 years
+  with a block-bootstrap 95 % interval, or why not (not enough years, too few months, too
+  old); `subphora piezometry trend <code>`. Per candidate, beside the depth: its depth in
+  10 and 20 years "if the trend continues", with its range, the series' length and how
+  many piezometers have a trend.
+- Landed: readings marked as pumping, doubtful or wrong leave the levels and the trend:
+  Júcar's dynamic and affected rows, Guadiana's yellow and red cells (read from the
+  sheet's legend), and the national copy of each (1,560 dropped).
+- Live findings (owner's files): 3,364 of 4,484 piezometers have a trend; 1,348 fall and
+  588 rise beyond their interval; cycles peak in March–April. The national database flags
+  no pumping reading. The prompt was written in this session from the entry above.
+- Deferred: the scenario in the report, the pack and a tap; the EGMS trend (Follow-ups).
+- VERIFY-LIVE: trend-scenario new.
 
 ### 19 — Evidence of past water (2026-12-08, version 0.24.0)
 

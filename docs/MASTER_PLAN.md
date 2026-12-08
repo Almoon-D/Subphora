@@ -245,6 +245,12 @@ stable level (decision 0044). Depth = ground elevation (LiDAR) − water-table e
 with propagated uncertainty, flagged as unreliable in karst. Drilling cost = depth range ×
 cost per metre plus fixed costs (`Decimal`, in `config/` with source and date).
 
+**Trends (21).** Each piezometer with a long enough series carries the trend and annual
+cycle of its level with a bootstrap interval, without the readings its sources mark as
+taken while pumping; too few years is an explicit state. A candidate shows, beside its
+depth, the depth in 10 and 20 years "if the trend continues": a scenario with its range,
+never a forecast and never past 20 years (decision 0049).
+
 **Learning (14).** The owner's well results (depth, flow, dry or productive) and field
 observations update the probabilities locally: a Bayesian update of the calibrated prior with
 a spatially decaying likelihood whose range is in `config/`. A machine-learning model is

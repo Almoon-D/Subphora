@@ -7,6 +7,18 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.25.0] - 2026-12-08
+
+- Each candidate spot now shows, beside its depth to water, what that depth would be in
+  10 and 20 years if the water table kept the trend of the last 15 years, with its range.
+  It is labelled a scenario, not a forecast, and never reaches past 20 years.
+- Where the nearby piezometers have too few years of readings, the spot says so instead.
+- `subphora piezometry trend <code>` prints a piezometer's trend in metres a year, its
+  seasonal swing and the month the water is highest, each with its 95 % interval.
+- Readings the basin authorities mark as taken while a well pumps (or doubtful, or wrong)
+  no longer count, in the depth or the trend, nor does the national copy of the same
+  reading. Run `subphora piezometry import` again after updating.
+
 ## [0.24.0] - 2026-12-08
 
 - The detailed map can show the places whose names speak of water (fuente, pozo, noria,

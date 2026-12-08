@@ -6,8 +6,9 @@ tests/national_support.py (no network): ``uv run python scripts/e2e_fixtures.py`
   boreholes along their valley floors: ``national.json`` and ``explain-madrid.json``.
 - Synthetic piezometric levels near Daimiel (made-up values, public place).
 - The detailed maps of the Daimiel point and the Campos enclosure on that synthetic Spain:
-  ``parcel-queued.json``, ``parcel-daimiel.json``, ``explain-parcel-daimiel.json`` and
-  ``parcel-campos.json``. Campos lies outside both boxes and far from every piezometer.
+  ``parcel-queued.json``, ``parcel-daimiel.json``, ``explain-parcel-daimiel.json``,
+  ``soil-daimiel.json`` and ``parcel-campos.json``. Campos lies outside both boxes and
+  far from every piezometer.
   Before the tap, one synthetic productive well is logged 40 m east of the first
   candidate, with one made-up reading at rest, so the tap's answer carries its value
   updated with the owner's wells and its depth with the well's private level.
@@ -213,6 +214,10 @@ async def main(root: Path) -> None:
                 params={"lon": first["longitude"], "lat": first["latitude"]},
             )
             _write("explain-parcel-daimiel.json", tapped.json())
+            soil = await api.get(
+                f"/api/parcel/{queued['job']['id']}/soil", params={"lon": lon, "lat": lat}
+            )
+            _write("soil-daimiel.json", soil.json())
             started = (await api.post("/api/parcel", json=campos)).json()
             _write("parcel-campos.json", await _settle(api, started["job"]["id"]))
             await section(api)

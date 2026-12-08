@@ -16,6 +16,7 @@ const DAIMIEL = fixture("parcel-daimiel.json");
 const CAMPOS_DONE = fixture("parcel-campos.json");
 const EXPLAIN = fixture("explain-parcel-daimiel.json");
 const LEGAL = fixture("legal-daimiel.json");
+const SOIL = fixture("soil-daimiel.json");
 const DAIMIEL_ID = (JSON.parse(DAIMIEL) as { job: { id: string } }).job.id;
 const CAMPOS_ID = (JSON.parse(CAMPOS_DONE) as { job: { id: string } }).job.id;
 const PNG = Buffer.from(
@@ -35,11 +36,13 @@ interface Mocks {
   polled: string[];
   images: string[];
   explained: URL[];
+  soil: URL[];
+  elevation: string[];
 }
 
 /** The API: /api/parcel answers ``start`` to a POST (by the area's label), then ``done``. */
 async function mockApi(page: Page, start: (label: string) => Answer, done: Record<string, string>): Promise<Mocks> {
-  const mocks: Mocks = { posted: [], polled: [], images: [], explained: [] };
+  const mocks: Mocks = { posted: [], polled: [], images: [], explained: [], soil: [], elevation: [] };
   await page.route("**/api/map", (route) => route.fulfill({ contentType: "application/json", body: MAP }));
   await page.route("**/api/national", (route) => route.fulfill({ status: 500, contentType: "application/json", body: "{}" }));
   await page.route("**/api/legal?*", (route) => route.fulfill({ contentType: "application/json", body: LEGAL }));
@@ -61,6 +64,14 @@ async function mockApi(page: Page, start: (label: string) => Answer, done: Recor
   await page.route("**/api/parcel/*/explain?*", (route) => {
     mocks.explained.push(new URL(route.request().url()));
     return route.fulfill({ contentType: "application/json", body: EXPLAIN });
+  });
+  await page.route("**/api/parcel/*/soil?*", (route) => {
+    mocks.soil.push(new URL(route.request().url()));
+    return route.fulfill({ contentType: "application/json", body: SOIL });
+  });
+  await page.route("**/api/parcel/*/elevation/**", (route) => {
+    mocks.elevation.push(new URL(route.request().url()).pathname);
+    return route.fulfill({ contentType: "image/png", body: PNG });
   });
   await page.route(/^https:\/\//, (route) => route.fulfill({ contentType: "image/png", body: PNG }));
   return mocks;
@@ -166,6 +177,45 @@ test("a tap on the detailed map explains its cell", async ({ page }) => {
     "no se ha comprobado que el nivel se haya estabilizado",
   );
   expect(mocks.explained[0]?.pathname).toBe(`/api/parcel/${DAIMIEL_ID}/explain`);
+});
+
+test("a tap shows the soil profile to 2 m, and the map tilts in 3D with its layers draped", async ({ page }) => {
+  const mocks = await mockApi(page, () => ({ status: 200, body: DAIMIEL }), {});
+  await openWith(page, [POINT]);
+  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:potential-index:5`);
+  const box = await map(page).boundingBox();
+  if (!box) {
+    throw new Error("the map has no box");
+  }
+  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  const soil = page.locator(".soil-profile");
+  await expect(soil).toHaveAttribute("data-soil", "complete");
+  await expect(soil.locator("[data-soil-bars]")).toHaveAttribute("data-soil-bars", "6");
+  await expect(soil.locator(".soil-water")).toContainText("Agua útil:");
+  await expect(soil.locator(".soil-water")).toContainText("mm (entre");
+  await expect(soil).toContainText("100-200 cm");
+  await expect(soil.locator("[data-below]")).toHaveAttribute("data-below", "mapped");
+  await expect(soil).toContainText("no entran en el índice");
+  expect(mocks.soil[0]?.pathname).toBe(`/api/parcel/${DAIMIEL_ID}/soil`);
+  // The 3D view: where the browser has WebGL2 the map tilts over the area's terrain, with
+  // the soil column at the tapped point; without it, it says so and stays in 2D.
+  const relief = await map(page).getAttribute("data-relief");
+  if (relief === "unavailable") {
+    await expect(page.locator("[data-relief-control]")).toContainText("3D no disponible");
+    return;
+  }
+  expect(relief).toBe("off");
+  await page.getByRole("button", { name: "Ver en 3D" }).click();
+  await expect(map(page)).toHaveAttribute("data-relief", "on");
+  await expect(map(page)).toHaveAttribute("data-column", "6");
+  await expect(map(page)).not.toHaveAttribute("data-pitch", "0");
+  // The detailed map's layer stays drawn over the tilted terrain.
+  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:potential-index:5`);
+  await expect.poll(() => mocks.elevation.length).toBeGreaterThan(0);
+  expect(mocks.elevation[0]).toMatch(new RegExp(`^/api/parcel/${DAIMIEL_ID}/elevation/\\d+/\\d+/\\d+\\.png$`));
+  await page.getByRole("button", { name: "Volver a 2D" }).click();
+  await expect(map(page)).toHaveAttribute("data-relief", "off");
 });
 
 test("a refused area and a failed job say why and can be asked again", async ({ page }) => {

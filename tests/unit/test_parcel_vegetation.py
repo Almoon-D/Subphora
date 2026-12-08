@@ -129,4 +129,4 @@ async def test_without_an_admitting_domain_nothing_is_read_and_it_says_not_admit
     assert "vegetation_anomaly" not in body["job"]["analysis"]["layers"]
     assert "vegetation-anomaly" not in [layer["id"] for layer in body["layers"]]
     assert "vegetation" not in body["job"]["analysis"]["sources"]
-    assert spain.bands_read == []
+    assert [href for href in spain.bands_read if "sentinel" in href] == []

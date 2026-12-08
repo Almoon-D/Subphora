@@ -3,7 +3,7 @@
 // drawing tools, the selected area with its detailed map and this session's others, their
 // comparison, the layer panel, what a tap found, the map, and the cross-section under a
 // drawn line.
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type SubmitEvent } from "react";
 
 import {
   type AreaOfInterest,
@@ -272,6 +272,10 @@ export function App() {
   const [section, setSection] = useState<SectionView | null>(null);
   const [sectionLine, setSectionLine] = useState<[Position, Position] | null>(null);
   const sectionCount = useRef(0);
+  // On a phone the panel is short: the readings to choose from must come into view.
+  const showChoices = useCallback((element: HTMLElement | null) => {
+    element?.scrollIntoView({ block: "nearest" });
+  }, []);
   // Only the answers to the latest tap, and to the latest search, are shown.
   const tapCount = useRef(0);
   const searchCount = useRef(0);
@@ -587,7 +591,7 @@ export function App() {
           />
         )}
         {search.state === "choosing" && (
-          <section className="choices" aria-labelledby="choices-heading">
+          <section className="choices" aria-labelledby="choices-heading" ref={showChoices}>
             <h2 id="choices-heading">{t("choice.heading")}</h2>
             <p className="note">{t("choice.hint")}</p>
             <ul>

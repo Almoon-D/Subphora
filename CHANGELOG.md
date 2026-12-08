@@ -7,6 +7,16 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.22.1] - 2026-12-08
+
+- A detailed map whose groundwater body has no national map yet now says so in Spanish,
+  instead of an English message with a server command; the area outside every groundwater
+  body is named in Spanish too.
+- On a phone, when a search reads several ways, the readings to choose from scroll into
+  view instead of staying hidden under the fold of the panel.
+- Two tests that had started failing as the calendar moved on (a fixed date in the rainfall
+  cache test, a day of the month in the report test) no longer depend on today's date.
+
 ## [0.22.0] - 2026-11-28
 
 - The map has a new "Lluvia reciente (AEMET)" layer: each AEMET weather station as a point,

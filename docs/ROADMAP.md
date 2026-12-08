@@ -293,6 +293,18 @@ The build path of `MASTER_PLAN.md` §6 is done. Next: the maintenance session wh
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
 
+### Maintenance — Two findings of a browser walkthrough (2026-12-08, version 0.22.1)
+
+- Landed: an unvalidated domain's note no longer shows the server's English reason (it
+  named a CLI command); the page says in Spanish that no national map covers the area yet,
+  and names the "none" domain in Spanish (`domainLabel`, used by the wells panel too).
+- Landed: the search's readings scroll into view when offered, so a phone's short panel
+  shows them (e2e at 412×915; it fails without the fix).
+- Fixed: `main` was red since early December: the rainfall cache test aged its entries by
+  the real clock, and the report test expected a retrieval day starting with "2".
+- Found by a walkthrough against the live services at desktop and phone sizes: search,
+  cadastral parcel, legal status and the detailed map all worked, with no console errors.
+
 ### 15a — Recent rainfall and the vegetation anomaly on the detailed map (2026-11-28, version 0.22.0)
 
 - Landed (decision 0045): `subphora national rainfall [--box]` reads, with the owner's key,

@@ -19,6 +19,11 @@ import { percent, valueText } from "./national.ts";
 
 const score = (value: number) => formatNumber(value, 2);
 
+/** A domain's name in the owner's language: the server names the area outside every
+ * groundwater body in English. */
+export const domainLabel = (validation: DomainValidation) =>
+  validation.domain === "none" ? t("validation.no_body") : validation.label;
+
 /** The only way the page shows a score: always with its confidence beside it, and named an
  * index (hard rule 1); a probability only where the domain is calibrated, with its interval. */
 export function ScoreWithConfidence({
@@ -56,12 +61,11 @@ export function ScoreWithConfidence({
 export function ValidationNote({ validation }: { validation: DomainValidation }) {
   const { auc } = validation;
   const params = {
-    label: validation.label,
+    label: domainLabel(validation),
     productive: validation.productive,
     value: auc ? score(auc.value) : "",
     low: auc ? score(auc.low) : "",
     high: auc ? score(auc.high) : "",
-    reason: validation.labels_source,
   };
   const measured = validation.state === "validated" || validation.state === "no_better_than_chance";
   return (

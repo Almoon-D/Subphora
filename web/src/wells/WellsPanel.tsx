@@ -13,6 +13,7 @@ import type { FieldDb, PendingReading, RegistryCopy } from "../field/db.ts";
 import type { OutboxView } from "../field/hooks.ts";
 import { uuidv7 } from "../field/records.ts";
 import { formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
+import { domainLabel } from "../map/Explanation.tsx";
 import {
   addReading,
   type Answer,
@@ -414,7 +415,7 @@ function ValidationView({ result }: { result: OwnerValidation }) {
         {result.validations.map((v) => (
           <li key={v.domain} data-validation={v.state} data-domain={v.domain}>
             {t(`wells.validation.${v.state}`, {
-              label: v.label,
+              label: domainLabel(v),
               productive: v.productive,
               dry: v.dry,
               value: v.auc ? formatNumber(v.auc.value, 2) : "",

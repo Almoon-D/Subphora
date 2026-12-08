@@ -892,6 +892,65 @@ export interface AreaAnalysis {
   no_candidates: "no_score" | "low_confidence" | null;
   sources: Record<string, InputSource>;
   terrain_model: string;
+  /** The context layers (soil water, surface water) and what became of each. */
+  context?: ContextLayer[];
+  /** The soil profile at the area's centre (for the report). */
+  soil?: SoilProfile | null;
+}
+
+/** A context layer of the detailed map: drawn beside the index, never an input of it. */
+export interface ContextLayer {
+  layer_id: string;
+  state: "drawn" | "empty" | "unavailable";
+  detail: string | null;
+}
+
+/** A value with SoilGrids' 5 % and 95 % quantiles around its median. */
+export interface SoilQuantiles {
+  low: number;
+  central: number;
+  high: number;
+}
+
+export const SOIL_PROPERTIES = ["clay", "sand", "silt", "soc", "bdod", "cfvo"] as const;
+export type SoilProperty = (typeof SOIL_PROPERTIES)[number];
+
+export interface SoilLayerWater {
+  mm: number;
+  low_mm: number;
+  high_mm: number;
+  density_limited: boolean;
+  outside_range: boolean;
+}
+
+export interface SoilLayer {
+  top_cm: number;
+  bottom_cm: number;
+  values: Record<SoilProperty, SoilQuantiles> | null;
+  water: SoilLayerWater | null;
+}
+
+export interface BelowProfile {
+  state: "mapped" | "not_mapped" | "unavailable";
+  label: string | null;
+  source: InputSource | null;
+  detail: string | null;
+}
+
+/** The soil to 2 m at a point (decision 0047): context beside the index. */
+export interface SoilProfile {
+  longitude: number;
+  latitude: number;
+  cell_longitude: number;
+  cell_latitude: number;
+  cell_m: number;
+  state: "complete" | "partial" | "no_soil";
+  layers: SoilLayer[];
+  water: { mm: number; low_mm: number; high_mm: number; top_cm: number; bottom_cm: number } | null;
+  units: Record<SoilProperty, string>;
+  source: InputSource;
+  method: string;
+  below: BelowProfile | null;
 }
 
 export type JobState = "queued" | "running" | "done" | "failed";
@@ -908,6 +967,7 @@ export const PARCEL_FAILURES = [
   "upstream_timeout",
   "computing_failed",
   "unreadable",
+  "context_unavailable",
   "network",
   "unexpected",
 ] as const;
@@ -935,9 +995,23 @@ export interface ParcelLayer {
   legend: LegendClass[];
 }
 
+/** The 3D view of a finished detailed map: Terrarium elevation tiles of its window, how
+ * much to exaggerate and tilt them, and the soil column drawn at a tapped point. */
+export interface ParcelRelief {
+  tiles: string;
+  encoding: "terrarium";
+  tile_size: number;
+  min_zoom: number;
+  max_zoom: number;
+  exaggeration: number;
+  pitch_deg: number;
+  column: { height_per_m: number; side_m: number; rock_m: number };
+}
+
 export interface ParcelAnswer {
   job: ParcelJob;
   layers: ParcelLayer[];
+  relief?: ParcelRelief | null;
 }
 
 export type ParcelResult = { ok: true; answer: ParcelAnswer } | { ok: false; failure: ParcelFailure };
@@ -1043,6 +1117,15 @@ export async function fetchParcelExplanation(
   const query = new URLSearchParams({ lon: lon.toFixed(7), lat: lat.toFixed(7) });
   const answer = await askParcel(() => fetchFn(`/api/parcel/${encodeURIComponent(id)}/explain?${query.toString()}`));
   return answer.ok ? { ok: true, explanation: answer.body as ParcelExplanation } : answer;
+}
+
+export type SoilResult = { ok: true; profile: SoilProfile } | { ok: false; failure: ParcelFailure };
+
+/** The soil profile at (lon, lat) of a finished detailed map. */
+export async function fetchSoilProfile(id: string, lon: number, lat: number, fetchFn: Fetch = fetch): Promise<SoilResult> {
+  const query = new URLSearchParams({ lon: lon.toFixed(7), lat: lat.toFixed(7) });
+  const answer = await askParcel(() => fetchFn(`/api/parcel/${encodeURIComponent(id)}/soil?${query.toString()}`));
+  return answer.ok ? { ok: true, profile: answer.body as SoilProfile } : answer;
 }
 
 // ── The interpretive cross-section (POST /api/section) ─────────────────────────────────

@@ -21,7 +21,7 @@ import {
 } from "maplibre-gl";
 import "maplibre-gl/dist/maplibre-gl.css";
 import workerUrl from "maplibre-gl/dist/maplibre-gl-worker.mjs?url";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import {
   type AreaAnalysis,
@@ -31,6 +31,8 @@ import {
   type MapConfig,
   type NationalMap,
   type ParcelLayer,
+  type ParcelRelief,
+  type SoilProfile,
   type Position,
   type RainfallMap,
 } from "../api.ts";
@@ -44,6 +46,7 @@ import { isBlocked } from "../legal/legal.ts";
 import { describeNational } from "./national.ts";
 import { rainfallFeatures } from "./rainfall.ts";
 import { circle } from "../field/geodesy.ts";
+import { columnFeatures, hasWebGl2 } from "../parcel/soil.ts";
 import type { Fix, Target } from "../field/records.ts";
 
 // MapLibre finds its worker next to its own module, which bundling moves: name it.
@@ -65,6 +68,8 @@ const DRAFT = "draft";
 const DRAFT_COLOUR = "#ff3b30";
 const FIELD = "field";
 const FIELD_COLOUR = "#00a2ff";
+const RELIEF = "relief";
+const COLUMN = "soil-column";
 const RAINFALL = "rainfall";
 const RAINFALL_RADIUS_PX = 6;
 const RAINFALL_STROKE = "#333333";
@@ -86,10 +91,13 @@ export interface FieldDrawing {
   follow: boolean;
 }
 
-/** The selected area's detailed map: its analysis and the layer drawn (none: null). */
+/** The selected area's detailed map: its analysis and the layer drawn (none: null); its
+ * 3D view, and the soil profile last tapped on it (drawn as a column in 3D). */
 export interface ParcelDrawing {
   analysis: AreaAnalysis;
   layer: ParcelLayer | null;
+  relief?: ParcelRelief | null;
+  soil?: SoilProfile | null;
 }
 
 interface Props {
@@ -347,6 +355,69 @@ function showParcelLayer(map: MaplibreMap, analysis: AreaAnalysis | null, layer:
     },
     map.getLayer(`${AREA}-fill`) ? `${AREA}-fill` : undefined,
   );
+}
+
+/** The 3D view: the area's elevation tiles as MapLibre's terrain (the layers drape on
+ * it), or none. A new area's tiles replace the previous area's. */
+function showRelief(map: MaplibreMap, relief: ParcelRelief | null): void {
+  const tiles = relief ? `${window.location.origin}${relief.tiles}` : null;
+  const source = map.getSource(RELIEF);
+  const current = source && "tiles" in source ? (source.tiles as string[] | undefined)?.[0] : undefined;
+  if (source && current !== tiles) {
+    map.setTerrain(null);
+    map.removeSource(RELIEF);
+  }
+  if (!relief || !tiles) {
+    if (map.getTerrain()) {
+      map.setTerrain(null);
+    }
+    return;
+  }
+  if (!map.getSource(RELIEF)) {
+    map.addSource(RELIEF, {
+      type: "raster-dem",
+      tiles: [tiles],
+      tileSize: relief.tile_size,
+      encoding: "terrarium",
+      minzoom: relief.min_zoom,
+      maxzoom: relief.max_zoom,
+    });
+  }
+  map.setTerrain({ source: RELIEF, exaggeration: relief.exaggeration });
+}
+
+/** The soil column at the tapped point in 3D: the geological unit (paler) under the soil
+ * layers, each extruded between its base and top; none removes it. */
+function showColumn(map: MaplibreMap, features: FeatureCollection | null): void {
+  for (const id of [`${COLUMN}-rock`, `${COLUMN}-soil`]) {
+    if (map.getLayer(id)) {
+      map.removeLayer(id);
+    }
+  }
+  if (map.getSource(COLUMN)) {
+    map.removeSource(COLUMN);
+  }
+  if (!features) {
+    return;
+  }
+  map.addSource(COLUMN, { type: "geojson", data: features });
+  for (const [part, opacity] of [
+    ["rock", 0.5],
+    ["soil", 0.95],
+  ] as const) {
+    map.addLayer({
+      id: `${COLUMN}-${part}`,
+      type: "fill-extrusion",
+      source: COLUMN,
+      filter: ["==", ["get", "part"], part],
+      paint: {
+        "fill-extrusion-color": ["get", "colour"],
+        "fill-extrusion-base": ["get", "base"],
+        "fill-extrusion-height": ["get", "height"],
+        "fill-extrusion-opacity": opacity,
+      },
+    });
+  }
 }
 
 /** A numbered marker per candidate spot. */
@@ -728,6 +799,58 @@ export function MapView({
     };
   }, [analysis, loaded]);
 
+  // The 3D view: off until asked for, and only where WebGL2 can draw it.
+  const relief = parcel?.relief ?? null;
+  const soil = parcel?.soil ?? null;
+  const webGl2 = useMemo(() => hasWebGl2(), []);
+  const [threeD, setThreeD] = useState(false);
+  const [pitch, setPitch] = useState(0);
+  const shown3d = threeD && relief !== null && webGl2;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded) {
+      return;
+    }
+    showRelief(map, shown3d ? relief : null);
+    if (shown3d) {
+      map.touchPitch.enable();
+    } else {
+      map.touchPitch.disable();
+      // Only back from a tilt: a needless move would make every overlay ask again.
+      if (map.getPitch() !== 0) {
+        map.easeTo({ pitch: 0 });
+      }
+    }
+  }, [shown3d, relief, loaded]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded) {
+      return;
+    }
+    showColumn(map, shown3d && soil ? columnFeatures(soil, relief) : null);
+  }, [shown3d, relief, soil, loaded]);
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded) {
+      return;
+    }
+    const follow = () => {
+      setPitch(Math.round(map.getPitch()));
+    };
+    map.on("pitchend", follow);
+    return () => {
+      map.off("pitchend", follow);
+    };
+  }, [loaded]);
+  function onThreeD() {
+    const map = mapRef.current;
+    const next = !threeD;
+    setThreeD(next);
+    if (map && next && relief) {
+      map.easeTo({ pitch: Math.min(relief.pitch_deg, map.getMaxPitch()) });
+    }
+  }
+
   // Field mode: the position, its accuracy and the leg to the spot; an arrow for the
   // heading while moving; the spot's marker; and the map kept on the position if following.
   const fix = field?.fix ?? null;
@@ -794,7 +917,44 @@ export function MapView({
         data-rainfall={loaded && layers.rainfall.visible && rainfall?.built ? String(rainfall.layer?.stations.length ?? 0) : ""}
         data-parcel={loaded ? describeParcel(analysis, parcelLayer?.id ?? null) : ""}
         data-field={loaded ? describeField(field) : ""}
+        data-relief={relief ? (webGl2 ? (shown3d ? "on" : "off") : "unavailable") : ""}
+        data-pitch={String(pitch)}
+        data-column={shown3d && soil ? String(soil.layers.length) : ""}
       />
+      {loaded && relief && (
+        <div className="relief-control" data-relief-control="">
+          {webGl2 ? (
+            <>
+              <button type="button" className="secondary" aria-pressed={shown3d} onClick={onThreeD}>
+                {shown3d ? t("relief.off") : t("relief.toggle")}
+              </button>
+              {shown3d && (
+                <label>
+                  {t("relief.pitch")}
+                  <input
+                    type="range"
+                    min={0}
+                    max={relief.pitch_deg}
+                    value={pitch}
+                    onChange={(event) => {
+                      const value = Number(event.target.value);
+                      setPitch(value);
+                      mapRef.current?.setPitch(value);
+                    }}
+                  />
+                </label>
+              )}
+              {shown3d && (
+                <p className="map-hint">
+                  {t("relief.note", { exaggeration: relief.exaggeration, scale: relief.column.height_per_m })}
+                </p>
+              )}
+            </>
+          ) : (
+            <p className="map-hint">{t("relief.noWebGl")}</p>
+          )}
+        </div>
+      )}
       {loaded && layers.cadastre.visible && !cadastreReached && <p className="map-hint">{t("map.cadastreHidden")}</p>}
       {missingAreas.length > 0 && <p className="map-hint">{t("map.areaMissing", { areas: missingAreas.map((id) => lookup(`area.${id}`, id)).join(", ") })}</p>}
     </div>

@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // What the switched-on layers hold at the tapped point, each with its source and date.
-import type { ExplainResult, FeatureInfo, InfoResult, ParcelExplainResult, RainfallLayer, StationRainfall } from "../api.ts";
+import type { ExplainResult, FeatureInfo, InfoResult, ParcelExplainResult, RainfallLayer, SoilResult, StationRainfall } from "../api.ts";
 import { formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
+import { SoilProfileView } from "../parcel/SoilProfileView.tsx";
 import { NationalExplanation, ParcelExplanationView } from "./Explanation.tsx";
 import { describeDetail } from "./LayerPanel.tsx";
 import { millimetres, monthText } from "./rainfall.ts";
@@ -17,6 +18,8 @@ export type Tap =
       national: ExplainResult | null;
       /** The selected area's detailed map, when the tap falls on it. */
       parcel: ParcelExplainResult | null;
+      /** The soil profile there, when the tap falls on the detailed map. */
+      soil?: SoilResult | null;
       /** The rainfall station the tap fell on, with its layer. */
       rainfall?: { station: StationRainfall; layer: RainfallLayer } | null;
     };
@@ -157,6 +160,7 @@ export function InfoPanel({ tap }: { tap: Tap }) {
       {tap.state === "done" && (
         <ul>
           {tap.parcel && <ParcelExplanationView result={tap.parcel} />}
+          {tap.soil && <SoilProfileView result={tap.soil} />}
           {tap.national && <NationalExplanation result={tap.national} />}
           {tap.rainfall && <RainfallStationView station={tap.rainfall.station} layer={tap.rainfall.layer} />}
           {tap.results.map((result) => (

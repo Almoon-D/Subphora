@@ -788,3 +788,59 @@ ol.candidates {
   font-size: 1.1rem;
   padding: 0.8rem;
 }
+
+/* The 3D view's control over the map (decision 0047): large enough for a thumb. */
+.relief-control {
+  position: absolute;
+  left: 0.5rem;
+  top: 0.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  max-width: 16rem;
+  z-index: 2;
+}
+
+.relief-control button {
+  min-height: 2.75rem;
+}
+
+.relief-control label {
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 255, 255, 0.9);
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+}
+
+.relief-control .map-hint {
+  position: static;
+}
+
+/* The soil profile's bars and table. */
+.soil-bars {
+  width: 100%;
+  max-width: 22rem;
+  height: auto;
+}
+
+.soil-bars .soil-heading,
+.soil-bars .soil-depth {
+  font-size: 9px;
+}
+
+.soil-table {
+  font-size: 0.8rem;
+  border-collapse: collapse;
+}
+
+.soil-table th,
+.soil-table td {
+  padding: 0.15rem 0.3rem;
+  border-bottom: 1px solid #ddd;
+  text-align: left;
+}
+
+.soil-water {
+  font-weight: 600;
+}

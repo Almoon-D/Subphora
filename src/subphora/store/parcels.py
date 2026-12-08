@@ -10,6 +10,10 @@ Layout under the jobs' output directory (git-ignored, hard rule 6):
   the grid's CRS, as GeoJSON geometries.
 - ``depth/<id>.tif``: the depth to water and its range over the grid (bands ``depth_m``,
   ``low_m``, ``high_m``; NaN where unknown); only when piezometric levels were imported.
+- ``dem/<id>.tif``: the terrain model over the area's window (area and buffer), in the
+  grid's CRS, which the 3D view's elevation tiles are encoded from.
+- ``soil/<id>.tif``: SoilGrids' coverages over the area on their own 250 m grid, a band
+  per coverage named by it (decision 0047).
 - ``analyses/<id>.json``: the area's analysis (summary and candidates). It is written
   last, so an area without one was never finished and is computed again.
 
@@ -69,7 +73,21 @@ def write_depth(
     transform: rasterio.Affine,
     bands: Mapping[str, NDArray[np.float32]],
 ) -> None:
-    path = depth_path(root, area_id)
+    _write_bands(depth_path(root, area_id), crs, transform, bands)
+
+
+def write_dem(
+    root: Path, area_id: str, crs: str, transform: rasterio.Affine, elevation: NDArray[np.float32]
+) -> None:
+    _write_bands(dem_path(root, area_id), crs, transform, {"elevation_m": elevation})
+
+
+def _write_bands(
+    path: Path,
+    crs: str,
+    transform: rasterio.Affine,
+    bands: Mapping[str, NDArray[np.float32]],
+) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     first = next(iter(bands.values()))
     temporary = path.with_name(f".tmp-{path.name}")
@@ -94,6 +112,15 @@ def write_depth(
     except BaseException:
         temporary.unlink(missing_ok=True)
         raise
+
+
+def soil_path(root: Path, area_id: str) -> Path:
+    return root / "soil" / f"{area_id}.tif"
+
+
+def dem_path(root: Path, area_id: str) -> Path:
+    """The terrain read for the area's window, for the 3D view (``dem/<id>.tif``)."""
+    return root / "dem" / f"{area_id}.tif"
 
 
 def analysis_path(root: Path, area_id: str) -> Path:
@@ -128,12 +155,15 @@ def read_analysis(root: Path, area_id: str) -> AreaAnalysis | None:
 
 __all__ = [
     "analysis_path",
+    "dem_path",
     "depth_path",
     "image_path",
     "outline_path",
     "read_analysis",
     "read_outline",
+    "soil_path",
     "write_analysis",
+    "write_dem",
     "write_depth",
     "write_image",
     "write_outline",

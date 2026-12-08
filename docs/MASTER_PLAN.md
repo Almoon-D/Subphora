@@ -367,5 +367,6 @@ Each session ends in something the owner can see or run. The table with status i
 | 15 | Satellite and climate layers | Late-summer vegetation anomaly (irrigation masked), ground motion, rainfall |
 | 16 | Hardware planning | Options compared with prices; the owner decides |
 | 17 | Water levels in the field | A level typed at the well with no coverage reaches the registry and the depth to water |
+| 18 | Soil profile, soil water and 3D view | A tap shows the soil to 2 m with its available water in mm; the detailed map tilts in 3D (context, not the index) |
 
 Copyright (c) 2026 Almoon-D. All rights reserved.

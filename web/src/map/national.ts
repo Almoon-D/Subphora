@@ -25,7 +25,7 @@ export function nationalAnswersTap(national: NationalMap | null, layers: MapLaye
   return national.regions.some(({ bbox: [west, south, east, north] }) => west <= lon && lon <= east && south <= lat && lat <= north);
 }
 
-const DIGITS: Readonly<Record<string, number>> = { index: 1, confidence: 1, twi: 0, deg: 0, m: 0, pct: 0, mm_yr: 0, ndvi: 2 };
+const DIGITS: Readonly<Record<string, number>> = { index: 1, confidence: 1, twi: 0, deg: 0, m: 0, pct: 0, occurrence: 0, mm: 0, mm_yr: 0, ndvi: 2 };
 
 /** A number in a unit, as the legend and the explanation write it. */
 export function formatQuantity(value: number, unit: string): string {
@@ -37,7 +37,10 @@ export function formatQuantity(value: number, unit: string): string {
     case "m":
       return value >= 1000 ? `${formatNumber(value / 1000, 1)} km` : `${number} m`;
     case "pct":
+    case "occurrence":
       return `${number} %`;
+    case "mm":
+      return `${number} mm`;
     case "km_km2":
       return `${number} km/km²`;
     case "mm_yr":

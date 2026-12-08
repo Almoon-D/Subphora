@@ -4,7 +4,11 @@ httpx.MockTransport, answering any window with made-up but well-formed data.
 
 - IGN MDT WCS: a GeoTIFF of the requested window at the coverage's cell (25 m or 5 m), a
   valley running north-south whose floor falls to the south.
-- SoilGrids WCS: 25 % clay everywhere.
+- SoilGrids WCS: 25 % clay everywhere; on its own grid (``X``/``Y`` subsets), a loam at
+  every depth (``SOIL``, the 5 % and 95 % quantiles at 0.6 and 1.4 times the median),
+  with no soil mapped west of ``_NO_SOIL_X`` (a town).
+- JRC Global Surface Water (``read_band``): water seen 60 % of the time within 50 m of the
+  valley floor, never elsewhere.
 - IGME permeability: one polygon over the whole window, class ALTA, in two pages.
 - IGME water points: two springs and a surface stream at the window's centre, none with a
   recorded yield; with ``wells``, also a productive borehole every ``wells`` metres along
@@ -49,6 +53,13 @@ type Handler = Callable[[httpx.Request], httpx.Response]
 # The valley floor of the synthetic terrain: a north-south line at this easting.
 _VALLEY_CRS = "EPSG:25830"
 _VALLEY_X = 440_000.0
+# SoilGrids' grid (Interrupted Goode Homolosine) and the synthetic soil's medians, in its
+# integers: clay, sand and silt in g/kg, carbon in dg/kg, density in cg/cm³, stones in ‰.
+IGH = "+proj=igh +lon_0=0 +x_0=0 +y_0=0 +datum=WGS84 +units=m +no_defs"
+SOIL = {"clay": 200, "sand": 400, "silt": 400, "soc": 150, "bdod": 140, "cfvo": 100}
+_QUANTILE_FACTOR = {"Q0.05": 0.6, "Q0.5": 1.0, "Q0.95": 1.4}
+# West of this easting of SoilGrids' grid no soil is mapped (0 in every coverage).
+_NO_SOIL_X = -1.0e9
 # A small area in Madrid (degrees), the boundary of the synthetic province.
 MADRID = (-3.71, 40.41, -3.69, 40.43)
 _NUMBER = r"(-?\d+(?:\.\d+)?)"
@@ -144,6 +155,7 @@ class FakeSpain:
         wells: float | None = None,
         whole_body: bool = False,
         green_m: float = 600.0,
+        no_soil_x: float = _NO_SOIL_X,
     ) -> None:
         self.fail = fail or {}
         self.bedding = bedding
@@ -151,6 +163,7 @@ class FakeSpain:
         self.wells = wells
         self.whole_body = whole_body
         self.green_m = green_m
+        self.no_soil_x = no_soil_x
         # The band files the build asked GDAL to read.
         self.bands_read: list[str] = []
         self.boxes_read: list[tuple[float, float, float, float] | None] = []
@@ -171,6 +184,9 @@ class FakeSpain:
         path = request.url.path
         if host == "servicios.idee.es":
             return self._terrain(request)
+        subsets = request.url.params.get_list("SUBSET")
+        if host == "maps.isric.org" and any(v.startswith("X(") for v in subsets):
+            return self._soil(request)
         if host == "maps.isric.org":
             box = _subsets(request, "long", "lat")
             content = geotiff(box, "EPSG:4326", 0.002, lambda x, _y: np.full(x.shape, 250), "int16")
@@ -196,6 +212,18 @@ class FakeSpain:
         if host == "www.ign.es":
             return _collection([_feature(_square(*MADRID), nationalCode="34132800000")])
         return httpx.Response(404)
+
+    def _soil(self, request: httpx.Request) -> httpx.Response:
+        box = _subsets(request, "X", "Y")
+        prop, _depth, quantile = request.url.params["COVERAGEID"].split("_")
+        value = round(SOIL[prop] * _QUANTILE_FACTOR[quantile])
+        no_soil_x = self.no_soil_x
+
+        def fill(xs: np.ndarray, _ys: np.ndarray) -> np.ndarray:
+            return np.where(xs < no_soil_x, 0, value)
+
+        content = geotiff(box, IGH, 250.0, fill, "int16")
+        return httpx.Response(200, content=content, headers={"content-type": "image/tiff"})
 
     @staticmethod
     def _terrain(request: httpx.Request) -> httpx.Response:
@@ -356,6 +384,8 @@ class FakeSpain:
         client.ensure_allowed(httpx.URL(band.href))
         self.bands_read.append(band.href)
         self.boxes_read.append(box)
+        if "GSWE" in band.href:
+            return _occurrence(box, cell_m)
         west, north = 400_000.0, 4_520_000.0
         width, height = round(80_000 / cell_m), round(90_000 / cell_m)
         if box is not None:
@@ -380,3 +410,17 @@ class FakeSpain:
         return BandRead(
             data=data, transform=from_origin(west, north, cell_m, cell_m), crs=_VALLEY_CRS
         )
+
+
+def _occurrence(box: tuple[float, float, float, float] | None, pixel: float) -> BandRead:
+    """The JRC occurrence under ``box``: 60 % within 50 m of the valley floor, else 0."""
+    assert box is not None, "the occurrence is read under the window only"
+    west, south, east, north = box
+    width = max(1, round((east - west) / pixel))
+    height = max(1, round((north - south) / pixel))
+    lons = west + (np.arange(width) + 0.5) * pixel
+    lats = north - (np.arange(height) + 0.5) * pixel
+    to_utm = Transformer.from_crs("EPSG:4326", _VALLEY_CRS, always_xy=True)
+    xs, _ = to_utm.transform(*np.meshgrid(lons, lats))
+    data = np.where(np.abs(np.asarray(xs) - _VALLEY_X) <= 50, 60, 0).astype(np.uint8)
+    return BandRead(data=data, transform=from_origin(west, north, pixel, pixel), crs="EPSG:4326")

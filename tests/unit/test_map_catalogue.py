@@ -15,6 +15,7 @@ from subphora.domain.aoi import AreaOfInterest, SearchAnswer
 from subphora.domain.parcel_map import ParcelExplanation
 from subphora.domain.potential import CellExplanation
 from subphora.domain.section import CrossSection
+from subphora.domain.soil import SoilProfile
 from tests.national_support import small_settings
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -214,11 +215,18 @@ def test_the_browser_test_fixtures_match_the_api() -> None:
         settings = load_settings()
         # The vegetation was admitted in no domain of the synthetic Spain: not drawn.
         drawn = [i for i in settings.parcel.layers if i != "vegetation-anomaly"]
-        layers = [*drawn, settings.wells.update.layer_id]
+        # The soil's water is drawn; no surface water was ever seen there.
+        layers = [*drawn, settings.soil.layer.id, settings.wells.update.layer_id]
         assert [layer.id for layer in done.layers] == layers
+        assert done.relief is not None
+        assert done.relief.tiles.startswith(f"/api/parcel/{done.job.id}/")
+        assert done.job.analysis.soil is not None
     tapped = ParcelExplanation.model_validate_json(
         (fixtures / "explain-parcel-daimiel.json").read_bytes()
     )
     assert tapped.area_id == queued.job.id
     assert tapped.updated is not None
     assert len(tapped.updated.evidence) == 1
+    soil = SoilProfile.model_validate_json((fixtures / "soil-daimiel.json").read_bytes())
+    assert soil.state == "complete"
+    assert soil.below is not None

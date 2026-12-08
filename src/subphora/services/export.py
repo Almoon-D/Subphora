@@ -30,6 +30,7 @@ from subphora.config.national import TileLayer
 from subphora.config.sources import Service
 from subphora.domain.field import Observation
 from subphora.domain.parcel_map import AreaAnalysis, Candidate, ParcelError, ParcelFailure
+from subphora.domain.potential import Variable
 from subphora.domain.wells import WellRecord
 from subphora.geo.export import FieldValue, VectorLayer, write_cog, write_gpkg
 from subphora.geo.grid import Bounds, transform_xy
@@ -59,6 +60,8 @@ class Missing(StrEnum):
     MEDIA_NOT_RECEIVED = "media_not_received"
     # The owner has wells in the area, left out because the owner did not ask for them.
     WELLS_LEFT_OUT = "wells_left_out"
+    # The soil profile could not be read when the map was made (decision 0047).
+    SOIL_NOT_READ = "soil_not_read"
 
 
 @dataclass(frozen=True, slots=True)
@@ -232,6 +235,16 @@ class ExportService:
                 pack.cog_compress,
             )
             files.append((name, folder / name))
+        soil_layer = self._settings.soil.layer
+        if Variable.SOIL_WATER_MM in analysis.layers:
+            water, _, _ = read_bands(
+                region_tif(self._parcel.root, area_id), [soil_layer.variable.value]
+            )
+            name = f"{soil_layer.id}.tif"
+            write_cog(folder / name, water, transform, crs, pack.cog_blocksize, pack.cog_compress)
+            files.append((name, folder / name))
+        if analysis.soil is None:
+            missing.append(Missing.SOIL_NOT_READ)
         if data.depth_grid:
             depth, depth_transform, depth_crs = read_bands(
                 depth_path(self._parcel.root, area_id), _DEPTH_BANDS

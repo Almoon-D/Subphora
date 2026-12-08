@@ -27,6 +27,10 @@ who is signed in, and the health check, the only routes open without one).
   and ranked candidates) and its layers once done.
 - ``GET /api/parcel/{id}/explain?lon=&lat=``: the detailed map's estimate at a point.
 - ``GET /api/parcel/{id}/layers/{layer}``: a layer of the detailed map as one PNG.
+- ``GET /api/parcel/{id}/soil?lon=&lat=``: the soil profile to 2 m at a point of the area,
+  with its available water and the geological map's unit under it (context, decision
+  0047); ``GET /api/parcel/{id}/elevation/{z}/{x}/{y}.png``: the 3D view's Terrarium
+  elevation tiles of the area's window.
 - ``GET /api/parcel/{id}/report.pdf``: the area's PDF report; ``GET
   /api/parcel/{id}/pack.zip?media=``: the export pack (the PDF, a GeoPackage, COGs and CSV
   tables; photos and voice memos only with ``media=true``, the owner's wells there only
@@ -92,6 +96,7 @@ from subphora.domain.parcels import Position
 from subphora.domain.potential import CellExplanation, NationalError, NationalFailure
 from subphora.domain.rainfall import RainfallMap
 from subphora.domain.section import CrossSection, SectionError, SectionFailure
+from subphora.domain.soil import SoilProfile
 from subphora.domain.wells import (
     Change,
     ImportReport,
@@ -171,6 +176,7 @@ _PARCEL_STATUS = {
     ParcelFailure.OUTSIDE_GRID: 404,
     ParcelFailure.UNKNOWN_LAYER: 404,
     ParcelFailure.UNREADABLE: 500,
+    ParcelFailure.CONTEXT_UNAVAILABLE: 503,
 }
 _SECTION_STATUS = {
     SectionFailure.INVALID_LINE: 400,
@@ -467,6 +473,29 @@ def create_app(
         request: Request,
     ) -> ParcelExplanation:
         return await wells(request).explain(parcel(request), area_id, lon, lat)
+
+    @app.get("/api/parcel/{area_id}/soil")
+    async def parcel_soil(
+        area_id: Annotated[str, _AREA_ID],
+        lon: Annotated[float, Query(ge=-180, le=180)],
+        lat: Annotated[float, Query(ge=-85, le=85)],
+        request: Request,
+    ) -> SoilProfile:
+        return await parcel(request).soil(area_id, lon, lat)
+
+    @app.get("/api/parcel/{area_id}/elevation/{z}/{x}/{y}.png", response_class=Response)
+    async def parcel_elevation(
+        area_id: Annotated[str, _AREA_ID],
+        z: Annotated[int, _TILE_INDEX],
+        x: Annotated[int, _TILE_INDEX],
+        y: Annotated[int, _TILE_INDEX],
+        request: Request,
+    ) -> Response:
+        content = await parcel(request).elevation_tile(area_id, z, x, y)
+        # An area's id changes with its settings and code: its tiles never change.
+        return Response(
+            content=content, media_type=_PNG, headers={"Cache-Control": "private, max-age=86400"}
+        )
 
     def report(request: Request) -> ReportService:
         service: ReportService = request.app.state.report

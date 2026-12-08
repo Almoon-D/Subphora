@@ -265,6 +265,52 @@ def _well_readings(data: ReportData) -> bytes:
     return _csv(header, rows)
 
 
+def _soil(analysis: AreaAnalysis) -> bytes:
+    """The soil profile at the area's centre: per layer, each property's 5 %, 50 % and
+    95 % quantiles and the available water with its range (decision 0047)."""
+    profile = analysis.soil
+    assert profile is not None
+    props = ("clay", "sand", "silt", "soc", "bdod", "cfvo")
+    header = (
+        "longitude",
+        "latitude",
+        "top_cm",
+        "bottom_cm",
+        *(f"{p}_{q}_{profile.units[p]}" for p in props for q in ("q05", "q50", "q95")),
+        "water_mm",
+        "water_low_mm",
+        "water_high_mm",
+        "outside_range",
+        "density_limited",
+    )
+    rows = []
+    for layer in profile.layers:
+        values = layer.values
+        quantiles = (
+            [None] * 18
+            if values is None
+            else [
+                v for p in props for q in (getattr(values, p),) for v in (q.low, q.central, q.high)
+            ]
+        )
+        water = layer.water
+        rows.append(
+            (
+                profile.longitude,
+                profile.latitude,
+                layer.top_cm,
+                layer.bottom_cm,
+                *quantiles,
+                None if water is None else round(water.mm, 1),
+                None if water is None else round(water.low_mm, 1),
+                None if water is None else round(water.high_mm, 1),
+                None if water is None else water.outside_range,
+                None if water is None else water.density_limited,
+            )
+        )
+    return _csv(header, rows)
+
+
 def _readme(data: ReportData, files: Sequence[str], layers: PackFiles, c: Catalogue) -> bytes:
     a = data.analysis
     crs = c.lookup(f"crs.{a.crs}", a.crs)
@@ -300,6 +346,8 @@ def build_pack(
         "sources.csv": _sources(data),
         "observations.csv": _observations(data.records),
     }
+    if a.soil is not None:
+        tables["soil_profile.csv"] = _soil(a)
     if data.wells:
         tables["wells.csv"] = _wells(data)
         tables["well_readings.csv"] = _well_readings(data)

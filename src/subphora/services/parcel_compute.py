@@ -13,6 +13,11 @@ small to validate on its own); each candidate gets its depth to water from the i
 piezometers of its own groundwater body, and the drilling cost of that depth. The
 late-summer vegetation anomaly is read only where that validation admitted it in a domain
 of the area: elsewhere no dataset is read and the criterion is not part of the model.
+
+Beside the index, as context only (decision 0047): the soil's available water from
+SoilGrids' stack, kept on its own 250 m cells (each 5 m cell takes the SoilGrids cell it
+lies in, never an interpolation); the surface-water occurrence; the soil profile at the
+area's centre; and the terrain of the whole window, for the 3D view.
 """
 
 import math
@@ -30,6 +35,7 @@ from subphora.config.legal import Texts as LegalTexts
 from subphora.config.model import Criterion, ModelSettings
 from subphora.config.national import NationalSettings, TileLayer, VegetationDataset
 from subphora.config.parcel import ParcelSettings
+from subphora.config.soil import SoilSettings
 from subphora.domain.depth import LevelsSource
 from subphora.domain.layers import LayerDetail
 from subphora.domain.legal import LegalState, LegalStatus
@@ -37,6 +43,8 @@ from subphora.domain.parcel_map import (
     AreaAnalysis,
     AreaSummary,
     Candidate,
+    ContextLayer,
+    ContextState,
     CriterionSummary,
     NoCandidates,
     Site,
@@ -52,8 +60,9 @@ from subphora.domain.potential import (
     MissingReason,
     Variable,
 )
+from subphora.domain.soil import SoilProfile
 from subphora.domain.validation import MEASURED, NO_BODY, DomainValidation
-from subphora.geo.grid import GridWindow, lon_lat_bounds, transform_xy
+from subphora.geo.grid import GridWindow, geometry_bounds, lon_lat_bounds, transform_xy
 from subphora.geo.raster import (
     FloatGrid,
     Geometry,
@@ -62,8 +71,10 @@ from subphora.geo.raster import (
     distance_to_points,
     line_density,
     nearest_value,
+    warp_into,
 )
 from subphora.geo.render import overlay_image
+from subphora.geo.soil import SoilStack, cell_centre, cell_of, mosaic, write_stack
 from subphora.geo.terrain import derive
 from subphora.geo.vegetation import anomaly
 from subphora.model import (
@@ -83,6 +94,7 @@ from subphora.model import (
     explain_cell,
     select_candidates,
 )
+from subphora.model.soil_profile import cell_values, profile_at_cell, water_grid
 from subphora.services.national_compute import (
     body_grid,
     groundwater_grid,
@@ -99,10 +111,20 @@ from subphora.services.validation import (
 )
 from subphora.store.national import Category as StoredCategory
 from subphora.store.national import CriterionQuality, RegionManifest, write_region
-from subphora.store.parcels import write_analysis, write_depth, write_image, write_outline
+from subphora.store.parcels import (
+    soil_path,
+    write_analysis,
+    write_dem,
+    write_depth,
+    write_image,
+    write_outline,
+)
 
 _LON_LAT = "EPSG:4326"
 _INSIDE = 1.0
+# The context datasets' keys among the job's sources and failures.
+SOIL_PROFILE = "soil_profile"
+SURFACE_WATER = "surface_water"
 
 # The dataset each input variable is read from on the detailed map.
 PARCEL_VARIABLE_DATASET: dict[Variable, str] = {
@@ -136,6 +158,10 @@ class ParcelInputs:
     # the window in irrigated enclosures; None when no domain of the area admitted it.
     vegetation: list[bytes] | None = None
     irrigated_share: FloatGrid | None = None
+    # SoilGrids' windows by coverage name, and the surface-water occurrence (GeoTIFF);
+    # None when they could not be read (the reason is in the spec's context_failures).
+    soil_profile: dict[str, list[bytes]] | None = None
+    surface_water: bytes | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -164,6 +190,9 @@ class ParcelJobSpec:
     # their levels by service (None when no levels were imported).
     piezometers: list[PiezometerPoint]
     levels: dict[str, LevelsSource] | None
+    soil: SoilSettings
+    # Per context dataset not read (SOIL_PROFILE, SURFACE_WATER): why.
+    context_failures: dict[str, str]
 
 
 def _text(value: Any) -> str:
@@ -370,7 +399,16 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     window, view = _crop(spec.window, inside_window)
     inside = inside_window[view]
     full, categories = _grids(spec)
+    write_dem(
+        spec.root, spec.area_id, spec.window.crs, spec.window.transform, full[Variable.ELEVATION_M]
+    )
+    stack = _soil_stack(spec)
+    full.update(_context_grids(spec, stack))
     grids = {v: np.where(inside, g[view], np.nan).astype(np.float32) for v, g in full.items()}
+    # A context layer with no value inside the area is not drawn (it is listed as empty).
+    for variable in (Variable.SOIL_WATER_MM, Variable.SURFACE_WATER_PCT):
+        if variable in grids and bool(np.isnan(grids[variable]).all()):
+            del grids[variable]
     quality = _quality(spec)
     body_categories = categories[Variable.GROUNDWATER_BODY]
     validations = domain_validations(body_categories, spec.validations)
@@ -433,7 +471,10 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     # not drawn.
     layers = [
         layer
-        for layer in (spec.national.tiles.layer(layer_id) for layer_id in spec.parcel.layers)
+        for layer in (
+            *(spec.national.tiles.layer(layer_id) for layer_id in spec.parcel.layers),
+            *spec.soil.layers,
+        )
         if layer.variable in grids
     ]
     corners = _write_images(spec, window, grids, layers)
@@ -457,9 +498,78 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
         no_candidates=no_candidates,
         sources=spec.sources,
         terrain_model=spec.parcel.terrain.model,
+        context=_context(spec, grids),
+        soil=None if stack is None else _centre_profile(spec, stack),
     )
     write_analysis(spec.root, analysis)
     return analysis
+
+
+def _soil_stack(spec: ParcelJobSpec) -> SoilStack | None:
+    """SoilGrids' coverages over the area on their own grid, written for the taps."""
+    if spec.inputs.soil_profile is None:
+        return None
+    stack = mosaic(spec.inputs.soil_profile, spec.soil.profile.cell_m)
+    write_stack(soil_path(spec.root, spec.area_id), stack)
+    return stack
+
+
+def _context_grids(spec: ParcelJobSpec, stack: SoilStack | None) -> dict[Variable, FloatGrid]:
+    """The context layers on the window: the soil's available water, each 5 m cell taking
+    the 250 m cell it lies in; the surface-water occurrence where water was ever seen."""
+    grids: dict[Variable, FloatGrid] = {}
+    window = spec.window
+    if stack is not None:
+        water = water_grid(spec.soil.profile, spec.soil.water, stack)
+        target = np.full(window.shape, np.nan, dtype=np.float32)
+        warp_into(target, window, water, stack.transform, stack.crs, None, Resampling.nearest)
+        grids[Variable.SOIL_WATER_MM] = target
+    if spec.inputs.surface_water is not None:
+        occurrence = warped(window, [spec.inputs.surface_water], math.nan, Resampling.nearest)
+        settings = spec.soil.surface_water
+        seen = (occurrence > 0) & (occurrence != settings.no_data)
+        grids[Variable.SURFACE_WATER_PCT] = np.where(seen, occurrence, np.nan).astype(np.float32)
+    return grids
+
+
+def _context(spec: ParcelJobSpec, grids: dict[Variable, FloatGrid]) -> tuple[ContextLayer, ...]:
+    layers = []
+    for key, layer in (
+        (SOIL_PROFILE, spec.soil.layer),
+        (SURFACE_WATER, spec.soil.surface_water.layer),
+    ):
+        failure = spec.context_failures.get(key)
+        if failure is not None:
+            layers.append(
+                ContextLayer(layer_id=layer.id, state=ContextState.UNAVAILABLE, detail=failure)
+            )
+            continue
+        grid = grids.get(layer.variable)
+        drawn = grid is not None and bool((~np.isnan(grid)).any())
+        layers.append(
+            ContextLayer(
+                layer_id=layer.id, state=ContextState.DRAWN if drawn else ContextState.EMPTY
+            )
+        )
+    return tuple(layers)
+
+
+def _centre_profile(spec: ParcelJobSpec, stack: SoilStack) -> SoilProfile | None:
+    """The profile at the centre of the area's box (the point itself, for a point)."""
+    west, south, east, north = lon_lat_bounds(geometry_bounds(spec.area), spec.window.crs)
+    lon, lat = (west + east) / 2, (south + north) / 2
+    cell = cell_of(stack, lon, lat)
+    source = spec.sources.get(SOIL_PROFILE)
+    if cell is None or source is None:
+        return None
+    return profile_at_cell(
+        spec.soil.profile,
+        spec.soil.water,
+        cell_values(stack, *cell),
+        (lon, lat),
+        cell_centre(stack, *cell),
+        source,
+    )
 
 
 def _write_depth(

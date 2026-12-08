@@ -48,6 +48,11 @@ class Variable(StrEnum):
     # Context, not a criterion's input: the vertical ground motion of the European Ground
     # Motion Service, in mm per year (negative: the ground sinks), where it was imported.
     GROUND_MOTION_MM_YR = "ground_motion_mm_yr"
+    # Context on the detailed map, not a criterion's input (decision 0047): the soil's
+    # plant-available water from the surface to 2 m, in mm, on SoilGrids' 250 m cells; and
+    # the share of observations in which surface water was seen (JRC), in percent.
+    SOIL_WATER_MM = "soil_water_mm"
+    SURFACE_WATER_PCT = "surface_water_pct"
     INDEX = "index"
     CONFIDENCE = "confidence"
     # The confidence's skill component where the cell's domain was measured; NaN elsewhere.
@@ -67,7 +72,12 @@ DISTANCES: frozenset[Variable] = frozenset(
 RESULTS: frozenset[Variable] = frozenset({Variable.INDEX, Variable.CONFIDENCE, Variable.SKILL})
 # Grids that are neither a criterion's input nor a result.
 AUXILIARY: frozenset[Variable] = frozenset(
-    {Variable.GROUNDWATER_BODY, Variable.GROUND_MOTION_MM_YR}
+    {
+        Variable.GROUNDWATER_BODY,
+        Variable.GROUND_MOTION_MM_YR,
+        Variable.SOIL_WATER_MM,
+        Variable.SURFACE_WATER_PCT,
+    }
 )
 
 

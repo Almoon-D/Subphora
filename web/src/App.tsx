@@ -19,6 +19,7 @@ import {
   fetchRainfall,
   fetchParcel,
   fetchParcelExplanation,
+  fetchSoilProfile,
   fetchSection,
   type Interpretation,
   type MapConfig,
@@ -26,6 +27,7 @@ import {
   type ParcelExplainResult,
   type Position,
   type RainfallMap,
+  type SoilResult,
   resolveArea,
   searchText,
   startParcel,
@@ -391,13 +393,15 @@ export function App() {
     const parcelExplained: Promise<ParcelExplainResult | null> = detailed
       ? fetchParcelExplanation(detailed.id, lon, lat)
       : Promise.resolve(null);
-    const [nationalResult, parcelResult, results] = await Promise.all([
+    const soilRead: Promise<SoilResult | null> = detailed ? fetchSoilProfile(detailed.id, lon, lat) : Promise.resolve(null);
+    const [nationalResult, parcelResult, soilResult, results] = await Promise.all([
       explained,
       parcelExplained,
+      soilRead,
       Promise.all(asked.map((o) => fetchFeatureInfo(o.id, lon, lat, tapZoom))),
     ]);
     if (count === tapCount.current) {
-      setTap({ state: "done", results, national: nationalResult, parcel: parcelResult, rainfall: rainfallTap });
+      setTap({ state: "done", results, national: nationalResult, parcel: parcelResult, soil: soilResult, rainfall: rainfallTap });
     }
   }
 
@@ -497,7 +501,12 @@ export function App() {
   const parcelLayers = parcelView?.state === "answered" ? parcelView.answer.layers : [];
   const chosenLayer = parcelLayer === undefined ? initialParcelLayer(parcelLayers) : parcelLayer;
   const drawing: ParcelDrawing | null = selectedAnalysis
-    ? { analysis: selectedAnalysis, layer: parcelLayers.find((l) => l.id === chosenLayer) ?? null }
+    ? {
+        analysis: selectedAnalysis,
+        layer: parcelLayers.find((l) => l.id === chosenLayer) ?? null,
+        relief: parcelView?.state === "answered" ? (parcelView.answer.relief ?? null) : null,
+        soil: tap.state === "done" && tap.soil?.ok ? tap.soil.profile : null,
+      }
     : null;
   const searching = search.state === "searching";
   const fieldDrawing: FieldDrawing | null = field.on ? { fix: located.fix, target: field.target, follow } : null;

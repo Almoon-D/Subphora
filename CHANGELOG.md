@@ -7,6 +7,21 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.23.0] - 2026-12-08
+
+- A tap on the detailed map now shows the soil to 2 m ("Perfil del suelo"): clay, sand,
+  silt, organic carbon, density and stones at six depths, each with its range, from
+  SoilGrids' own 250 m cells.
+- It also gives the water the soil can hold for plants, per layer and in total in mm, with
+  a range, and the geological unit under the soil as the cross-section draws it.
+- New detailed-map layers: "Agua útil del suelo (0-2 m)" and "Agua superficial (JRC)",
+  where water was ever seen. Both are context: the potential index does not change.
+- "Ver en 3D" tilts the detailed map over the terrain with its layers draped, and stands
+  the soil profile as a column at the tapped point. Without WebGL2 the map stays in 2D.
+- The report and the professional pack include the soil profile and the soil-water map.
+- The first detailed map of a new place takes about two minutes longer while the soil is
+  read; later ones reuse it.
+
 ## [0.22.2] - 2026-12-08
 
 - The candidate spots of a detailed map no longer line up on the edge of the area: among

@@ -11,7 +11,9 @@ Observed behaviour:
 - The IGN MDT WCS 2.0.1 answers a GeoTIFF of integer metres for a ``subset`` window in the
   coverage's CRS, 0 at sea, and an ``ExtentError`` exception report (HTTP 400) for a
   window outside the coverage.
-- SoilGrids' WCS 2.0.1 answers a GeoTIFF in EPSG:4326 for ``long``/``lat`` subsets.
+- SoilGrids' WCS 2.0.1 answers a GeoTIFF in EPSG:4326 for ``long``/``lat`` subsets,
+  resampled from its grid; for ``X``/``Y`` subsets in the grid's own metres (Interrupted
+  Goode Homolosine) it answers the native 250 m cells, 0 where it maps no soil.
 - MITECO's GeoServer WFS 2.0 answers GeoJSON in a listed ``srsName`` (EPSG:3857: x first),
   pages with ``startIndex`` and ``count`` once sorted, and states ``numberMatched``.
 """
@@ -160,6 +162,19 @@ def soilgrids_params(coverage: str, bounds: Bounds) -> dict[str, str | list[str]
     }
 
 
+def soilgrids_native_params(coverage: str, bounds: Bounds) -> dict[str, str | list[str]]:
+    """A GeoTIFF window of a SoilGrids coverage on its own grid, ``bounds`` in its metres."""
+    west, south, east, north = bounds
+    return {
+        "SERVICE": "WCS",
+        "VERSION": "2.0.1",
+        "REQUEST": "GetCoverage",
+        "COVERAGEID": coverage,
+        "FORMAT": "image/tiff",
+        "SUBSET": [f"X({west:.0f},{east:.0f})", f"Y({south:.0f},{north:.0f})"],
+    }
+
+
 _TIFF_MAGIC = (b"II*\x00", b"MM\x00*")
 
 
@@ -178,6 +193,7 @@ __all__ = [
     "check_tiff",
     "parse_arcgis_page",
     "parse_wfs_page",
+    "soilgrids_native_params",
     "soilgrids_params",
     "wcs_params",
     "wfs_page_params",

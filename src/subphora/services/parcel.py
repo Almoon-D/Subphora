@@ -42,6 +42,7 @@ from subphora.domain.parcel_map import (
     ParcelJob,
 )
 from subphora.domain.potential import InputSource, Variable
+from subphora.domain.soil import SoilProfile
 from subphora.domain.validation import MEASURED, DomainValidation
 from subphora.geo.grid import (
     Bounds,
@@ -54,20 +55,28 @@ from subphora.geo.grid import (
     window_around,
 )
 from subphora.geo.raster import Geometry
-from subphora.geo.render import transparent_png
+from subphora.geo.render import elevation_tile, transparent_png
+from subphora.geo.tiles import tile_exists
 from subphora.services.fetching import Fetched
 from subphora.services.inputs import Features, InputFailure, InputFetcher
 from subphora.services.legal import LegalService
 from subphora.services.national_map import estimate_at
-from subphora.services.parcel_compute import ParcelInputs, ParcelJobSpec, compute_parcel
+from subphora.services.parcel_compute import (
+    SOIL_PROFILE,
+    SURFACE_WATER,
+    ParcelInputs,
+    ParcelJobSpec,
+    compute_parcel,
+)
 from subphora.services.piezometry import piezometer_points
+from subphora.services.soil import SoilDownload, SoilFetcher, profile_at
 from subphora.services.vegetation import BandReader, VegetationFetcher, VegetationInput
 from subphora.sources import CatalogueClient
 from subphora.sources.sentinel import read_band
 from subphora.store import FileCache
 from subphora.store.file_cache import Clock, utc_now
-from subphora.store.national import map_path, read_manifest, read_manifests
-from subphora.store.parcels import image_path, read_analysis, write_analysis
+from subphora.store.national import map_path, read_bands, read_manifest, read_manifests
+from subphora.store.parcels import dem_path, image_path, read_analysis, write_analysis
 from subphora.store.piezometry import read_piezometry
 
 _log = logging.getLogger(__name__)
@@ -136,6 +145,7 @@ class ParcelMapService:
     ) -> None:
         self._inputs = InputFetcher(client, settings, cache, clock)
         self._vegetation = VegetationFetcher(client, self._inputs, band_reader)
+        self._soil = SoilFetcher(client, self._inputs, settings, band_reader)
         self._legal = legal
         self._settings = settings
         self._parcel = settings.parcel
@@ -155,6 +165,7 @@ class ParcelMapService:
                 settings.national.datasets.model_dump_json(),
                 settings.piezometry.model_dump_json(),
                 settings.drilling.model_dump_json(),
+                settings.soil.model_dump_json(),
             )
         )
 
@@ -375,7 +386,13 @@ class ParcelMapService:
             (permeability, bodies, points, faults, bedding),
             (terrain, soil),
             vegetation,
-        ) = await asyncio.gather(features, rasters, self._detailed_vegetation(window, validations))
+            (profile, surface),
+        ) = await asyncio.gather(
+            features,
+            rasters,
+            self._detailed_vegetation(window, validations),
+            self._context(plan),
+        )
         levels = await asyncio.to_thread(read_piezometry, self._levels_path)
         reach = self._settings.piezometry.water_table.max_distance_m
         piezometers = (
@@ -400,6 +417,18 @@ class ParcelMapService:
         }
         if vegetation is not None:
             sources["vegetation"] = self._vegetation_source(vegetation)
+        failures: dict[str, str] = {}
+        if isinstance(profile, InputFailure):
+            failures[SOIL_PROFILE] = profile.detail
+        else:
+            sources[SOIL_PROFILE] = self._soil.source(profile.fetched)
+        if isinstance(surface, InputFailure):
+            failures[SURFACE_WATER] = surface.detail
+        else:
+            surface_water = self._settings.soil.surface_water
+            sources[SURFACE_WATER] = inputs.source(
+                surface_water.service, surface_water.detail, [surface[1]]
+            )
         return ParcelJobSpec(
             root=self._root,
             area_id=plan.area_id,
@@ -419,6 +448,8 @@ class ParcelMapService:
             validations=validations,
             piezometers=piezometers,
             levels=None if levels is None else levels.source_map(),
+            soil=self._settings.soil,
+            context_failures=failures,
             inputs=ParcelInputs(
                 permeability=permeability[0],
                 terrain=terrain[0],
@@ -429,8 +460,29 @@ class ParcelMapService:
                 bedding=bedding[0],
                 vegetation=None if vegetation is None else vegetation.composites,
                 irrigated_share=None if vegetation is None else vegetation.irrigated_share,
+                soil_profile=None if isinstance(profile, InputFailure) else profile.windows,
+                surface_water=None if isinstance(surface, InputFailure) else surface[0],
             ),
         )
+
+    async def _context(
+        self, plan: AreaPlan
+    ) -> tuple[SoilDownload | InputFailure, tuple[bytes, Fetched] | InputFailure]:
+        """The soil profile's coverages over the area and the surface water over its
+        window (decision 0047): context, so a failure is kept as the reason, never fatal."""
+
+        async def kept[T](read: Awaitable[T]) -> T | InputFailure:
+            try:
+                return await read
+            except InputFailure as exc:
+                _log.warning("area %s: context not read: %s", plan.area_id, exc.detail)
+                return exc
+
+        profile, surface = await asyncio.gather(
+            kept(self._soil.profile_stack(plan.area_bounds, plan.window.crs)),
+            kept(self._soil.surface_water(plan.window)),
+        )
+        return profile, surface
 
     def _vegetation_dataset(self) -> VegetationDataset:
         """The national composite's recipe, read at the detailed map's resolution."""
@@ -513,9 +565,44 @@ class ParcelMapService:
             estimate=estimate,
         )
 
+    async def soil(self, area_id: str, lon: float, lat: float) -> SoilProfile:
+        """The soil profile at a point of the area, with the geological map's unit under
+        it; raises ParcelError (CONTEXT_UNAVAILABLE when the soil was not read)."""
+        analysis = await self._done(area_id)
+        source = analysis.sources.get(SOIL_PROFILE)
+        if source is None:
+            gap = next(
+                (c for c in analysis.context if c.layer_id == self._settings.soil.layer.id),
+                None,
+            )
+            detail = gap.detail if gap is not None and gap.detail else "it was not read"
+            raise ParcelError(ParcelFailure.CONTEXT_UNAVAILABLE, f"the soil of this area: {detail}")
+        profile = await profile_at(self._root, area_id, lon, lat, source, self._settings)
+        below = await self._soil.below(lon, lat, analysis.crs)
+        return profile.model_copy(update={"below": below})
+
+    async def elevation_tile(self, area_id: str, z: int, x: int, y: int) -> bytes:
+        """A Terrarium elevation tile of the area's window, for the 3D view."""
+        relief = self._parcel.relief
+        if not (relief.min_zoom <= z <= relief.max_zoom and tile_exists(z, x, y)):
+            raise ParcelError(ParcelFailure.OUTSIDE_GRID, f"no elevation tile {z}/{x}/{y}")
+        await self._done(area_id)
+        path = dem_path(self._root, area_id)
+        try:
+            grid, transform, crs = await asyncio.to_thread(read_bands, path, ["elevation_m"])
+        except (ValueError, OSError) as exc:
+            raise ParcelError(
+                ParcelFailure.UNREADABLE, f"the terrain of {area_id} is missing: {exc}"
+            ) from exc
+        return await asyncio.to_thread(
+            elevation_tile, grid["elevation_m"], transform, crs, z, x, y, relief.tile_size
+        )
+
     async def image(self, area_id: str, layer_id: str) -> bytes:
         """A layer's image; a transparent pixel when the layer has no value in the area."""
-        if layer_id not in self._parcel.layers:
+        if layer_id not in self._parcel.layers and layer_id not in {
+            layer.id for layer in self._settings.soil.layers
+        }:
             raise ParcelError(ParcelFailure.UNKNOWN_LAYER, f"no layer {layer_id!r}")
         await self._done(area_id)
         path = image_path(self._root, area_id, layer_id)

@@ -336,6 +336,23 @@ materials.
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
 
+### 19 — Evidence of past water (2026-12-08, version 0.24.0)
+
+- Landed (decision 0048): the places of IGN's Nomenclátor named for water (fuente, pozo,
+  noria, charca, laguna, aljibe, manantial, nacimiento as whole words; no towns, roads or
+  administrative units), read in GML tiles of 0.5° checked against their hits count. On the
+  detailed map: the layer "Huellas de agua pasada" with word counts and a tap view.
+- Landed: the distance to the nearest place as criterion `past_water`, `admission:
+  validated`, tried per domain like the vegetation. A "Mapas antiguos" group: first-edition
+  MTN50, cartographic drafts, the 1956–57 American flight (WMS, from zoom 11).
+- Live findings: NGBE counts rows, not places (paging loses places, GeoJSON repeats them);
+  CC BY 4.0, no CORS. The three WMS offer 3857 and CORS; the drafts state only "© IGN".
+  Almería cold build 36 min (59 NGBE tiles): `past_water` improves 1 of 4 validated
+  domains (Cuenca del Río Nacimiento, AUC +0.009, 95 % 0.004–0.015); no gain in Campo de
+  Níjar, Medio-Bajo Andarax, Campo de Dalías.
+- Deferred: past-water points in the report and the pack (Follow-ups).
+- VERIFY-LIVE: past-water-map new.
+
 ### 18 — Soil profile, soil water and the 3D view (2026-12-08, version 0.23.0)
 
 - Landed (decision 0047): the detailed map reads SoilGrids' 108 coverages on its own 250 m

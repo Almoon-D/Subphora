@@ -10,5 +10,6 @@
   American flight are WMS layers to look at; springs drawn on them are not extracted.
 - Rejected: GeoJSON and paging (rows repeat, pages are lost); every name with the word
   inside it; vectorising symbols on scanned sheets; a weight for the names everywhere.
+- Almería (2026-12-08): it entered 1 of 4 validated domains (AUC +0.009).
 
 Copyright (c) 2026 Almoon-D. All rights reserved.

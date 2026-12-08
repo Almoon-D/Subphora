@@ -6,6 +6,7 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
+| [0047](0047-soil-profile-water-and-3d-view.md) | Soil profile, available water and the 3D view, as context | accepted |
 | [0046](0046-candidates-complete-and-inside-their-zone.md) | A candidate holds the area's inputs and sits inside its zone | accepted |
 | [0045](0045-recent-rainfall-and-detailed-vegetation.md) | Recent rainfall at AEMET's stations; the vegetation anomaly at 10 m where admitted | accepted |
 | [0044](0044-rest-time-is-not-stability.md) | The rest time is a setting; time alone is labelled, never taken as stability | accepted |

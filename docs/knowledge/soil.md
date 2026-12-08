@@ -24,6 +24,20 @@ Hosts `maps.isric.org` (SoilGrids), `www.juntadeandalucia.es` (REDIAM soil map),
 - The SoilGrids REST point API `https://rest.isric.org/soilgrids/v2.0/properties/query`
   answered **503** ("Service Temporarily Unavailable"). Do not depend on it; the WCS works.
   `(GET /properties/query, 2026-11-24)`
+- Native grid (2026-12-08): every property's WCS (`clay`, `sand`, `silt`, `soc`, `bdod`,
+  `cfvo`) answers GetCoverage on its own Interrupted Goode Homolosine 250 m grid with
+  `SUBSET=X(x0,x1)&SUBSET=Y(y0,y1)` and no `OUTPUTCRS` (PROJ `+proj=igh +lon_0=0 +x_0=0
+  +y_0=0 +datum=WGS84 +units=m +no_defs`); cells are aligned on multiples of 250 m. Asking
+  for `OUTPUTCRS=EPSG:4326` gives MapServer-resampled values that differ from the cell's
+  own. All 108 coverages (6 properties × 6 depths × Q0.05, Q0.5, Q0.95) answered at the
+  Antequera plain cell (260750, 4123750); fixture `tests/fixtures/soil/antequera_cell.json`.
+  `(GetCoverage, 2026-12-08)`
+- Values are int16 with no nodata tag; 0 means no soil mapped (sea, water, urban cores).
+  Divisors to the usual units: clay, sand, silt ÷10 (g/kg → %); `soc` ÷10 (dg/kg → g/kg);
+  `bdod` ÷100 (cg/cm³ → kg/dm³); `cfvo` ÷10 (cm³/dm³ → vol %). `(GetCoverage, 2026-12-08)`
+- The REST point query now answers 200, with the same values as the WCS's native cell; it
+  is still not used (a third party reports a fair-use limit of about 5 requests a minute).
+  `(GET /properties/query, 2026-12-08)`
 - SoilGrids licence: CC BY 4.0 (ISRIC data policy,
   `https://www.isric.org/about/data-policy`). Attribution: "SoilGrids 2.0, ISRIC World Soil
   Information, CC BY 4.0".

@@ -18,7 +18,8 @@ The source catalogue (`config/defaults/sources.yaml`) names the file for each se
 | `water-authorities.md` | Every basin authority and regional water agency: services, level series, terms |
 | `regional-layers.md` | The survey of every region for decision 0023: verdicts per theme, boundaries |
 | `junta-andalucia.md` | REDIAM services and the Andalusian Mediterranean basins |
-| `soil.md` | Soil options and the recommendation (decision 0013) |
+| `soil.md` | Soil options and the recommendation (decision 0013); SoilGrids' native grid, units and scale factors for the soil profile (decision 0047) |
+| `jrc.md` | JRC Global Surface Water: tiles, values, terms (decision 0047) |
 | `copernicus.md` | Sentinel-2 (CDSE and Earth Search STAC, the AWS COGs) and EGMS |
 | `aemet.md` | AEMET OpenData |
 | `field-instruments.md` | Water-level meters, resistivity (OhmPi), HVSR, VLF, contracted surveys, positioning, loggers: prices and fit (decision 0042) |

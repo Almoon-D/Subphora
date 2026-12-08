@@ -26,15 +26,51 @@
 | 15a | `docs/sessions/done/15a-recent-rainfall-and-detailed-vegetation.md` | Opus 5.5, high | done |
 | 16 | `docs/sessions/done/16-hardware-planning.md` | Opus 5.5, high | done (decision 0042: no instrument) |
 | 17 | `docs/sessions/done/17-water-levels-in-the-field.md` | Opus 5.5, high | done |
+| 18 | `docs/sessions/done/18-soil-water-and-3d-view.md` | Opus 5.5, high | done |
+| 19 | to write from the entry below | Opus 5.5, high | next |
+| 20 | to write from the entry below | Opus 5.5, high | after VERIFY-LIVE(egms-*) |
+| 21 | to write from the entry below | Opus 5.5, high | after 19 |
 | maintenance | `docs/sessions/maintenance.md` | Opus 5.5, medium | when needed |
 
-The build path of `MASTER_PLAN.md` §6 is done. Next: the maintenance session when needed
-(`make prompt S=maintenance`), or a new session the owner asks for.
+The build path of `MASTER_PLAN.md` §6 is done; sessions 18–21 were added at the owner's
+request (2026-12-08). Each next session writes its own prompt from its entry below, in the
+format of `docs/sessions/TEMPLATE.md`, then runs it.
+
+**19 — Evidence of past water.** Names in IGN's Nomenclátor (NGBE) that contain fuente,
+pozo, noria, charca, laguna, aljibe or manantial; springs and wells drawn on IGN's
+historical maps; and the 1956–57 American flight as a base map to compare with today,
+where IGN's terms allow. First as evidence points and context layers, each with its source
+and date; then a validation trial in the manner of decision 0041 (per aquifer domain,
+admitted only where it adds measured skill) before anything enters the index.
+
+**20 — Ground motion as evidence.** EGMS seasonal vertical motion and long-term
+subsidence, as a validation trial per aquifer domain in the manner of decision 0041. Runs
+only after VERIFY-LIVE(egms-terms) and VERIFY-LIVE(egms-format) are done.
+
+**21 — Trends, not forecasts.** Per piezometer with a long level series (MITECO's national
+database and the basin series already catalogued): the trend and seasonality of the water
+table with a bootstrap interval, after removing readings flagged as pumping. Per candidate
+spot: the depth to water in 10 and 20 years "if the last N years' trend continues", shown
+as a scenario with its range and the series' length, never as a prediction; "not enough
+years" (threshold in `config/`) is an explicit state. Context only, beside the depth
+estimate; the EGMS vertical trend is shown alongside once VERIFY-LIVE(egms-*) is done.
+DO NOT BUILD: extrapolation beyond 20 years, climate projections, any trend for geology or
+materials.
 
 ## Live verification queue
 
 <!-- VERIFY-LIVE(<what>) items: the check, the session that queued it, the condition that
      unblocks it. Removed when verified. -->
+
+- VERIFY-LIVE(soil-tap): on the dev server or the mini PC, make the detailed map of a point
+  on the Antequera plain (37.045, -4.650): the first map takes about 2 minutes more while
+  SoilGrids answers its 108 reads. A tap shows six layers to 2 m with the water in mm and
+  its range (the live cell gives about 255 mm, 33–529), and the MAGNA unit below. Queued
+  by 18.
+
+- VERIFY-LIVE(relief-phone): on a phone, "Ver en 3D" tilts the detailed map over the MDT05
+  relief with its layers draped, a tap stands the soil column, and pinch-tilt works; on a
+  browser without WebGL2 the control says 3D is not available. Queued by 18.
 
 - VERIFY-LIVE(section-map-visible): on a phone and a desktop browser, draw a cross-section
   and check the map stays visible above the open sheet (headless Chrome showed it blank
@@ -296,6 +332,21 @@ The build path of `MASTER_PLAN.md` §6 is done. Next: the maintenance session wh
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### 18 — Soil profile, soil water and the 3D view (2026-12-08, version 0.23.0)
+
+- Landed (decision 0047): the detailed map reads SoilGrids' 108 coverages on its own 250 m
+  grid and keeps them per area; `GET /api/parcel/{id}/soil` and the "Perfil del suelo"
+  panel give six layers to 2 m with their 5–95 % ranges, the available water per layer and
+  in total (Saxton & Rawls 2006, range over the quantiles), and the MAGNA unit below.
+- Landed: layers "Agua útil del suelo (0-2 m)" and "Agua superficial (JRC)"; both are
+  context and never fail the map. The report and the pack carry the profile and the COG.
+- Landed: the 3D view: Terrarium tiles of the area's MDT05 window, "Ver en 3D", a pitch
+  slider, the soil column at the tap; 2D with a note without WebGL2.
+- Live findings: all 108 coverages answer; a 4326 output is resampled, the native grid is
+  not; ISRIC's REST query answers again. JRC GSW tiles are CC BY 4.0, read by range.
+- Added sessions 19–21 to "What runs next" at the owner's request.
+- VERIFY-LIVE: soil-tap and relief-phone new.
 
 ### Maintenance — Candidate spots off the area's edge (2026-12-08, version 0.22.2)
 

@@ -86,6 +86,9 @@ did not answer from the cloud.
   control preventivo"); bodies versioned 2023-02-07, metadata published 2023-07-21; a tap
   in Campo de Dalías answers ES060MSBT060-013, one in Madrid an empty `msGMLOutput`. The
   Junta is the competent authority there: **Q**, `andalusia-preventive-control`.
+  On 2026-12-08 (23:00 UTC) GetCapabilities still answered but GetFeatureInfo returned a
+  MapServer page, `msLoadMap(): Unable to access file (…control_prevent.map)`: the legal
+  check then reads the layer as not read. `(GetFeatureInfo, 2026-12-08)`
   `REDIAM_masas_agua_andalucia_phc_2022_27`: the plans' bodies and rivers, which MITECO
   also serves (K). `REDIAM_Geologico_Andalucia` and `REDIAM_Litologico_Andalucia`:
   1:400,000 (S). `REDIAM_Suelos_Andalucia`: 1:400,000, 2005 (O). `REDIAM_Vulnerabilidad_Acuiferos`:

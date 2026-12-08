@@ -125,6 +125,10 @@ Catalogue ids: `ign-pnoa-wmts`, `ign-pnoa-wms`, `ign-base-wmts`, `ign-mdt-wcs`,
   Piedra"): the app keeps only whole words and leaves out `populatedPlace`,
   `transportNetwork` and `administrativeUnit`. Around the Laguna de Fuente de Piedra 10 of
   15 answered places were kept (`tests/fixtures/ngbe/`). `(GetFeature, 2026-12-08)`
+- The service can be up but unable to search: at 23:00 UTC on 2026-12-08 every GetFeature
+  with a BBOX (with or without a name filter, down to a 0.05° box) ended in Cloudflare's
+  HTTP 524 after about 125 s, while GetCapabilities and an unfiltered `count=2` answered in
+  0.3 s. The detailed map then shows "No se pudo leer el Nomenclátor". `(GetFeature, 2026-12-08)`
 
 ## Historical maps and the American flight
 

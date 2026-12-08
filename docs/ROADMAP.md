@@ -55,25 +55,17 @@ materials.
 <!-- VERIFY-LIVE(<what>) items: the check, the session that queued it, the condition that
      unblocks it. Removed when verified. -->
 
-- VERIFY-LIVE(trend-scenario): on the computer that serves the app, run
-  `subphora piezometry import` again (the file format changed: trends and flagged
-  readings), then `subphora piezometry trend 04.04.002`, and make the detailed map of a
-  point near Daimiel (39.07, -3.61): a candidate shows "Si la tendencia sigue" with its
-  10- and 20-year depths. Queued by 21.
-- VERIFY-LIVE(past-water-map): in the browser, make the detailed map of a point near
-  Fuente de Piedra (37.13, -4.73) and turn on "Huellas de agua pasada": the points named for
-  water are drawn with their word counts; a tap names the place, its word and source; the
-  three historical layers (MTN50 first edition, drafts, 1956–57 flight) draw from zoom 11.
-  Queued by 19.
+- VERIFY-LIVE(past-water-map): make the detailed map of a point near Fuente de Piedra
+  (37.13, -4.73) and turn on "Huellas de agua pasada": the points named for water are
+  drawn with their word counts; a tap names the place, its word and source. On 2026-12-08
+  the three historical layers drew at zoom 11+, but IGN's Nomenclátor answered every
+  BBOX query with HTTP 524 after ~125 s (its capabilities answered at once), so the points
+  were not seen; the panel said so. Retry when NGBE answers. Queued by 19.
 
-- VERIFY-LIVE(soil-tap): in the browser, on the dev server or the mini PC, make the
-  detailed map of a point on the Antequera plain (37.045, -4.650) and tap it: six layers to
-  2 m, the water in mm with its range, the MAGNA unit below. The API side was checked live
-  on 2026-12-08 (below). Queued by 18.
-
-- VERIFY-LIVE(relief-phone): on a phone, "Ver en 3D" tilts the detailed map over the MDT05
-  relief with its layers draped, a tap stands the soil column, and pinch-tilt works; on a
-  browser without WebGL2 the control says 3D is not available. Queued by 18.
+- VERIFY-LIVE(relief-phone): on a real phone, "Ver en 3D" tilts the detailed map with its
+  layers draped, a tap stands the soil column, and pinch-tilt works. A Pixel 7 emulation
+  with touch passed on 2026-12-08 (tap, column, tilt, back to 2D); pinch and a real GPU
+  remain. Queued by 18.
 
 - VERIFY-LIVE(section-map-visible): on a phone and a desktop browser, draw a cross-section
   and check the map stays visible above the open sheet (headless Chrome showed it blank
@@ -345,6 +337,22 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Maintenance — Cloud walkthrough of sessions 18-21 (2026-12-08, version 0.25.1)
+
+- Fixed: in 3D the relief note was shifted half its width left (the map hint's centring
+  transform), over the side panel on a desktop and cut off on a phone; the 3D button was
+  transparent over the imagery. A browser test now keeps the note inside the map.
+- Verified live in a headless browser (dev server, owner's piezometry files re-imported:
+  4,484 piezometers, 3,364 trends): Daimiel candidates show "Si la tendencia sigue"
+  (-1.10 m/yr, 10 y ~29 m, 20 y ~40 m); `piezometry trend 04.04.002` -1.06 m/yr. Antequera
+  tap: six layers, 255 mm (33-529), MAGNA unit; 3D on desktop and an emulated phone with
+  touch; "Agua útil del suelo" layer draws. Fuente de Piedra: MTN50 first edition,
+  drafts and the 1956-57 flight draw at zoom 11+.
+- Live findings: IGN NGBE timed out (HTTP 524) on every BBOX query; REDIAM's
+  preventive-control map file is missing on their server (`msLoadMap(): Unable to access
+  file`), so Andalusian legal checks read "could not be read".
+- VERIFY-LIVE: trend-scenario and soil-tap closed; past-water-map and relief-phone narrowed.
 
 ### 21 — Trends, not forecasts (2026-12-08, version 0.25.0)
 

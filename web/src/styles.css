@@ -803,6 +803,8 @@ ol.candidates {
 
 .relief-control button {
   min-height: 2.75rem;
+  /* Opaque: the button sits over the imagery, where a transparent one cannot be read. */
+  background: #ffffff;
 }
 
 .relief-control label {
@@ -815,6 +817,8 @@ ol.candidates {
 
 .relief-control .map-hint {
   position: static;
+  /* In the column, not centred on the map: the centring shift pushed it off the map's left. */
+  transform: none;
 }
 
 /* The soil profile's bars and table. */

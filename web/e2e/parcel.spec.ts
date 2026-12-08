@@ -222,6 +222,10 @@ test("a tap shows the soil profile to 2 m, and the map tilts in 3D with its laye
   await expect(map(page)).toHaveAttribute("data-relief", "on");
   await expect(map(page)).toHaveAttribute("data-column", "6");
   await expect(map(page)).not.toHaveAttribute("data-pitch", "0");
+  // The 3D note stays on the map, not over the panel beside it or off the screen.
+  const note = await page.locator("[data-relief-control] .map-hint").boundingBox();
+  const mapBox = await map(page).boundingBox();
+  expect(note && mapBox && note.x >= mapBox.x && note.x + note.width <= mapBox.x + mapBox.width).toBe(true);
   // The detailed map's layer stays drawn over the tilted terrain.
   await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:potential-index:5`);
   await expect.poll(() => mocks.elevation.length).toBeGreaterThan(0);

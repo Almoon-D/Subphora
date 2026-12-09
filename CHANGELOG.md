@@ -7,6 +7,12 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.25.2] - 2026-12-09
+
+- The Junta de Andalucía's preventive-control map answers again: Andalusian legal checks
+  read it instead of saying it could not be read. Nothing changed in Subphora; their
+  server had a temporary outage.
+
 ## [0.25.1] - 2026-12-08
 
 - In the 3D view the note about the relief stays on the map instead of covering the side

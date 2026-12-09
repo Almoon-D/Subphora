@@ -338,6 +338,13 @@ materials.
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
 
+### Maintenance — REDIAM preventive control back (2026-12-09, version 0.25.2)
+
+- Live finding: REDIAM's `REDIAM_masas_subt_intracomunitarias_control_prevent` answers
+  GetMap and GetFeatureInfo again (2026-12-08's `msLoadMap` error was an outage on their
+  side); taps in ES060, ES063 and ES064 return their bodies and the app's GML parser reads
+  them. No code change; `docs/knowledge/regional-layers.md` updated.
+
 ### Maintenance — Cloud walkthrough of sessions 18-21 (2026-12-08, version 0.25.1)
 
 - Fixed: in 3D the relief note was shifted half its width left (the map hint's centring

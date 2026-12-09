@@ -7,7 +7,7 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
-## [0.26.0] - 2026-12-09
+## [0.27.0] - 2026-12-09
 
 - A finished detailed map has "Ver el subsuelo en 3D": a block of the ground under the
   area, to turn, zoom and cut from the north, the east and by depth, on a computer or a
@@ -19,6 +19,16 @@ A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0
 - A tap on a cell gives its unit, depth, confidence, nearest evidence and the water
   there; the soil profile at the centre comes with it. It always says it is an
   interpretation, not a measured model.
+
+## [0.26.0] - 2026-12-09
+
+- New *Tus fincas* section: give a name to the cadastral parcels that make up a farm and
+  open it on the map as one area; the detailed map, legal status and report then cover all
+  its parcels at once. The parcel selected on the map can be added to a farm in one tap.
+- Paste all your cadastral references and Subphora proposes your farms, joining parcels
+  that touch or lie within 12 m of each other (a track or a stream between them).
+- Proposals are by location only: Catastro does not give a parcel's owner in its public
+  services, so Subphora never says two parcels share one. Farms are private to your server.
 
 ## [0.25.3] - 2026-12-09
 

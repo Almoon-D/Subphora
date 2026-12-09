@@ -1,9 +1,10 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
 """The area of interest: the place the rest of the app analyses, whatever found it.
 
-A search (a cadastral or SIGPAC reference, an address, a municipality, coordinates) or a
-drawing on the map ends in one ``AreaOfInterest``: a point or a multipolygon in EPSG:4326,
-where it is (province, region, the CRS for measurements there) and what named it.
+A search (a cadastral or SIGPAC reference, an address, a municipality, coordinates), a
+drawing on the map or one of the owner's farms ends in one ``AreaOfInterest``: a point or a
+multipolygon in EPSG:4326, where it is (province, region, the CRS for measurements there)
+and what named it.
 """
 
 from enum import StrEnum
@@ -30,6 +31,8 @@ class AoiOrigin(StrEnum):
     COORDINATES = "coordinates"
     DRAWN_POINT = "drawn_point"
     DRAWN_POLYGON = "drawn_polygon"
+    # One of the owner's farms: its cadastral parcels together (decision 0050).
+    FARM = "farm"
 
 
 # The origins whose area is a point; every other one is an outline.
@@ -72,6 +75,8 @@ class AreaOfInterest(DomainModel):
     sources: tuple[Provenance, ...]
     # The cadastral parcel, for an area found by its cadastral reference.
     parcel: CadastralParcel | None = None
+    # The parcels of a farm, for an area that is one of the owner's farms.
+    references: tuple[str, ...] = ()
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -82,6 +87,8 @@ class AreaOfInterest(DomainModel):
             raise ValueError(f"an area from {self.origin} has the wrong geometry")
         if (self.parcel is not None) != (self.origin == AoiOrigin.CADASTRAL):
             raise ValueError("only an area found by its cadastral reference has a parcel")
+        if bool(self.references) != (self.origin == AoiOrigin.FARM):
+            raise ValueError("only a farm lists its parcels")
         if self.label is None and self.origin != AoiOrigin.DRAWN_POLYGON:
             raise ValueError("only a drawn polygon has no label")
         if not self.sources and self.land_checked:

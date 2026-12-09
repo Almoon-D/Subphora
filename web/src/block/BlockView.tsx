@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
-// The block of ground drawn in 3D with three.js (decision 0050), loaded only when it is
+// The block of ground drawn in 3D with three.js (decision 0051), loaded only when it is
 // opened. One box per visible cell (instanced): coloured by unit or by confidence, grey and
 // see-through where the evidence does not reach ("unknown"); the water table as a blue
 // plate per column seen through the rock, now or "if the trend continues"; public boreholes as dark sticks; the

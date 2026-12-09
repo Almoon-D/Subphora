@@ -72,7 +72,7 @@ confidence:
   map_reach_m: 30
   dip_reach_m: 150
 
-# The block under a finished detailed map (decision 0050): the section above repeated on
+# The block under a finished detailed map (decision 0051): the section above repeated on
 # west-to-east lines across the area's outline, one every spacing_m, each cut into columns
 # every spacing_m; spacing_m is the section's column_m, widened so neither side has more
 # than max_columns. Between two lines nothing is interpolated. The block covers the

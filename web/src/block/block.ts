@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
-// The block of ground under an area (decision 0050), as arithmetic kept out of the 3D
+// The block of ground under an area (decision 0051), as arithmetic kept out of the 3D
 // component so it is tested: which cells a cut leaves visible and where each one lies, the
 // colour of a cell by unit or by confidence, the water table now or "if the trend
 // continues", a cell's description for a tap, and the vertical exaggeration that keeps a

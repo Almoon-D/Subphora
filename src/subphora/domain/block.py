@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""The interpretive block of ground under a finished detailed map (decision 0050).
+"""The interpretive block of ground under a finished detailed map (decision 0051).
 
 It is the cross-section of MASTER_PLAN §4.4 repeated on parallel west-to-east lines across
 the area, so it is an interpretation throughout and says so (``label``). Each column of the

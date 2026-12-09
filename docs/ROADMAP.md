@@ -343,10 +343,10 @@ materials.
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
 
-### 22 — The ground under the parcel in 3D (2026-12-09, version 0.26.0)
+### 22 — The ground under the parcel in 3D (2026-12-09, version 0.27.0)
 
 - Owner's request (2026-12-09): the ground under the parcel as a block to turn and cut.
-- Landed (decision 0050): `GET /api/parcel/{id}/block`, §4.4's section on west-to-east
+- Landed (decision 0051): `GET /api/parcel/{id}/block`, §4.4's section on west-to-east
   lines across the area (one download for the box), each column's rows with their unit and
   confidence or "unknown", the water table and its trend, boreholes, inside/outside the
   outline, the centre's soil; "Ver el subsuelo en 3D" (three.js, on demand) with cuts,
@@ -358,6 +358,19 @@ materials.
   outline cut with the block, sources listed once, the scenario's interval wording.
 - Deferred: soil per column, faults in depth, the block in the report and pack.
 - VERIFY-LIVE: block-phone (real GPU and pinch).
+
+### Owner request — Farms from adjacent parcels (2026-12-09, version 0.26.0)
+
+- Landed (decision 0050): farms (name + references) in `data/farms/`; `GET/PUT/DELETE
+  /api/farms`, `GET /api/farms/{id}/area` (one area of origin `farm`), `POST
+  /api/farms/group` (adjacency within `adjacency_gap_m`, owner "not evaluated"); the
+  *Tus fincas* panel with "add the selected parcel" and the proposal from a pasted list.
+- Live: grouping 35029A03200314, 35029A03200313 and 7279701NH3477G against Catastro gave
+  two farms (Tinajo pair, Santiago); the farm opened on the map with its legal panel.
+- Live finding: `GetNeighbourParcel` works (knowledge/catastro.md); not used.
+- Not built: grouping by owner (protected data, TRLCI art. 53; commercial-use row).
+- Follow-up: the 3D model of one parcel's subsurface the owner asked for the same day is a
+  separate thread.
 
 ### Maintenance — Map credits folded (2026-12-09, version 0.25.3)
 

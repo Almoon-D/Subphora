@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""The interpretive block under a detailed map (decision 0050): the point-in-outline test,
+"""The interpretive block under a detailed map (decision 0051): the point-in-outline test,
 the model's consistency rules, and the API on the synthetic Spain: a block across the
 synthetic fault, its water table and trend from the imported levels, and every way an
 area gets no block."""

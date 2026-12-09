@@ -1,0 +1,24 @@
+# Copyright (c) 2026 Almoon-D. All rights reserved.
+# The owner's farms: named groups of cadastral parcels, analysed together (decision 0050).
+# Private data: one SQLite database in data/ (git-ignored, hard rule 6), copied by the
+# nightly backup with the rest of data/, never written to a log.
+
+# Relative to the repository root unless absolute. A busy database is waited for this long
+# before the request fails.
+store:
+  database: data/farms/farms.sqlite
+  busy_timeout_s: 5
+
+# The longest farm name, in characters.
+name_max_chars: 80
+
+# The most parcels in a farm or in one list to group. Each new parcel costs two requests
+# to Catastro, one second apart (sources.yaml), so a full list of new parcels takes about
+# two minutes; parcels asked before come from the cache.
+max_references: 60
+
+# Parcels this close to each other, in metres, are proposed as one farm. In rural land a
+# track, a stream or a road is a cadastral parcel of its own (polygon 9xxx), so the
+# owner's parcels on both sides of a track do not touch: 12 m bridges a track or a stream
+# but not a main road. A starting judgement, changed here if the groups come out wrong.
+adjacency_gap_m: 12

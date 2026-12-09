@@ -237,7 +237,7 @@ class SectionService:
         outline: list[dict[str, Any]] | None,
         soil: SoilProfile | None,
     ) -> SubsurfaceBlock:
-        """The interpretive block under a finished detailed map (decision 0050): its
+        """The interpretive block under a finished detailed map (decision 0051): its
         outline (polygons in ``crs``; None: the grid's box ``bbox`` in degrees) cut by
         west-to-east sections; raises BlockError."""
         settings = self._settings

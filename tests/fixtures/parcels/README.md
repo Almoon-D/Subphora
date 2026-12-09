@@ -12,6 +12,8 @@ volcano and a railway station. Third-party data: exempt from the copyright notic
 | `dnprc_santiago.json` | `/OVCServWeb/OVCWcfCallejero/COVCCallejero.svc/json/Consulta_DNPRC?RefCat=7279701NH3477G`: one property (`bico`) |
 | `dnprc_tinajo.json` | the same with `RefCat=35029A03200314`: a rustic property |
 | `dnprc_atocha_several.json` | the same with `RefCat=1532704VK4713C` (Estación Puerta de Atocha, Madrid): several properties (`lrcdnp`) |
+| `wfs_tinajo_313_4326.xml` | `GetParcel` with `refcat=35029A03200313` (Islote de los Betancores, Tinajo), fetched 2026-12-09 with `subphora/0.25.2`: a neighbour of 35029A03200314 |
+| `dnprc_tinajo_313.json` | `Consulta_DNPRC` with `RefCat=35029A03200313`, same date |
 | `dnprc_not_found.json` | the same with `RefCat=29015A16799999`: error code 5 |
 
 The not-found WFS answer and a parcel in EPSG:25830 are in `../sources/`

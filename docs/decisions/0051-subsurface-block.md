@@ -1,4 +1,4 @@
-# 0050 — The block under an area: the cross-section repeated, never interpolated
+# 0051 — The block under an area: the cross-section repeated, never interpolated
 
 - Date: 2026-12-09 · Status: accepted · MASTER_PLAN §§ 4.1, 4.4; 0033, 0047, 0049
 - Decision: the block is §4.4's section on west-to-east lines across the outline's box,

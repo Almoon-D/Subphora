@@ -849,7 +849,7 @@ ol.candidates {
   font-weight: 600;
 }
 
-/* The block of ground under an area (decision 0050): over the whole screen; the 3D view
+/* The block of ground under an area (decision 0051): over the whole screen; the 3D view
    beside its controls on a wide screen, above them on a phone. */
 .block-panel {
   position: fixed;

@@ -7,6 +7,16 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.26.0] - 2026-12-09
+
+- New *Tus fincas* section: give a name to the cadastral parcels that make up a farm and
+  open it on the map as one area; the detailed map, legal status and report then cover all
+  its parcels at once. The parcel selected on the map can be added to a farm in one tap.
+- Paste all your cadastral references and Subphora proposes your farms, joining parcels
+  that touch or lie within 12 m of each other (a track or a stream between them).
+- Proposals are by location only: Catastro does not give a parcel's owner in its public
+  services, so Subphora never says two parcels share one. Farms are private to your server.
+
 ## [0.25.3] - 2026-12-09
 
 - The map's data sources no longer pile up over the map: they sit folded behind an "i"

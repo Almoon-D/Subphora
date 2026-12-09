@@ -338,6 +338,19 @@ materials.
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
 
+### Owner request — Farms from adjacent parcels (2026-12-09, version 0.26.0)
+
+- Landed (decision 0050): farms (name + references) in `data/farms/`; `GET/PUT/DELETE
+  /api/farms`, `GET /api/farms/{id}/area` (one area of origin `farm`), `POST
+  /api/farms/group` (adjacency within `adjacency_gap_m`, owner "not evaluated"); the
+  *Tus fincas* panel with "add the selected parcel" and the proposal from a pasted list.
+- Live: grouping 35029A03200314, 35029A03200313 and 7279701NH3477G against Catastro gave
+  two farms (Tinajo pair, Santiago); the farm opened on the map with its legal panel.
+- Live finding: `GetNeighbourParcel` works (knowledge/catastro.md); not used.
+- Not built: grouping by owner (protected data, TRLCI art. 53; commercial-use row).
+- Follow-up: the 3D model of one parcel's subsurface the owner asked for the same day is a
+  separate thread.
+
 ### Maintenance — Map credits folded (2026-12-09, version 0.25.3)
 
 - The owner's iPhone: with many layers on, the map's attribution (`compact: false`) grew

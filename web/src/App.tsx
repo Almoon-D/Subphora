@@ -34,6 +34,7 @@ import {
   searchText,
   startParcel,
 } from "./api.ts";
+import { FarmsPanel } from "./farms/FarmsPanel.tsx";
 import { FieldPanel } from "./field/FieldPanel.tsx";
 import { useFieldDb, useGeolocation, useOutbox } from "./field/hooks.ts";
 import type { Target } from "./field/records.ts";
@@ -111,7 +112,13 @@ function AreaCard({ area }: { area: AreaOfInterest }) {
   const parcel = area.parcel;
   let size: string | null = null;
   if (area.area_m2 !== null) {
-    const key = parcel ? "parcel.area" : area.origin.startsWith("sigpac") ? "aoi.sigpacArea" : "aoi.area";
+    const key = parcel
+      ? "parcel.area"
+      : area.origin === "farm"
+        ? "farms.area"
+        : area.origin.startsWith("sigpac")
+          ? "aoi.sigpacArea"
+          : "aoi.area";
     size = t(key, { area: formatArea(area.area_m2) });
   }
   const place = area.municipality
@@ -123,6 +130,9 @@ function AreaCard({ area }: { area: AreaOfInterest }) {
       <h2>{areaHeading(area)}</h2>
       <p>{place}</p>
       {size && <p>{size}</p>}
+      {area.references && area.references.length > 0 && (
+        <p className="note references">{t("farms.areaParcels", { references: area.references.join(" · ") })}</p>
+      )}
       <p>{t(centreKey, coordinates)}</p>
       {parcel && <p className="note">{t("parcel.precision")}</p>}
       {!area.land_checked && <p className="note">{t("aoi.notChecked")}</p>}
@@ -687,6 +697,13 @@ export function App() {
             onPastWater={setPastWaterShown}
           />
         )}
+        <FarmsPanel
+          selectedReference={area?.origin === "cadastral" ? (area.parcel?.reference ?? null) : null}
+          onOpen={(farmArea) => {
+            setSearch({ state: "idle" });
+            setSession((current) => withArea(current, farmArea, config?.search.session_areas ?? 1));
+          }}
+        />
         <WellsPanel tapped={tapped} onChanged={onWellsChanged} db={fieldDb} outbox={outbox} />
         <SessionList
           session={session}

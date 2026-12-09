@@ -15,6 +15,7 @@ from subphora.config.auth import AuthSettings
 from subphora.config.backup import BackupSettings
 from subphora.config.base import Section
 from subphora.config.depth import DrillingSettings, PiezometrySettings
+from subphora.config.farms import FarmsSettings
 from subphora.config.field import FieldSettings
 from subphora.config.legal import LegalSettings
 from subphora.config.map import Legend, MapSettings
@@ -44,6 +45,7 @@ __all__ = [
     "BackupSettings",
     "CoreSettings",
     "DrillingSettings",
+    "FarmsSettings",
     "FieldSettings",
     "LegalSettings",
     "MapSettings",
@@ -96,6 +98,7 @@ class Settings(Section):
     backup: BackupSettings
     wells: WellsSettings
     soil: SoilSettings
+    farms: FarmsSettings
 
     @model_validator(mode="after")
     def _validation_and_depth_consistent(self) -> Self:

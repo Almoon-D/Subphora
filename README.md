@@ -91,6 +91,16 @@ compares las dos capas. Tocar el mapa enseña los dos valores y qué pozos los s
 IGME. Son datos privados: solo en tu servidor (`data/wells/`) y en su copia de cada noche;
 no salen en el informe, y en el paquete solo si marcas la casilla.
 
+**Tus fincas.** El apartado *Tus fincas* junta varias referencias catastrales bajo un nombre
+(un cortijo hecho de varias parcelas) y, con *Ver en el mapa*, la abre como una sola zona:
+el mapa detallado, la situación legal y el informe cubren todas sus parcelas. Con una
+parcela buscada en el mapa, *Añadir la parcela…* la suma a una finca. *Agrupar tus parcelas
+en fincas*: pega todas tus referencias y te propone las fincas juntando las parcelas que se
+tocan o están a menos de 12 m (un camino o un arroyo son parcelas aparte en el Catastro;
+el margen está en `config/defaults/farms.yaml`). No mira quién es el titular: el Catastro
+no lo da en sus servicios públicos (es un dato protegido; tú ves los tuyos en la Sede
+Electrónica con Cl@ve). Son datos privados: solo en tu servidor (`data/farms/`).
+
 `Ctrl-C` para ambos servidores. Las respuestas de Catastro, SIGPAC
 y CartoCiudad se guardan en `data/cache/` (no se sube al repositorio).
 

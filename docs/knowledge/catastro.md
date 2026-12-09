@@ -67,6 +67,14 @@ session with the `subphora/0.1.0` User-Agent.
 - With `srsname=EPSG::4326` positions come with 6 decimals (about 10 cm), latitude first;
   Tinajo's parcel is one `PolygonPatch` with 16 `interior` rings. `(GetFeature GetParcel,
   2026-11-24)`
+- `STOREDQUERY_ID=GetNeighbourParcel&refcat=<ref>&srsname=EPSG::25830` returns the parcel
+  itself and every parcel touching it, with geometry: 43 for Tinajo's 35029A03200314,
+  including tracks (polygon parcels 9001, 9003, 9004) and one parcel of the next
+  municipality (35034A00600435). An urban block parcel (Mérida's Roman theatre,
+  0910001QD3101S) answers an `ExceptionReport` "No se han encontrado parcelas colindantes
+  a la solicitada": streets are not parcels in urban cadastre. Not used by Subphora
+  (decision 0050 measures adjacency from the outlines). `(GetFeature GetNeighbourParcel,
+  2026-12-09)`
 - A bounding-box GetFeature works (`typenames=cp:CadastralParcel&srsname=EPSG::25830&bbox=…`).
   `(GetFeature bbox, 2026-11-24)`
 
@@ -82,6 +90,11 @@ session with the `subphora/0.1.0` User-Agent.
   `lrcdnp.rcdnp[]`; each carries `dt.nm` (municipality), `dt.np` (province) and
   `dt.loine.cp` (INE province code: 15, 06, 35, 28…). A missing reference answers HTTP 200
   with `lerr[].cod` "5" ("NO EXISTE NINGÚN INMUEBLE…"). `(Consulta_DNPRC, 2026-11-24)`
+- Protected data (TRLCI, RDLeg 1/2004, art. 51): the owner's name, company name, tax id and
+  address, and the cadastral value. Art. 52: anyone may see the data of the properties they
+  own; art. 53: anyone else needs the owner's express, specific written consent or a direct
+  legitimate interest. So grouping parcels "by the same owner" is possible only from the
+  owner's own list. `(TRLCI arts. 51-53, 2026-12-09)`
 - Owner and value data are only in the authenticated services of the Sede Electrónica
   (electronic certificate, "datos protegidos"). Subphora never calls them (hard rule 6); no
   catalogued route returns them.

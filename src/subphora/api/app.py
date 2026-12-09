@@ -52,6 +52,11 @@ who is signed in, and the health check, the only routes open without one).
   file of existing records, and ``GET /api/wells/validation`` grades the national index
   against the owner's wells, apart from the public wells. The registry is private: it is
   never logged, and an export holds it only when asked (``wells=true``).
+- ``GET /api/farms``: the owner's farms (named groups of cadastral parcels, decision 0050);
+  ``PUT /api/farms/{id}`` (a farm) stores or replaces one, ``DELETE /api/farms/{id}``
+  removes it, ``GET /api/farms/{id}/area`` gives its parcels as one area of interest, and
+  ``POST /api/farms/group`` (a list of references) proposes farms from the parcels that lie
+  next to each other, never from who owns them. Farms are private and never logged.
 - ``POST /api/field/observations`` (a batch of field records): each stored once, its
   outcome (created, duplicate or conflict) in the answer; a retried batch changes nothing.
 - ``PUT /api/field/observations/{id}/media``: a photo's or voice memo's file, once its
@@ -83,6 +88,15 @@ from subphora.config import REPO_ROOT, Settings
 from subphora.domain import DomainModel
 from subphora.domain.aoi import AoiOrigin, AreaOfInterest, SearchAnswer, SearchError, SearchFailure
 from subphora.domain.areas import AreaBoundary
+from subphora.domain.farms import (
+    Farm,
+    Farms,
+    FarmSaved,
+    FarmsError,
+    FarmsFailure,
+    Grouping,
+    GroupingRequest,
+)
 from subphora.domain.field import (
     FieldError,
     FieldFailure,
@@ -94,7 +108,7 @@ from subphora.domain.field import (
 from subphora.domain.layers import LayerError, LayerFailure, LayerFeatureInfo
 from subphora.domain.legal import LegalStatus
 from subphora.domain.parcel_map import JobState, ParcelError, ParcelExplanation, ParcelFailure
-from subphora.domain.parcels import Position
+from subphora.domain.parcels import LookupFailure, Position
 from subphora.domain.past_water import PastWater
 from subphora.domain.potential import CellExplanation, NationalError, NationalFailure
 from subphora.domain.rainfall import RainfallMap
@@ -119,6 +133,7 @@ from subphora.services.aoi import AoiService
 from subphora.services.areas import AreaService
 from subphora.services.auth import AuthService
 from subphora.services.export import ExportService
+from subphora.services.farms import FarmService
 from subphora.services.field import FieldService
 from subphora.services.layers import LayerService
 from subphora.services.legal import LegalService
@@ -209,6 +224,20 @@ _WELLS_STATUS = {
     WellsFailure.CONFLICT: 409,
     WellsFailure.STORE_UNAVAILABLE: 503,
 }
+_FARMS_STATUS = {
+    FarmsFailure.INVALID_FARM: 400,
+    FarmsFailure.UNKNOWN_FARM: 404,
+    FarmsFailure.TOO_MANY_PARCELS: 413,
+    FarmsFailure.STORE_UNAVAILABLE: 503,
+}
+# A farm's parcel that cannot be read: its lookup's own status.
+_FARM_PARCEL_STATUS = {
+    LookupFailure.MALFORMED: 400,
+    LookupFailure.NOT_FOUND: 404,
+    LookupFailure.NOT_SUPPORTED: 422,
+    LookupFailure.UPSTREAM_ERROR: 502,
+    LookupFailure.UPSTREAM_TIMEOUT: 504,
+}
 _AREA_ID = fastapi.Path(pattern=r"^[0-9a-f]{16}$")
 _UUID = fastapi.Path(pattern=r"^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$")
 _OBSERVATION_ID = fastapi.Path(
@@ -274,6 +303,7 @@ def create_app(
             app.state.section = SectionService(client, settings, cache, root)
             app.state.field = FieldService(settings, root)
             app.state.wells = WellsService(settings, root)
+            app.state.farms = FarmService(settings, root, parcels)
             app.state.report = ReportService(
                 settings,
                 ExportService(settings, app.state.parcel, app.state.field, app.state.wells),
@@ -711,6 +741,69 @@ def create_app(
         if saved.change is Change.CREATED:
             response.status_code = 201
         return saved
+
+    @app.exception_handler(FarmsError)
+    async def farms_failed(_request: Request, exc: FarmsError) -> JSONResponse:
+        if exc.failure is FarmsFailure.STORE_UNAVAILABLE:
+            _log.error("the farms failed: %s", exc.detail)
+        if exc.failure is FarmsFailure.PARCEL_FAILED and exc.lookup is not None:
+            status = _FARM_PARCEL_STATUS[exc.lookup]
+        else:
+            status = _FARMS_STATUS[exc.failure]
+        # The reference is the owner's: it goes back to them, never to a log.
+        return JSONResponse(
+            status_code=status,
+            content={
+                "code": exc.failure.value,
+                "detail": exc.detail,
+                "reference": exc.reference,
+                "lookup": None if exc.lookup is None else exc.lookup.value,
+            },
+        )
+
+    def farms(request: Request) -> FarmService:
+        service: FarmService = request.app.state.farms
+        return service
+
+    def _farm_body[T: DomainModel](model: type[T], raw: bytes) -> T:
+        try:
+            return model.model_validate_json(raw)
+        except ValidationError as exc:
+            where = ".".join(str(part) for part in exc.errors()[0]["loc"])
+            raise FarmsError(
+                FarmsFailure.INVALID_FARM, f"the body is not valid at {where or 'root'}"
+            ) from exc
+
+    @app.get("/api/farms")
+    async def farms_list(request: Request, response: Response) -> Farms:
+        response.headers["Cache-Control"] = "no-store"
+        return await farms(request).farms()
+
+    @app.post("/api/farms/group")
+    async def farms_group(request: Request) -> Grouping:
+        body = _farm_body(GroupingRequest, await request.body())
+        return await farms(request).group(body.references)
+
+    @app.put("/api/farms/{farm_id}")
+    async def farms_put(
+        farm_id: Annotated[str, _UUID], request: Request, response: Response
+    ) -> FarmSaved:
+        farm = _farm_body(Farm, await request.body())
+        if farm.id != farm_id:
+            raise FarmsError(FarmsFailure.INVALID_FARM, "the farm's id is not the address's")
+        saved = await farms(request).save(farm)
+        if saved.created:
+            response.status_code = 201
+        return saved
+
+    @app.delete("/api/farms/{farm_id}", status_code=204)
+    async def farms_delete(farm_id: Annotated[str, _UUID], request: Request) -> Response:
+        await farms(request).delete(farm_id)
+        return Response(status_code=204)
+
+    @app.get("/api/farms/{farm_id}/area")
+    async def farms_area(farm_id: Annotated[str, _UUID], request: Request) -> AreaOfInterest:
+        return await farms(request).area(farm_id)
 
     @app.get("/api/areas/{area_id}")
     async def area(area_id: str, request: Request, response: Response) -> AreaBoundary:

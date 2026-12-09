@@ -35101,7 +35101,7 @@
   ],
   "window_years": 15.0,
   "min_years": 10.0,
-  "trend_confidence": 0.95,
+  "trend_interval": 0.95,
   "soil": {
     "longitude": -3.6115000918405586,
     "latitude": 39.067499964970125,

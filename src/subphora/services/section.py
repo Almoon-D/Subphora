@@ -410,7 +410,7 @@ class SectionService:
             horizons_years=tuple(trend.horizons_years),
             window_years=trend.window_years,
             min_years=trend.min_years,
-            trend_confidence=trend.confidence,
+            trend_interval=trend.confidence,
             soil=plan.soil,
             sources=sources,
             levels=tuple(s for key, s in (levels or {}).items() if key in used),

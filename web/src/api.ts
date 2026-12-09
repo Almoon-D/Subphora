@@ -1236,7 +1236,7 @@ export interface SubsurfaceBlock {
   horizons_years: number[];
   window_years: number;
   min_years: number;
-  trend_confidence: number;
+  trend_interval: number;
   soil: SoilProfile | null;
   sources: Record<string, InputSource>;
   levels: LevelsSource[];

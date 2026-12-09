@@ -110,7 +110,7 @@ function build(stage: Stage, props: BlockViewProps): number {
     const plate = new THREE.InstancedMesh(
       new THREE.BoxGeometry(1, 1, 1),
       // Seen through the rock: the table lies inside the block, where nothing else shows it.
-      new THREE.MeshBasicMaterial({ color: WATER_COLOUR, transparent: true, opacity: 0.45, depthTest: false, depthWrite: false }),
+      new THREE.MeshBasicMaterial({ color: WATER_COLOUR, transparent: true, opacity: 0.3, depthTest: false, depthWrite: false }),
       Math.max(1, levels.length),
     );
     plate.count = levels.length;
@@ -139,9 +139,9 @@ function build(stage: Stage, props: BlockViewProps): number {
     }
   }
 
-  for (const ring of outlineAtGround(block)) {
-    const points = ring.map(([x, y, z]) => at(x, y, z).add(new THREE.Vector3(0, 1.5, 0)));
-    stage.content.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(points), new THREE.LineBasicMaterial({ color: "#e53935" })));
+  const edges = outlineAtGround(block, cut).flatMap((edge) => edge.map(([x, y, z]) => at(x, y, z).add(new THREE.Vector3(0, 1.5, 0))));
+  if (edges.length > 0) {
+    stage.content.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges), new THREE.LineBasicMaterial({ color: "#e53935" })));
   }
   stage.render();
   return cells.length;

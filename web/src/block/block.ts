@@ -189,18 +189,27 @@ export function describe(block: SubsurfaceBlock, cell: Cell): Described | null {
   };
 }
 
-/** The outline's vertices at the ground of the nearest column (for drawing it on top). */
-export function outlineAtGround(block: SubsurfaceBlock): [number, number, number][][] {
+type Point3 = [number, number, number];
+
+/** The outline's edges within what the cut leaves, each end at the ground of its nearest
+ * column (for drawing it on top): an edge with an end past the cut is left out. */
+export function outlineAtGround(block: SubsurfaceBlock, cut: Cut): [Point3, Point3][] {
   const grounded = block.columns.filter((c): c is BlockColumn & { ground_m: number } => c.ground_m !== null);
   if (grounded.length === 0) {
     return [];
   }
-  return block.outline.map((ring) =>
-    ring.map(([x, y]) => {
-      const nearest = grounded.reduce((best, c) =>
-        Math.hypot(c.x - x, c.y - y) < Math.hypot(best.x - x, best.y - y) ? c : best,
-      );
-      return [x, y, nearest.ground_m];
+  const [west, south, , north] = block.bounds;
+  const eastEdge = west + (cut.east + 1) * block.spacing_m;
+  const northEdge = south + ((cut.north + 1) * (north - south)) / block.rows_y;
+  const within = ([x, y]: [number, number]) => x <= eastEdge + 1e-6 && y <= northEdge + 1e-6;
+  const lifted = ([x, y]: [number, number]): Point3 => {
+    const nearest = grounded.reduce((best, c) => (Math.hypot(c.x - x, c.y - y) < Math.hypot(best.x - x, best.y - y) ? c : best));
+    return [x, y, nearest.ground_m];
+  };
+  return block.outline.flatMap((ring) =>
+    ring.slice(1).flatMap((end, i) => {
+      const start = ring[i];
+      return start && within(start) && within(end) ? [[lifted(start), lifted(end)] as [Point3, Point3]] : [];
     }),
   );
 }

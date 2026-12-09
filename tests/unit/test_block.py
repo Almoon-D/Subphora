@@ -109,7 +109,7 @@ def _block(**figures: Any) -> dict[str, Any]:
         "horizons_years": (10, 20),
         "window_years": 10.0,
         "min_years": 8.0,
-        "trend_confidence": 0.3,
+        "trend_interval": 0.3,
         "soil": None,
         "sources": {},
         "levels": [],

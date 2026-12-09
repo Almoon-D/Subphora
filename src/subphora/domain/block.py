@@ -151,12 +151,12 @@ class SubsurfaceBlock(DomainModel):
     outline: tuple[tuple[tuple[float, float], ...], ...]
     # Confidence labels: "high" from high, "medium" from medium (model.yaml).
     thresholds: tuple[float, float]
-    # The trend's horizons and window (piezometry.yaml), and the confidence its
-    # scenarios carry (decision 0049).
+    # The trend's horizons and window (piezometry.yaml), and the level of the interval of
+    # its slope (decision 0049).
     horizons_years: tuple[int, ...]
     window_years: float = Field(gt=0)
     min_years: float = Field(gt=0)
-    trend_confidence: float = Field(ge=0, le=1)
+    trend_interval: float = Field(ge=0, le=1)
     # The soil at the area's centre (decision 0047); None when it was not read.
     soil: SoilProfile | None
     # Per dataset: terrain, lithology, bedding, faults, boreholes, groundwater_bodies.

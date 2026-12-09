@@ -63,13 +63,9 @@ materials.
   BBOX query with HTTP 524 after ~125 s (its capabilities answered at once), so the points
   were not seen; the panel said so. Retry when NGBE answers. Queued by 19.
 
-- VERIFY-LIVE(block-live): with `make dev`, make the detailed map of a real parcel and open
-  "Ver el subsuelo en 3D": how long the block takes (one download of MAGNA, bedding,
-  faults, water points and terrain for the box), whether its units and water table look
-  sane, and a large area's refusal. Built on the synthetic services only. Queued by 22.
-
 - VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts
-  and a tap explains a cell; a 390 px emulation passed in the browser tests. Queued by 22.
+  and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
+  cut, scenario). Queued by 22.
 
 - VERIFY-LIVE(relief-phone): on a real phone, "Ver en 3D" tilts the detailed map with its
   layers draped, a tap stands the soil column, and pinch-tilt works. A Pixel 7 emulation
@@ -357,8 +353,12 @@ materials.
   outline, the centre's soil; "Ver el subsuelo en 3D" (three.js, on demand) with cuts,
   depth, exaggeration, colour by unit or confidence, water now or in 10/20 years as a
   scenario, a tap that explains a cell; full screen, the controls under it on a phone.
+- Live (cloud, 2026-12-09, Antequera 37.045,-4.650, owner's piezometry): the block answers
+  in about 4 s once the map exists: 20 x 20 columns, five MAGNA units, the water table and a
+  trend in all 400 columns, the evidence reaching 40 m (below: unknown). Fixed from it: the
+  outline cut with the block, sources listed once, the scenario's interval wording.
 - Deferred: soil per column, faults in depth, the block in the report and pack.
-- VERIFY-LIVE: block-live (a real area's block time and look), block-phone (real GPU).
+- VERIFY-LIVE: block-phone (real GPU and pinch).
 
 ### Maintenance — Map credits folded (2026-12-09, version 0.25.3)
 

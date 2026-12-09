@@ -81,7 +81,7 @@ function block(extra: Partial<SubsurfaceBlock> = {}): SubsurfaceBlock {
     horizons_years: [10, 20],
     window_years: 10,
     min_years: 8,
-    trend_confidence: 0.3,
+    trend_interval: 0.3,
     soil: null,
     sources: {},
     levels: [],
@@ -176,9 +176,19 @@ group("a tap and the drawing's scale", () => {
     expect(defaultExaggeration(wide)).toBe(5); // capped
   });
 
-  it("puts the outline on the ground of the nearest column", () => {
-    const [ring] = outlineAtGround(block());
-    expect(ring?.[0]).toEqual([0, 0, 600]);
-    expect(ring?.[1]).toEqual([50, 0, 601]);
+  it("puts the outline on the ground of the nearest column, cut with the block", () => {
+    const edges = outlineAtGround(block(), fullCut(block()));
+    expect(edges).toHaveLength(3);
+    expect(edges[0]).toEqual([
+      [0, 0, 600],
+      [50, 0, 601],
+    ]);
+    // Cut to the west column: only the edge along the west side stays.
+    expect(outlineAtGround(block(), { ...fullCut(block()), east: 0 })).toEqual([
+      [
+        [0, 50, 600],
+        [0, 0, 600],
+      ],
+    ]);
   });
 });

@@ -225,7 +225,7 @@ function Controls(props: {
                 drawn: count.drawn,
                 columns: count.columns,
                 window: formatNumber(block.window_years, 0),
-                confidence: formatNumber(block.trend_confidence * 100, 0),
+                interval: formatNumber(block.trend_interval * 100, 0),
               })}
         </p>
       </fieldset>
@@ -319,7 +319,7 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
         </details>
         <p className="note source">
           {t("block.sources", {
-            sources: sources.map((s) => s.attribution).join(" · "),
+            sources: [...new Set(sources.map((s) => s.attribution))].join(" · "),
             date: formatDate(block.built_at),
           })}
         </p>

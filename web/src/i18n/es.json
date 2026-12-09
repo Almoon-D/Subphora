@@ -932,7 +932,7 @@
   "block.now": "Ahora",
   "block.inYears": "En {years} años si sigue la tendencia",
   "block.waterCount": "Estimado en {drawn} de {columns} columnas.",
-  "block.scenarioNote": "Escenario en {drawn} de {columns} columnas, con la tendencia de los últimos {window} años de sus piezómetros (confianza {confidence} %). No es una predicción.",
+  "block.scenarioNote": "Escenario en {drawn} de {columns} columnas, con la tendencia de los últimos {window} años de sus piezómetros (rango: intervalo del {interval} %). No es una predicción.",
   "block.insideOnly": "Solo dentro de la parcela",
   "block.showBoreholes": "Sondeos públicos ({count})",
   "block.waterLegend": "Nivel del agua",

@@ -20,7 +20,17 @@ from typing import Any
 
 from subphora.config import Settings
 from subphora.config.search import Territory
+from subphora.config.section import SectionSettings
 from subphora.countries.es import local_crs
+from subphora.domain.block import (
+    BlockBorehole,
+    BlockColumn,
+    BlockError,
+    BlockFailure,
+    BlockUnit,
+    BlockWater,
+    SubsurfaceBlock,
+)
 from subphora.domain.depth import LevelsSource
 from subphora.domain.parcels import Position
 from subphora.domain.section import (
@@ -32,10 +42,12 @@ from subphora.domain.section import (
     SectionGap,
     WaterTablePoint,
 )
+from subphora.domain.soil import SoilProfile
 from subphora.geo.grid import (
     Bounds,
     GridWindow,
     buffered,
+    geometry_bounds,
     transform_bounds,
     transform_xy,
     window_around,
@@ -48,10 +60,12 @@ from subphora.model.section import (
     Line,
     columns_of,
     contacts_of,
+    inside_rings,
     place_bedding,
     select_boreholes,
     surface_units,
 )
+from subphora.model.trend import depth_scenario
 from subphora.services.inputs import Features, InputFailure, InputFetcher
 from subphora.services.national_compute import body_grid, warped
 from subphora.services.parcel_compute import line_vertices
@@ -65,6 +79,29 @@ _LON_LAT = "EPSG:4326"
 # Region code for a grid that lists no regions (local_crs only tells the Canaries apart).
 _ANY_REGION = "ES"
 _ABSENT = -1
+# A line split into whole columns: the column a hair narrower, so rounding never drops one.
+_SLACK = 1e-9
+
+
+def _widened(box: Bounds, least: float) -> Bounds:
+    """The box grown about its centre so neither side is shorter than ``least``."""
+    west, south, east, north = box
+    half_x = max(east - west, least) / 2
+    half_y = max(north - south, least) / 2
+    x, y = (west + east) / 2, (south + north) / 2
+    return x - half_x, y - half_y, x + half_x, y + half_y
+
+
+@dataclass(frozen=True, slots=True)
+class _BlockPlan:
+    area_id: str
+    box: Bounds
+    columns_x: int
+    rows_y: int
+    spacing_x: float
+    spacing_y: float
+    rings: list[tuple[tuple[tuple[float, float], ...], ...]]
+    soil: SoilProfile | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -117,6 +154,10 @@ class SectionService:
                 return territory
         return None
 
+    def _grid_of(self, territory: Territory) -> Any:
+        national = self._settings.national
+        return next((g for g in national.grids if territory.id in g.territories), national.grids[0])
+
     def _line(self, start: Position, end: Position) -> tuple[Line, str, str]:
         """The line in its local CRS, and its national grid's id; raises SectionError."""
         first, second = self._territory(*start), self._territory(*end)
@@ -124,8 +165,7 @@ class SectionService:
             raise SectionError(
                 SectionFailure.OUTSIDE_TERRITORY, "both ends must lie in one territory of Spain"
             )
-        national = self._settings.national
-        grid = next((g for g in national.grids if first.id in g.territories), national.grids[0])
+        grid = self._grid_of(first)
         region = grid.regions[0] if grid.regions else _ANY_REGION
         crs = local_crs(region, (start[0] + end[0]) / 2)
         x0, y0 = transform_xy(start[0], start[1], _LON_LAT, crs)
@@ -187,6 +227,241 @@ class SectionService:
             sources,
             piezometers,
             None if levels is None else levels.source_map(),
+        )
+
+    async def block(
+        self,
+        area_id: str,
+        crs: str,
+        bbox: tuple[float, float, float, float],
+        outline: list[dict[str, Any]] | None,
+        soil: SoilProfile | None,
+    ) -> SubsurfaceBlock:
+        """The interpretive block under a finished detailed map (decision 0050): its
+        outline (polygons in ``crs``; None: the grid's box ``bbox`` in degrees) cut by
+        west-to-east sections; raises BlockError."""
+        settings = self._settings
+        section, block = settings.section, settings.section.block
+        rings = [
+            tuple(tuple((float(x), float(y)) for x, y, *_ in ring) for ring in p["coordinates"])
+            for p in outline or []
+        ]
+        box = geometry_bounds(outline or []) if rings else transform_bounds(bbox, _LON_LAT, crs)
+        west, south, east, north = _widened(box, block.min_side_m)
+        width, height = east - west, north - south
+        if max(width, height) > block.max_side_m:
+            raise BlockError(
+                BlockFailure.TOO_LARGE,
+                f"the area spans {width:.0f} x {height:.0f} m; the block covers at most "
+                f"{block.max_side_m:g} m a side",
+            )
+        spacing = max(section.column_m, max(width, height) / block.max_columns)
+        columns_x = max(1, math.floor(width / spacing))
+        rows_y = max(1, math.floor(height / spacing))
+        spacing_x, spacing_y = width / columns_x, height / rows_y
+        centre_lon, centre_lat = transform_xy((west + east) / 2, (south + north) / 2, crs, _LON_LAT)
+        territory = self._territory(centre_lon, centre_lat)
+        if territory is None:
+            raise BlockError(BlockFailure.OUTSIDE_COVERAGE, "the area lies outside Spain")
+        coverage = settings.parcel.terrain.coverages[self._grid_of(territory).id]
+        c_west, c_south, c_east, c_north = coverage.extent
+        g_west, g_south, g_east, g_north = transform_bounds(
+            (west, south, east, north), crs, coverage.crs
+        )
+        if not (
+            c_west <= g_west and g_east <= c_east and c_south <= g_south and g_north <= c_north
+        ):
+            raise BlockError(
+                BlockFailure.OUTSIDE_COVERAGE,
+                f"the area leaves the terrain coverage {coverage.coverage}",
+            )
+        box = (west, south, east, north)
+        window = window_around(crs, section.sample_m, buffered(box, 2 * section.sample_m))
+        try:
+            downloaded, sources = await self._download(window, box, crs, coverage)
+        except InputFailure as exc:
+            failure = BlockFailure.UPSTREAM_TIMEOUT if exc.timeout else BlockFailure.UPSTREAM_ERROR
+            raise BlockError(failure, exc.detail) from exc
+        levels = await asyncio.to_thread(read_piezometry, self._levels_path)
+        reach = settings.piezometry.water_table.max_distance_m
+        piezometers = (
+            []
+            if levels is None
+            else await asyncio.to_thread(piezometer_points, levels, crs, box, reach)
+        )
+        plan = _BlockPlan(area_id, box, columns_x, rows_y, spacing_x, spacing_y, rings, soil)
+        return await asyncio.to_thread(
+            self._compute_block,
+            plan,
+            window,
+            downloaded,
+            sources,
+            piezometers,
+            None if levels is None else levels.source_map(),
+        )
+
+    def _compute_block(
+        self,
+        plan: _BlockPlan,
+        window: GridWindow,
+        downloaded: _Downloaded,
+        sources: dict[str, Any],
+        piezometers: list[PiezometerPoint],
+        levels: dict[str, LevelsSource] | None,
+    ) -> SubsurfaceBlock:
+        settings = self._settings
+        west, south, east, _north = plan.box
+        # The sections' columns are as wide as the block's (the line spans whole columns).
+        widened = settings.section.model_copy(update={"column_m": plan.spacing_x * (1 - _SLACK)})
+        ground_grid = self._ground(window, downloaded)
+        codes, categories = body_grid(
+            window, downloaded.bodies, settings.national.datasets.groundwater_bodies, settings.model
+        )
+        labels: dict[str | None, int] = {}
+        columns: list[BlockColumn] = []
+        gaps: set[SectionGap] = {SectionGap.NO_BOREHOLE_LOGS}
+        used: set[str] = set()
+        rows = math.ceil(widened.depth_m / widened.row_m)
+        any_units = any_bedding = False
+        for row in range(plan.rows_y):
+            y = south + (row + 0.5) * plan.spacing_y
+            line = Line(west, y, east, y)
+            cut = self._assemble(
+                line,
+                transform_xy(west, y, window.crs, _LON_LAT),
+                transform_xy(east, y, window.crs, _LON_LAT),
+                window,
+                downloaded,
+                sources,
+                [],
+                None,
+                ground_grid,
+                widened,
+            )
+            any_units = any_units or bool(cut.units)
+            any_bedding = any_bedding or bool(cut.bedding)
+            if SectionGap.GROUND_INCOMPLETE in cut.gaps:
+                gaps.add(SectionGap.GROUND_INCOMPLETE)
+            index = {u.index: labels.setdefault(u.label, len(labels)) for u in cut.units}
+            for k, column in enumerate(cut.columns[: plan.columns_x]):
+                x = west + column.distance_m
+                water, sources_used = self._block_water(
+                    x, y, window, codes, categories, ground_grid, piezometers, levels
+                )
+                used.update(sources_used)
+                cells = column.cells[:rows]
+                columns.append(
+                    BlockColumn(
+                        row=row,
+                        column=k,
+                        x=x,
+                        y=y,
+                        inside=not plan.rings or inside_rings(x, y, plan.rings),
+                        ground_m=column.ground_m,
+                        evidence=column.evidence,
+                        evidence_m=column.evidence_m,
+                        reach_m=column.reach_m,
+                        units=tuple(None if c.unit is None else index[c.unit] for c in cells),
+                        confidence=tuple(
+                            None if c.confidence is None else round(c.confidence, 3) for c in cells
+                        ),
+                        water=water,
+                    )
+                )
+        columns_x = len(columns) // plan.rows_y
+        if not any_units:
+            gaps.add(SectionGap.NO_UNITS)
+        if not any_bedding:
+            gaps.add(SectionGap.NO_BEDDING)
+        boreholes = [
+            BlockBorehole(
+                x=b.x,
+                y=b.y,
+                kind=b.kind,
+                depth_m=b.depth_m,
+                ground_m=b.ground_m
+                if b.ground_m is not None
+                else _sample(ground_grid, window, b.x, b.y),
+            )
+            for b in self._boreholes(downloaded.water_points)
+            if west <= b.x <= east and south <= b.y <= plan.box[3] and b.depth_m > 0
+        ]
+        if not boreholes:
+            gaps.add(SectionGap.NO_BOREHOLES)
+        if all(c.water.state == "unknown" for c in columns):
+            gaps.add(SectionGap.NO_WATER_TABLE)
+        thresholds = settings.model.confidence.thresholds
+        trend = settings.piezometry.trend
+        return SubsurfaceBlock(
+            area_id=plan.area_id,
+            crs=window.crs,
+            built_at=self._clock(),
+            bounds=plan.box,
+            spacing_m=plan.spacing_x,
+            row_m=widened.row_m,
+            depth_m=rows * widened.row_m,
+            columns_x=columns_x,
+            rows_y=plan.rows_y,
+            units=tuple(BlockUnit(index=i, label=label) for label, i in labels.items()),
+            columns=tuple(columns),
+            boreholes=tuple(boreholes),
+            outline=tuple(ring for rings in plan.rings for ring in rings),
+            thresholds=(thresholds.medium, thresholds.high),
+            horizons_years=tuple(trend.horizons_years),
+            window_years=trend.window_years,
+            min_years=trend.min_years,
+            trend_confidence=trend.confidence,
+            soil=plan.soil,
+            sources=sources,
+            levels=tuple(s for key, s in (levels or {}).items() if key in used),
+            gaps=tuple(g for g in SectionGap if g in gaps),
+        )
+
+    def _block_water(
+        self,
+        x: float,
+        y: float,
+        window: GridWindow,
+        codes: FloatGrid,
+        categories: list[Any],
+        ground: FloatGrid,
+        piezometers: list[PiezometerPoint],
+        levels: dict[str, LevelsSource] | None,
+    ) -> tuple[BlockWater, set[str]]:
+        """Session 07's water table under a column, with its piezometers' trend."""
+        settings = self._settings
+        code = _sample(codes, window, x, y)
+        body = None if code is None or code < 0 else categories[int(code)]
+        elevation = _sample(ground, window, x, y)
+        depth = depth_at(
+            x,
+            y,
+            math.nan if elevation is None else elevation,
+            None if body is None else (body.cls, body.label),
+            piezometers,
+            settings.piezometry.water_table,
+            False,
+            levels,
+        )
+        table = depth.water_table
+        if table is None:
+            return BlockWater(state="unknown", reason=depth.reason), set()
+        scenario = depth_scenario(
+            x, y, depth, piezometers, settings.piezometry.water_table, settings.piezometry.trend
+        )
+        return (
+            BlockWater(
+                state="estimated",
+                elevation_m=table.elevation_m,
+                low_m=table.low_m,
+                high_m=table.high_m,
+                body_label=table.body_label,
+                slope_m_per_year=scenario.slope_m_per_year,
+                slope_low=scenario.slope_low,
+                slope_high=scenario.slope_high,
+                trend_reason=scenario.reason,
+            ),
+            {s.service_id for s in depth.sources},
         )
 
     async def _download(
@@ -290,14 +565,44 @@ class SectionService:
         piezometers: list[PiezometerPoint],
         levels: dict[str, LevelsSource] | None,
     ) -> CrossSection:
-        settings = self._settings
-        section = settings.section
-        ground_grid = warped(
+        ground_grid = self._ground(window, downloaded)
+        return self._assemble(
+            line,
+            start,
+            end,
+            window,
+            downloaded,
+            sources,
+            piezometers,
+            levels,
+            ground_grid,
+            self._settings.section,
+        )
+
+    def _ground(self, window: GridWindow, downloaded: _Downloaded) -> FloatGrid:
+        return warped(
             window,
             downloaded.terrain,
-            float(settings.national.datasets.terrain.sea_value),
+            float(self._settings.national.datasets.terrain.sea_value),
             Resampling.bilinear,
         )
+
+    def _assemble(
+        self,
+        line: Line,
+        start: Position,
+        end: Position,
+        window: GridWindow,
+        downloaded: _Downloaded,
+        sources: dict[str, Any],
+        piezometers: list[PiezometerPoint],
+        levels: dict[str, LevelsSource] | None,
+        ground_grid: FloatGrid,
+        section: SectionSettings,
+    ) -> CrossSection:
+        """The section along a line, its terrain already read; ``section`` may widen the
+        columns (the block's)."""
+        settings = self._settings
         steps = max(1, math.ceil(line.length / section.sample_m))
         distances = [line.length * k / steps for k in range(steps + 1)]
         points = [line.point_at(d) for d in distances]

@@ -848,3 +848,143 @@ ol.candidates {
 .soil-water {
   font-weight: 600;
 }
+
+/* The block of ground under an area (decision 0050): over the whole screen; the 3D view
+   beside its controls on a wide screen, above them on a phone. */
+.block-panel {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  background: #fff;
+  overflow: auto;
+}
+
+.block-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  padding: 0.4rem 0.75rem;
+  border-bottom: 1px solid #d0d6dc;
+}
+
+.block-header h2 {
+  margin: 0;
+  font-size: 1.1rem;
+}
+
+.block-warning {
+  margin: 0;
+  padding: 0.4rem 0.75rem;
+  background: #fff4d6;
+  border-bottom: 1px solid #e9cf86;
+  font-size: 0.9rem;
+}
+
+.block-panel > [aria-busy],
+.block-failure {
+  padding: 0.75rem;
+}
+
+.block-body {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+
+.block-stage {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  min-height: 20rem;
+}
+
+.block-canvas {
+  position: absolute;
+  inset: 0;
+  touch-action: none;
+}
+
+.block-canvas canvas {
+  display: block;
+}
+
+.block-hint {
+  position: absolute;
+  left: 0.5rem;
+  bottom: 0.25rem;
+  margin: 0;
+  padding: 0.15rem 0.4rem;
+  font-size: 0.8rem;
+  background: #fffc;
+  border-radius: 3px;
+  pointer-events: none;
+}
+
+.block-side {
+  width: 22rem;
+  max-width: 40%;
+  padding: 0.5rem 0.75rem;
+  overflow: auto;
+  border-left: 1px solid #d0d6dc;
+}
+
+.block-side h3 {
+  margin: 0.6rem 0 0.2rem;
+  font-size: 1rem;
+}
+
+.block-controls label {
+  display: block;
+  margin: 0.3rem 0;
+}
+
+.block-controls input[type="range"] {
+  display: block;
+  width: 100%;
+}
+
+.block-controls fieldset {
+  margin: 0.4rem 0;
+  padding: 0.2rem 0.5rem;
+}
+
+.block-picked {
+  padding: 0.3rem 0.5rem;
+  background: #f3f6f9;
+  border-radius: 4px;
+}
+
+.block-picked p {
+  margin: 0.2rem 0;
+}
+
+.block-legend {
+  list-style: none;
+  padding: 0;
+}
+
+.block-opener {
+  margin: 0.5rem 0;
+}
+
+@media (width <= 700px) {
+  .block-body {
+    flex-direction: column;
+    flex: none;
+  }
+
+  .block-stage {
+    flex: none;
+    height: 55vh;
+  }
+
+  .block-side {
+    width: auto;
+    max-width: none;
+    border-left: none;
+    border-top: 1px solid #d0d6dc;
+  }
+}

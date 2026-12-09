@@ -71,3 +71,14 @@ confidence:
   # at a column the section is "unknown", drawn as such.
   map_reach_m: 30
   dip_reach_m: 150
+
+# The block under a finished detailed map (decision 0050): the section above repeated on
+# west-to-east lines across the area's outline, one every spacing_m, each cut into columns
+# every spacing_m; spacing_m is the section's column_m, widened so neither side has more
+# than max_columns. Between two lines nothing is interpolated. The block covers the
+# outline's box, widened to at least min_side_m (the section's min_length_m or more), and
+# an area wider or taller than max_side_m is refused (its cost grows with the square).
+block:
+  min_side_m: 200
+  max_side_m: 5000
+  max_columns: 40

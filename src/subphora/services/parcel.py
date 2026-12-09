@@ -28,6 +28,7 @@ from concurrent.futures import Executor
 from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
+from typing import Any
 
 from subphora import __version__
 from subphora.config import Settings
@@ -79,7 +80,13 @@ from subphora.sources.sentinel import read_band
 from subphora.store import FileCache
 from subphora.store.file_cache import Clock, utc_now
 from subphora.store.national import map_path, read_bands, read_manifest, read_manifests
-from subphora.store.parcels import dem_path, image_path, read_analysis, write_analysis
+from subphora.store.parcels import (
+    dem_path,
+    image_path,
+    read_analysis,
+    read_outline,
+    write_analysis,
+)
 from subphora.store.parcels import read_past_water as read_past_water_file
 from subphora.store.piezometry import read_piezometry
 
@@ -569,6 +576,15 @@ class ParcelMapService:
         if job.analysis is None:
             raise ParcelError(ParcelFailure.NOT_READY, f"the job {area_id} is {job.state}")
         return job.analysis
+
+    async def outline(self, area_id: str) -> list[dict[str, Any]] | None:
+        """A finished area's outline (polygons in its grid's CRS), None when it was not
+        kept; raises ParcelError."""
+        await self._done(area_id)
+        try:
+            return await asyncio.to_thread(read_outline, self._root, area_id)
+        except ValueError as exc:
+            raise ParcelError(ParcelFailure.UNREADABLE, str(exc)) from exc
 
     async def explain(self, area_id: str, lon: float, lat: float) -> ParcelExplanation:
         analysis = await self._done(area_id)

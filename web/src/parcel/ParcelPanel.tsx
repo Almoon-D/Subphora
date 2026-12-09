@@ -4,7 +4,7 @@
 // wells there, its layers with their legends, and its ranked candidate spots, each with its
 // explanation, legal status, depth to water and drilling cost (or why they are unknown);
 // and the downloads of its PDF report and export pack.
-import { useState } from "react";
+import { Suspense, lazy, useState } from "react";
 
 import { packPath, reportPath } from "../api.ts";
 import type { AreaAnalysis, Candidate, DrillingCost, ParcelFailure, ParcelLayer, PastWaterResult } from "../api.ts";
@@ -301,6 +301,7 @@ function Body({ view, layer, onStart, onLayer, pastWater, pastWaterShown, onPast
   return (
     <>
       <Summary analysis={job.analysis} />
+      <BlockOpener areaId={job.analysis.id} />
       <Layers layers={layers} layer={layer} onLayer={onLayer} />
       {view.answer.past_water && (
         <PastWaterSection
@@ -314,6 +315,37 @@ function Body({ view, layer, onStart, onLayer, pastWater, pastWaterShown, onPast
       <Downloads analysis={job.analysis} />
       <p className="note">{t("detailed.built", { date: formatDate(job.analysis.built_at) })}</p>
     </>
+  );
+}
+
+// The block's panel and its 3D view load only when opened.
+const BlockPanel = lazy(() => import("../block/BlockPanel.tsx").then((m) => ({ default: m.BlockPanel })));
+
+/** "Ver el subsuelo en 3D": the block of ground under the area, over the whole screen. */
+function BlockOpener({ areaId }: { areaId: string }) {
+  const [open, setOpen] = useState(false);
+  return (
+    <div className="block-opener">
+      <button
+        type="button"
+        onClick={() => {
+          setOpen(true);
+        }}
+      >
+        {t("block.open")}
+      </button>
+      <p className="note">{t("block.openHint")}</p>
+      {open && (
+        <Suspense fallback={<p aria-busy="true">{t("block.loadingView")}</p>}>
+          <BlockPanel
+            areaId={areaId}
+            onClose={() => {
+              setOpen(false);
+            }}
+          />
+        </Suspense>
+      )}
+    </div>
   );
 }
 

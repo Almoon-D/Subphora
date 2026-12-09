@@ -30,6 +30,7 @@
 | 19 | `docs/sessions/done/19-evidence-of-past-water.md` | Opus 5.5, high | done |
 | 20 | to write from the entry below | Opus 5.5, high | next, after VERIFY-LIVE(egms-*) |
 | 21 | `docs/sessions/done/21-trends-not-forecasts.md` | Opus 5.5, high | done |
+| 22 | `docs/sessions/done/22-subsurface-block.md` | Opus 5.5, high | done |
 | maintenance | `docs/sessions/maintenance.md` | Opus 5.5, medium | when needed |
 
 The build path of `MASTER_PLAN.md` §6 is done; sessions 18–21 were added at the owner's
@@ -61,6 +62,14 @@ materials.
   the three historical layers drew at zoom 11+, but IGN's Nomenclátor answered every
   BBOX query with HTTP 524 after ~125 s (its capabilities answered at once), so the points
   were not seen; the panel said so. Retry when NGBE answers. Queued by 19.
+
+- VERIFY-LIVE(block-live): with `make dev`, make the detailed map of a real parcel and open
+  "Ver el subsuelo en 3D": how long the block takes (one download of MAGNA, bedding,
+  faults, water points and terrain for the box), whether its units and water table look
+  sane, and a large area's refusal. Built on the synthetic services only. Queued by 22.
+
+- VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts
+  and a tap explains a cell; a 390 px emulation passed in the browser tests. Queued by 22.
 
 - VERIFY-LIVE(relief-phone): on a real phone, "Ver en 3D" tilts the detailed map with its
   layers draped, a tap stands the soil column, and pinch-tilt works. A Pixel 7 emulation
@@ -337,6 +346,19 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### 22 — The ground under the parcel in 3D (2026-12-09, version 0.26.0)
+
+- Added at the owner's request (2026-12-09): session 18's 3D tilts the relief; the owner
+  wanted the ground under the parcel as a block to turn and cut.
+- Landed (decision 0050): `GET /api/parcel/{id}/block`, §4.4's section on west-to-east
+  lines across the area (one download for the box), each column's rows with their unit and
+  confidence or "unknown", the water table and its trend, boreholes, inside/outside the
+  outline, the centre's soil; "Ver el subsuelo en 3D" (three.js, on demand) with cuts,
+  depth, exaggeration, colour by unit or confidence, water now or in 10/20 years as a
+  scenario, a tap that explains a cell; full screen, the controls under it on a phone.
+- Deferred: soil per column, faults in depth, the block in the report and pack.
+- VERIFY-LIVE: block-live (a real area's block time and look), block-phone (real GPU).
 
 ### Maintenance — REDIAM preventive control back (2026-12-09, version 0.25.2)
 

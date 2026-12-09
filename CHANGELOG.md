@@ -7,6 +7,19 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.26.0] - 2026-12-09
+
+- A finished detailed map has "Ver el subsuelo en 3D": a block of the ground under the
+  area, to turn, zoom and cut from the north, the east and by depth, on a computer or a
+  phone.
+- Each cell shows the geological unit we interpret there and how sure we are (colour by
+  unit or by confidence); below what the data reach it is grey and says "unknown".
+- The water table is drawn under each column, now or in 10 and 20 years if its trend
+  continues (labelled a scenario); public boreholes show how deep they went.
+- A tap on a cell gives its unit, depth, confidence, nearest evidence and the water
+  there; the soil profile at the centre comes with it. It always says it is an
+  interpretation, not a measured model.
+
 ## [0.25.2] - 2026-12-09
 
 - The Junta de Andalucía's preventive-control map answers again: Andalusian legal checks

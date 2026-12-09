@@ -31,6 +31,9 @@ who is signed in, and the health check, the only routes open without one).
   with its available water and the geological map's unit under it (context, decision
   0047); ``GET /api/parcel/{id}/elevation/{z}/{x}/{y}.png``: the 3D view's Terrarium
   elevation tiles of the area's window.
+- ``GET /api/parcel/{id}/block``: the interpretive block of ground under the area (decision
+  0050): its cross-sections on west-to-east lines, column by column, with each row's unit
+  and confidence or "unknown", the water table and its trend, and the soil at the centre.
 - ``GET /api/parcel/{id}/past-water``: the places of IGN's Nomenclátor named for water
   around the area, with their source (context, decision 0048).
 - ``GET /api/parcel/{id}/report.pdf``: the area's PDF report; ``GET
@@ -83,6 +86,7 @@ from subphora.config import REPO_ROOT, Settings
 from subphora.domain import DomainModel
 from subphora.domain.aoi import AoiOrigin, AreaOfInterest, SearchAnswer, SearchError, SearchFailure
 from subphora.domain.areas import AreaBoundary
+from subphora.domain.block import BlockError, BlockFailure, SubsurfaceBlock
 from subphora.domain.field import (
     FieldError,
     FieldFailure,
@@ -189,6 +193,12 @@ _SECTION_STATUS = {
     SectionFailure.OUTSIDE_COVERAGE: 422,
     SectionFailure.UPSTREAM_ERROR: 502,
     SectionFailure.UPSTREAM_TIMEOUT: 504,
+}
+_BLOCK_STATUS = {
+    BlockFailure.TOO_LARGE: 422,
+    BlockFailure.OUTSIDE_COVERAGE: 422,
+    BlockFailure.UPSTREAM_ERROR: 502,
+    BlockFailure.UPSTREAM_TIMEOUT: 504,
 }
 _FIELD_STATUS = {
     FieldFailure.INVALID_OBSERVATION: 400,
@@ -485,6 +495,22 @@ def create_app(
         request: Request,
     ) -> SoilProfile:
         return await parcel(request).soil(area_id, lon, lat)
+
+    @app.get("/api/parcel/{area_id}/block")
+    async def parcel_block(area_id: Annotated[str, _AREA_ID], request: Request) -> SubsurfaceBlock:
+        analysis = await parcel(request).analysis(area_id)
+        outline = await parcel(request).outline(area_id)
+        service: SectionService = request.app.state.section
+        return await service.block(area_id, analysis.crs, analysis.bbox, outline, analysis.soil)
+
+    @app.exception_handler(BlockError)
+    async def block_failed(_request: Request, exc: BlockError) -> JSONResponse:
+        if exc.failure in (BlockFailure.UPSTREAM_ERROR, BlockFailure.UPSTREAM_TIMEOUT):
+            _log.warning("a block failed upstream: %s", exc.detail)
+        return JSONResponse(
+            status_code=_BLOCK_STATUS[exc.failure],
+            content={"code": exc.failure.value, "detail": exc.detail},
+        )
 
     @app.get("/api/parcel/{area_id}/past-water")
     async def parcel_past_water(area_id: Annotated[str, _AREA_ID], request: Request) -> PastWater:

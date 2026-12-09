@@ -9,7 +9,8 @@ tests/national_support.py (no network): ``uv run python scripts/e2e_fixtures.py`
   years are not enough for one.
 - The detailed maps of the Daimiel point and the Campos enclosure on that synthetic Spain:
   ``parcel-queued.json``, ``parcel-daimiel.json``, ``explain-parcel-daimiel.json``,
-  ``soil-daimiel.json``, ``past-water-daimiel.json`` and ``parcel-campos.json``. Campos
+  ``soil-daimiel.json``, ``past-water-daimiel.json``, ``block-daimiel.json`` and
+  ``parcel-campos.json``. Campos
   lies outside both boxes and far from every piezometer.
   Before the tap, one synthetic productive well is logged 40 m east of the first
   candidate, with one made-up reading at rest, so the tap's answer carries its value
@@ -244,6 +245,9 @@ async def main(root: Path) -> None:
             past_water = await api.get(f"/api/parcel/{queued['job']['id']}/past-water")
             past_water.raise_for_status()
             _write("past-water-daimiel.json", past_water.json())
+            block = await api.get(f"/api/parcel/{queued['job']['id']}/block")
+            block.raise_for_status()
+            _write("block-daimiel.json", block.json())
             started = (await api.post("/api/parcel", json=campos)).json()
             _write("parcel-campos.json", await _settle(api, started["job"]["id"]))
             await section(api)

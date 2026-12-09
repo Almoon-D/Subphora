@@ -44,6 +44,18 @@ class SectionConfidence(Section):
     dip_reach_m: float = Field(ge=0)
 
 
+class BlockSettings(Section):
+    min_side_m: PositiveFloat
+    max_side_m: PositiveFloat
+    max_columns: PositiveInt = Field(ge=2)
+
+    @model_validator(mode="after")
+    def _consistent(self) -> Self:
+        if self.min_side_m >= self.max_side_m:
+            raise ValueError("block.min_side_m must be below block.max_side_m")
+        return self
+
+
 class SectionSettings(Section):
     min_length_m: PositiveFloat
     max_length_m: PositiveFloat
@@ -57,6 +69,7 @@ class SectionSettings(Section):
     boreholes: BoreholeSettings
     water_table_every_m: PositiveFloat
     confidence: SectionConfidence
+    block: BlockSettings
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -64,6 +77,10 @@ class SectionSettings(Section):
             raise ValueError("min_length_m must be below max_length_m")
         if not self.sample_m <= self.column_m <= self.min_length_m:
             raise ValueError("sample_m <= column_m <= min_length_m: a line has columns")
+        if self.block.min_side_m < self.min_length_m:
+            raise ValueError("block.min_side_m must be at least min_length_m")
+        if self.block.max_side_m > self.max_length_m:
+            raise ValueError("block.max_side_m must not exceed max_length_m")
         if self.row_m > self.depth_m:
             raise ValueError("row_m must not exceed depth_m")
         if self.confidence.map_reach_m > self.confidence.dip_reach_m:

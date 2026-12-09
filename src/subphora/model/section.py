@@ -372,6 +372,24 @@ def select_boreholes(
     ]
 
 
+def inside_rings(
+    x: float, y: float, polygons: Sequence[Sequence[Sequence[tuple[float, float]]]]
+) -> bool:
+    """Whether (x, y) lies inside any polygon (its first ring, less its holes), even-odd."""
+
+    def within(ring: Sequence[tuple[float, float]]) -> bool:
+        inside = False
+        for (x0, y0), (x1, y1) in pairwise(ring):
+            if (y0 > y) != (y1 > y) and x < x0 + (y - y0) * (x1 - x0) / (y1 - y0):
+                inside = not inside
+        return inside
+
+    return any(
+        bool(rings) and within(rings[0]) and not any(within(hole) for hole in rings[1:])
+        for rings in polygons
+    )
+
+
 __all__ = [
     "BeddingPoint",
     "BoreholePoint",
@@ -382,6 +400,7 @@ __all__ = [
     "column_evidence",
     "columns_of",
     "contacts_of",
+    "inside_rings",
     "place_bedding",
     "select_boreholes",
     "surface_units",

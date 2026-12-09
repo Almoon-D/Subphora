@@ -269,6 +269,11 @@ distance to the nearest borehole; below the deepest evidence the section is draw
 unknown, never extrapolated without a mark. No national 3D model of the subsurface exists,
 so this view never pretends to be one.
 
+The same section, repeated on parallel west-to-east lines across a finished detailed map,
+makes the block of ground under the area (decision 0051): drawn in 3D to turn and cut, each
+column its own section column, nothing interpolated between them, with the water table and
+its trend as a scenario. It is labelled an interpretation like the section.
+
 ### 4.5 Legal filter (session 09)
 
 From the location: the river-basin district and competent authority (a Confederación

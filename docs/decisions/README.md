@@ -6,6 +6,7 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
+| [0051](0051-subsurface-block.md) | The block under an area: the cross-section repeated, never interpolated | accepted |
 | [0050](0050-farms-from-adjacent-parcels.md) | Farms: named groups of parcels, proposed by adjacency, never by owner | accepted |
 | [0049](0049-trends-not-forecasts.md) | Water-table trends as scenarios, never forecasts | accepted |
 | [0048](0048-evidence-of-past-water.md) | Evidence of past water: names as a tried criterion, old maps to look at | accepted |

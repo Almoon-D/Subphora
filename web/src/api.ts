@@ -223,7 +223,7 @@ export interface AreaOfInterest {
   land_checked: boolean;
   sources: Provenance[];
   parcel: Parcel | null;
-  /** The parcels of one of the owner's farms (decision 0050); empty for any other area. An
+  /** The parcels of one of the owner's farms (decision 0051); empty for any other area. An
    * area kept before farms existed has none. */
   references?: string[];
 }
@@ -1174,6 +1174,85 @@ export async function fetchSoilProfile(id: string, lon: number, lat: number, fet
   const query = new URLSearchParams({ lon: lon.toFixed(7), lat: lat.toFixed(7) });
   const answer = await askParcel(() => fetchFn(`/api/parcel/${encodeURIComponent(id)}/soil?${query.toString()}`));
   return answer.ok ? { ok: true, profile: answer.body as SoilProfile } : answer;
+}
+
+// ── The block of ground under an area (GET /api/parcel/{id}/block, decision 0051) ─────
+
+/** The water table under a column now, and its piezometers' trend where they have one. */
+export interface BlockWater {
+  state: "estimated" | "unknown";
+  reason: DepthUnknown | null;
+  elevation_m: number | null;
+  low_m: number | null;
+  high_m: number | null;
+  body_label: string | null;
+  /** Metres per year, positive rises; null with trend_reason. */
+  slope_m_per_year: number | null;
+  slope_low: number | null;
+  slope_high: number | null;
+  trend_reason: ScenarioUnknown | null;
+}
+
+/** One column of the block; units[k] and confidence[k] are the row from k × row_m to
+ * (k + 1) × row_m below the ground; both null: unknown there. */
+export interface BlockColumn {
+  row: number;
+  column: number;
+  x: number;
+  y: number;
+  inside: boolean;
+  ground_m: number | null;
+  evidence: "bedding" | "borehole" | null;
+  evidence_m: number | null;
+  reach_m: number;
+  units: (number | null)[];
+  confidence: (number | null)[];
+  water: BlockWater;
+}
+
+export interface BlockBorehole {
+  x: number;
+  y: number;
+  kind: string;
+  depth_m: number;
+  ground_m: number | null;
+}
+
+/** The interpretive block under a detailed map: its cross-sections on west-to-east lines,
+ * column by column (row-major, south-west first). */
+export interface SubsurfaceBlock {
+  label: "interpretation";
+  area_id: string;
+  crs: string;
+  built_at: string;
+  bounds: [number, number, number, number];
+  spacing_m: number;
+  row_m: number;
+  depth_m: number;
+  columns_x: number;
+  rows_y: number;
+  units: { index: number; label: string | null }[];
+  columns: BlockColumn[];
+  boreholes: BlockBorehole[];
+  outline: [number, number][][];
+  /** Confidence labels: medium from the first, high from the second. */
+  thresholds: [number, number];
+  horizons_years: number[];
+  window_years: number;
+  min_years: number;
+  trend_interval: number;
+  soil: SoilProfile | null;
+  sources: Record<string, InputSource>;
+  levels: LevelsSource[];
+  gaps: string[];
+}
+
+export type BlockResult = { ok: true; block: SubsurfaceBlock } | { ok: false; failure: ParcelFailure };
+
+/** The block of ground under a finished detailed map. */
+export async function fetchBlock(id: string, fetchFn: Fetch = fetch): Promise<BlockResult> {
+  const answer = await askParcel(() => fetchFn(`/api/parcel/${encodeURIComponent(id)}/block`));
+  return answer.ok ? { ok: true, block: answer.body as SubsurfaceBlock } : answer;
 }
 
 /** A place whose name in IGN's Nomenclátor speaks of water (decision 0048): evidence that

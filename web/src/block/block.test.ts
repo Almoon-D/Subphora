@@ -1,0 +1,194 @@
+// Copyright (c) 2026 Almoon-D. All rights reserved.
+import { describe as group, expect, it } from "vitest";
+
+import type { BlockColumn, BlockWater, SubsurfaceBlock } from "../api.ts";
+import {
+  CONFIDENCE_COLOURS,
+  UNKNOWN_COLOUR,
+  cellColour,
+  confidenceClass,
+  defaultExaggeration,
+  describe,
+  elevationRange,
+  fullCut,
+  legend,
+  outlineAtGround,
+  visibleCells,
+  waterCount,
+  waterLevel,
+} from "./block.ts";
+import { unitColour } from "../section/section.ts";
+
+const UNKNOWN_WATER: BlockWater = {
+  state: "unknown",
+  reason: "not_imported",
+  elevation_m: null,
+  low_m: null,
+  high_m: null,
+  body_label: null,
+  slope_m_per_year: null,
+  slope_low: null,
+  slope_high: null,
+  trend_reason: null,
+};
+
+function column(row: number, col: number, extra: Partial<BlockColumn> = {}): BlockColumn {
+  return {
+    row,
+    column: col,
+    x: 12.5 + col * 25,
+    y: 12.5 + row * 25,
+    inside: row === 0,
+    ground_m: 600 + col,
+    evidence: null,
+    evidence_m: null,
+    reach_m: 20,
+    units: [0, 1, null],
+    confidence: [0.8, 0.5, null],
+    water: UNKNOWN_WATER,
+    ...extra,
+  };
+}
+
+function block(extra: Partial<SubsurfaceBlock> = {}): SubsurfaceBlock {
+  return {
+    label: "interpretation",
+    area_id: "0123456789abcdef",
+    crs: "EPSG:25830",
+    built_at: "2026-12-09T00:00:00Z",
+    bounds: [0, 0, 50, 50],
+    spacing_m: 25,
+    row_m: 10,
+    depth_m: 30,
+    columns_x: 2,
+    rows_y: 2,
+    units: [
+      { index: 0, label: "Calizas" },
+      { index: 1, label: "Margas" },
+      { index: 2, label: "Arenas" },
+    ],
+    columns: [column(0, 0), column(0, 1), column(1, 0), column(1, 1, { ground_m: null, units: [null, null, null], confidence: [null, null, null] })],
+    boreholes: [],
+    outline: [
+      [
+        [0, 0],
+        [50, 0],
+        [0, 50],
+        [0, 0],
+      ],
+    ],
+    thresholds: [0.4, 0.7],
+    horizons_years: [10, 20],
+    window_years: 10,
+    min_years: 8,
+    trend_interval: 0.3,
+    soil: null,
+    sources: {},
+    levels: [],
+    gaps: ["no_borehole_logs"],
+    ...extra,
+  };
+}
+
+group("the cut", () => {
+  it("leaves every row of every column with ground, unknown ones included", () => {
+    const cells = visibleCells(block(), fullCut(block()));
+    expect(cells).toHaveLength(9); // three columns with ground × three rows
+    expect(cells.filter((c) => c.unit === null)).toHaveLength(3);
+    const first = cells[0];
+    expect(first).toMatchObject({ index: 0, k: 0, top: 600, bottom: 590, unit: 0, confidence: 0.8 });
+  });
+
+  it("cuts from the north, from the east, by depth and to the outline", () => {
+    const whole = fullCut(block());
+    expect(visibleCells(block(), { ...whole, north: 0 }).map((c) => c.index)).not.toContain(2);
+    expect(visibleCells(block(), { ...whole, east: 0 }).map((c) => c.index)).not.toContain(1);
+    expect(visibleCells(block(), { ...whole, depth: 15 }).map((c) => c.k)).toEqual([0, 1, 0, 1, 0, 1]);
+    expect(new Set(visibleCells(block(), { ...whole, insideOnly: true }).map((c) => c.index))).toEqual(new Set([0, 1]));
+  });
+});
+
+group("colours and confidence", () => {
+  it("classes a confidence by the block's thresholds", () => {
+    expect(confidenceClass(0.39, [0.4, 0.7])).toBe("low");
+    expect(confidenceClass(0.4, [0.4, 0.7])).toBe("medium");
+    expect(confidenceClass(0.7, [0.4, 0.7])).toBe("high");
+  });
+
+  it("colours a cell by its unit or its confidence, and unknown in grey either way", () => {
+    const [first, second, third] = visibleCells(block(), fullCut(block()));
+    if (!first || !second || !third) {
+      throw new Error("cells expected");
+    }
+    expect(cellColour(first, "unit", [0.4, 0.7])).toBe(unitColour(0));
+    expect(cellColour(first, "confidence", [0.4, 0.7])).toBe(CONFIDENCE_COLOURS.high);
+    expect(cellColour(second, "confidence", [0.4, 0.7])).toBe(CONFIDENCE_COLOURS.medium);
+    expect(cellColour(third, "unit", [0.4, 0.7])).toBe(UNKNOWN_COLOUR);
+  });
+
+  it("lists only the units the block uses", () => {
+    expect(legend(block()).map((u) => u.label)).toEqual(["Calizas", "Margas"]);
+  });
+});
+
+group("the water table", () => {
+  const estimated: BlockWater = {
+    ...UNKNOWN_WATER,
+    state: "estimated",
+    reason: null,
+    elevation_m: 580,
+    low_m: 578,
+    high_m: 582,
+    slope_m_per_year: -0.5,
+    slope_low: -0.7,
+    slope_high: -0.3,
+  };
+
+  it("is drawn now, and in a horizon only where the column has a trend", () => {
+    expect(waterLevel(column(0, 0, { water: estimated }), 0)).toEqual({ elevation: 580, low: 578, high: 582 });
+    expect(waterLevel(column(0, 0, { water: estimated }), 10)).toEqual({ elevation: 575, low: 571, high: 579 });
+    const flat = { ...estimated, slope_m_per_year: null, slope_low: null, slope_high: null, trend_reason: "not_enough_years" as const };
+    expect(waterLevel(column(0, 0, { water: flat }), 0)).not.toBeNull();
+    expect(waterLevel(column(0, 0, { water: flat }), 10)).toBeNull();
+    expect(waterLevel(column(0, 0), 0)).toBeNull();
+  });
+
+  it("counts the columns it is drawn at", () => {
+    const b = block({ columns: [column(0, 0, { water: estimated }), column(0, 1), column(1, 0), column(1, 1)] });
+    expect(waterCount(b, fullCut(b), 0)).toEqual({ drawn: 1, columns: 4 });
+  });
+});
+
+group("a tap and the drawing's scale", () => {
+  it("describes an interpreted cell and an unknown one", () => {
+    const [, second, third] = visibleCells(block(), fullCut(block()));
+    if (!second || !third) {
+      throw new Error("cells expected");
+    }
+    expect(describe(block(), second)).toMatchObject({ kind: "interpreted", unit: "Margas", from: 10, to: 20, confidenceClass: "medium" });
+    expect(describe(block(), third)).toMatchObject({ kind: "unknown", from: 20, to: 30, reach: 20 });
+  });
+
+  it("spans the deepest bottom to the highest ground, exaggerated to stay readable", () => {
+    expect(elevationRange(block())).toEqual({ bottom: 570, top: 601 });
+    expect(defaultExaggeration(block())).toBe(1); // 50 m wide, 31 m tall: true scale
+    const wide = block({ bounds: [0, 0, 2000, 2000] });
+    expect(defaultExaggeration(wide)).toBe(5); // capped
+  });
+
+  it("puts the outline on the ground of the nearest column, cut with the block", () => {
+    const edges = outlineAtGround(block(), fullCut(block()));
+    expect(edges).toHaveLength(3);
+    expect(edges[0]).toEqual([
+      [0, 0, 600],
+      [50, 0, 601],
+    ]);
+    // Cut to the west column: only the edge along the west side stays.
+    expect(outlineAtGround(block(), { ...fullCut(block()), east: 0 })).toEqual([
+      [
+        [0, 50, 600],
+        [0, 0, 600],
+      ],
+    ]);
+  });
+});

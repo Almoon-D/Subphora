@@ -20,6 +20,11 @@ A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0
   there; the soil profile at the centre comes with it. It always says it is an
   interpretation, not a measured model.
 
+## [0.25.3] - 2026-12-09
+
+- The map's data sources no longer pile up over the map: they sit folded behind an "i"
+  button in the corner, and when opened the list takes at most a third of the screen.
+
 ## [0.25.2] - 2026-12-09
 
 - The Junta de Andalucía's preventive-control map answers again: Andalusian legal checks

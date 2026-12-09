@@ -422,3 +422,22 @@ test("an area whose boundary cannot be read leaves the national layer and says s
   await expect.poll(() => mocks.urls.filter((url) => url.startsWith("https://maps.isric.org/")).length).toBeGreaterThan(0);
   expect(mocks.urls.filter((url) => url.startsWith("https://idena.navarra.es/"))).toEqual([]);
 });
+
+test("on a phone the map's sources stay folded behind a button", async ({ page }) => {
+  test.setTimeout(90_000);
+  await page.setViewportSize({ width: 390, height: 844 });
+  await mockEverything(page);
+  await showParcel(page);
+  for (const overlay of OVERLAYS.filter((o) => o.group === "water" || o.group === "geology")) {
+    await page.locator(`[data-layer="${overlay.id}"]`).getByRole("checkbox").check();
+  }
+  // Every source is still credited, folded behind the "i" button.
+  await expect(attribution(page)).toContainText("Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)");
+  const list = attribution(page).locator(".maplibregl-ctrl-attrib-inner");
+  await expect(list).toBeHidden();
+  await attribution(page).locator(".maplibregl-ctrl-attrib-button").click();
+  await expect(list).toBeVisible();
+  // Opened, the list never covers more than a third of the map.
+  const box = await list.boundingBox();
+  expect(box?.height ?? 0).toBeLessThanOrEqual(844 / 3 + 1);
+});

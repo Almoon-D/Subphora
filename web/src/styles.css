@@ -987,4 +987,8 @@ ol.candidates {
     border-left: none;
     border-top: 1px solid #d0d6dc;
   }
+/* The map's source list, when opened, never covers more than a third of the map. */
+.maplibregl-ctrl-attrib.maplibregl-compact-show .maplibregl-ctrl-attrib-inner {
+  max-height: 33vh;
+  overflow-y: auto;
 }

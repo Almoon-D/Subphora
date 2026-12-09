@@ -360,6 +360,13 @@ materials.
 - Deferred: soil per column, faults in depth, the block in the report and pack.
 - VERIFY-LIVE: block-live (a real area's block time and look), block-phone (real GPU).
 
+### Maintenance — Map credits folded (2026-12-09, version 0.25.3)
+
+- The owner's iPhone: with many layers on, the map's attribution (`compact: false`) grew
+  until it covered the whole map. Now compact, folded from the start behind MapLibre's "i"
+  button, and capped at a third of the screen when open; every source is still listed.
+  e2e test on a 390×844 viewport. VERIFY-LIVE: owner's real iPhone.
+
 ### Maintenance — REDIAM preventive control back (2026-12-09, version 0.25.2)
 
 - Live finding: REDIAM's `REDIAM_masas_subt_intracomunitarias_control_prevent` answers

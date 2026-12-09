@@ -338,6 +338,13 @@ materials.
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
 
+### Maintenance — Map credits folded (2026-12-09, version 0.25.3)
+
+- The owner's iPhone: with many layers on, the map's attribution (`compact: false`) grew
+  until it covered the whole map. Now compact, folded from the start behind MapLibre's "i"
+  button, and capped at a third of the screen when open; every source is still listed.
+  e2e test on a 390×844 viewport. VERIFY-LIVE: owner's real iPhone.
+
 ### Maintenance — REDIAM preventive control back (2026-12-09, version 0.25.2)
 
 - Live finding: REDIAM's `REDIAM_masas_subt_intracomunitarias_control_prevent` answers

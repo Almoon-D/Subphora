@@ -702,9 +702,13 @@ export function MapView({
       pitchWithRotate: false,
       touchPitch: false,
       // An image source carries no attribution of its own: the control names Catastro.
-      attributionControl: { compact: false, customAttribution: cadastre.attribution },
+      // Compact: every layer switched on adds its source, and the full list would cover a
+      // phone's map; the "i" button opens it.
+      attributionControl: { compact: true, customAttribution: cadastre.attribution },
       style: initialStyle(config, national, layersRef.current),
     });
+    // MapLibre opens a compact list when it is first drawn; it starts folded instead.
+    container.current.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
     map.addControl(new NavigationControl({ showCompass: false }), "top-right");

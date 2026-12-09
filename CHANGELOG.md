@@ -17,6 +17,11 @@ A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0
 - Proposals are by location only: Catastro does not give a parcel's owner in its public
   services, so Subphora never says two parcels share one. Farms are private to your server.
 
+## [0.25.3] - 2026-12-09
+
+- The map's data sources no longer pile up over the map: they sit folded behind an "i"
+  button in the corner, and when opened the list takes at most a third of the screen.
+
 ## [0.25.2] - 2026-12-09
 
 - The Junta de Andalucía's preventive-control map answers again: Andalusian legal checks

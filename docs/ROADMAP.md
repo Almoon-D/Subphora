@@ -348,8 +348,15 @@ materials.
   two farms (Tinajo pair, Santiago); the farm opened on the map with its legal panel.
 - Live finding: `GetNeighbourParcel` works (knowledge/catastro.md); not used.
 - Not built: grouping by owner (protected data, TRLCI art. 53; commercial-use row).
-- Follow-up: the owner's other asks of 2026-12-09 (source notes covering the map; a 3D
-  model of one parcel's subsurface) are separate threads.
+- Follow-up: the 3D model of one parcel's subsurface the owner asked for the same day is a
+  separate thread.
+
+### Maintenance — Map credits folded (2026-12-09, version 0.25.3)
+
+- The owner's iPhone: with many layers on, the map's attribution (`compact: false`) grew
+  until it covered the whole map. Now compact, folded from the start behind MapLibre's "i"
+  button, and capped at a third of the screen when open; every source is still listed.
+  e2e test on a 390×844 viewport. VERIFY-LIVE: owner's real iPhone.
 
 ### Maintenance — REDIAM preventive control back (2026-12-09, version 0.25.2)
 

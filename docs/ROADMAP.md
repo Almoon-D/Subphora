@@ -345,8 +345,7 @@ materials.
 
 ### 22 — The ground under the parcel in 3D (2026-12-09, version 0.26.0)
 
-- Added at the owner's request (2026-12-09): session 18's 3D tilts the relief; the owner
-  wanted the ground under the parcel as a block to turn and cut.
+- Owner's request (2026-12-09): the ground under the parcel as a block to turn and cut.
 - Landed (decision 0050): `GET /api/parcel/{id}/block`, §4.4's section on west-to-east
   lines across the area (one download for the box), each column's rows with their unit and
   confidence or "unknown", the water table and its trend, boreholes, inside/outside the

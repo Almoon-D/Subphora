@@ -197,7 +197,8 @@ export type AoiOrigin =
   | "address"
   | "coordinates"
   | "drawn_point"
-  | "drawn_polygon";
+  | "drawn_polygon"
+  | "farm";
 
 export type AoiGeometry =
   | { type: "Point"; coordinates: Position }
@@ -222,6 +223,9 @@ export interface AreaOfInterest {
   land_checked: boolean;
   sources: Provenance[];
   parcel: Parcel | null;
+  /** The parcels of one of the owner's farms (decision 0050); empty for any other area. An
+   * area kept before farms existed has none. */
+  references?: string[];
 }
 
 /** One reading of the search text; `resolve` is the API path that returns its area. */

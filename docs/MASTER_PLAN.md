@@ -107,7 +107,7 @@ requires (Catastro, IGN/CNIG, IGME, MITECO, Copernicus). Every external host has
 rate limit and cache lifetime in `config/`; the HTTP client sends a generic `subphora/<version>`
 User-Agent and no personal contact data.
 
-**Privacy.** The owner's test area, parcels, wells, field notes, photos, voice memos and
+**Privacy.** The owner's test area, parcels, farms, wells, field notes, photos, voice memos and
 tracks are private: stored only on the owner's devices and server, never committed (`data/`
 is git-ignored), never in fixtures (tests use public or synthetic parcels spread across
 Spain), never sent to an LLM.
@@ -158,7 +158,9 @@ iPhone (decision 0004). Two modes:
   point or polygon); switchable layers with opacity and legend; the national and parcel
   potential maps; terrain, dip and soil layers; tap-to-explain; ranked candidate spots;
   parcel comparison; the geological cross-section; report export; the owner's well
-  registry and the detailed map's layer updated with it (§4.3 Learning).
+  registry and the detailed map's layer updated with it (§4.3 Learning); the owner's farms,
+  named groups of cadastral parcels opened as one area, and farms proposed from a list of
+  references by which parcels lie next to each other, never by owner (decision 0050).
 - **Field mode:** live position with accuracy circle and heading; distance and direction to
   a chosen spot; observations (note, photo, voice memo) and track; downloaded offline packs.
   IndexedDB is the device's source of truth: every observation is written there before the

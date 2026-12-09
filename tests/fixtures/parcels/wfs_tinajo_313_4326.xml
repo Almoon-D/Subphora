@@ -1,0 +1,42 @@
+<?xml version="1.0" encoding="ISO-8859-1"?>
+<!--Parcela Catastral de la D.G. del Catastro.-->
+<!--La precisión es la que corresponde nominalmente a la escala de captura de la cartografía-->
+<FeatureCollection xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xmlns:gml="http://www.opengis.net/gml/3.2" xmlns:xlink="http://www.w3.org/1999/xlink" xmlns:cp="http://inspire.ec.europa.eu/schemas/cp/4.0" xmlns:gmd="http://www.isotc211.org/2005/gmd" xsi:schemaLocation="http://www.opengis.net/wfs/2.0 http://schemas.opengis.net/wfs/2.0/wfs.xsd http://inspire.ec.europa.eu/schemas/cp/4.0 http://inspire.ec.europa.eu/schemas/cp/4.0/CadastralParcels.xsd" xmlns="http://www.opengis.net/wfs/2.0" timeStamp="2026-12-09T20:01:39" numberMatched="1" numberReturned="1">
+  <member>
+    <cp:CadastralParcel gml:id="ES.SDGC.CP.35029A03200313">
+      <cp:areaValue uom="m2">25735</cp:areaValue>
+      <cp:beginLifespanVersion>2010-06-08T00:00:00</cp:beginLifespanVersion>
+      <cp:endLifespanVersion xsi:nil="true" nilReason="http://inspire.ec.europa.eu/codelist/VoidReasonValue/Unpopulated"></cp:endLifespanVersion>
+      <cp:geometry>
+        <gml:MultiSurface gml:id="MultiSurface_ES.SDGC.CP.35029A03200313" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+          <gml:surfaceMember>
+            <gml:Surface gml:id="Surface_ES.SDGC.CP.35029A03200313.1" srsName="http://www.opengis.net/def/crs/EPSG/0/4326">
+              <gml:patches>
+                <gml:PolygonPatch>
+                <gml:exterior>
+                    <gml:LinearRing>
+                      <gml:posList srsDimension="2" count="75">29.052856 -13.766587 29.052788 -13.76658 29.05273 -13.76654 29.052681 -13.766478 29.052646 -13.766453 29.052603 -13.766494 29.052613 -13.766548 29.052589 -13.766603 29.05253 -13.766708 29.052463 -13.766792 29.052407 -13.766867 29.052365 -13.766958 29.052345 -13.767049 29.052318 -13.767097 29.052358 -13.767163 29.052376 -13.767266 29.052356 -13.767354 29.052332 -13.767479 29.052276 -13.767537 29.052192 -13.767647 29.052151 -13.767697 29.052123 -13.767806 29.052119 -13.767902 29.052098 -13.767935 29.052082 -13.767991 29.052109 -13.768084 29.052117 -13.768189 29.052165 -13.768242 29.052242 -13.768293 29.052323 -13.768313 29.052362 -13.76834 29.05238 -13.768371 29.052435 -13.76837 29.052492 -13.768348 29.052547 -13.768363 29.052586 -13.768412 29.05261 -13.768507 29.052585 -13.768559 29.052549 -13.768591 29.05256 -13.768646 29.052619 -13.768724 29.052682 -13.768767 29.052761 -13.768768 29.052852 -13.768736 29.052934 -13.768686 29.053002 -13.768642 29.053068 -13.768586 29.053116 -13.768555 29.053199 -13.768554 29.053276 -13.76859 29.053373 -13.76858 29.05341 -13.768549 29.053442 -13.768488 29.053443 -13.768401 29.053457 -13.768301 29.053519 -13.76825 29.053552 -13.768178 29.053573 -13.768091 29.053581 -13.767987 29.053576 -13.767836 29.053605 -13.767634 29.053607 -13.767533 29.053627 -13.767455 29.053594 -13.767358 29.053551 -13.767307 29.05351 -13.767236 29.053441 -13.767097 29.053394 -13.767 29.053365 -13.766886 29.053365 -13.766824 29.053241 -13.766761 29.053146 -13.766678 29.053018 -13.766599 29.052902 -13.766553 29.052856 -13.766587</gml:posList>
+                    </gml:LinearRing>
+                </gml:exterior>
+                </gml:PolygonPatch>
+              </gml:patches>
+            </gml:Surface>
+          </gml:surfaceMember>
+        </gml:MultiSurface>
+      </cp:geometry>
+      <cp:inspireId>
+        <Identifier xmlns="http://inspire.ec.europa.eu/schemas/base/3.3">
+          <localId>35029A03200313</localId>
+          <namespace>ES.SDGC.CP</namespace>
+        </Identifier>
+      </cp:inspireId>
+      <cp:label>00313</cp:label>
+      <cp:nationalCadastralReference>35029A03200313</cp:nationalCadastralReference>
+      <cp:referencePoint>
+        <gml:Point gml:id="ReferencePoint_ES.SDGC.CP.35029A03200313" srsName="http://www.opengis.net/def/crs/EPSG/0/4326"> 
+          <gml:pos>29.05289 -13.767662</gml:pos>
+        </gml:Point>
+      </cp:referencePoint>
+    </cp:CadastralParcel>
+  </member>
+</FeatureCollection>

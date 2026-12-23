@@ -24,6 +24,7 @@ from tests.national_support import small_settings
 from . import geography
 from .fixtures import disc
 from .replay import load, replay, require
+from .report import panel, report
 from .world import common_scale, experiment, plateau, valley
 
 SPEC = CONFIG_DIR / "experiments/m01.yaml"
@@ -71,7 +72,6 @@ def measure(performance, name):
 def synthetic(spec, folder):
     require(not yaml.safe_load((CONFIG_DIR / "owner.yaml").read_bytes()))
     settings = small_settings()
-    from .report import panel, report
 
     cases, performance, panels = {}, {}, []
     policy = spec["selection"]
@@ -81,6 +81,14 @@ def synthetic(spec, folder):
         "cases": cases,
         "cache": "cold synthetic fixtures, no live services",
         "scale_comparisons": {},
+        "synthetic_settings": {
+            "candidate_selection": settings.parcel.candidates.model_dump(),
+            "national_fixture_buffer_m": settings.national.buffer_m,
+            "national_fixture_max_zoom": settings.national.tiles.max_zoom,
+            "terrain_buffer_m": settings.parcel.buffer_m,
+            "model": settings.model.model_dump(mode="json"),
+            "palette": settings.national.tiles.layer("potential-index").model_dump(mode="json"),
+        },
     }
     # Reproduce all stored jobs before evaluating an alternative on any one of them.
     snapshots = {}
@@ -100,6 +108,9 @@ def synthetic(spec, folder):
         require(list(runs["base"].picks[0]) == control["first"])
         require(list(runs["wide"].picks[0]) == control["wide_first"])
         case["sources"] = {k: v.model_dump(mode="json") for k, v in snapshot[3].sources.items()}
+        legal = snapshot[1].candidates[0].legal
+        case["legal_source"] = legal.source
+        case["legal_date"] = legal.assessed_at.date().isoformat()
         cases[key] = case
         if key == "national":
             panels.append(
@@ -139,6 +150,7 @@ def synthetic(spec, folder):
             arm: common_scale(scales[fine][arm], scales[coarse][arm], policy["area_share"])
             for arm in ("base", "scale_twi", "uniform", "permeability")
         }
+    data["zone_refusal_rate"] = sum(not r["zone_pass"] for r in cases.values()) / len(cases)
     return data, performance, report(data, panels, settings)
 
 
@@ -147,9 +159,7 @@ def private(root):
     spec = specification()
     settings = load_settings()
     snapshot = load(root, settings)
-    result, _, _ = replay(snapshot, settings, spec["selection"])
-    for run in result["runs"].values():
-        del run["grid"], run["picks"]
+    result, _, _ = replay(snapshot, settings, spec["selection"], private=True)
     result["manifest"] = manifest(spec)
     return result
 
@@ -181,6 +191,7 @@ de la evidencia y de ambos.""",
         # Even a native GDAL diagnostic can contain a private path. Silence it before opening data.
         with warnings.catch_warnings(), Path(os.devnull).open("w") as sink:
             warnings.simplefilter("ignore")
+            previous = logging.root.manager.disable
             logging.disable()
             old = os.dup(2)
             try:
@@ -193,6 +204,7 @@ de la evidencia y de ambos.""",
             finally:
                 os.dup2(old, 2)
                 os.close(old)
+                logging.disable(previous)
         print(result, end="")
         return
     spec = specification()

@@ -3,16 +3,19 @@
 
 import base64
 import io
+from html import escape
 
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 from scipy.ndimage import binary_erosion, find_objects
 
+from subphora.config import REPO_ROOT
 from subphora.geo.render import colour_png
+from subphora.report.catalogue import Catalogue
 
 
 def number(value):
-    return "—" if value is None else f"{value:.2f}".replace(".", ",")
+    return "—" if value is None else Catalogue.number(value, 2)
 
 
 def picture(run, layer, mask=None, pins=False):
@@ -24,7 +27,6 @@ def picture(run, layer, mask=None, pins=False):
     background = Image.new("RGB", size, "#f3f5f6")
     image = raw.resize(size, Image.Resampling.NEAREST)
     background.paste(image, mask=image)
-    draw = ImageDraw.Draw(background)
 
     def paint(cells, colour, outline=False):
         pixels = cells.repeat(scale, axis=0).repeat(scale, axis=1)
@@ -33,20 +35,27 @@ def picture(run, layer, mask=None, pins=False):
         background.paste(colour, (0, 0, *size), Image.fromarray(pixels))
 
     paint(run.inside & ~np.isfinite(run.index), "#9c9c9c")
-    if mask is not None:
-        paint(mask, "#ff9951", True)
     for member in np.unique(run.member[run.inside]):
         paint(run.inside & (run.member == member), "#142b3a", True)
+    if mask is not None:
+        paint(mask, "#ff9951", True)
+    # Pad the shared frame before drawing so edge pins remain visible.
+    margin = 20
+    rows, cols = frame
+    box = cols.start * scale, rows.start * scale, cols.stop * scale, rows.stop * scale
+    image = Image.new(
+        "RGB", (box[2] - box[0] + 2 * margin, box[3] - box[1] + 2 * margin), "#f3f5f6"
+    )
+    image.paste(background.crop(box), (margin, margin))
+    draw = ImageDraw.Draw(image)
     if pins:
         for i, (r, c) in enumerate(run.picks, 1):
             x, y = int((c + 0.5) * scale), int((r + 0.5) * scale)
-            draw.circle((x, y), 13, "#93233a", "white", 2)
-            draw.text((x, y), str(i), font=ImageFont.load_default(size=17), anchor="mm")
+            x, y = x - box[0] + margin, y - box[1] + margin
+            draw.circle((x, y), 16, "#93233a", "white", 2)
+            draw.text((x, y), str(i), font=ImageFont.load_default(size=21), anchor="mm")
     out = io.BytesIO()
-    rows, cols = frame
-    background.crop(
-        (cols.start * scale, rows.start * scale, cols.stop * scale, rows.stop * scale)
-    ).save(out, "PNG")
+    image.save(out, "PNG")
     return "data:image/png;base64," + base64.b64encode(out.getvalue()).decode()
 
 
@@ -67,20 +76,38 @@ def panel(title, case, runs, core, settings):
     )
     means = m.get("model_means")
     if means:
-        inputs = " · ".join(
-            f"{k} {number(v['mean_contribution'])}" for k, v in means["criteria"].items()
+        catalogue = Catalogue.load(
+            settings.report.catalogue_path(REPO_ROOT), settings.report.zone(base.window.crs)
         )
-        missing = ", ".join(k for k, v in m["missing"].items() if v["missing"]) or "ninguna"
-        inactive = ", ".join(k for k, v in m["missing"].items() if v["inapplicable"]) or "ninguna"
-        parts = " · ".join(f"{k} {number(v)}" for k, v in means["components"].items())
+
+        def title_of(key, group="criterion"):
+            return escape(catalogue.t(f"{group}.{key}"))
+
+        inputs = " · ".join(
+            f"{title_of(k)} {number(v['mean_contribution'])}" for k, v in means["criteria"].items()
+        )
+        missing = (
+            ", ".join(title_of(k) for k, v in m["missing"].items() if v["missing"]) or "ninguna"
+        )
+        inactive = (
+            ", ".join(title_of(k) for k, v in m["missing"].items() if v["inapplicable"])
+            or "ninguna"
+        )
+        parts = " · ".join(
+            f"{title_of(k, 'component')} {number(v)}" for k, v in means["components"].items()
+        )
         source = f"""<details><summary>Contribuciones y confianza medias</summary>
         <p>{inputs}</p><p>Componentes de confianza · {parts}</p>
         <p>Capas ausentes · {missing}. Fuera del modelo en esta zona · {inactive}.</p></details>"""
     else:
         source = "<p>Control artificial con índice y confianza prefijados. Sin observaciones.</p>"
-    verdict = (
-        "Área para comparar en una visita simulada" if case["zone_pass"] else "Sin preferencia"
-    )
+    if "legal_states" in case:
+        blocked = case["legal_states"].get("probably_not_allowed", 0)
+        source += f"""<p>El filtro legal simulado marcó {blocked} de {m["pins"]} puntos como
+        probablemente no permitidos. Faltan niveles de agua. Ningún punto se propone para perforar.
+        Reglas de aguas de España aplicadas a datos simulados el {case["legal_date"]}.
+        Orientación, no asesoramiento legal.</p>"""
+    verdict = "Contraste estable en la simulación" if case["zone_pass"] else "Sin preferencia"
     return f"""<section><h2>{title}</h2><strong>{verdict}</strong>
     <p>{m["cells"]} celdas de {base.window.cell_m:g} m · confianza media
     {number(m["mean_confidence"])} · {m["high"]} con confianza alta ·
@@ -98,14 +125,31 @@ def report(data, panels, settings):
         f'<span><i style="background:{c}"></i>≥ {number(b)}</span>'
         for b, c in zip([0, *layer.breaks], layer.colours, strict=True)
     )
+    titles = {
+        "disc": "Disco",
+        "national": "Disco con validación",
+        "levels": "Disco con niveles",
+        "plateau": "Mesetas",
+        "flat": "Uniforme",
+        "farm": "Cinco parcelas",
+    }
     rows = ""
     for key, r in data["cases"].items():
         worst = r["worst"]
-        rows += f"""<tr><th>{key}</th><td>{number(r["median"])}</td>
+        title = titles.get(
+            key,
+            key.replace("development", "Desarrollo")
+            .replace("reserved", "Reserva")
+            .replace("_", " "),
+        )
+        rows += f"""<tr><th>{title}</th><td>{number(r["median"])}</td>
         <td>{number(worst["common_rank_jaccard"] if worst else None)}</td>
         <td>{r["unsupported_pairs"]}</td><td>{int(r["core_m2"])}</td>
         <td>{"Zona" if r["zone_pass"] else "Sin preferencia"}</td></tr>"""
     policy = data["specification"]["selection"]
+    changes = data["scale_comparisons"]
+    by_scale = " · ".join(number(r["base"]["jaccard"]) for r in changes.values())
+    cost = data["cases"]["levels"]["runs"]["wide"]["cost_change_eur"]
     return f"""<!doctype html><html lang="es"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <title>¿Se distinguen los lugares de una finca?</title>
@@ -145,6 +189,16 @@ def report(data, panels, settings):
     <p>Se incluyen casos reservados y las dos escalas. Los cambios de contorno alteran
     los competidores. El desplazamiento de la cuadrícula cambia dónde se muestrea.
     Ponderar de otra forma o retirar la proximidad cambia la fórmula sin aportar mediciones.</p>
+    <h2>Qué cambia en la práctica</h2>
+    <p>En las cinco parcelas, al retirar parte de la finca el primer punto cambió de parcela.
+    Los índices del terreno común se mantuvieron. No quedó una zona compartida por todas las
+    variantes. El cambio de cuadrícula también influyó en las dos reservas de 100 m.</p>
+    <p>Comparamos {changes["development"]["base"]["footprints"]} superficies de 100 por 100 m.
+    Al promediar los índices
+    de 5 m dentro de ellas, la coincidencia del decil superior con la cuadrícula de 100 m fue
+    {by_scale} (desarrollo y dos reservas).</p>
+    <p>En el disco con niveles simulados, al ampliar el semiancho, los extremos del presupuesto
+    cambiaron en {cost[0]} y {cost[1]} €. Son diferencias entre estimaciones del modelo.</p>
     <p>La tesela y la consulta discrepan en {data["geography"]["mismatches"]} comprobaciones.
     Con regiones superpuestas hay que verificar la procedencia antes de usar el resultado.
     En el valle, ampliar el terreno calculado cambió la distancia al cauce de

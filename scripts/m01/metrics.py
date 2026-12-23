@@ -103,22 +103,17 @@ def select(window, inside, member, index, confidence, suitability, settings, pol
     components, n = label(tied)
     sizes = np.bincount(components.ravel())[1:]
     area = window.cell_m**2
-    flat = bool(eligible.any() and np.array_equal(tied, eligible))
-    refusal = (
-        "unscored"
-        if not scored.any()
-        else "confidence"
-        if not confident.any()
-        else "incomplete"
-        if not eligible.any()
-        else "flat"
-        if flat
-        else "cutoff covers all"
-        if not chosen.any()
-        else None
-    )
-    if refusal:
-        chosen[:] = False
+    refusal = None
+    if not scored.any():
+        refusal = "unscored"
+    elif not confident.any():
+        refusal = "confidence"
+    elif not eligible.any():
+        refusal = "incomplete"
+    elif np.array_equal(tied, eligible):
+        refusal = "flat"
+    elif not chosen.any():
+        refusal = "cutoff covers all"
     metrics = {
         "half_width_m": half,
         "cells": int(inside.sum()),
@@ -183,11 +178,13 @@ def overlap(a, b, share):
     # Compare membership under the original competition and after re-ranking common land.
     first, _ = top(x, common, share)
     second, _ = top(y, common, share)
-    score = jaccard(first, second)
+    unit = a.window.cell_m**2 / parts
     return {
-        "common_m2": int(common.sum()) * a.window.cell_m**2 / parts,
+        "common_m2": int(common.sum()) * unit,
+        "membership_m2": [int((v & common).sum()) * unit for v in (left, right)],
+        "reranked_m2": [int(v.sum()) * unit for v in (first, second)],
         "membership_jaccard": jaccard(left & common, right & common),
-        "common_rank_jaccard": score,
+        "common_rank_jaccard": jaccard(first, second),
     }
 
 
@@ -201,6 +198,13 @@ def changes(a, b, policy):
     return {
         **shared_metrics,
         "first_move_m": distance,
+        "first_displaced_within_tie": bool(
+            distance
+            and same_grid
+            and a.tied[b.picks[0]]
+            and a.index[b.picks[0]] == b.index[b.picks[0]]
+        ),
+        "first_removed_by_mask": bool(not b.inside[a.picks[0]]) if same_grid and a.picks else None,
         "over_limit": distance is not None and distance > policy["max_move_m"],
         "first_member_changed": bool(a.member[a.picks[0]] != b.member[b.picks[0]])
         if paired
@@ -216,7 +220,7 @@ def changes(a, b, policy):
     }
 
 
-def compare(runs, policy):
+def compare(runs, policy, *, private=False):
     base = runs["base"]
     study = {k: v for k, v in runs.items() if k in policy["zone_arms"]}
     pairs = [
@@ -242,6 +246,8 @@ def compare(runs, policy):
     }
     refusals = sum(not r.chosen.any() for r in study.values())
     for name, run in runs.items():
+        if private:
+            continue
         w = run.window
         comparisons[name]["grid"] = {
             "crs": w.crs,
@@ -250,6 +256,11 @@ def compare(runs, policy):
             "cell_m": w.cell_m,
         }
         comparisons[name]["picks"] = run.picks
+        comparisons[name]["masks_hex"] = {
+            k: np.packbits(v).tobytes().hex()
+            for k, v in (("inside", run.inside), ("eligible", run.eligible), ("decile", run.chosen))
+        }
+    moved = [k for k in study if comparisons[k]["over_limit"]]
     result = {
         "runs": comparisons,
         "pairs": pairs,
@@ -259,6 +270,11 @@ def compare(runs, policy):
         "core_m2": int(core.sum()) * base.window.cell_m**2,
         "zone_pass": passes,
         "unique_target": False,
+        "unique_target_vetoes": {
+            "movement": bool(moved),
+            "tie": any(r.metrics["maxima"] > 1 for r in study.values()),
+            "no_field_validation": True,
+        },
         "core_discarded_m2": int((base.inside & ~core).sum()) * base.window.cell_m**2,
         "suggestion": "inspection areas" if passes else "no preference",
         "refusal_rates": {
@@ -270,7 +286,7 @@ def compare(runs, policy):
             "decile": refusals / len(study),
             "always_abstain": 1.0,
         },
-        "over_limit_arms": [k for k in study if comparisons[k]["over_limit"]],
+        "over_limit_arms": moved,
         "largest_move": max(
             (v["first_move_m"] or 0 for k, v in comparisons.items() if k in study), default=0
         ),

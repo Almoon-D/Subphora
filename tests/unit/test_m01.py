@@ -3,6 +3,7 @@
 
 import asyncio
 import json
+import os
 from dataclasses import replace
 from itertools import combinations
 
@@ -69,6 +70,9 @@ def test_empty_cutoff_ties_and_reversals():
 def test_farm_contours_competitors_and_applicability(settings, spec):
     result, runs, core = experiment(settings, spec, 5, [0, 0], farm=True)
     assert result["runs"]["base"]["cells"] == 1936
+    bits = bytes.fromhex(result["runs"]["base"]["masks_hex"]["eligible"])
+    recovered = np.unpackbits(np.frombuffer(bits, dtype="u1"), count=runs["base"].eligible.size)
+    np.testing.assert_array_equal(recovered, runs["base"].eligible.ravel())
     assert result["runs"]["base"]["common_m2"] == 48400
     assert not runs["base"].inside[-10, 10]
     assert result["runs"]["overlap"]["first_member_changed"]
@@ -140,6 +144,7 @@ def test_read_only_replay_and_refusals(tmp_path, settings, spec, monkeypatch):
         str(m.north),
         analysis.label,
         analysis.summary.validation[0].domain,
+        "masks_hex",
         "affine",
         "picks",
     ):
@@ -174,6 +179,18 @@ def test_read_only_replay_and_refusals(tmp_path, settings, spec, monkeypatch):
         with pytest.raises(ValueError, match="snapshot mismatch"):
             load(tmp_path, settings)
         path.write_bytes(raw)
+    levels = settings.piezometry.output_path(tmp_path)
+    saved_levels = levels.read_bytes()
+    stamp = levels.stat()
+    data = json.loads(saved_levels)
+    data["piezometers"][0]["level_m"] += 0.5
+    levels.write_text(json.dumps(data))
+    # Even keeping the original timestamps cannot hide a change to the supporting levels.
+    os.utime(levels, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    with pytest.raises(ValueError, match="snapshot mismatch"):
+        load(tmp_path, settings)
+    levels.write_bytes(saved_levels)
+    os.utime(levels, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
     tif = folder / "regions" / f"{m.region_id}.tif"
     with rasterio.open(tif, "r+") as dataset:
         band = dataset.descriptions.index("confidence") + 1
@@ -185,9 +202,7 @@ def test_read_only_replay_and_refusals(tmp_path, settings, spec, monkeypatch):
 def test_private_error_does_not_name_input(tmp_path, monkeypatch, capsys):
     monkeypatch.setattr(trial, "COPY", tmp_path / "private")
     monkeypatch.setattr("sys.argv", ["m01", "--local"])
-    with monkeypatch.context() as patch:
-        patch.setattr(trial.logging, "disable", lambda: None)
-        with pytest.raises(SystemExit, match="Repetición rechazada") as error:
-            trial.main()
+    with pytest.raises(SystemExit, match="Repetición rechazada") as error:
+        trial.main()
     assert "private" not in str(error.value)
     assert capsys.readouterr() == ("", "")

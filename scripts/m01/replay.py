@@ -13,10 +13,12 @@ from subphora.domain.potential import RESULTS
 from subphora.domain.potential import Variable as V
 from subphora.geo.grid import GridWindow, transform_bounds
 from subphora.geo.raster import burn
+from subphora.model.candidates import complete_cells
+from subphora.model.depth import depth_at, drilling_cost
 from subphora.model.evaluate import Category, Quality
 from subphora.services.national_compute import _overlaps
 from subphora.services.parcel import ParcelMapService, _rank
-from subphora.services.parcel_compute import _candidates, _summary
+from subphora.services.parcel_compute import _candidates, _crop, _quality, _summary
 from subphora.services.piezometry import piezometer_points
 from subphora.services.validation import admitted_grids, domain_validations, skill_grid
 from subphora.store.national import RegionManifest, read_bands, read_map, region_tif
@@ -55,10 +57,15 @@ def national_validations(root, plan, settings, built_at):
     return best
 
 
-def load(root, settings, area=None, *, national=True, levels=True):
+def load(root, settings, *, national=True, levels=True):
     """Use production geometry and job fingerprint, including original file mtimes."""
-    if area is None:
-        area = AreaOfInterest.model_validate_json((root / "area.json").read_bytes())
+    area = AreaOfInterest.model_validate_json((root / "area.json").read_bytes())
+    for path in (
+        settings.parcel.jobs.output_path(root),
+        settings.national.build.output_path(root),
+        settings.piezometry.output_path(root),
+    ):
+        require(path.resolve().is_relative_to(root.resolve()))
     service = ParcelMapService(Mock(), settings, Mock(), root, Mock(), Mock())
     plan = service.plan(area)
     (path,) = (service.root / "regions").glob("*.json")
@@ -73,7 +80,6 @@ def load(root, settings, area=None, *, national=True, levels=True):
     require(a.crs == m.crs and a.cell_m == m.cell_m and a.area_m2 == plan.area_m2)
     w = GridWindow(m.crs, m.cell_m, m.west, m.north, m.width, m.height)
     inside_full = burn(plan.window, [(p, 1.0) for p in outline], fill=0.0) == 1
-    from subphora.services.parcel_compute import _crop
 
     cropped, view = _crop(plan.window, inside_full)
     require(cropped == w)
@@ -85,6 +91,14 @@ def load(root, settings, area=None, *, national=True, levels=True):
         require(src.descriptions == tuple(v.value for v in m.bands))
     bands, transform, crs = read_bands(tif, [v.value for v in m.bands])
     require(transform == w.transform and crs == w.crs)
+    require(
+        m.distance_caps
+        == {
+            V.DRAINAGE_DISTANCE_M: settings.parcel.buffer_m,
+            V.WATER_POINT_DISTANCE_M: settings.parcel.water_points_radius_m,
+            V.PAST_WATER_DISTANCE_M: settings.parcel.past_water.radius_m,
+        }
+    )
     require(all(g.shape == w.shape and np.isnan(g[~inside]).all() for g in bands.values()))
     grids = {v: bands[v.value] for v in m.bands}
     cat = {v: [Category(c.cls, c.label) for c in items] for v, items in m.categories.items()}
@@ -117,6 +131,9 @@ def load(root, settings, area=None, *, national=True, levels=True):
         require(all(s.imported_at <= m.built_at for s in dataset.sources))
     spec = SimpleNamespace(
         model=m.model,
+        window=w,
+        national=settings.national,
+        metres_per_scale_unit=settings.regional.rule.metres_per_scale_unit,
         sources=a.sources,
         parcel=settings.parcel,
         piezometry=settings.piezometry,
@@ -130,8 +147,8 @@ def load(root, settings, area=None, *, national=True, levels=True):
         else [],
         levels=dataset.source_map() if dataset else None,
     )
+    require(_quality(spec) == quality)
     require(_summary(spec, e, inside, m.sources, grids, bodies, validations) == a.summary)
-    from subphora.model.candidates import complete_cells
 
     complete = complete_cells(e.suitability, inside, settings.parcel.candidates.min_input_share)
     candidates, reason = _candidates(spec, w, grids, inside, complete, cat, quality, validations)
@@ -144,7 +161,6 @@ def load(root, settings, area=None, *, national=True, levels=True):
 
 def consequences(run, inputs, a, spec):
     """Only use stored legal assessments at their exact cells. Recompute cost from levels."""
-    from subphora.model.depth import depth_at, drilling_cost
 
     if not run.picks:
         return {"depth": None, "cost_change_eur": None, "legal_changed": None}
@@ -178,8 +194,9 @@ def consequences(run, inputs, a, spec):
     }
 
 
-def replay(snapshot, settings, policy):
+def replay(snapshot, settings, policy, *, private=False):
     inputs, a, spec, _ = snapshot
+    require(settings.parcel.candidates.neighbourhood_m == policy["half_widths_m"][0])
     runs = {}
     for arm in policy["replay_arms"]:
         run = score(inputs, settings, policy, arm)
@@ -190,7 +207,7 @@ def replay(snapshot, settings, policy):
         run.metrics.update(consequences(run, inputs, a, spec))
         runs[arm] = run
     confidence_losses(runs)
-    result, core = compare(runs, policy)
+    result, core = compare(runs, policy, private=private)
     result.update(
         {
             "replay": "matched",
@@ -204,6 +221,7 @@ def replay(snapshot, settings, policy):
                     "blocks": v.blocks,
                     "background": v.background,
                     "state": v.state,
+                    "auc": v.auc.model_dump() if v.auc else None,
                 }
                 for v in a.summary.validation
             ],

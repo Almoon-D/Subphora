@@ -129,6 +129,12 @@ test("a downloaded pack shows the area, its detailed map and its tiles with no n
   await expect(plan.locator('[data-reason="forbidden"]')).toContainText("Mapa catastral");
   await expect(plan.locator('[data-reason="forbidden"]')).toContainText("sus condiciones prohíben guardarlo");
   const files = Number(await plan.getAttribute("data-files"));
+  // The result makes the bar taller and the map shorter: the map asks Catastro again for its
+  // new size, a moment later. Only once it has are later requests the download's.
+  const height = String(await page.locator(".map").evaluate((e) => e.clientHeight));
+  await expect
+    .poll(() => new URL(network.catastro.at(-1) ?? "https://none/").searchParams.get("HEIGHT"))
+    .toBe(height);
   const catastroBefore = network.catastro.length;
 
   await packs(page).getByRole("button", { name: /Descargar el paquete/ }).click();

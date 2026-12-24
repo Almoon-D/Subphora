@@ -860,7 +860,8 @@ def _tie(
     else:
         scores = [c.estimate.score for c in candidates if c.estimate.score is not None]
         tied = sum(1 for s in scores if s >= scores[0] - tie_index)
-    if tied < 2:
+    # No cell counted: the candidates lie where the map does not say what the ground is.
+    if tied < 2 or cells == 0:
         return None
     return CandidateTie(candidates=tied, area_m2=cells * cell_m**2)
 

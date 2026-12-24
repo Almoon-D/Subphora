@@ -22,11 +22,13 @@ from subphora.domain.comparison import (
     Zone,
 )
 from subphora.domain.layers import LayerDetail
+from subphora.domain.parcel_map import AreaAnalysis
 from subphora.domain.potential import InputSource, Variable
 from subphora.geo.grid import GridWindow
 from subphora.model.candidates import select_candidates
 from subphora.model.comparison import Comparison, compare_spots, ground_groups, smoothed
 from subphora.services.comparison import ComparedArea, ComparisonInputs, compare_area, spot_at
+from subphora.services.parcel_compute import _tie
 from tests.national_support import FakeSpain
 from tests.parcel_support import parcel_settings, point_area, serve
 from tests.unit.test_parcel_jobs import analyse
@@ -384,3 +386,17 @@ def test_the_comparisons_layer_has_an_id_of_its_own() -> None:
     values["comparison"]["layer"]["id"] = "potential-index"
     with pytest.raises(ValidationError, match=r"comparison\.layer: its id is already taken"):
         Settings.model_validate(values)
+
+
+async def test_candidates_only_where_nothing_is_compared_do_not_tie(
+    settings: Settings, tmp_path: Path
+) -> None:
+    async with serve(settings, tmp_path) as client:
+        _, body = await analyse(client, point_area())
+    found = AreaAnalysis.model_validate(body["job"]["analysis"]).candidates
+    nowhere = SpotComparison(zone=None, zones=2, ground=None)
+    outside = tuple(c.model_copy(update={"spot": nowhere}) for c in found)
+    assert _tie(outside, 0, 10, 0.01) is None
+    together = _tie(found, 7, 10, 0.01)
+    assert together is not None
+    assert together.area_m2 == 700

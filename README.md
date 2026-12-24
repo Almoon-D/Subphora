@@ -41,6 +41,19 @@ La aplicación pide nombre y contraseña (en local, con Chrome o Firefox). Para 
 móvil, en tu mini PC con HTTPS y copias cada noche, sigue la guía
 [deploy/GUIA.md](deploy/GUIA.md).
 
+**Ver el mapa del agua.** Lo primero que se ve es solo la foto aérea. La barra de debajo
+del mapa dice siempre el siguiente paso:
+
+1. Busca tu pueblo y acerca el mapa hasta distinguir las parcelas.
+2. Toca tu terreno y pulsa **Estudiar el agua aquí**.
+3. Espera sin cerrar la pantalla: la primera vez en una zona son unos dos minutos.
+4. Aparece el mapa en colores (azul oscuro, mejor; amarillo claro, peor) con los puntos
+   candidatos numerados. Toca cualquier sitio y la barra dice su índice, su confianza y la
+   profundidad estimada del agua. **Ver detalles** abre la explicación completa.
+
+Para estudiar una parcela entera, y no los alrededores de un punto, búscala por su
+referencia catastral.
+
 En la caja de búsqueda escribe cualquiera de estas cosas y pulsa *Buscar*:
 
 - una referencia catastral: `0910001QD3101S` (el teatro romano de Mérida);

@@ -1,0 +1,75 @@
+// Copyright (c) 2026 Almoon-D. All rights reserved.
+// What to do next on the map, in one line under it: on a phone the panel is short, and its
+// button for the detailed map and what a tap found lie far below what is seen.
+import type { AoiGeometry, AoiOrigin, AreaOfInterest } from "../api.ts";
+import { analysisOf, onAnalysis, type ParcelView } from "../parcel/parcel.ts";
+
+// These find a town or a street, not the land to look at: the next step is to tap it.
+const WAY_THERE: readonly AoiOrigin[] = ["municipality", "place", "street"];
+
+/** The last tap, while its area is the one selected. */
+export interface Spot {
+  longitude: number;
+  latitude: number;
+  /** Whether parcels could be told apart at the tap's zoom. */
+  near: boolean;
+}
+
+/** Whether a point falls inside the area's outline, holes excluded (even-odd rule). */
+export function onArea(geometry: AoiGeometry, longitude: number, latitude: number): boolean {
+  if (geometry.type === "Point") {
+    return false;
+  }
+  let inside = false;
+  for (const ring of geometry.coordinates.flat()) {
+    ring.forEach(([x, y], index) => {
+      const [previousX, previousY] = ring.at(index - 1) ?? [x, y];
+      if (y > latitude !== previousY > latitude && longitude < ((previousX - x) * (latitude - y)) / (previousY - y) + x) {
+        inside = !inside;
+      }
+    });
+  }
+  return inside;
+}
+
+export type NextStep =
+  /** Nothing chosen: come closer, or tap. */
+  | { step: "approach" }
+  | { step: "tap" }
+  /** A point was tapped with no detailed map there: offer one. */
+  | { step: "offer"; spot: Spot }
+  /** An area is chosen and its detailed map not asked for. */
+  | { step: "start" }
+  | { step: "running" }
+  | { step: "failed" }
+  /** The detailed map is drawn; `tapped` when the last tap fell on it. */
+  | { step: "done"; tapped: boolean };
+
+export function nextStep(
+  area: AreaOfInterest | null,
+  view: ParcelView | undefined,
+  spot: Spot | null,
+  near: boolean,
+): NextStep {
+  const analysis = analysisOf(view);
+  const failed = view?.state === "failed" || (view?.state === "answered" && view.answer.job.state === "failed");
+  if (view && !analysis && !failed) {
+    // A tap made while waiting does not hide that the map is on its way.
+    return { step: "running" };
+  }
+  const land = area && !WAY_THERE.includes(area.origin) ? area : null;
+  const onLand = land !== null && spot !== null && onArea(land.geometry, spot.longitude, spot.latitude);
+  if (spot && !onLand && !onAnalysis(analysis, spot.longitude, spot.latitude)) {
+    return spot.near ? { step: "offer", spot } : { step: "approach" };
+  }
+  if (analysis) {
+    return { step: "done", tapped: spot !== null };
+  }
+  if (failed) {
+    return { step: "failed" };
+  }
+  if (land) {
+    return { step: "start" };
+  }
+  return { step: near ? "tap" : "approach" };
+}

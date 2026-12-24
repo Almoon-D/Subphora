@@ -7,6 +7,16 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.29.0] - 2026-12-24
+
+- A bar under the map always says what to do next. Tap the land, press "Estudiar el agua
+  aquí", wait, and the water map appears with its index, its confidence and what the colours
+  mean, without scrolling the panel.
+- Tapping the coloured map answers in the same bar: the index there and the depth to water.
+  "Ver detalles" opens the full explanation.
+- What a search finds comes into view by itself on a phone.
+- The good ideas of the outside review are kept for later in `docs/IDEAS.md`.
+
 ## [0.28.1] - 2026-12-24
 
 - Security: cross-spawn, a tool used only to develop the web app, moves to 7.1.2, which

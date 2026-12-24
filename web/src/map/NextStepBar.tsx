@@ -1,0 +1,123 @@
+// Copyright (c) 2026 Almoon-D. All rights reserved.
+// The bar under the map: what to do next, with its button, and once the detailed map is
+// drawn its result in one line (always an index with its confidence) and its colours.
+import type { AreaAnalysis, DepthEstimate, ParcelExplainResult, ParcelLayer } from "../api.ts";
+import { formatNumber, t } from "../i18n/index.ts";
+import { MeanScore } from "../parcel/ParcelPanel.tsx";
+import { ScoreWithConfidence } from "./Explanation.tsx";
+import type { NextStep } from "./next.ts";
+
+function ShortDepth({ depth }: { depth: DepthEstimate }) {
+  if (depth.state === "unknown" || depth.depth_m === null) {
+    return <p className="note">{t("next.depthUnknown")}</p>;
+  }
+  return (
+    <p>
+      {t("detailed.depth", {
+        depth: formatNumber(depth.depth_m, 0),
+        low: formatNumber(depth.low_m ?? depth.depth_m, 0),
+        high: formatNumber(depth.high_m ?? depth.depth_m, 0),
+      })}
+    </p>
+  );
+}
+
+/** The index's colours from worst to best; other layers keep their legend in the panel. */
+function Colours({ layer }: { layer: ParcelLayer | null }) {
+  if (layer?.unit !== "index") {
+    return null;
+  }
+  return (
+    <p className="next-colours note">
+      {t("next.worst")}
+      {layer.legend.map((item) => (
+        <span key={item.colour} className="swatch" style={{ background: item.colour }} aria-hidden="true" />
+      ))}
+      {t("next.best")}
+    </p>
+  );
+}
+
+interface Props {
+  next: NextStep;
+  analysis: AreaAnalysis | null;
+  layer: ParcelLayer | null;
+  /** What the detailed map says at the last tap; null while it is read. */
+  explained: ParcelExplainResult | null;
+  busy: boolean;
+  onOffer: (longitude: number, latitude: number) => void;
+  onStart: () => void;
+  /** Bring into view, in the panel, the map's results or what the tap found. */
+  onDetails: (what: "parcel" | "tap") => void;
+}
+
+function Content({ next, analysis, layer, explained, busy, onOffer, onStart, onDetails }: Props) {
+  switch (next.step) {
+    case "approach":
+    case "tap":
+      return <p>{t(`next.${next.step}`)}</p>;
+    case "offer":
+      return (
+        <button
+          type="button"
+          disabled={busy}
+          onClick={() => {
+            onOffer(next.spot.longitude, next.spot.latitude);
+          }}
+        >
+          {t(busy ? "next.checking" : "next.offer")}
+        </button>
+      );
+    case "start":
+      return (
+        <button type="button" onClick={onStart}>
+          {t("next.start")}
+        </button>
+      );
+    case "running":
+      return <p aria-busy="true">{t("next.running")}</p>;
+    case "failed":
+    case "done": {
+      const what = next.step === "done" && next.tapped ? "tap" : "parcel";
+      return (
+        <>
+          <div className="next-result">
+            {next.step === "failed" && <p className="error">{t("next.failed")}</p>}
+            {next.step === "done" && next.tapped && explained?.ok && (
+              <>
+                <ScoreWithConfidence estimate={explained.explanation.estimate} />
+                {explained.explanation.depth && <ShortDepth depth={explained.explanation.depth.public} />}
+              </>
+            )}
+            {next.step === "done" && next.tapped && explained === null && <p aria-busy="true">{t("info.loading")}</p>}
+            {next.step === "done" && next.tapped && explained?.ok === false && <p className="note">{t("next.noAnswer")}</p>}
+            {next.step === "done" && !next.tapped && analysis && (
+              <>
+                <MeanScore analysis={analysis} />
+                <p className="note">{t("next.tapColours")}</p>
+              </>
+            )}
+            {next.step === "done" && <Colours layer={layer} />}
+          </div>
+          <button
+            type="button"
+            className="secondary"
+            onClick={() => {
+              onDetails(what);
+            }}
+          >
+            {t("next.details")}
+          </button>
+        </>
+      );
+    }
+  }
+}
+
+export function NextStepBar(props: Props) {
+  return (
+    <section className="next-step" aria-label={t("next.heading")} aria-live="polite" data-next={props.next.step}>
+      <Content {...props} />
+    </section>
+  );
+}

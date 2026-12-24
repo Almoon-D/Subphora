@@ -6,11 +6,13 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
+| [0058](0058-good-ideas-wait.md) | A good idea without a test waits in `docs/IDEAS.md`; it is not discarded | accepted |
+| [0057](0057-next-step-under-the-map.md) | One bar under the map always says the next step | accepted |
 | [0056](0056-eslint-reads-typescript-7-1.md) | ESLint reads its types from TypeScript 7.1; the 6.0 package stays as its dependency | accepted |
 | [0055](0055-records-belong-by-outline.md) | A field record belongs to an area by its outline, not its box | accepted |
 | [0054](0054-only-usable-dips-are-evidence.md) | In the section, only a usable dip is evidence of what lies below | accepted |
 | [0053](0053-depth-range-from-held-out-piezometers.md) | The depth's range is set by piezometers held out, not by judgement | accepted |
-| [0052](0052-outside-review-verdict.md) | An outside review (PR 51): fix the faults it proved, not its 13-session plan | accepted |
+| [0052](0052-outside-review-verdict.md) | An outside review (PR 51): fix the faults it proved, not its 13-session plan | accepted; ideas kept by 0058 |
 | [0051](0051-subsurface-block.md) | The block under an area: the cross-section repeated, never interpolated | accepted; evidence amended by 0054 |
 | [0050](0050-farms-from-adjacent-parcels.md) | Farms: named groups of parcels, proposed by adjacency, never by owner | accepted |
 | [0049](0049-trends-not-forecasts.md) | Water-table trends as scenarios, never forecasts | accepted |

@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
-// The most probable composition (decision 0059) as arithmetic kept out of the components so
+// The most probable composition (decision 0061) as arithmetic kept out of the components so
 // it is tested: each group's colour and pattern, paler where the estimate is right less
 // often; a column's stretches, as a borehole drilled there would list them; and the line
 // under a tapped point.

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
 """How often the estimated composition is right, measured on boreholes it has not seen
-(decision 0059), and the table of what Spain's logs usually cross.
+(decision 0061), and the table of what Spain's logs usually cross.
 
 Spain is cut into squares; whole squares are held out in turn. Each borehole held out is
 estimated from the table of the other squares and from its neighbours' logs, never its own

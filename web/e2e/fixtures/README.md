@@ -26,7 +26,7 @@ explanation and the detailed maps come from the synthetic Spain and are regenera
 | `soil-daimiel.json` | `GET /api/parcel/{id}/soil` at the Daimiel point: the six SoilGrids layers of the synthetic soil, their available water, and the synthetic MAGNA unit below 2 m |
 | `past-water-daimiel.json` | `GET /api/parcel/{id}/past-water` of the Daimiel map: the synthetic Nomenclátor's one well 300 m from the point (made-up name); its `area_id` is the Daimiel map's |
 | `block-daimiel.json` | `GET /api/parcel/{id}/block` of the Daimiel map on the synthetic services with the synthetic levels: two units across the fault, unknown below the evidence, the water table with its trend everywhere |
-| `section-daimiel.json` | `POST /api/section` along a 1.2 km line running east through the Daimiel point, on the synthetic services: three units, a projected contact, the fault, a borehole and the water table |
+| `section-daimiel.json` | `POST /api/section` along a 1.2 km line running east through the Daimiel point, on the synthetic services: three units, a projected contact, the fault, a borehole with its log, the most probable composition and the water table |
 | `legal-daimiel.json` | `GET /api/legal` at the Daimiel point's centre (region ES-CM) on the synthetic services: the synthetic body in poor status, the Tajo plan's distance to other points not measured |
 | `legal-rules-not-loaded.json` | the same request on 2026-11-26, before the Tajo plan and the regional law were read: kept for the state "rules not loaded", not regenerated |
 

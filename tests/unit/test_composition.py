@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""The most probable composition of the ground (decision 0059): IGME's log parser, reading a
+"""The most probable composition of the ground (decision 0061): IGME's log parser, reading a
 log into rows, the estimate from the map and from boreholes, the check on boreholes held out
 and the figures it prints, the models' consistency, and the service on the synthetic Spain:
 logs used, absent, refused, late or unreadable, none of which fails the section."""

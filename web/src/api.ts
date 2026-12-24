@@ -1190,7 +1190,7 @@ export async function fetchSoilProfile(id: string, lon: number, lat: number, fet
   return answer.ok ? { ok: true, profile: answer.body as SoilProfile } : answer;
 }
 
-// ── The most probable composition of the ground (decision 0059) ────────────────────────
+// ── The most probable composition of the ground (decision 0061) ────────────────────────
 
 /** A stretch a borehole crossed, as the public inventory describes it. */
 export interface LogStretch {

@@ -72,11 +72,11 @@ reduce the uncertainty.
 **Data sources** (each verified live in session 01, recorded in `docs/knowledge/`):
 Catastro (WMS; INSPIRE WFS for parcel geometry), SIGPAC (FEGA), IGN/CNIG (PNOA orthophoto,
 MDT02/MDT05/MDT25, CartoCiudad geocoder), IGME (MAGNA 1:50,000 and the continuous GEODE, 1:200,000 lithostratigraphic
-and permeability map, hydrogeological map, water-point database), MITECO and the basin
+and permeability map, hydrogeological map, water-point database and its borehole logs), MITECO and the basin
 authorities (groundwater bodies and status, piezometric network, rivers, public water domain,
 zona de policía, basin plans), the regional water agencies of the intra-community basins,
 Copernicus (Sentinel-2, EGMS), AEMET; the structural data of the geological maps
-(bedding dip and strike), public borehole logs with lithology, and a soil map (SoilGrids 2.0,
+(bedding dip and strike), and a soil map (SoilGrids 2.0,
 decision 0013). The catalogue of every host, its terms and limits is
 `config/defaults/sources.yaml`. Foral cadastres (País Vasco, Navarra) are not
 supported yet (decision 0010), they will be implemented once subphora is finished.
@@ -157,7 +157,7 @@ iPhone (decision 0004). Two modes:
 - **Research mode:** search (cadastral, SIGPAC, address, municipality, coordinates, drawn
   point or polygon); switchable layers with opacity and legend; the national and parcel
   potential maps; terrain, dip and soil layers; tap-to-explain; ranked candidate spots;
-  parcel comparison; the geological cross-section; report export; the owner's well
+  parcel comparison; what lies below a tapped point or a drawn line (§4.4); report export; the owner's well
   registry and the detailed map's layer updated with it (§4.3 Learning); the owner's farms,
   named groups of cadastral parcels opened as one area, and farms proposed from a list of
   references by which parcels lie next to each other, never by owner (decision 0050).
@@ -261,21 +261,31 @@ a spatially decaying likelihood whose range is in `config/`. A machine-learning 
 considered only once the labelled wells pass a threshold in `config/`, and only if it beats the
 transparent model under the same validation.
 
-### 4.4 Geological cross-section (session 08)
+### 4.4 Geological cross-section and most probable composition (session 08)
 
 Along a line the user draws, the app draws an interpretive section of the ground: surface
 elevation from LiDAR, the geological units cut by the line, their dips projected downward,
 public borehole logs near the line, and the water-table estimate of §4.3 where it exists.
 It is labelled "interpretation" throughout, with confidence falling with depth and with the
-distance to the nearest measured dip; a borehole without its log is drawn but is no evidence
-of the rock (decision 0054); below the deepest evidence the section is drawn as
+distance to the nearest measured dip; a borehole is drawn but is no evidence of the mapped
+unit (decision 0054); below the deepest evidence the section is drawn as
 unknown, never extrapolated without a mark. No national 3D model of the subsurface exists,
 so this view never pretends to be one.
+
+Beside it, and shown first, the same section gives the **most probable composition** (decision
+0059): for every 10 m down to 300 m, the group of materials the evidence favours and the
+second one. The evidence is what near public boreholes crossed at that depth (IGME's logs),
+weighted by distance, and what Spain's logs usually cross under the material the geological
+map names at the surface. It is labelled "estimate", never a probability: each row carries
+how often such an estimate was right on boreholes left out of it, and one right less than
+half the time is drawn as not clear. It is a sum of weights, no generative AI (§2). A line
+through a tapped point needs no drawing and no detailed map.
 
 The same section, repeated on parallel west-to-east lines across a finished detailed map,
 makes the block of ground under the area (decision 0051): drawn in 3D to turn and cut, each
 column its own section column, nothing interpolated between them, with the water table and
-its trend as a scenario. It is labelled an interpretation like the section.
+its trend as a scenario. It opens on the most probable composition, with the interpretation
+one choice away, each under its label.
 
 ### 4.5 Legal filter (session 09)
 

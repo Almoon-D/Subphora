@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
 # What the ground is made of, read from the free text of a geological map or a borehole log
 # (MAGNA 1:50,000 describes each unit in words, "Arenas, arcillas y cantos (TERRAZA)", and
-# gives no class). One table for everything that reads those texts (decision 0059).
+# gives no class). One table for everything that reads those texts (decision 0061).
 #
 # Per material: `words`, regular expressions searched in the text in capitals without
 # accents (\b marks a word's edge: ARENAS is sand, ARENOSAS only describes another

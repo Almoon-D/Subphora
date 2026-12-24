@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""The most probable composition under a section or a block (decision 0059).
+"""The most probable composition under a section or a block (decision 0061).
 
 The logs of the nearest public boreholes are read one by one from IGME, cached, within a
 time budget: what was read by then is used, and the page says that some are missing. A

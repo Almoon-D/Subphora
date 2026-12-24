@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
 """Schema of ``config/defaults/composition.yaml``: the most probable composition of the
-ground (decision 0059).
+ground (decision 0061).
 
 Whether the logs' service is catalogued and every material has a group is checked against
 the other sections by ``Settings``.

@@ -7,6 +7,19 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.31.0] - 2026-12-24
+
+- "Qué hay debajo", in the bar under the map: tap your land and see the most probable
+  material every 10 metres down to 300, with whether it usually gives water. No line to draw
+  and no detailed map to wait for; the section can be turned and lengthened.
+- Every stretch says how often such an estimate is right, measured on 612 real boreholes left
+  out of it (69 % overall, 49 % where only the geological map speaks). Where it is right less
+  than half the time it says "No está claro".
+- It rests on what near public boreholes crossed (IGME's logs), which are drawn in colour with
+  their own words a tap away.
+- The 3D block opens on the same estimate, and has its button under the map: "Debajo en 3D".
+- "Solo lo conocido" keeps the earlier view: only what the map and the measured dips tell.
+
 ## [0.29.0] - 2026-12-24
 
 - A bar under the map always says what to do next. Tap the land, press "Estudiar el agua

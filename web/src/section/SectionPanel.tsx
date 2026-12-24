@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The cross-section under a line: while it is asked, why it failed, or the section itself,
-// in one of two views. "The most probable" (decision 0059) colours every row by the group
+// in one of two views. "The most probable" (decision 0061) colours every row by the group
 // of materials most probably there, paler where the estimate is right less often and
 // hatched where it is no answer, and lists what a borehole at the marked column would
 // cross. "Only what is known" is the interpretation of the map and the measured dips, its

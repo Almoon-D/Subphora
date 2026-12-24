@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""The most probable composition of the ground (decision 0059): an estimate, labelled so.
+"""The most probable composition of the ground (decision 0061): an estimate, labelled so.
 
 Each row of each column gives its first and second group of materials with their shares of
 the evidence, how many boreholes' logs reach that row, and ``right``: how often such an

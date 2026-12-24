@@ -1,0 +1,95 @@
+# Copyright (c) 2026 Almoon-D. All rights reserved.
+base: ffbc0d9255c1f5297343ebfe4dbfa36fd26577c2
+runtime: 0.27.0
+as_of: '2026-12-01T00:00:00+00:00'
+defaults_sha256:
+  model: 22a80b6b0aa4bcac511fb1bdaaf624592e2ad1c5462f7871f30c1e715a365450
+  parcel: 02b5e1db43c45aced3edbd5db76727186c4b770798405f49d862a858cacc022d
+  national: 6370419d7f20cb9432fd002bdbe546b6d1836e9af9929d8d706b0035bbc25ce5
+  validation: 052bc0703c93b571b1a45f20110b82481b4b9ca5f1f629578e6e194ac75b79c0
+# Probe 2 uses identical requests in both arms. Never change extent against these mocks.
+disc:
+  centre: [-3.70, 40.42]
+  national_box: '-3.80,40.30,-3.55,40.55'
+  spacing_m: 700
+  cells: 7841
+  top: 323
+  first: [42, 14]
+  wide_first: [49, 24]
+world:
+  crs: EPSG:25830
+  origin: [440000, 4475000]
+  plateau: {rows: 41, cols: 141, small: 21, east_start: 100, low: 0.25, high: 0.75, confidence: 0.8}
+  plots: {offsets: [0, 100, 210, 310, 900], side_m: 100, hole_m: [30, 70], cells: 1936}
+  valley:
+    centre_m: [52.5, 52.5]
+    ridge_m: 400
+    ground_m: 600
+    gradient: [0.05, 0.01]
+    width_m: 100
+    north_m: [100, 1100]
+    extra_buffer_m: 500
+    rule: rdph-87-4-policia
+  rectangle_m: [1000, 600]
+  # Same analytic features on each grid. The two PCG64 seeds translate them independently.
+  development: [0, 0]
+  reserved_seeds: [314159, 271828]
+  translation_m: 300
+  high_band_m: [200, 400]
+  well_m: [-450, 200]
+  clip_east_m: 600
+  overlap_west_m: 300
+  vegetation_gate_m: 400
+  missing_east_m: 200
+  # The phase arm shifts east by half a cell. Intersect footprints in half-cell strips.
+  phase_cells: 0.5
+  # TWI sensitivity only. Move breaks by ln(cell / reference) for a self-draining cell.
+  twi_reference_m: 100
+  boundary: [-6.0, 40.42]
+  check_zooms: [16, 17]
+  check_sizes: [256, 512]
+selection:
+  half_widths_m: [50, 100]
+  round_digits: 2
+  permeability_factors: [0.8, 1.2]
+  dem_factor: 0.5
+  # Include complete cutoff ties, four-neighbour equal maxima. Core = intersection.
+  area_share: 0.10
+  max_move_m: 50
+  median_jaccard: 0.70
+  worst_stratum: 0.50
+  # One-factor arms followed by combinations. Gates and missingness are coverage stresses.
+  zone_arms: [base, wide, reverse, rounded, lighter, heavier, reduced_dem, no_score,
+              no_evidence, neither, phase, clip, overlap, wide_reverse, wide_neither]
+  diagnostics: [gated, missing, complementary, uniform, permeability]
+  # Fixed stored jobs do not have upstream pixels beyond their original footprint.
+  replay_arms: [base, wide, reverse, rounded, lighter, heavier, reduced_dem, no_score,
+                no_evidence, neither, wide_reverse, wide_neither, uniform, permeability]
+# Locked evaluation contract only. No outcomes, folds or model fitting in this trial.
+evaluation:
+  endpoint: distinct held-out recorded-positive sites captured per usable area
+  eligibility: fixed lawful land at prediction date, known exclusions removed, unknown separate
+  support: same farms, periods and centres, complete common footprints for scale comparisons
+  unserved: keep in denominator, charge the full area budget to abstention
+  budgets: [0.05, 0.10, 0.20]
+  ties: proportional cutoff credit plus best and worst bounds and full tied area
+  controls: [uniform, permeability, nearest independent training inventory]
+  challenger: unchanged index with stable areas and abstention, no trained weights
+  selection: strongest control on development folds only
+  labels: group aliases, visits and colocated sites before splitting, zero yield is unknown
+  periods: only evidence known before prediction, reserve latest independent period if available
+  holdout: reserve whole final geography once, otherwise exploratory
+  folds: 5
+  block_m: 10000
+  seed: 20261126
+  split: whole farms and spatial blocks, independent earlier neighbours in inventory arm
+  transfer: buffer by maximum feature reach, flag saturation and unbounded upstream influence
+  provenance: refit admissions, features, proximity, evidence, skill and updates in training only
+  exclusions: opaque derivatives, unsupported precision and undated inputs excluded with counts
+  uncertainty: paired spatial block bootstrap, report effective blocks and underpowered strata
+  confidence: 0.95
+  minimum_gain: 0.05
+  lower_bound_above: 0
+  maximum_stratum_loss: 0.05
+  maximum_served_loss: 0.05
+  veto: geography, uncertainty or safety failure

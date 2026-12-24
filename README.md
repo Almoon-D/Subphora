@@ -47,9 +47,12 @@ del mapa dice siempre el siguiente paso:
 1. Busca tu pueblo y acerca el mapa hasta distinguir las parcelas.
 2. Toca tu terreno y pulsa **Estudiar el agua aquí**.
 3. Espera sin cerrar la pantalla: la primera vez en una zona son unos dos minutos.
-4. Aparece el mapa en colores (azul oscuro, mejor; amarillo claro, peor) con los puntos
-   candidatos numerados. Toca cualquier sitio y la barra dice su índice, su confianza y la
-   profundidad estimada del agua. **Ver detalles** abre la explicación completa.
+4. Aparece tu terreno dividido en zonas (azul oscuro, por dónde empezar; amarillo claro, lo
+   último) con los puntos candidatos numerados. Toca cualquier sitio y la barra dice en qué
+   zona está, cuánto más honda queda ahí el agua y su profundidad estimada. **Ver detalles**
+   explica en qué se basa y qué no está comprobado.
+5. Si los datos públicos no distinguen unos sitios de otros, la barra lo dice en vez de
+   pintar diferencias, y cuenta qué medición en el terreno los distinguiría.
 
 Para estudiar una parcela entera, y no los alrededores de un punto, búscala por su
 referencia catastral.

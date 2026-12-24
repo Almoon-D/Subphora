@@ -58,6 +58,9 @@ materials.
 <!-- VERIFY-LIVE(<what>) items: the check, the session that queued it, the condition that
      unblocks it. Removed when verified. -->
 
+- VERIFY-LIVE(farm-zones): on one of the owner's farms, zone 1 is believable to whoever knows
+  the land, and any well there agrees. Queued by 0.30.0; needs the owner's farm.
+
 - VERIFY-LIVE(next-step-phone): on the owner's iPhone, the bar under the map leads from a town
   to the water map and a tapped depth without help. An iPhone 15 emulation with live data
   passed on 2026-12-24. Queued by 0.29.0.
@@ -173,6 +176,10 @@ materials.
 
 <!-- Out-of-scope findings: one line each, with the session that found it. -->
 
+- IGME publishes old electrical soundings (its SIGEOF service): those near a farm could be
+  shown before the owner pays for new ones. Terms and values not read yet. (0060)
+- The zones' order by ground is expert judgement: test it when enough wells with their yield
+  are read (62 pairs under 1 km apart today: the better ground yields more in 56 %). (0060)
 - "Estudiar el agua aquí" studies a point and its surroundings, not the parcel under it: the
   parcel needs its reference. Asking Catastro for the parcel at the point would join both. (0057)
 - Pillow 13.0.0 has an open advisory with no fixed release (CVE-2026-137940: a crash in
@@ -337,6 +344,18 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — Where to drill inside the farm (2026-12-24, version 0.30.0)
+
+- The owner saw each farm all one blue. Cause: a 1:200,000 geology gives a farm one class,
+  and fixed colour steps hide the little that is left.
+- Landed: the zones inside an area (decision 0060), first on the map, in the bar, at a tap,
+  with each candidate, in the PDF, the pack and the offline pack; the materials table
+  (decision 0059); `subphora piezometry relief`; a farm fills the phone's map.
+- Live (cloud, real SIGPAC parcels, emulated iPhone 14): Antequera 2 zones by ground,
+  Daimiel 5 and Trujillo, Lorca and Llerena 5 by height, Carmona 4 by both.
+- Deferred: public electrical soundings (Follow-ups).
+- VERIFY-LIVE: farm-zones (the owner's farm).
 
 ### Owner request — The next step under the map; ideas kept (2026-12-24, version 0.29.0)
 

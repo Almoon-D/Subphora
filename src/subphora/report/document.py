@@ -21,6 +21,7 @@ from importlib import resources
 from weasyprint import CSS, HTML, URLFetcher
 
 from subphora.config import ReportSettings
+from subphora.domain.comparison import AreaComparison, GroundState, WaterComparison, Zone
 from subphora.domain.depth import DepthEstimate, DrillingCost, LevelsSource
 from subphora.domain.legal import Finding, LegalState, LegalStatus, RuleSource
 from subphora.domain.parcel_map import AreaAnalysis, Candidate
@@ -48,6 +49,11 @@ def render_pdf(html: str) -> bytes:
         stylesheets=[CSS(string=stylesheet, url_fetcher=fetcher())]
     )
     return pdf
+
+
+def _sentence(text: str) -> str:
+    """The geological map's words: its older sheets are written all in capitals."""
+    return text.capitalize() if text == text.upper() else text
 
 
 def _e(text: object) -> str:
@@ -207,6 +213,81 @@ class _Writer:
             else f"{metres} ({c.number(square_metres / hectare, 2)} ha)"
         )
 
+    def zones(self) -> str:
+        """Where to look first in the area and why, or that nothing tells its spots apart;
+        nothing on a map made before spots were compared (decision 0060)."""
+        c, comparison = self.c, self.analysis.comparison
+        if comparison is None:
+            return ""
+        parts = []
+        if comparison.zones:
+            first = comparison.zones[0]
+            by_ground = comparison.ground.state is GroundState.DIFFERS and first.ground
+            parts = [
+                _p(c.t("zones.start", area=self._area(first.area_m2)), "zone-title"),
+                _p(
+                    c.t("zones.why.ground", ground=_sentence(first.ground[0]))
+                    if by_ground
+                    else c.t("zones.why.water")
+                ),
+                _table(
+                    [
+                        c.t("report.column.zone"),
+                        c.t("report.column.area"),
+                        c.t("report.column.ground"),
+                        c.t("report.column.height"),
+                    ],
+                    [
+                        (
+                            str(zone.rank),
+                            self._area(zone.area_m2),
+                            " · ".join(_sentence(text) for text in zone.ground),
+                            self._zone_height(zone, comparison.water),
+                        )
+                        for zone in comparison.zones
+                    ],
+                    "zones",
+                ),
+            ]
+            if comparison.not_compared_m2 > 0:
+                area = self._area(comparison.not_compared_m2)
+                parts.append(_p(c.t("zones.notCompared", area=area), "note"))
+        else:
+            parts = [
+                _p(c.t("zones.none"), "zone-title"),
+                _p(c.t("zones.noneShort"), "missing", missing="zones"),
+            ]
+        parts.append(_ul(self._zone_evidence(comparison), "note"))
+        parts.append(_p(c.t("zones.check" if comparison.zones else "zones.noneCheck")))
+        return _section("zones", c.t("report.section.zones"), "".join(parts))
+
+    def _zone_height(self, zone: Zone, water: WaterComparison) -> str:
+        c = self.c
+        if zone.above_low_m is None or zone.above_high_m is None:
+            return ""
+        low, high = c.number(zone.above_low_m), c.number(zone.above_high_m)
+        if not water.measured_here:
+            return c.t("zones.higher", low=low, high=high)
+        return c.t(
+            "zones.higherDeeper",
+            low=low,
+            high=high,
+            deeperLow=c.number(zone.above_low_m * water.metres_per_metre),
+            deeperHigh=c.number(zone.above_high_m * water.metres_per_metre),
+        )
+
+    def _zone_evidence(self, comparison: AreaComparison) -> list[str]:
+        c, water = self.c, comparison.water
+        relief = c.number(water.relief_m)
+        lines = [c.t(f"zones.ground.{comparison.ground.state.value}")]
+        if water.agreement is None:
+            return [*lines, c.t("zones.water.flat", relief=relief)]
+        share = c.number(water.agreement * 100)
+        lines.append(c.t("zones.water.differs", relief=relief, share=share))
+        if not water.measured_here:
+            lines.append(c.t("zones.water.notMeasured"))
+        return lines
+
     def summary(self) -> str:
         c = self.c
         s = self.analysis.summary
@@ -295,6 +376,13 @@ class _Writer:
 
     def _legend(self, figure: MapFigure) -> str:
         c, layer = self.c, figure.layer
+        if layer.unit == "zone":
+            # An order, not a quantity: its colours have no figures (the caption reads them).
+            swatches = "".join(
+                f'<li><span class="swatch" style="background:{colour}"></span></li>'
+                for colour in layer.colours
+            )
+            return f'<ul class="legend">{swatches}</ul>'
         edges: list[float | None] = [None, *layer.breaks, None]
         items = []
         for colour, low, high in zip(layer.colours, edges[:-1], edges[1:], strict=True):
@@ -479,6 +567,7 @@ class _Writer:
         overview = _table(
             [
                 c.t("report.column.rank"),
+                c.t("report.column.zone"),
                 c.t("report.column.index"),
                 c.t("report.column.confidence"),
                 c.t("report.column.depth"),
@@ -488,10 +577,13 @@ class _Writer:
             [self._overview(candidate) for candidate in a.candidates],
             "overview",
         )
-        body = _p(c.t("detailed.candidatesHint"), "note")
+        zoned = a.comparison is not None and bool(a.comparison.zones)
+        hint = "detailed.candidatesHintZones" if zoned else "detailed.candidatesHint"
+        body = _p(c.t(hint), "note")
         if a.tie is not None:
             hectares = c.number(a.tie.area_m2 / 10_000, 1)
-            body += _p(c.t("detailed.tie", last=a.tie.candidates, area=hectares), "tie")
+            tie = "detailed.tieZone" if zoned else "detailed.tie"
+            body += _p(c.t(tie, last=a.tie.candidates, area=hectares), "tie")
         body += overview
         body += "".join(self._candidate(candidate) for candidate in a.candidates)
         return _section("candidates", c.t("report.section.candidates"), body)
@@ -521,6 +613,7 @@ class _Writer:
         )
         return (
             str(candidate.rank),
+            self._spot_zone(candidate),
             score,
             confidence,
             depth_text,
@@ -529,6 +622,12 @@ class _Writer:
                 f"report.legalShort.{candidate.legal.state.value}", candidate.legal.state.value
             ),
         )
+
+    def _spot_zone(self, candidate: Candidate) -> str:
+        spot = candidate.spot
+        if spot is None or spot.zone is None:
+            return self.c.t("report.missing")
+        return self.c.t("zones.spot", zone=spot.zone, zones=spot.zones)
 
     def _candidate(self, candidate: Candidate) -> str:
         c, a = self.c, self.analysis
@@ -968,6 +1067,7 @@ def report_html(data: ReportData, catalogue: Catalogue, settings: ReportSettings
     w = _Writer(data, catalogue, settings)
     sections = [
         w.heading(),
+        w.zones(),
         w.summary(),
         w.maps(),
         w.candidates(),

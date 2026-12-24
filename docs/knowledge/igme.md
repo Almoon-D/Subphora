@@ -88,6 +88,10 @@ Catalogue ids: `igme-magna-wms`, `igme-geode-wms`, `igme-permeability-wms`,
   operation is not supported by this service"). `(GET /IGME_Geode_50/MapServer/3/query, 2026-11-24)`
 - The 1:200,000 geological and lithostratigraphic maps have "Medidas estructurales" and
   "Estructuras" layers too. `(GET /MapServer?f=json, 2026-11-24)`
+- Layer 11 answers from the cloud. `DLO` is free text that differs by sheet: capitals or
+  not, and in some sheets DOS code page 850 letters served as Windows-1252 ("CALCµREAS"). A
+  query with `maxAllowableOffset` or a list of `outFields` failed at times where `*` answered.
+  `(GET /IGME_MAGNA_50/MapServer/11/query, 14 windows, 2026-12-24)`
 - The cross-section (session 08) reads `DIRECCION` as the azimuth, clockwise from north,
   toward which the bed dips, and layer 11's `DLO` as each unit's label. Neither was checked
   against a live answer from the cloud (IGME answered 403): `VERIFY-LIVE(magna-section)`.

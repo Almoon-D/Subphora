@@ -161,6 +161,39 @@ button.link[aria-current="true"] {
   flex: none;
 }
 
+.zone-title {
+  font-weight: 700;
+}
+
+/* The geological map's own words can run long: two lines of them do here. */
+.next-step .zone-why {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+
+.zone-list {
+  margin: 0.25rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zone-list li {
+  display: flex;
+  gap: 0.2rem;
+  padding: 0.25rem 0;
+}
+
+.zone-list .swatch {
+  flex: none;
+  margin-top: 0.3rem;
+}
+
+.zone-list p {
+  margin: 0.1rem 0;
+}
+
 .next-colours {
   display: flex;
   align-items: center;
@@ -555,15 +588,15 @@ ol.candidates {
 }
 
 .candidate-marker {
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 1.2rem;
+  height: 1.2rem;
   border-radius: 50%;
   background: #ffffff;
   border: 2px solid #253494;
   color: #253494;
   font-weight: 700;
-  font-size: 0.85rem;
-  line-height: 1.4rem;
+  font-size: 0.75rem;
+  line-height: 0.95rem;
   text-align: center;
   cursor: default;
 }

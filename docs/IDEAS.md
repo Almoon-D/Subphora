@@ -18,7 +18,6 @@ schedules nothing: the owner picks an idea and its session gets a prompt from
 |---|---|---|---|
 | Ask first how much water, for what, in which months and at what peak flow | Legal limits, cost and candidates answer that need; today the volume is one configured value (7,000 m³ a year) | Now possible | d01 |
 | Compare drilling with the alternatives: an existing well, another area, a limited trial, doing nothing | The screen can say "do not drill yet" and why | After the water need | d01 |
-| Zones to look at, instead of points, where nearby cells score the same | No false precision; says plainly when nothing tells the places apart | Now possible: 0.28.0 already reports ties. First replay the farm maps shifting origin, cell and tie radius (m01) | m01, m03 |
 | Editable cost scenarios: the owner's quotes, a dry hole, power, water analysis, yearly costs | A budget that is the owner's, with the bad case in it | When the owner has a quote | d01 |
 
 ## For the farms
@@ -34,6 +33,7 @@ schedules nothing: the owner picks an idea and its session gets a prompt from
 | Idea | What it gives | When | Source |
 |---|---|---|---|
 | Does the index beat a simple rule (permeability, nearest well)? Leave out each well and its neighbours | The honest value of the map, by area | Once there are wells recorded independently of the inventory | m02 |
+| Count the terrain once: slope, wetness and drainage come from the same heights and each has its own weight | An index that does not lean on one input three times | With wells recorded independently, to weigh the change; the zones inside a farm do not use the index | m02 |
 | The date and edition of each layer, and "refresh" that keeps the old map beside the new | Whether a change is the ground's or the data's | When a source publishes a new edition | m01 |
 | Depth from levels of the same aquifer and date only; kriging tried against today's method | Narrower ranges where the data allow it | With more levels: at least 30 independent sites in one aquifer | h01, h02 |
 | The trend scenario tested against the past | Whether "if the trend continues" ever held | Now possible, on the piezometers already loaded | h01 |

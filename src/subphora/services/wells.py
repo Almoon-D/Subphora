@@ -250,6 +250,7 @@ class WellsService:
             estimate=estimate,
             updated=updated,
             depth=depth,
+            spot=explanation.spot,
         )
 
     # ── The depth to water with the owner's levels ─────────────────────────────────────

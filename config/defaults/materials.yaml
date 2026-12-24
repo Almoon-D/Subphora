@@ -1,0 +1,43 @@
+# Copyright (c) 2026 Almoon-D. All rights reserved.
+# What the ground is made of, read from the free text of a geological map or a borehole log
+# (MAGNA 1:50,000 describes each unit in words, "Arenas, arcillas y cantos (TERRAZA)", and
+# gives no class). One table for everything that reads those texts (decision 0059).
+#
+# Per material: `words`, regular expressions searched in the text in capitals without
+# accents (\b marks a word's edge: ARENAS is sand, ARENOSAS only describes another
+# material); `kind`, "material" for what the ground is made of or "deposit" for how it was
+# laid down, when that is all the text says; and `water_class`, how easily the ground
+# gives water, 0 to 1 on the scale of the permeability map's classes (model.yaml: MUY ALTA
+# 1.0, ALTA 0.8, MEDIA 0.55, BAJA 0.3, MUY BAJA 0.1).
+#
+# The order of the classes follows the ranges of hydraulic conductivity of Freeze and Cherry
+# 1979, Groundwater, table 2.2 (gravel over clean sand and karst limestone, over fractured
+# igneous and metamorphic rock, over silt, over clay). The values are an expert default, not
+# measured on wells: the text says nothing of thickness, fractures or water.
+materials:
+  - {id: gravel, kind: material, water_class: 0.9, words: ['GRAVA', 'GRAVILLA', '\bCANTOS?\b', 'BLOQUES']}
+  - {id: sand, kind: material, water_class: 0.8, words: ['\bARENAS?\b', '\bDUNAS?\b', 'EOLIC', 'ARCOSA']}
+  - {id: silt, kind: material, water_class: 0.3, words: ['\bLIMOS?\b']}
+  # Lutita, argilita and pelita are hardened clay or silt.
+  - {id: clay, kind: material, water_class: 0.1, words: ['ARCILLAS?\b', 'LUTITA', 'ARGILITA', 'PELITA', '\bFANGOS?\b']}
+  - {id: marl, kind: material, water_class: 0.15, words: ['\bMARGAS?\b', 'MARGOCALIZA', 'CALCISILTITA']}
+  - {id: gypsum_salt, kind: material, water_class: 0.2, words: ['\bYESOS?\b', 'EVAPORIT', '\bSAL(ES)?\b', 'HALITA', 'ANHIDRITA']}
+  - {id: limestone, kind: material, water_class: 0.8, words: ['\bCALIZAS?\b', '\bMARMOL', '\bCARBONAT(OS?|ADAS?)\b', 'TRAVERTIN', 'CARNIOLA', 'CALCARENITA', 'ARRECIF']}
+  - {id: dolomite, kind: material, water_class: 0.8, words: ['DOLOMIAS?\b']}
+  # A hard crust of the soil.
+  - {id: calcrete, kind: material, water_class: 0.55, words: ['\bCOSTRAS?\b', 'CALICHE', 'CALCRETA']}
+  - {id: sandstone, kind: material, water_class: 0.55, words: ['ARENISCA', 'MOLASA']}
+  - {id: conglomerate, kind: material, water_class: 0.7, words: ['CONGLOM', '\bBRECHAS?\b', 'PUDINGA']}
+  - {id: slate_schist, kind: material, water_class: 0.2, words: ['PIZARRA', 'ESQUISTO', 'MICACITA', 'FILITA', 'GNEIS', 'MIGMATITA']}
+  - {id: quartzite, kind: material, water_class: 0.35, words: ['CUARCITA', 'GRAU[VW]ACA', 'METARENITA']}
+  - {id: granite, kind: material, water_class: 0.3, words: ['GRANITO', 'GRANITOIDE', 'GRANODIORITA', 'GABRO', 'DIORITA', 'TONALITA', 'DIABASA', '\bDIQUES?\b']}
+  - {id: volcanic, kind: material, water_class: 0.4, words: ['BASALTO', 'VOLCANI(C|T)', '\bOFITAS?\b', '\bLAVAS?\b', 'ANDESITA', 'DACITA', 'RIOLITA', '(META)?TOBAS\b', 'TUFITA', 'CINERITA']}
+  # Laid down by rivers and streams: mostly gravel and sand.
+  - {id: alluvium, kind: deposit, water_class: 0.8, words: ['ALUVI(AL|ON)', 'TERRAZA', '\bRAMBLA', 'FONDOS? DE VALLE', 'LLANURA DE INUNDACION']}
+  # Laid down by slopes: a mixture, clayey as often as stony.
+  - {id: colluvium, kind: deposit, water_class: 0.5, words: ['COLUVI', 'GLACIS', 'DERRUBIO', 'PIE DE MONTE', 'LADERA', 'ABANICO', 'INDIFERENCIADO']}
+
+# The text names the main material first: the class of a text is the mean of its materials'
+# classes, the first with weight 1, each next one with this times the weight of the one
+# before.
+next_weight: 0.5

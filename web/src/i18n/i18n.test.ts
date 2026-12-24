@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 import { type AoiOrigin, INFO_FAILURES, type MapConfig, SEARCH_FAILURES } from "../api.ts";
 import { es } from "./es.ts";
-import { formatArea, formatNumber, lookup, t } from "./index.ts";
+import { formatArea, formatAreaShort, formatNumber, lookup, t } from "./index.ts";
 
 // The API's GET /api/map (the Python tests keep this fixture equal to it).
 const MAP = JSON.parse(readFileSync(new URL("../../e2e/fixtures/map.json", import.meta.url), "utf-8")) as MapConfig;
@@ -81,5 +81,10 @@ describe("formatArea", () => {
 
   it("adds hectares from one hectare", () => {
     expect(formatArea(23614448)).toBe("23.614.448 m² (2.361,44 ha)");
+  });
+
+  it("gives one unit where the line is short", () => {
+    expect(formatAreaShort(9999)).toBe("9.999 m²");
+    expect(formatAreaShort(449100)).toBe("44,9 ha");
   });
 });

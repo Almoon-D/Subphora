@@ -64,6 +64,12 @@ export function formatArea(squareMetres: number): string {
   return `${metres} (${formatNumber(squareMetres / hectare, 2)} ha)`;
 }
 
+/** An area in one unit, for a short line: hectares from one hectare. */
+export function formatAreaShort(squareMetres: number): string {
+  const hectare = 10_000;
+  return squareMetres < hectare ? `${formatNumber(squareMetres)} m²` : `${formatNumber(squareMetres / hectare, 1)} ha`;
+}
+
 /** A size in bytes, in megabytes with one decimal. */
 export function formatMegabytes(bytes: number): string {
   const megabyte = 1_048_576;

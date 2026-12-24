@@ -8,12 +8,15 @@ import type {
   Confidence,
   DomainValidation,
   ExplainResult,
+  LegendClass,
   ParcelExplainResult,
   PotentialEstimate,
+  WaterComparison,
   WellUpdate,
 } from "../api.ts";
 import { formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
 import { DepthHere } from "../parcel/Depth.tsx";
+import { SpotZone } from "../parcel/Zones.tsx";
 import { describeDetail } from "./LayerPanel.tsx";
 import { percent, valueText } from "./national.ts";
 
@@ -283,7 +286,16 @@ export function UpdatedWithWells({ update, confidence }: { update: WellUpdate; c
   );
 }
 
-export function ParcelExplanationView({ result }: { result: ParcelExplainResult }) {
+export function ParcelExplanationView({
+  result,
+  water,
+  zones,
+}: {
+  result: ParcelExplainResult;
+  /** How the depth follows the ground in the area, and its zones' colours. */
+  water: WaterComparison | null;
+  zones: LegendClass[];
+}) {
   if (!result.ok) {
     return (
       <li className="info-layer parcel-explanation">
@@ -297,6 +309,7 @@ export function ParcelExplanationView({ result }: { result: ParcelExplainResult 
   return (
     <li className="info-layer parcel-explanation">
       <h3>{t("detailed.explainHeading")}</h3>
+      {explanation.spot && <SpotZone spot={explanation.spot} water={water} legend={zones} />}
       <ScoreWithConfidence estimate={estimate} />
       {explanation.updated && <UpdatedWithWells update={explanation.updated} confidence={estimate.confidence} />}
       {explanation.depth && <DepthHere depth={explanation.depth} />}

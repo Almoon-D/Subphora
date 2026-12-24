@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
 # What the ground is made of, read from the free text of a geological map or a borehole log
 # (MAGNA 1:50,000 describes each unit in words, "Arenas, arcillas y cantos (TERRAZA)", and
-# gives no class). One table for everything that reads those texts (decision 0061).
+# gives no class). One table for everything that reads those texts (decision 0059).
 #
 # Per material: `words`, regular expressions searched in the text in capitals without
 # accents (\b marks a word's edge: ARENAS is sand, ARENOSAS only describes another
@@ -16,20 +16,18 @@
 # measured on wells: the text says nothing of thickness, fractures or water.
 materials:
   - {id: gravel, kind: material, water_class: 0.9, words: ['GRAVA', 'GRAVILLA', '\bCANTOS?\b', 'BLOQUES']}
-  # Arkose is the loose feldspar sand that fills the Tagus and Duero basins.
   - {id: sand, kind: material, water_class: 0.8, words: ['\bARENAS?\b', '\bDUNAS?\b', 'EOLIC', 'ARCOSA']}
   - {id: silt, kind: material, water_class: 0.3, words: ['\bLIMOS?\b']}
   # Lutita, argilita and pelita are hardened clay or silt.
   - {id: clay, kind: material, water_class: 0.1, words: ['ARCILLAS?\b', 'LUTITA', 'ARGILITA', 'PELITA', '\bFANGOS?\b']}
   - {id: marl, kind: material, water_class: 0.15, words: ['\bMARGAS?\b', 'MARGOCALIZA', 'CALCISILTITA']}
   - {id: gypsum_salt, kind: material, water_class: 0.2, words: ['\bYESOS?\b', 'EVAPORIT', '\bSAL(ES)?\b', 'HALITA', 'ANHIDRITA']}
-  # Calcarenite is a limestone made of sand-sized grains.
-  - {id: limestone, kind: material, water_class: 0.8, words: ['\bCALIZAS?\b', '\bMARMOL', '\bCARBONAT(OS?|ADAS?)\b', 'CALCARENITA', 'TRAVERTIN', 'CARNIOLA', '\bARRECIF']}
+  - {id: limestone, kind: material, water_class: 0.8, words: ['\bCALIZAS?\b', '\bMARMOL', '\bCARBONAT(OS?|ADAS?)\b', 'TRAVERTIN', 'CARNIOLA', 'CALCARENITA', 'ARRECIF']}
   - {id: dolomite, kind: material, water_class: 0.8, words: ['DOLOMIAS?\b']}
   # A hard crust of the soil.
   - {id: calcrete, kind: material, water_class: 0.55, words: ['\bCOSTRAS?\b', 'CALICHE', 'CALCRETA']}
   - {id: sandstone, kind: material, water_class: 0.55, words: ['ARENISCA', 'MOLASA']}
-  - {id: conglomerate, kind: material, water_class: 0.7, words: ['CONGLOMERADO', '\bCONGLOM\b', '\bBRECHAS?\b', 'PUDINGA']}
+  - {id: conglomerate, kind: material, water_class: 0.7, words: ['CONGLOM', '\bBRECHAS?\b', 'PUDINGA']}
   - {id: slate_schist, kind: material, water_class: 0.2, words: ['PIZARRA', 'ESQUISTO', 'MICACITA', 'FILITA', 'GNEIS', 'MIGMATITA']}
   - {id: quartzite, kind: material, water_class: 0.35, words: ['CUARCITA', 'GRAU[VW]ACA', 'METARENITA']}
   - {id: granite, kind: material, water_class: 0.3, words: ['GRANITO', 'GRANITOIDE', 'GRANODIORITA', 'GABRO', 'DIORITA', 'TONALITA', 'DIABASA', '\bDIQUES?\b']}

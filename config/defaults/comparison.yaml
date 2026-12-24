@@ -1,0 +1,51 @@
+# Copyright (c) 2026 Almoon-D. All rights reserved.
+# The spots of one area compared with each other (MASTER_PLAN §4.3, decision 0060): where
+# to look first inside a farm. The index cannot say it: its geology is a 1:200,000 map, so a
+# farm often falls in one class, and among 3,108 wells of 14 places of Spain none of its
+# inputs told a well's cell from those within 400 m of it much better than chance.
+#
+# Two things are compared, the ground first and the water inside each ground.
+
+# 1. The ground: the units of the 1:50,000 geological map (section.yaml `lithology`), each
+#    with the class materials.yaml gives its text. Expert judgement, not tested on wells.
+ground:
+  # Units are told apart when their classes differ by at least this much (one step of the
+  # permeability map's classes is about 0.25).
+  min_class_gap: 0.25
+  # A unit covering less of the area than this makes no group of its own: at 1:50,000 a
+  # contact is drawn some 50 m from its place, so a sliver may be only that.
+  min_unit_share: 0.03
+
+# 2. The water: within a groundwater body it lies deeper under higher ground. Measured on
+#    the imported piezometers by `subphora piezometry relief`, which prints these figures
+#    again (2026-12-24: 4,484 piezometers, pairs of one body 50 to 1,000 m apart).
+water:
+  # Metres deeper to the water per metre the ground rises (the median of the pairs).
+  metres_per_metre: 0.93
+  # Zones differ by at least this much ground, on average; an area must rise twice as much
+  # to be split at all.
+  min_relief_m: 3
+  # From this relief between two spots, the share of pairs where the lower one had the
+  # shallower water. The first is min_relief_m.
+  agreement:
+    - {relief_m: 3, share: 0.83}
+    - {relief_m: 5, share: 0.89}
+    - {relief_m: 10, share: 0.88}
+  # The pairs `piezometry relief` compares: this far apart, in metres.
+  pair_distance_m: [50, 1000]
+  # The ground's height at a spot is the mean of the square of this half-width around it, so
+  # that a ditch or a bank is not a zone.
+  smooth_half_m: 15
+
+# At most this many zones, shared among the groups of ground: one per colour.
+max_zones: 5
+
+# The layer drawn, first and visible: 1 is the first zone to look at, 0 the last.
+layer:
+  id: farm-comparison
+  variable: spot_rating
+  visible: true
+  opacity: 0.8
+  unit: zone
+  breaks: [0.2, 0.4, 0.6, 0.8]
+  colours: ["#ffffcc", "#a1dab4", "#41b6c4", "#2c7fb8", "#253494"]

@@ -5,6 +5,7 @@ import argparse
 import asyncio
 import json
 import logging
+import math
 from collections.abc import Sequence
 from typing import Any
 
@@ -106,6 +107,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="estimate each imported piezometer from its neighbours alone: how often the "
         "depth range holds the real level",
     )
+    piezometry_sub.add_parser(
+        "relief",
+        help="how often the water is deeper under the higher of two near piezometers, and by "
+        "how much: what comparing the spots of a farm rests on",
+    )
     composition = sub.add_parser(
         "composition", help="the most probable composition of the ground, from borehole logs"
     )
@@ -156,6 +162,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _piezometry_trend(settings, args.code)
     if args.command == "piezometry" and args.piezometry_command == "check":
         return _piezometry_check(settings)
+    if args.command == "piezometry" and args.piezometry_command == "relief":
+        return _piezometry_relief(settings)
     if args.command == "piezometry":
         return _piezometry_import(settings, args.file)
     if args.command == "composition":
@@ -537,6 +545,36 @@ def _piezometry_check(settings: Settings) -> int:
             f"  {name}: {len(checks)} checked, the range held the level {held:.0%} of the time; "
             f"median error {statistics.median(c.error_m for c in checks):.1f} m, "
             f"median half-range {statistics.median(c.half_width_m for c in checks):.1f} m"
+        )
+    return 0
+
+
+def _piezometry_relief(settings: Settings) -> int:
+    from subphora.config import REPO_ROOT
+    from subphora.services.piezometry import relief_pairs
+    from subphora.store.piezometry import read_piezometry
+
+    try:
+        dataset = read_piezometry(settings.piezometry.output_path(REPO_ROOT))
+    except ValueError as exc:
+        print(f"FAILED: {exc}")
+        return EXIT_FAILED_CHECK
+    if dataset is None:
+        print("FAILED: no levels imported yet: run `subphora piezometry import`")
+        return EXIT_FAILED_CHECK
+    bands = relief_pairs(dataset, settings)
+    if not bands:
+        print("FAILED: no two piezometers of one body are near enough to be compared")
+        return EXIT_FAILED_CHECK
+    near, far = settings.comparison.water.pair_distance_m
+    print(f"Pairs of piezometers of one groundwater body, {near:g} to {far:g} m apart")
+    for band in bands:
+        above = f"{band.relief_m:g} m or more"
+        if math.isfinite(band.below_m):
+            above = f"{band.relief_m:g} to {band.below_m:g} m"
+        print(
+            f"  {above} of relief: {band.pairs} pairs, the water is deeper under the higher one "
+            f"in {band.agreement:.0%}, by {band.metres_per_metre:.2f} m per metre (median)"
         )
     return 0
 

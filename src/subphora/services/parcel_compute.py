@@ -30,12 +30,16 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
+from subphora.config.comparison import ComparisonSettings
 from subphora.config.depth import DrillingSettings, PiezometrySettings
 from subphora.config.legal import Texts as LegalTexts
+from subphora.config.materials import MaterialsSettings
 from subphora.config.model import Criterion, ModelSettings
 from subphora.config.national import NationalSettings, TileLayer, VegetationDataset
 from subphora.config.parcel import ParcelSettings
+from subphora.config.section import LithologyDataset
 from subphora.config.soil import SoilSettings
+from subphora.domain.comparison import AreaComparison
 from subphora.domain.depth import LevelsSource
 from subphora.domain.layers import LayerDetail
 from subphora.domain.legal import LegalState, LegalStatus
@@ -105,6 +109,7 @@ from subphora.model import (
 )
 from subphora.model.soil_profile import cell_values, profile_at_cell, water_grid
 from subphora.model.trend import depth_scenario
+from subphora.services.comparison import ComparisonInputs, compare_area, spot_at
 from subphora.services.national_compute import (
     body_grid,
     groundwater_grid,
@@ -137,6 +142,8 @@ _INSIDE = 1.0
 SOIL_PROFILE = "soil_profile"
 SURFACE_WATER = "surface_water"
 PAST_WATER = "past_water"
+# The geological map the comparison of spots reads (decision 0060), likewise.
+LITHOLOGY = "lithology"
 
 # The dataset each input variable is read from on the detailed map.
 PARCEL_VARIABLE_DATASET: dict[Variable, str] = {
@@ -177,6 +184,8 @@ class ParcelInputs:
     surface_water: bytes | None = None
     # The places named for water around the area (decision 0048); None when not read.
     past_water: list[PastWaterPoint] | None = None
+    # The geological map's units over the area; None when not read.
+    lithology: list[dict[str, Any]] | None = None
 
 
 @dataclass(frozen=True, slots=True)
@@ -206,7 +215,12 @@ class ParcelJobSpec:
     piezometers: list[PiezometerPoint]
     levels: dict[str, LevelsSource] | None
     soil: SoilSettings
-    # Per context dataset not read (SOIL_PROFILE, SURFACE_WATER, PAST_WATER): why.
+    # The comparison of the area's spots, the materials it reads in the geological map's
+    # texts, and that map.
+    comparison: ComparisonSettings
+    materials: MaterialsSettings
+    lithology: LithologyDataset
+    # Per context dataset not read (SOIL_PROFILE, SURFACE_WATER, PAST_WATER, LITHOLOGY): why.
     context_failures: dict[str, str]
 
 
@@ -451,6 +465,24 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     grids[Variable.INDEX] = evaluation.index.astype(np.float32)
     grids[Variable.CONFIDENCE] = evaluation.confidence.astype(np.float32)
     grids[Variable.SKILL] = np.where(np.isnan(evaluation.index), np.nan, skill).astype(np.float32)
+    compared = compare_area(
+        spec.window,
+        full[Variable.ELEVATION_M],
+        full[Variable.GROUNDWATER_BODY],
+        view,
+        inside,
+        ComparisonInputs(
+            lithology=spec.inputs.lithology,
+            failure=spec.context_failures.get(LITHOLOGY),
+            ground_source=spec.sources.get(LITHOLOGY),
+            terrain_source=spec.sources["terrain"],
+        ),
+        spec.lithology,
+        spec.materials,
+        spec.comparison,
+    )
+    grids.update(compared.grids)
+    categories[Variable.GROUND_UNIT] = compared.units
     datasets = read_datasets(spec)
     sources = {
         c.id: spec.sources[datasets[c.variable]]
@@ -498,24 +530,26 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     layers = [
         layer
         for layer in (
+            spec.comparison.layer,
             *(spec.national.tiles.layer(layer_id) for layer_id in spec.parcel.layers),
             *spec.soil.layers,
         )
-        if layer.variable in grids
+        # Nor the comparison, where nothing tells the spots apart.
+        if layer.variable in grids and (layer is not spec.comparison.layer or compared.answer.zones)
     ]
     corners = _write_images(spec, window, grids, layers)
     complete = complete_cells(
         evaluation.suitability, inside, spec.parcel.candidates.min_input_share
     )
     ties = tied_cells(
-        grids[Variable.INDEX],
+        grids[Variable.SPOT_RATING if compared.answer.zones else Variable.INDEX],
         grids[Variable.CONFIDENCE],
         inside & complete,
         spec.parcel.candidates.min_confidence,
         spec.parcel.candidates.tie_index,
     )
     candidates, no_candidates = _candidates(
-        spec, window, grids, inside, complete, categories, quality, by_domain
+        spec, window, grids, inside, complete, categories, quality, by_domain, compared.answer
     )
     analysis = AreaAnalysis(
         id=spec.area_id,
@@ -530,6 +564,7 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
         candidates=candidates,
         no_candidates=no_candidates,
         tie=_tie(candidates, ties, window.cell_m, spec.parcel.candidates.tie_index),
+        comparison=compared.answer,
         sources=spec.sources,
         terrain_model=spec.parcel.terrain.model,
         context=_context(spec, grids),
@@ -711,6 +746,7 @@ def _candidates(
     categories: dict[Variable, list[Category]],
     quality: dict[str, Quality],
     validations: dict[str, DomainValidation],
+    comparison: AreaComparison,
 ) -> tuple[tuple[Candidate, ...], NoCandidates | None]:
     settings = spec.parcel.candidates
     index = grids[Variable.INDEX]
@@ -724,6 +760,7 @@ def _candidates(
         settings.min_separation_m,
         complete=complete,
         neighbourhood_m=settings.neighbourhood_m,
+        rating=grids[Variable.SPOT_RATING],
     )
     if not cells:
         scored = bool((inside & ~np.isnan(index)).any())
@@ -769,6 +806,9 @@ def _candidates(
         permeability = _category_at(
             grids[Variable.PERMEABILITY_CLASS], categories[Variable.PERMEABILITY_CLASS], row, column
         )
+        unit = _category_at(
+            grids[Variable.GROUND_UNIT], categories[Variable.GROUND_UNIT], row, column
+        )
         depth = depth_at(
             x,
             y,
@@ -798,6 +838,12 @@ def _candidates(
                     spec.piezometry.water_table,
                     spec.piezometry.trend,
                 ),
+                spot=spot_at(
+                    comparison,
+                    None if unit is None else unit.label,
+                    float(grids[Variable.SPOT_RATING][row, column]),
+                    float(grids[Variable.ABOVE_LOWEST_M][row, column]),
+                ),
             )
         )
     return tuple(candidates), None
@@ -806,11 +852,16 @@ def _candidates(
 def _tie(
     candidates: tuple[Candidate, ...], cells: int, cell_m: float, tie_index: float
 ) -> CandidateTie | None:
-    """The first candidates the index cannot tell apart, or None when the first one stands
-    alone."""
-    scores = [c.estimate.score for c in candidates if c.estimate.score is not None]
-    tied = sum(1 for s in scores if s >= scores[0] - tie_index)
-    if tied < 2:
+    """The first candidates nothing tells apart (of one zone, or of one index where there
+    are no zones), or None when the first one stands alone."""
+    if candidates and candidates[0].spot is not None and candidates[0].spot.zones:
+        zone = candidates[0].spot.zone
+        tied = sum(1 for c in candidates if c.spot is not None and c.spot.zone == zone)
+    else:
+        scores = [c.estimate.score for c in candidates if c.estimate.score is not None]
+        tied = sum(1 for s in scores if s >= scores[0] - tie_index)
+    # No cell counted: the candidates lie where the map does not say what the ground is.
+    if tied < 2 or cells == 0:
         return None
     return CandidateTie(candidates=tied, area_m2=cells * cell_m**2)
 

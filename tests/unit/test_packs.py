@@ -30,7 +30,7 @@ def _service(data: dict[str, Any], service_id: str) -> dict[str, Any]:
 def test_a_pack_carries_storable_layers_and_names_every_other_with_its_reason() -> None:
     packs = map_config(load_settings()).packs
     assert [base.id for base in packs.base_maps] == ["pnoa"]
-    assert packs.layers == ("potential-index", "potential-confidence")
+    assert packs.layers == ("farm-comparison", "potential-index", "potential-confidence")
     excluded = {layer.id: layer for layer in packs.excluded}
     # Catastro forbids tiled requests and massive downloads: never in a pack.
     assert excluded["cadastre"].reason == "forbidden"
@@ -71,7 +71,7 @@ def test_a_service_never_cached_cannot_go_offline() -> None:
             "ign-pnoa-wmts's terms do not allow storing it",
         ),
         ("packs", lambda d: d["base_maps"].append({"id": "x", "tile_bytes": 1}), "not a map"),
-        ("packs", lambda d: d["layers"].append("nope"), "not national tile layers"),
+        ("packs", lambda d: d["layers"].append("nope"), "not layers of the maps"),
         ("packs", lambda d: d["layers"].append("potential-index"), "listed twice"),
         ("packs", lambda d: d["zoom"].update(min=19, max=18), "min is above max"),
         ("parcel", lambda d: d["layers"].remove("potential-confidence"), "not drawn by"),

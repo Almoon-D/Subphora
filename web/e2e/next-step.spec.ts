@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The way to the water map on a phone, by the bar under the map alone and without scrolling
-// the panel: a tapped point is offered, its map runs, its result shows with its confidence,
-// a tap on the colours is answered there, and the details open. A refused point says why.
+// the panel: a tapped point is offered, its map runs, its best zone shows with its reason,
+// a tap on the colours is compared there, and the details open. A refused point says why.
 import { readFileSync } from "node:fs";
 
 import { expect, test, type Page } from "@playwright/test";
@@ -85,16 +85,16 @@ test("the bar under the map leads from a tap to the water map", async ({ page })
   await expect(bar(page)).toContainText("Suele tardar unos minutos");
   api.finish();
   await expect(bar(page)).toHaveAttribute("data-next", "done");
-  // The index never without its confidence, nor its colours without what they mean.
-  await expect(bar(page).locator(".score")).toContainText("Índice 0,70");
-  await expect(bar(page).locator(".score")).toContainText("Confianza");
-  await expect(bar(page)).toContainText("Peor");
-  await expect(bar(page)).toContainText("Mejor");
-  await expect(bar(page)).toContainText("Toca los colores");
+  // Where to start in the area and why, and what its colours mean.
+  await expect(bar(page)).toContainText("Empieza por la zona 1");
+  await expect(bar(page)).toContainText("Su terreno suele dar mejor el agua: Areniscas");
+  await expect(bar(page)).toContainText("Último");
+  await expect(bar(page)).toContainText("Primero");
+  await expect(bar(page)).toContainText("Toca un sitio para compararlo");
   await expect(bar(page)).toBeInViewport({ ratio: 1 });
   await tapMap(page, 20, 20);
   await expect(bar(page)).toContainText("Profundidad del agua: unos");
-  await expect(bar(page).locator(".score")).toContainText("Confianza");
+  await expect(bar(page)).toContainText("Zona 1 de 4");
   // The 3D block is there too, once there is a map.
   await bar(page).getByRole("button", { name: "Debajo en 3D" }).tap();
   const block = page.getByRole("dialog", { name: "Subsuelo de la parcela en 3D" });

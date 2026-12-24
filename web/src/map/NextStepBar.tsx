@@ -1,10 +1,19 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The bar under the map: what to do next, with its button, and once the detailed map is
-// drawn its result in one line (always an index with its confidence) and its colours. Once
+// drawn its answer in a few lines: where in the area to look first and why, or that nothing
+// tells its spots apart (then its index, always with its confidence), and its colours. Once
 // a place is chosen, also what lies under it, and with the detailed map the 3D block.
-import type { AreaAnalysis, DepthEstimate, ParcelExplainResult, ParcelLayer } from "../api.ts";
+import type {
+  AreaAnalysis,
+  DepthEstimate,
+  LegendClass,
+  ParcelExplainResult,
+  ParcelExplanation,
+  ParcelLayer,
+} from "../api.ts";
 import { formatNumber, t } from "../i18n/index.ts";
 import { MeanScore } from "../parcel/ParcelPanel.tsx";
+import { SpotZone, ZonesBrief } from "../parcel/Zones.tsx";
 import { ScoreWithConfidence } from "./Explanation.tsx";
 import type { NextStep } from "./next.ts";
 
@@ -23,19 +32,47 @@ function ShortDepth({ depth }: { depth: DepthEstimate }) {
   );
 }
 
-/** The index's colours from worst to best; other layers keep their legend in the panel. */
+/** The zones' or the index's colours from worst to best; other layers keep their legend in
+ * the panel. */
 function Colours({ layer }: { layer: ParcelLayer | null }) {
-  if (layer?.unit !== "index") {
+  if (layer?.unit !== "index" && layer?.unit !== "zone") {
     return null;
   }
   return (
     <p className="next-colours note">
-      {t("next.worst")}
+      {t(layer.unit === "zone" ? "next.last" : "next.worst")}
       {layer.legend.map((item) => (
         <span key={item.colour} className="swatch" style={{ background: item.colour }} aria-hidden="true" />
       ))}
-      {t("next.best")}
+      {t(layer.unit === "zone" ? "next.first" : "next.best")}
     </p>
+  );
+}
+
+/** What the map says at the tap: its zone where the area has zones, else its index. */
+function Tapped({ explanation, analysis, legend }: { explanation: ParcelExplanation; analysis: AreaAnalysis | null; legend: LegendClass[] }) {
+  const water = analysis?.comparison?.water;
+  return (
+    <>
+      {explanation.spot && explanation.spot.zones > 0 && water ? (
+        <SpotZone spot={explanation.spot} water={water} legend={legend} />
+      ) : (
+        <ScoreWithConfidence estimate={explanation.estimate} />
+      )}
+      {explanation.depth && <ShortDepth depth={explanation.depth.public} />}
+    </>
+  );
+}
+
+/** The area's answer: its zones, or that it has none beside its mean index. */
+function Whole({ analysis, legend }: { analysis: AreaAnalysis; legend: LegendClass[] }) {
+  const { comparison } = analysis;
+  return (
+    <>
+      {comparison && <ZonesBrief comparison={comparison} legend={legend} />}
+      {!comparison?.zones.length && <MeanScore analysis={analysis} />}
+      <p className="note">{t(comparison ? "next.tapSpots" : "next.tapColours")}</p>
+    </>
   );
 }
 
@@ -43,6 +80,8 @@ interface Props {
   next: NextStep;
   analysis: AreaAnalysis | null;
   layer: ParcelLayer | null;
+  /** The colours of the area's zones. */
+  zones: LegendClass[];
   /** What the detailed map says at the last tap; null while it is read. */
   explained: ParcelExplainResult | null;
   busy: boolean;
@@ -56,7 +95,7 @@ interface Props {
   onBlock: (() => void) | null;
 }
 
-function Content({ next, analysis, layer, explained, busy, onOffer, onStart, onDetails }: Props) {
+function Content({ next, analysis, layer, zones, explained, busy, onOffer, onStart, onDetails }: Props) {
   switch (next.step) {
     case "approach":
     case "tap":
@@ -89,19 +128,11 @@ function Content({ next, analysis, layer, explained, busy, onOffer, onStart, onD
           <div className="next-result">
             {next.step === "failed" && <p className="error">{t("next.failed")}</p>}
             {next.step === "done" && next.tapped && explained?.ok && (
-              <>
-                <ScoreWithConfidence estimate={explained.explanation.estimate} />
-                {explained.explanation.depth && <ShortDepth depth={explained.explanation.depth.public} />}
-              </>
+              <Tapped explanation={explained.explanation} analysis={analysis} legend={zones} />
             )}
             {next.step === "done" && next.tapped && explained === null && <p aria-busy="true">{t("info.loading")}</p>}
             {next.step === "done" && next.tapped && explained?.ok === false && <p className="note">{t("next.noAnswer")}</p>}
-            {next.step === "done" && !next.tapped && analysis && (
-              <>
-                <MeanScore analysis={analysis} />
-                <p className="note">{t("next.tapColours")}</p>
-              </>
-            )}
+            {next.step === "done" && !next.tapped && analysis && <Whole analysis={analysis} legend={zones} />}
             {next.step === "done" && <Colours layer={layer} />}
           </div>
           <button

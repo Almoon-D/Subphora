@@ -123,7 +123,7 @@ def _region_mask(job: RegionJob) -> NDArray[np.bool_]:
     return inside
 
 
-def _categorical(
+def categorical(
     window: GridWindow,
     features: Sequence[dict[str, Any]],
     key: Any,
@@ -165,7 +165,7 @@ def permeability_grid(
         cls = _text(properties.get(dataset.class_field))
         return (cls, _text(properties.get(dataset.label_field))) if cls else None
 
-    return _categorical(window, features, key, lambda _c: 0, window.crs)
+    return categorical(window, features, key, lambda _c: 0, window.crs)
 
 
 def groundwater_grid(
@@ -188,7 +188,7 @@ def groundwater_grid(
         suitability = lookup.get(category.cls) if lookup else None
         return 2.0 if suitability is None else -suitability
 
-    return _categorical(window, features, key, order, dataset.srs)
+    return categorical(window, features, key, order, dataset.srs)
 
 
 def body_grid(
@@ -213,7 +213,7 @@ def body_grid(
         name = _text(properties.get(dataset.name_field))
         return (code, f"{name} ({code})") if code else None
 
-    return _categorical(window, features, key, lambda c: rank.get(c.cls, 2.0), dataset.srs)
+    return categorical(window, features, key, lambda c: rank.get(c.cls, 2.0), dataset.srs)
 
 
 def _classes_of(model: ModelSettings, variable: Variable) -> dict[str, float] | None:

@@ -14,6 +14,7 @@ from typing import Literal, Self
 from pydantic import AwareDatetime, Field, model_validator
 
 from subphora.domain import DomainModel
+from subphora.domain.comparison import AreaComparison, SpotComparison
 from subphora.domain.depth import DepthEstimate, DrillingCost
 from subphora.domain.legal import LegalStatus
 from subphora.domain.parcels import LocalPoint
@@ -66,6 +67,9 @@ class Candidate(DomainModel):
     # The depth "if the trend continues", context beside the depth (decision 0049); an
     # analysis made before trends says so.
     scenario: DepthScenario = NOT_COMPUTED
+    # The spot against the rest of the area (decision 0060); None in an analysis made
+    # before spots were compared.
+    spot: SpotComparison | None = None
 
     @model_validator(mode="after")
     def _scored(self) -> Self:
@@ -164,11 +168,13 @@ class ContextLayer(DomainModel):
 
 
 class CandidateTie(DomainModel):
-    """The first candidates have practically the same index: their order says nothing."""
+    """Nothing tells the first candidates apart: their order says nothing. They lie in the
+    same zone of the comparison, or, where there are no zones, have practically the same
+    index."""
 
     # Candidates 1 to this one are tied.
     candidates: int = Field(ge=2)
-    # The part of the area with that same index.
+    # The part of the area in that zone, or with that same index.
     area_m2: float = Field(gt=0)
 
 
@@ -193,6 +199,8 @@ class AreaAnalysis(DomainModel):
     no_candidates: NoCandidates | None
     # None when the first candidate stands alone (or there is none).
     tie: CandidateTie | None = None
+    # The area's spots compared with each other; None in an analysis made before that.
+    comparison: AreaComparison | None = None
     # Every input read, per dataset: where and when.
     sources: dict[str, InputSource]
     # The terrain model read (MDT05 until MDT02's download is verified).
@@ -280,6 +288,8 @@ class ParcelExplanation(DomainModel):
     # The depth to water at the point, public and with the owner's levels; None where the
     # wells were not asked.
     depth: DepthWithWells | None = None
+    # The point against the rest of the area; None on a map made before that.
+    spot: SpotComparison | None = None
 
     @model_validator(mode="after")
     def _updated_from_the_estimate(self) -> Self:

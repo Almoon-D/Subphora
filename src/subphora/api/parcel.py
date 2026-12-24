@@ -74,17 +74,22 @@ def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> Parce
     if job.analysis is None:
         return ParcelAnswer(job=job, layers=())
     tiles = settings.national.tiles
+    comparison = settings.comparison.layer
+    # One layer is shown at first: the comparison of the area's spots, or the index where
+    # nothing tells them apart.
+    compared = comparison.variable in job.analysis.layers
     layers = [
         ParcelLayer(
             id=layer.id,
             variable=layer.variable,
             image=PARCEL_IMAGE.format(area_id=job.id, layer_id=layer.id),
             opacity=layer.opacity,
-            visible=layer.visible,
+            visible=layer.visible and (layer.id == comparison.id or not compared),
             unit=layer.unit,
             legend=legend(layer),
         )
         for layer in (
+            comparison,
             *(tiles.layer(layer_id) for layer_id in settings.parcel.layers),
             *settings.soil.layers,
         )

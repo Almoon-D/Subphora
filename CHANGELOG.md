@@ -20,6 +20,20 @@ A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0
 - The 3D block opens on the same estimate, and has its button under the map: "Debajo en 3D".
 - "Solo lo conocido" keeps the earlier view: only what the map and the measured dips tell.
 
+## [0.30.0] - 2026-12-24
+
+- Inside a farm the map now says where to look first. It compares the farm's spots with each
+  other and draws up to five zones, instead of one blue over everything.
+- The order rests on the ground of the 1:50,000 geological map and on height: in one
+  groundwater body the water lies deeper under higher ground. Each says how far it was tested.
+- Where public data cannot tell the spots apart, the app says so plainly, and which ground
+  measurement would.
+- A tap answers with its zone, how much higher it is and how much deeper the water; the
+  candidates start in zone 1. The PDF report, the export pack and the offline pack carry it.
+- On a phone the farm fills the map and no notice covers it.
+- `subphora piezometry relief` shows the evidence from the imported piezometers.
+- Farms already computed must be computed again to get their zones.
+
 ## [0.29.0] - 2026-12-24
 
 - A bar under the map always says what to do next. Tap the land, press "Estudiar el agua

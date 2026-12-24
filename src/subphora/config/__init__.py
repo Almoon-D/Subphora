@@ -14,6 +14,7 @@ from pydantic import model_validator
 from subphora.config.auth import AuthSettings
 from subphora.config.backup import BackupSettings
 from subphora.config.base import Section
+from subphora.config.comparison import ComparisonSettings
 from subphora.config.composition import CompositionSettings
 from subphora.config.depth import DrillingSettings, PiezometrySettings
 from subphora.config.farms import FarmsSettings
@@ -45,6 +46,7 @@ __all__ = [
     "ApiSettings",
     "AuthSettings",
     "BackupSettings",
+    "ComparisonSettings",
     "CompositionSettings",
     "CoreSettings",
     "DrillingSettings",
@@ -91,6 +93,7 @@ class Settings(Section):
     model: ModelSettings
     national: NationalSettings
     parcel: ParcelSettings
+    comparison: ComparisonSettings
     validation: ValidationSettings
     piezometry: PiezometrySettings
     drilling: DrillingSettings
@@ -399,9 +402,18 @@ class Settings(Section):
         return self
 
     @model_validator(mode="after")
+    def _comparison_layer_is_its_own(self) -> Self:
+        """The layer that compares an area's spots has an id no other layer has."""
+        taken = {layer.id for layer in (*self.national.tiles.layers, *self.soil.layers)}
+        taken |= {self.wells.update.layer_id, self.parcel.past_water.layer_id}
+        if self.comparison.layer.id in taken:
+            raise ValueError("comparison.layer: its id is already taken")
+        return self
+
+    @model_validator(mode="after")
     def _packs_carry_only_storable(self) -> Self:
         """A pack carries only base maps whose service's terms allow storing them (hard
-        rule 4), and national tile layers that the detailed map also draws."""
+        rule 4), and layers that the detailed map draws."""
         bases = {base.id: base for base in self.map.base_maps}
         for base in self.packs.base_maps:
             key = f"packs.base_maps.{base.id}"
@@ -410,11 +422,12 @@ class Settings(Section):
             service = self.sources.service(bases[base.id].service)
             if service.offline != "allowed":
                 raise ValueError(f"{key}: {service.id}'s terms do not allow storing it")
-        known = {layer.id for layer in self.national.tiles.layers}
+        own = {self.comparison.layer.id}
+        known = {layer.id for layer in self.national.tiles.layers} | own
         unknown = sorted(set(self.packs.layers) - known)
         if unknown:
-            raise ValueError(f"packs.layers: {unknown} are not national tile layers")
-        undrawn = sorted(set(self.packs.layers) - set(self.parcel.layers))
+            raise ValueError(f"packs.layers: {unknown} are not layers of the maps")
+        undrawn = sorted(set(self.packs.layers) - set(self.parcel.layers) - own)
         if undrawn:
             raise ValueError(f"packs.layers: {undrawn} are not drawn by the detailed map")
         return self

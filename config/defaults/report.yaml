@@ -12,8 +12,9 @@ time_zone: Europe/Madrid
 time_zones:
   "EPSG:4083": Atlantic/Canary
 
-# The detailed map's layers drawn as maps in the PDF and written as COGs in the pack (the
-# depth grid joins them when levels were imported).
+# The detailed map's layers drawn as maps in the PDF and written as COGs in the pack, after
+# the comparison of the area's spots where there is one (the depth grid joins them when
+# levels were imported).
 layers: [potential-index, potential-confidence]
 # A map image has at most this many pixels on its longer side (cells are skipped evenly
 # beyond it), and is printed this many millimetres wide.

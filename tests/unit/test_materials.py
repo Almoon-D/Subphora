@@ -6,7 +6,7 @@ from pydantic import ValidationError
 
 from subphora.config import load_settings
 from subphora.config.materials import Material, MaterialsSettings
-from subphora.model.materials import materials_in, plain, water_class
+from subphora.model.materials import materials_in, plain, repaired, water_class
 
 SETTINGS = load_settings().materials
 
@@ -43,6 +43,7 @@ def test_a_text_that_names_nothing_has_no_material_and_no_class(text: str | None
 def test_dos_letters_are_put_back_and_spanish_ones_kept() -> None:
     assert plain("CALCµREAS") == "CALCAREAS"
     assert plain("volcánica, éxito, Ñ") == "VOLCANICA, EXITO, N"
+    assert repaired("Calizas marr¢n y cálcareas") == "Calizas marrón y cálcareas"
     # A letter of neither page stays as it is.
     assert plain("Ω") == "Ω"
 

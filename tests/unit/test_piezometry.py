@@ -622,6 +622,61 @@ def test_the_check_command_says_how_often_the_range_holds_the_level(
     assert "import` again" in capsys.readouterr().out
 
 
+def test_the_relief_command_says_how_the_depth_follows_the_ground(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    settings = settings_for(tmp_path / "x.zip", "mdb-export", tmp_path)
+    monkeypatch.setattr("subphora.__main__.load_settings", lambda: settings)
+    assert main(["piezometry", "relief"]) == 1
+    assert "run `subphora piezometry import`" in capsys.readouterr().out
+    first = _point().model_copy(update={"sources": ("miteco-piezometry-db",)})
+
+    def at(
+        key: str, east: float, ground: float | None, level: float, body: str = "B"
+    ) -> Piezometer:
+        return first.model_copy(
+            update={
+                "id": key,
+                "code": key,
+                "body": body,
+                "longitude": first.longitude + east,
+                "ground_m": ground,
+                "level_m": level,
+                "level_low_m": level - 1,
+                "level_high_m": level + 1,
+            }
+        )
+
+    # Of another body, too far (some 1.7 km), without ground height, or with water above it.
+    apart = (
+        at("other", 0.001, 640, 600, body="C"),
+        at("far", 0.02, 640, 600),
+        at("no-ground", 0.001, None, 600),
+        at("above", 0.001, 590, 600),
+    )
+    _save(settings, tmp_path, at("a", 0, 610, 600), *apart)
+    assert main(["piezometry", "relief"]) == 1
+    assert "near enough to be compared" in capsys.readouterr().out
+    # b: 4 m higher with the same level. c: 20 m above a, its water less deep.
+    _save(
+        settings,
+        tmp_path,
+        at("a", 0, 610, 600),
+        at("b", 0.001, 614, 600),
+        at("c", 0.002, 630, 625),
+        *apart,
+    )
+    assert main(["piezometry", "relief"]) == 0
+    printed = capsys.readouterr().out
+    assert "3 to 5 m of relief: 1 pairs" in printed
+    assert "in 100%, by 1.00 m per metre" in printed
+    assert "10 m or more of relief: 2 pairs" in printed
+    assert "in 0%, by -0.41 m per metre" in printed
+    settings.piezometry.output_path(tmp_path).write_text("{}")
+    assert main(["piezometry", "relief"]) == 1
+    assert "import` again" in capsys.readouterr().out
+
+
 def test_the_trend_command_needs_imported_levels(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

@@ -86,7 +86,7 @@ async def test_a_point_gets_its_map_candidates_and_layers(
         outside = await client.get(
             f"/api/parcel/{area_id}/explain", params={"lon": -3.60, "lat": 40.42}
         )
-        image = await client.get(body["layers"][0]["image"])
+        image = await client.get(body["layers"][1]["image"])
         again = await start(client, point_area())
     assert started["job"]["state"] == "queued"
     assert started["layers"] == []
@@ -96,12 +96,13 @@ async def test_a_point_gets_its_map_candidates_and_layers(
     assert analysis["cell_m"] == 10
     assert analysis["terrain_model"] == "MDT05"
     assert analysis["area_m2"] == pytest.approx(math.pi * 100**2, rel=0.01)
-    # Candidates: ranked, separated, confident enough, each with its legal status.
+    # Candidates: ranked by zone, then by index; separated, confident enough, each with its
+    # legal status.
     candidate_settings = settings.parcel.candidates
     assert 1 <= len(candidates) <= candidate_settings.count
     assert [c["rank"] for c in candidates] == list(range(1, len(candidates) + 1))
-    scores = [c["estimate"]["score"] for c in candidates]
-    assert scores == sorted(scores, reverse=True)
+    places = [(c["spot"]["zone"], -c["estimate"]["score"]) for c in candidates]
+    assert places == sorted(places)
     for candidate in candidates:
         assert candidate["estimate"]["confidence"]["value"] >= candidate_settings.min_confidence
         # Assessed by the legal filter at the spot, with the distances measured there.
@@ -142,14 +143,17 @@ async def test_a_point_gets_its_map_candidates_and_layers(
         sum(c["mean_contribution"] for c in summary["contributions"]), abs=1e-4
     )
     assert summary["scored_cells"] == summary["cells"] > 0
-    # Layers: one image per layer, with the national legend; then the soil's water (no
+    # Layers: the comparison of the spots (tests/unit/test_comparison.py); one image per
+    # layer, with the national legend; then the soil's water (no
     # surface water was ever seen here: tests/unit/test_soil.py); last, the index updated
     # with the owner's wells (tests/unit/test_wells.py).
     ids = [layer["id"] for layer in body["layers"]]
     drawn = [i for i in settings.parcel.layers if i != "vegetation-anomaly"]
-    assert ids == [*drawn, settings.soil.layer.id, settings.wells.update.layer_id]
-    assert body["layers"][0]["image"] == f"/api/parcel/{area_id}/layers/potential-index"
-    assert body["layers"][0]["legend"][0] == {"min": None, "max": 0.2, "colour": "#ffffcc"}
+    compared = settings.comparison.layer.id
+    assert ids == [compared, *drawn, settings.soil.layer.id, settings.wells.update.layer_id]
+    index = body["layers"][1]
+    assert index["image"] == f"/api/parcel/{area_id}/layers/potential-index"
+    assert index["legend"][0] == {"min": None, "max": 0.2, "colour": "#ffffcc"}
     assert image.status_code == 200
     assert image.content.startswith(b"\x89PNG")
     # A tap at a candidate explains the same estimate; outside the area there is none.

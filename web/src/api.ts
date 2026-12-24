@@ -850,6 +850,66 @@ export interface DrillingCost {
 }
 
 /** A spot of the area worth a closer look, with everything that explains its score. */
+/** What the geological map says of an area's ground, compared with itself. */
+export interface GroundComparison {
+  state: "differs" | "alike" | "unknown" | "unavailable";
+  /** Why the map was not read. */
+  detail: string | null;
+  units: {
+    /** The map's own words; null where it says nothing. */
+    text: string | null;
+    materials: string[];
+    /** How easily that ground gives water (0-1, an expert default); null without a material. */
+    water_class: number | null;
+    /** 1 for the ground that gives water most easily here; null when not compared. */
+    group: number | null;
+    area_m2: number;
+  }[];
+  source: InputSource | null;
+}
+
+/** The depth to water from one spot to another, by the height of the ground. */
+export interface WaterComparison {
+  state: "differs" | "flat";
+  relief_m: number;
+  /** Metres deeper to the water per metre the ground rises. */
+  metres_per_metre: number;
+  /** The share of piezometer pairs where the lower one had the shallower water; null when flat. */
+  agreement: number | null;
+  /** Whether the area lies in one groundwater body, the only case measured. */
+  measured_here: boolean;
+  source: InputSource;
+}
+
+/** A part of the area nothing tells apart, 1 the first to look at. */
+export interface Zone {
+  rank: number;
+  area_m2: number;
+  ground_group: number;
+  ground: string[];
+  /** Metres above the lowest part of the same ground; null where it is too flat to split. */
+  above_low_m: number | null;
+  above_high_m: number | null;
+}
+
+/** An area's spots compared with each other: an order with its reasons, never a score. */
+export interface AreaComparison {
+  /** Empty when nothing tells the spots apart. */
+  zones: Zone[];
+  ground: GroundComparison;
+  water: WaterComparison;
+  not_compared_m2: number;
+}
+
+/** A spot against the rest of its area. */
+export interface SpotComparison {
+  /** Null where it is not compared. */
+  zone: number | null;
+  zones: number;
+  ground: string | null;
+  above_m: number | null;
+}
+
 export interface Candidate {
   rank: number;
   longitude: number;
@@ -863,6 +923,8 @@ export interface Candidate {
   cost: DrillingCost | null;
   /** The depth "if the trend continues": context beside the depth, never a forecast. */
   scenario: DepthScenario;
+  /** Absent on a map made before spots were compared. */
+  spot?: SpotComparison | null;
 }
 
 export type ScenarioUnknown = "not_computed" | "depth_unknown" | "not_enough_years";
@@ -923,7 +985,7 @@ export interface AreaSummary {
 export interface CandidateTie {
   /** Candidates 1 to this one are tied. */
   candidates: number;
-  /** The part of the area with that same index. */
+  /** The part of the area in their zone or, without zones, with that same index. */
   area_m2: number;
 }
 
@@ -940,8 +1002,10 @@ export interface AreaAnalysis {
   summary: AreaSummary;
   candidates: Candidate[];
   no_candidates: "no_score" | "low_confidence" | null;
-  /** The first candidates have practically the same index; absent when the first stands alone. */
+  /** Nothing tells the first candidates apart; absent when the first stands alone. */
   tie?: CandidateTie | null;
+  /** Absent on a map made before spots were compared. */
+  comparison?: AreaComparison | null;
   sources: Record<string, InputSource>;
   terrain_model: string;
   /** The context layers (soil water, surface water) and what became of each. */
@@ -1110,6 +1174,8 @@ export interface ParcelExplanation {
   estimate: PotentialEstimate;
   updated: WellUpdate | null;
   depth: DepthWithWells | null;
+  /** Absent on a map made before spots were compared. */
+  spot?: SpotComparison | null;
 }
 
 export type ParcelExplainResult = { ok: true; explanation: ParcelExplanation } | { ok: false; failure: ParcelFailure };

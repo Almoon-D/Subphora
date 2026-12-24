@@ -66,6 +66,7 @@ import { PacksPanel } from "./packs/PacksPanel.tsx";
 import { type PackRecord, withStoredAnswers } from "./packs/store.ts";
 import { registerServiceWorker } from "./sw/register.ts";
 import { ParcelPanel } from "./parcel/ParcelPanel.tsx";
+import { zoneLegend } from "./parcel/zones.ts";
 import { WellsPanel } from "./wells/WellsPanel.tsx";
 import { endsOf, type Through } from "./section/composition.ts";
 import { SectionPanel, type SectionView } from "./section/SectionPanel.tsx";
@@ -768,7 +769,7 @@ export function App() {
         )}
         {config && layers && (
           <>
-            <InfoPanel tap={tap} />
+            <InfoPanel tap={tap} water={selectedAnalysis?.comparison?.water ?? null} zones={zoneLegend(parcelLayers)} />
             <LayerPanel
               config={config}
               national={national}
@@ -814,6 +815,7 @@ export function App() {
             next={next}
             analysis={selectedAnalysis}
             layer={drawing?.layer ?? null}
+            zones={zoneLegend(parcelLayers)}
             explained={tap.state === "done" ? tap.parcel : null}
             busy={sending}
             onOffer={(lon, lat) => {

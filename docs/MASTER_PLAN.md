@@ -226,9 +226,16 @@ never interpolated silently.
 **Explanation.** For any cell: the score, each input's value and contribution, each input's
 source, date and resolution, the missing inputs, and the confidence breakdown.
 
-**Candidates.** The top cells of a parcel by score among those above a minimum confidence,
-separated by a minimum distance (both in `config/`), saying when the first ones tie, each with score, confidence, estimated
-depth and legal status ("not evaluated" until session 09).
+**Inside an area.** The index is too coarse to tell the spots of one farm apart, so the
+detailed map also compares them with each other: up to five zones, the first to look at
+first, by the ground of the 1:50,000 geological map (decision 0059) and then by the height
+above its lowest part, where the water lies deeper. It is an order with its reasons and how
+far each was tested, never a score. Where neither differs there are no zones, and the app
+says so and which ground measurement would tell (decision 0060).
+
+**Candidates.** The top cells of a parcel, by zone and then by score, among those above a
+minimum confidence, separated by a minimum distance (both in `config/`), saying when the first
+ones tie, each with its zone, score, confidence, estimated depth and legal status.
 
 **Validation and calibration (07).** Against public water points (productive where yield is
 recorded; dry where a source says so) with spatial block cross-validation: AUC with a
@@ -273,7 +280,7 @@ unknown, never extrapolated without a mark. No national 3D model of the subsurfa
 so this view never pretends to be one.
 
 Beside it, and shown first, the same section gives the **most probable composition** (decision
-0059): for every 10 m down to 300 m, the group of materials the evidence favours and the
+0061): for every 10 m down to 300 m, the group of materials the evidence favours and the
 second one. The evidence is what near public boreholes crossed at that depth (IGME's logs),
 weighted by distance, and what Spain's logs usually cross under the material the geological
 map names at the surface. It is labelled "estimate", never a probability: each row carries

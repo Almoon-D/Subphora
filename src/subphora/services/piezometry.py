@@ -26,10 +26,12 @@ imported levels as the detailed map reads them (MASTER_PLAN §4.3, depth).
 
 import logging
 import math
+import statistics
 import unicodedata
 from collections import defaultdict
 from dataclasses import dataclass, field
 from datetime import date, datetime, timedelta
+from itertools import combinations
 from pathlib import Path
 
 import numpy as np
@@ -379,6 +381,57 @@ def held_out_levels(
         )
         for band in range(_CHECK_BANDS)
     ]
+
+
+@dataclass(frozen=True, slots=True)
+class ReliefPairs:
+    """Pairs of piezometers of one body whose ground differs by ``relief_m`` or more, up to
+    ``below_m`` (infinite in the last)."""
+
+    relief_m: float
+    below_m: float
+    pairs: int
+    # The share where the lower one has the shallower water, and the median metres deeper
+    # per metre higher.
+    agreement: float
+    metres_per_metre: float
+
+
+def relief_pairs(dataset: PiezometryDataset, settings: Settings) -> list[ReliefPairs]:
+    """How the depth to water follows the height of the ground between near piezometers of
+    one body, from each relief of ``comparison.water.agreement`` to the next: what comparing
+    the spots of an area rests on (decision 0060). Without their ground elevation, or with
+    a level above it, they are not compared."""
+    water = settings.comparison.water
+    near, far = water.pair_distance_m
+    bodies: dict[str, list[Piezometer]] = defaultdict(list)
+    for piezometer in dataset.piezometers:
+        if piezometer.ground_m is not None and piezometer.ground_m >= piezometer.level_m:
+            bodies[piezometer.body].append(piezometer)
+    found: list[tuple[float, float]] = []
+    for members in bodies.values():
+        crs = utm_crs(utm_zone(members[0].longitude))
+        points = [_projected(p, crs) for p in members]
+        for (p, a), (q, b) in combinations(zip(members, points, strict=True), 2):
+            if near <= math.hypot(a.x - b.x, a.y - b.y) <= far:
+                rise = (p.ground_m or 0.0) - (q.ground_m or 0.0)
+                deeper = rise - (p.level_m - q.level_m)
+                found.append((abs(rise), deeper if rise > 0 else -deeper))
+    reliefs = [a.relief_m for a in water.agreement]
+    bands = []
+    for low, high in zip(reliefs, [*reliefs[1:], math.inf], strict=True):
+        held = [(rise, deeper) for rise, deeper in found if low <= rise < high]
+        if held:
+            bands.append(
+                ReliefPairs(
+                    relief_m=low,
+                    below_m=high,
+                    pairs=len(held),
+                    agreement=sum(deeper > 0 for _, deeper in held) / len(held),
+                    metres_per_metre=statistics.median(deeper / rise for rise, deeper in held),
+                )
+            )
+    return bands
 
 
 def _projected(p: Piezometer, crs: str) -> PiezometerPoint:

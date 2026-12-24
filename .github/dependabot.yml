@@ -58,9 +58,10 @@ updates:
       actions-minor-and-patch:
         update-types: [minor, patch]
 
-  # The front end (web/, decision 0016). `typescript` stays on 6.0 for typescript-eslint
-  # while `typescript-7` (an alias) is the compiler: bump the parser only when
-  # typescript-eslint supports TypeScript 7.
+  # The front end (web/, decision 0016). `@typescript/native` (an alias of
+  # typescript 7) is the compiler and the types ESLint reads; `typescript` stays on 6.0 only
+  # because typescript-eslint requires that package too: drop it, and the `ignore`, when
+  # typescript-eslint no longer does (decision 0056).
   - package-ecosystem: npm
     directory: /web
     schedule:

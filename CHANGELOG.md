@@ -7,6 +7,15 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.28.1] - 2026-12-24
+
+- Security: cross-spawn, a tool used only to develop the web app, moves to 7.1.2, which
+  closes a critical flaw on Windows. The app itself never contained it.
+- Python and web libraries at their newest releases that are at least a week old; the map
+  library among them. The server image builds with uv 0.14.
+- The web app's code is checked with TypeScript 7.1 throughout.
+- A test that could fail by chance, because of a warning inside a library, no longer does.
+
 ## [0.28.0] - 2026-12-24
 
 - The depth to water now has an honest range. Tested on 3,180 real piezometers, the old one

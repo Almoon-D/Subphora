@@ -1,6 +1,6 @@
 # 0019 — TypeScript 7.1 for ESLint as soon as it is stable; no TypeScript 6
 
-- Date: 2026-11-24 · Status: accepted · Owner ruling · Supersedes the parser part of 0016
+- Date: 2026-11-24 · Status: accepted, carried out by 0056 · Owner ruling · Supersedes the parser part of 0016
 - Context: typescript-eslint 8.74 reads TypeScript 7 from 7.1 on (its `@typescript/native`
   peer); 7.1 was due on 2026-11-24 and is late (only `7.1.0-beta` and nightlies exist).
 - Ruling: the project moves to TypeScript 7.1 the day it is a stable release, for the

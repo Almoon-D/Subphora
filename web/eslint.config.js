@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
-// ESLint with type information. typescript-eslint reads TypeScript 6.0 (the newest it
-// supports); `npm run typecheck` checks the types with TypeScript 7 (decision 0016).
+// ESLint with type information. typescript-eslint reads the types from TypeScript 7.1
+// (`@typescript/native`), the compiler `npm run typecheck` runs; the `typescript` 6.0 package
+// stays because typescript-eslint requires it beside that backend (decision 0056).
 import js from "@eslint/js";
 import reactHooks from "eslint-plugin-react-hooks";
 import globals from "globals";
@@ -14,7 +15,10 @@ export default tseslint.config(
   {
     languageOptions: {
       globals: { ...globals.browser },
-      parserOptions: { projectService: true, tsconfigRootDir: import.meta.dirname },
+      parserOptions: {
+        projectService: { EXPERIMENTAL_backend: "tsgo" },
+        tsconfigRootDir: import.meta.dirname,
+      },
     },
   },
   {

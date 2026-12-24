@@ -1,0 +1,35 @@
+# Copyright (c) 2026 Almoon-D. All rights reserved.
+version: 1
+base: cf763d0f8bff586972812d4fb9331f6a76c89a63
+m01_sha256: eab343c699522bfea90d91751abe75e6852a08e06dee985ded8fc28626d544bc
+# Translated replicas of the m01 development rectangle. No real history or final outcomes.
+edition: 2023-01-01
+development: 2024-01-01
+temporal: 2025-01-01
+closed_from: 2026-01-01
+# One farm per test block. Independent inventory in the block immediately west.
+blocks_per_domain_period: 10
+spacing_blocks: 4
+# Fixed legal screen in metres from the south-west corner. Two whole coarse pixels.
+excluded_xy: [950, 50]
+unknown_xy: [950, 150]
+# Each pair is a different physical site. Alternate sparse and intensive survey effort.
+domains:
+  band: [[222.5, 202.5], [282.5, 252.5], [342.5, 302.5], [382.5, 352.5],
+         [252.5, 402.5], [322.5, 452.5], [152.5, 102.5], [412.5, 502.5]]
+  edge: [[12.5, 202.5], [42.5, 252.5], [72.5, 302.5], [102.5, 352.5],
+         [22.5, 402.5], [62.5, 452.5], [132.5, 102.5], [182.5, 502.5]]
+sparse_sites: 4
+dry_xy: [802.5, 302.5]
+low_xy: [752.5, 202.5]
+zero_xy: [652.5, 102.5]
+imprecise_xy: [552.5, 502.5]
+undated_xy: [482.5, 402.5]
+precision_m: 1
+imprecise_m: 120
+density_radius_m: 800
+# A separate ascertainment-only control. One surveyed strip among equal strips.
+strips: 10
+# Necessary screens only. Worst-case independent bounded paired differences, normal approximation.
+power: 0.8
+min_effective_blocks: 5

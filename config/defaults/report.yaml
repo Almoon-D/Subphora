@@ -23,6 +23,12 @@ map_width_mm: 170
 outline_colour: "#1d3557"
 candidate_colour: "#d62828"
 
+# A field record or a well belongs to the area when it lies inside its outline (each
+# parcel's, less its holes) or within this many metres of it, a phone's usual error at a
+# boundary; or when the record was guided to one of the area's spots. The rest are left
+# out, and the report and the pack say so (decision 0055).
+outline_margin_m: 10
+
 pack:
   # COG tiles and compression.
   cog_blocksize: 256

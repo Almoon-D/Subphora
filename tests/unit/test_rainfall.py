@@ -56,7 +56,9 @@ def _read(name: str) -> bytes:
 @pytest.fixture
 def settings() -> Settings:
     settings = fast_settings()
-    rainfall = settings.national.context.rainfall.model_copy(update={"rate_limit_wait_s": 0})
+    rainfall = settings.national.context.rainfall.model_copy(
+        update={"rate_limit_wait_s": 0, "server_error_wait_s": 0}
+    )
     context = settings.national.context.model_copy(update={"rainfall": rainfall})
     national = settings.national.model_copy(update={"context": context})
     return settings.model_copy(update={"national": national})
@@ -270,6 +272,16 @@ def test_the_limit_waits_and_asks_again(settings: Settings, tmp_path: Path) -> N
 def test_a_limit_that_lasts_fails_the_build(settings: Settings, tmp_path: Path) -> None:
     with pytest.raises(UpstreamFailure, match="limit was still reached"):
         _build(settings, tmp_path, FakeAemet(limited=100))
+
+
+def test_a_server_error_waits_and_asks_again(settings: Settings, tmp_path: Path) -> None:
+    layer = _build(settings, tmp_path, FakeAemet(broken=3, limited=1))
+    assert len(layer.stations) == 4
+
+
+def test_server_errors_that_last_fail_the_build(settings: Settings, tmp_path: Path) -> None:
+    with pytest.raises(UpstreamFailure, match=r"HTTP 500 after 6 attempts"):
+        _build(settings, tmp_path, FakeAemet(broken=100))
 
 
 def test_links_that_keep_expiring_fail_the_build(settings: Settings, tmp_path: Path) -> None:

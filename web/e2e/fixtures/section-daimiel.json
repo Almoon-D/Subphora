@@ -11,7 +11,7 @@
   "crs": "EPSG:25830",
   "length_m": 1193.871136180595,
   "azimuth_deg": 90.38539794380212,
-  "built_at": "2026-11-26T14:33:34.735864Z",
+  "built_at": "2026-12-24T14:28:58.267267Z",
   "column_m": 25.40151353575734,
   "row_m": 10.0,
   "depth_m": 300.0,
@@ -1056,8 +1056,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -582.4625954764795,
-        "low_m": -585.9813229750201,
-        "high_m": -578.9438679779388,
+        "low_m": -647.4979074670063,
+        "high_m": -517.4272834859527,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1070,8 +1070,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -579.9736452342806,
-        "low_m": -583.5502853917079,
-        "high_m": -576.3970050768534,
+        "low_m": -646.6496821881058,
+        "high_m": -513.2976082804555,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1084,8 +1084,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -577.2991276531895,
-        "low_m": -580.9367441294925,
-        "high_m": -573.6615111768866,
+        "low_m": -645.5704488646718,
+        "high_m": -509.02780644170736,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1098,8 +1098,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -574.4468606985855,
-        "low_m": -578.1482625888209,
-        "high_m": -570.7454588083501,
+        "low_m": -644.2419989359141,
+        "high_m": -504.6517224612569,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1112,8 +1112,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -571.4280088836493,
-        "low_m": -575.1957682604681,
-        "high_m": -567.6602495068306,
+        "low_m": -642.6501093677974,
+        "high_m": -500.20590839950125,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1126,8 +1126,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -568.2571298650078,
-        "low_m": -572.093599664988,
-        "high_m": -564.4206600650275,
+        "low_m": -640.7852460941722,
+        "high_m": -495.72901363584333,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1140,8 +1140,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -564.9520942213672,
-        "low_m": -568.8594259159062,
-        "high_m": -561.0447625268283,
+        "low_m": -638.6431533929064,
+        "high_m": -491.26103504982814,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1154,8 +1154,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -561.5338671060706,
-        "low_m": -565.5140277611675,
-        "high_m": -557.5537064509737,
+        "low_m": -636.2252907434644,
+        "high_m": -486.84244346867683,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1168,8 +1168,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -558.0261491808133,
-        "low_m": -562.0809376434646,
-        "high_m": -553.9713607181619,
+        "low_m": -633.5390829147561,
+        "high_m": -482.51321544687033,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1182,8 +1182,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -554.4548843962519,
-        "low_m": -558.5859464496726,
-        "high_m": -550.3238223428312,
+        "low_m": -630.5979573701771,
+        "high_m": -478.31181142232674,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1196,8 +1196,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -550.8476527788695,
-        "low_m": -555.0564951875842,
-        "high_m": -546.6388103701547,
+        "low_m": -627.4211551560887,
+        "high_m": -474.2741504016502,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1210,8 +1210,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -547.232976191065,
-        "low_m": -551.4042097160129,
-        "high_m": -543.061742666117,
+        "low_m": -623.6246215636179,
+        "high_m": -470.841330818512,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1224,8 +1224,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -543.6395728191588,
-        "low_m": -547.7337408546562,
-        "high_m": -539.5454047836615,
+        "low_m": -619.5039362299913,
+        "high_m": -467.77520940832636,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1238,8 +1238,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -540.0956008692759,
-        "low_m": -544.1142757737127,
-        "high_m": -536.0769259648391,
+        "low_m": -615.23645345302,
+        "high_m": -464.9547482855318,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1252,8 +1252,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -536.6279329567908,
-        "low_m": -540.5728327458069,
-        "high_m": -532.6830331677747,
+        "low_m": -610.8594440828316,
+        "high_m": -462.39642183075006,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1266,8 +1266,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -533.2614998241055,
-        "low_m": -537.1345027547125,
-        "high_m": -529.3884968934985,
+        "low_m": -606.4122285501046,
+        "high_m": -460.1107710981064,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1280,8 +1280,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -530.0187357068709,
-        "low_m": -533.8218959412563,
-        "high_m": -526.2155754724854,
+        "low_m": -601.9351465278087,
+        "high_m": -458.1023248859331,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1294,8 +1294,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -526.9191487598714,
-        "low_m": -530.6547129947096,
-        "high_m": -523.1835845250332,
+        "low_m": -597.4685551635819,
+        "high_m": -456.36974235616094,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1308,8 +1308,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -523.9790296088712,
-        "low_m": -527.6494544652455,
-        "high_m": -520.3086047524969,
+        "low_m": -593.0519020946144,
+        "high_m": -454.9061571231279,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1322,8 +1322,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -521.2113005679456,
-        "low_m": -524.819270418891,
-        "high_m": -517.6033307170002,
+        "low_m": -588.7229087695629,
+        "high_m": -453.69969236632835,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1336,8 +1336,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -518.6254984910371,
-        "low_m": -522.173943255746,
-        "high_m": -515.0770537263281,
+        "low_m": -584.5168868112942,
+        "high_m": -452.73411017078,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1350,8 +1350,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -516.2278764783989,
-        "low_m": -519.7199887347454,
-        "high_m": -512.7357642220525,
+        "low_m": -580.4661969153648,
+        "high_m": -451.98955604143305,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1364,8 +1364,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -514.0216042384923,
-        "low_m": -517.4608548040343,
-        "high_m": -510.58235367295026,
+        "low_m": -576.5998476288255,
+        "high_m": -451.44336084815905,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1378,8 +1378,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -512.0070439566372,
-        "low_m": -515.3971948755512,
-        "high_m": -508.6168930377231,
+        "low_m": -572.9432215545171,
+        "high_m": -451.0708663587572,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -1392,8 +1392,8 @@
       "reason": null,
       "water_table": {
         "elevation_m": -510.1820778613581,
-        "low_m": -513.5271915334216,
-        "high_m": -506.83696418929463,
+        "low_m": -569.5179099426715,
+        "high_m": -450.8462457800447,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -8684,9 +8684,9 @@
     {
       "distance_m": 749.3446493048416,
       "ground_m": -492.0,
-      "evidence": "borehole",
-      "evidence_m": 147.61657633551704,
-      "evidence_factor": 0.9015889491096554,
+      "evidence": "bedding",
+      "evidence_m": 152.39024485749923,
+      "evidence_factor": 0.8984065034283338,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -8695,7 +8695,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.915593726637146,
+          "confidence": 0.9134031431931697,
           "label": "high"
         },
         {
@@ -8703,7 +8703,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.8845566511579207,
+          "confidence": 0.882440324779842,
           "label": "high"
         },
         {
@@ -8711,7 +8711,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8535195756786954,
+          "confidence": 0.8514775063665142,
           "label": "high"
         },
         {
@@ -8719,7 +8719,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.8224825001994701,
+          "confidence": 0.8205146879531864,
           "label": "high"
         },
         {
@@ -8727,7 +8727,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.7914454247202448,
+          "confidence": 0.7895518695398587,
           "label": "high"
         },
         {
@@ -8735,7 +8735,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7604083492410195,
+          "confidence": 0.7585890511265309,
           "label": "high"
         },
         {
@@ -8743,7 +8743,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7293712737617942,
+          "confidence": 0.727626232713203,
           "label": "high"
         },
         {
@@ -8751,7 +8751,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.698334198282569,
+          "confidence": 0.6966634142998753,
           "label": "medium"
         },
         {
@@ -8759,7 +8759,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6672971228033437,
+          "confidence": 0.6657005958865475,
           "label": "medium"
         },
         {
@@ -8767,7 +8767,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6362600473241184,
+          "confidence": 0.6347377774732197,
           "label": "medium"
         },
         {
@@ -8775,7 +8775,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.6052229718448932,
+          "confidence": 0.6037749590598919,
           "label": "medium"
         },
         {
@@ -8783,7 +8783,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.5741858963656679,
+          "confidence": 0.5728121406465642,
           "label": "medium"
         },
         {
@@ -8791,7 +8791,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5431488208864425,
+          "confidence": 0.5418493222332362,
           "label": "medium"
         },
         {
@@ -8799,7 +8799,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.5121117454072173,
+          "confidence": 0.5108865038199085,
           "label": "medium"
         },
         {
@@ -8807,7 +8807,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.4810746699279919,
+          "confidence": 0.4799236854065807,
           "label": "medium"
         },
         {
@@ -8935,9 +8935,9 @@
     {
       "distance_m": 774.7461628405988,
       "ground_m": -491.0,
-      "evidence": "borehole",
-      "evidence_m": 122.21789095653658,
-      "evidence_factor": 0.9185214060289756,
+      "evidence": "bedding",
+      "evidence_m": 177.79175830605254,
+      "evidence_factor": 0.8814721611292983,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -8946,7 +8946,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9272489011499448,
+          "confidence": 0.9017466709106668,
           "label": "high"
         },
         {
@@ -8954,7 +8954,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.8958167350092687,
+          "confidence": 0.8711789871509833,
           "label": "high"
         },
         {
@@ -8962,7 +8962,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8643845688685927,
+          "confidence": 0.8406113033912996,
           "label": "high"
         },
         {
@@ -8970,7 +8970,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.8329524027279166,
+          "confidence": 0.810043619631616,
           "label": "high"
         },
         {
@@ -8978,7 +8978,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.8015202365872405,
+          "confidence": 0.7794759358719324,
           "label": "high"
         },
         {
@@ -8986,7 +8986,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7700880704465644,
+          "confidence": 0.7489082521122488,
           "label": "high"
         },
         {
@@ -8994,7 +8994,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7386559043058883,
+          "confidence": 0.7183405683525652,
           "label": "high"
         },
         {
@@ -9002,15 +9002,15 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.7072237381652122,
-          "label": "high"
+          "confidence": 0.6877728845928816,
+          "label": "medium"
         },
         {
           "top_m": 80.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6757915720245361,
+          "confidence": 0.6572052008331979,
           "label": "medium"
         },
         {
@@ -9018,7 +9018,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6443594058838601,
+          "confidence": 0.6266375170735143,
           "label": "medium"
         },
         {
@@ -9026,7 +9026,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.612927239743184,
+          "confidence": 0.5960698333138307,
           "label": "medium"
         },
         {
@@ -9034,7 +9034,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.5814950736025079,
+          "confidence": 0.5655021495541471,
           "label": "medium"
         },
         {
@@ -9042,7 +9042,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5500629074618316,
+          "confidence": 0.5349344657944634,
           "label": "medium"
         },
         {
@@ -9050,7 +9050,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.5186307413211557,
+          "confidence": 0.5043667820347798,
           "label": "medium"
         },
         {
@@ -9058,7 +9058,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.4871985751804795,
+          "confidence": 0.47379909827509614,
           "label": "medium"
         },
         {
@@ -9186,9 +9186,9 @@
     {
       "distance_m": 800.1476763763562,
       "ground_m": -490.0,
-      "evidence": "borehole",
-      "evidence_m": 96.82068947555925,
-      "evidence_factor": 0.9354528736829605,
+      "evidence": "bedding",
+      "evidence_m": 203.19327177640906,
+      "evidence_factor": 0.8645378188157273,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -9197,7 +9197,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9389033947184378,
+          "confidence": 0.8900901986181589,
           "label": "high"
         },
         {
@@ -9205,7 +9205,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.9070761609991687,
+          "confidence": 0.8599176495124585,
           "label": "high"
         },
         {
@@ -9213,7 +9213,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8752489272798996,
+          "confidence": 0.8297451004067582,
           "label": "high"
         },
         {
@@ -9221,7 +9221,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.8434216935606305,
+          "confidence": 0.799572551301058,
           "label": "high"
         },
         {
@@ -9229,7 +9229,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.8115944598413615,
+          "confidence": 0.7694000021953576,
           "label": "high"
         },
         {
@@ -9237,7 +9237,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7797672261220924,
+          "confidence": 0.7392274530896573,
           "label": "high"
         },
         {
@@ -9245,7 +9245,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7479399924028233,
+          "confidence": 0.7090549039839571,
           "label": "high"
         },
         {
@@ -9253,15 +9253,15 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.7161127586835543,
-          "label": "high"
+          "confidence": 0.6788823548782568,
+          "label": "medium"
         },
         {
           "top_m": 80.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6842855249642852,
+          "confidence": 0.6487098057725564,
           "label": "medium"
         },
         {
@@ -9269,7 +9269,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6524582912450161,
+          "confidence": 0.6185372566668562,
           "label": "medium"
         },
         {
@@ -9277,7 +9277,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.620631057525747,
+          "confidence": 0.5883647075611559,
           "label": "medium"
         },
         {
@@ -9285,7 +9285,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.588803823806478,
+          "confidence": 0.5581921584554556,
           "label": "medium"
         },
         {
@@ -9293,7 +9293,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5569765900872088,
+          "confidence": 0.5280196093497552,
           "label": "medium"
         },
         {
@@ -9301,7 +9301,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.5251493563679398,
+          "confidence": 0.497847060244055,
           "label": "medium"
         },
         {
@@ -9309,7 +9309,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.49332212264867065,
+          "confidence": 0.4676745111383546,
           "label": "medium"
         },
         {
@@ -9437,9 +9437,9 @@
     {
       "distance_m": 825.5491899121134,
       "ground_m": -489.0,
-      "evidence": "borehole",
-      "evidence_m": 71.42655480279055,
-      "evidence_factor": 0.9523822967981397,
+      "evidence": "bedding",
+      "evidence_m": 228.5947852613001,
+      "evidence_factor": 0.8476034764924666,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -9448,7 +9448,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9505564809627194,
+          "confidence": 0.878433726318981,
           "label": "high"
         },
         {
@@ -9456,7 +9456,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.9183342273707629,
+          "confidence": 0.8486563118674901,
           "label": "high"
         },
         {
@@ -9464,7 +9464,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8861119737788062,
+          "confidence": 0.8188788974159993,
           "label": "high"
         },
         {
@@ -9472,7 +9472,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.8538897201868496,
+          "confidence": 0.7891014829645084,
           "label": "high"
         },
         {
@@ -9480,7 +9480,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.8216674665948931,
+          "confidence": 0.7593240685130175,
           "label": "high"
         },
         {
@@ -9488,7 +9488,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7894452130029365,
+          "confidence": 0.7295466540615266,
           "label": "high"
         },
         {
@@ -9496,23 +9496,23 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.75722295941098,
-          "label": "high"
+          "confidence": 0.6997692396100358,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.7250007058190233,
-          "label": "high"
+          "confidence": 0.6699918251585448,
+          "label": "medium"
         },
         {
           "top_m": 80.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6927784522270667,
+          "confidence": 0.640214410707054,
           "label": "medium"
         },
         {
@@ -9520,7 +9520,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6605561986351102,
+          "confidence": 0.6104369962555631,
           "label": "medium"
         },
         {
@@ -9528,7 +9528,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.6283339450431535,
+          "confidence": 0.5806595818040723,
           "label": "medium"
         },
         {
@@ -9536,7 +9536,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.596111691451197,
+          "confidence": 0.5508821673525813,
           "label": "medium"
         },
         {
@@ -9544,7 +9544,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5638894378592403,
+          "confidence": 0.5211047529010904,
           "label": "medium"
         },
         {
@@ -9552,7 +9552,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.5316671842672838,
+          "confidence": 0.49132733844959964,
           "label": "medium"
         },
         {
@@ -9560,7 +9560,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.49944493067532714,
+          "confidence": 0.4615499239981086,
           "label": "medium"
         },
         {
@@ -9688,9 +9688,9 @@
     {
       "distance_m": 850.9507034478709,
       "ground_m": -487.0,
-      "evidence": "borehole",
-      "evidence_m": 46.04056180460774,
-      "evidence_factor": 0.9693062921302615,
+      "evidence": "bedding",
+      "evidence_m": 253.99629875636535,
+      "evidence_factor": 0.830669134162423,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -9699,7 +9699,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9622058310829966,
+          "confidence": 0.8667772540151344,
           "label": "high"
         },
         {
@@ -9707,7 +9707,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.9295886842666239,
+          "confidence": 0.8373949742180112,
           "label": "high"
         },
         {
@@ -9715,7 +9715,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8969715374502512,
+          "confidence": 0.808012694420888,
           "label": "high"
         },
         {
@@ -9723,7 +9723,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.8643543906338784,
+          "confidence": 0.7786304146237648,
           "label": "high"
         },
         {
@@ -9731,7 +9731,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.8317372438175056,
+          "confidence": 0.7492481348266417,
           "label": "high"
         },
         {
@@ -9739,7 +9739,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7991200970011328,
+          "confidence": 0.7198658550295184,
           "label": "high"
         },
         {
@@ -9747,31 +9747,31 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7665029501847601,
-          "label": "high"
+          "confidence": 0.6904835752323952,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.7338858033683873,
-          "label": "high"
+          "confidence": 0.661101295435272,
+          "label": "medium"
         },
         {
           "top_m": 80.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.7012686565520145,
-          "label": "high"
+          "confidence": 0.6317190156381488,
+          "label": "medium"
         },
         {
           "top_m": 90.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6686515097356418,
+          "confidence": 0.6023367358410257,
           "label": "medium"
         },
         {
@@ -9779,7 +9779,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.6360343629192691,
+          "confidence": 0.5729544560439024,
           "label": "medium"
         },
         {
@@ -9787,7 +9787,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.6034172161028962,
+          "confidence": 0.5435721762467792,
           "label": "medium"
         },
         {
@@ -9795,7 +9795,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5708000692865234,
+          "confidence": 0.514189896449656,
           "label": "medium"
         },
         {
@@ -9803,7 +9803,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.5381829224701508,
+          "confidence": 0.48480761665253286,
           "label": "medium"
         },
         {
@@ -9811,7 +9811,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.5055657756537779,
+          "confidence": 0.45542533685540953,
           "label": "medium"
         },
         {
@@ -9939,9 +9939,9 @@
     {
       "distance_m": 876.3522169836282,
       "ground_m": -486.0,
-      "evidence": "borehole",
-      "evidence_m": 20.692697054427423,
-      "evidence_factor": 0.9862048686303817,
+      "evidence": "bedding",
+      "evidence_m": 279.39781225882956,
+      "evidence_factor": 0.8137347918274469,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -9950,7 +9950,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9738376845739127,
+          "confidence": 0.8551207817078925,
           "label": "high"
         },
         {
@@ -9958,7 +9958,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.9408262376392038,
+          "confidence": 0.8261336365652521,
           "label": "high"
         },
         {
@@ -9966,7 +9966,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.9078147907044949,
+          "confidence": 0.7971464914226116,
           "label": "high"
         },
         {
@@ -9974,7 +9974,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.874803343769786,
+          "confidence": 0.7681593462799712,
           "label": "high"
         },
         {
@@ -9982,7 +9982,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.841791896835077,
+          "confidence": 0.7391722011373308,
           "label": "high"
         },
         {
@@ -9990,7 +9990,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.8087804499003682,
+          "confidence": 0.7101850559946904,
           "label": "high"
         },
         {
@@ -9998,31 +9998,31 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7757690029656593,
-          "label": "high"
+          "confidence": 0.68119791085205,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.7427575560309504,
-          "label": "high"
+          "confidence": 0.6522107657094096,
+          "label": "medium"
         },
         {
           "top_m": 80.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.7097461090962415,
-          "label": "high"
+          "confidence": 0.6232236205667692,
+          "label": "medium"
         },
         {
           "top_m": 90.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6767346621615326,
+          "confidence": 0.5942364754241287,
           "label": "medium"
         },
         {
@@ -10030,7 +10030,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.6437232152268237,
+          "confidence": 0.5652493302814883,
           "label": "medium"
         },
         {
@@ -10038,7 +10038,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.6107117682921148,
+          "confidence": 0.5362621851388479,
           "label": "medium"
         },
         {
@@ -10046,7 +10046,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5777003213574058,
+          "confidence": 0.5072750399962074,
           "label": "medium"
         },
         {
@@ -10054,7 +10054,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.544688874422697,
+          "confidence": 0.47828789485356704,
           "label": "medium"
         },
         {
@@ -10062,7 +10062,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.511677427487988,
+          "confidence": 0.44930074971092654,
           "label": "medium"
         },
         {
@@ -10190,9 +10190,9 @@
     {
       "distance_m": 901.7537305193855,
       "ground_m": -485.0,
-      "evidence": "borehole",
-      "evidence_m": 5.207290207318808,
-      "evidence_factor": 0.9965284731951208,
+      "evidence": "bedding",
+      "evidence_m": 304.79932576684297,
+      "evidence_factor": 0.7968004494887714,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -10201,7 +10201,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9809437657159746,
+          "confidence": 0.8434643093981042,
           "label": "high"
         },
         {
@@ -10209,7 +10209,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.9476914346747551,
+          "confidence": 0.814872298910033,
           "label": "high"
         },
         {
@@ -10217,7 +10217,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.9144391036335358,
+          "confidence": 0.7862802884219616,
           "label": "high"
         },
         {
@@ -10225,7 +10225,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.8811867725923163,
+          "confidence": 0.7576882779338903,
           "label": "high"
         },
         {
@@ -10233,7 +10233,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.8479344415510968,
+          "confidence": 0.729096267445819,
           "label": "high"
         },
         {
@@ -10241,7 +10241,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.8146821105098773,
+          "confidence": 0.7005042569577477,
           "label": "high"
         },
         {
@@ -10249,31 +10249,31 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7814297794686578,
-          "label": "high"
+          "confidence": 0.6719122464696763,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.7481774484274384,
-          "label": "high"
+          "confidence": 0.643320235981605,
+          "label": "medium"
         },
         {
           "top_m": 80.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.7149251173862189,
-          "label": "high"
+          "confidence": 0.6147282254935337,
+          "label": "medium"
         },
         {
           "top_m": 90.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6816727863449994,
+          "confidence": 0.5861362150054623,
           "label": "medium"
         },
         {
@@ -10281,7 +10281,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.6484204553037799,
+          "confidence": 0.557544204517391,
           "label": "medium"
         },
         {
@@ -10289,7 +10289,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.6151681242625604,
+          "confidence": 0.5289521940293197,
           "label": "medium"
         },
         {
@@ -10297,7 +10297,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5819157932213409,
+          "confidence": 0.5003601835412482,
           "label": "medium"
         },
         {
@@ -10305,7 +10305,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.5486634621801215,
+          "confidence": 0.47176817305317703,
           "label": "medium"
         },
         {
@@ -10313,7 +10313,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.5154111311389019,
+          "confidence": 0.4431761625651056,
           "label": "medium"
         },
         {
@@ -10441,9 +10441,9 @@
     {
       "distance_m": 927.1552440551429,
       "ground_m": -483.0,
-      "evidence": "borehole",
-      "evidence_m": 30.274045171312977,
-      "evidence_factor": 0.9798173032191246,
+      "evidence": "bedding",
+      "evidence_m": 330.20083927912503,
+      "evidence_factor": 0.7798661071472499,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -10452,7 +10452,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9694409103824972,
+          "confidence": 0.8318078370863569,
           "label": "high"
         },
         {
@@ -10460,7 +10460,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.9365785066407177,
+          "confidence": 0.803610961252921,
           "label": "high"
         },
         {
@@ -10468,7 +10468,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.9037161028989381,
+          "confidence": 0.7754140854194852,
           "label": "high"
         },
         {
@@ -10476,7 +10476,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.8708536991571586,
+          "confidence": 0.7472172095860494,
           "label": "high"
         },
         {
@@ -10484,7 +10484,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.837991295415379,
+          "confidence": 0.7190203337526135,
           "label": "high"
         },
         {
@@ -10492,39 +10492,39 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.8051288916735995,
-          "label": "high"
+          "confidence": 0.6908234579191778,
+          "label": "medium"
         },
         {
           "top_m": 60.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7722664879318198,
-          "label": "high"
+          "confidence": 0.6626265820857419,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.7394040841900403,
-          "label": "high"
+          "confidence": 0.6344297062523061,
+          "label": "medium"
         },
         {
           "top_m": 80.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.7065416804482608,
-          "label": "high"
+          "confidence": 0.6062328304188703,
+          "label": "medium"
         },
         {
           "top_m": 90.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6736792767064812,
+          "confidence": 0.5780359545854344,
           "label": "medium"
         },
         {
@@ -10532,7 +10532,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.6408168729647017,
+          "confidence": 0.5498390787519987,
           "label": "medium"
         },
         {
@@ -10540,7 +10540,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.6079544692229221,
+          "confidence": 0.5216422029185628,
           "label": "medium"
         },
         {
@@ -10548,7 +10548,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5750920654811424,
+          "confidence": 0.4934453270851269,
           "label": "medium"
         },
         {
@@ -10556,7 +10556,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.5422296617393629,
+          "confidence": 0.4652484512516912,
           "label": "medium"
         },
         {
@@ -10564,7 +10564,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.5093672579975833,
+          "confidence": 0.4370515754182553,
           "label": "medium"
         },
         {
@@ -10692,9 +10692,9 @@
     {
       "distance_m": 952.5567575909002,
       "ground_m": -482.0,
-      "evidence": "borehole",
-      "evidence_m": 55.64524715176204,
-      "evidence_factor": 0.962903168565492,
+      "evidence": "bedding",
+      "evidence_m": 355.60235279476075,
+      "evidence_factor": 0.7629317648034928,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -10703,7 +10703,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9577983476959134,
+          "confidence": 0.8201513647730707,
           "label": "high"
         },
         {
@@ -10711,7 +10711,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.925330607096052,
+          "confidence": 0.7923496235943226,
           "label": "high"
         },
         {
@@ -10719,7 +10719,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8928628664961905,
+          "confidence": 0.7645478824155745,
           "label": "high"
         },
         {
@@ -10727,7 +10727,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.860395125896329,
+          "confidence": 0.7367461412368262,
           "label": "high"
         },
         {
@@ -10735,7 +10735,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.8279273852964676,
+          "confidence": 0.7089444000580781,
           "label": "high"
         },
         {
@@ -10743,31 +10743,31 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7954596446966061,
-          "label": "high"
+          "confidence": 0.68114265887933,
+          "label": "medium"
         },
         {
           "top_m": 60.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7629919040967447,
-          "label": "high"
+          "confidence": 0.6533409177005818,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.7305241634968832,
-          "label": "high"
+          "confidence": 0.6255391765218337,
+          "label": "medium"
         },
         {
           "top_m": 80.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6980564228970217,
+          "confidence": 0.5977374353430855,
           "label": "medium"
         },
         {
@@ -10775,7 +10775,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6655886822971603,
+          "confidence": 0.5699356941643373,
           "label": "medium"
         },
         {
@@ -10783,7 +10783,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.6331209416972988,
+          "confidence": 0.5421339529855892,
           "label": "medium"
         },
         {
@@ -10791,7 +10791,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.6006532010974374,
+          "confidence": 0.5143322118068411,
           "label": "medium"
         },
         {
@@ -10799,7 +10799,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5681854604975758,
+          "confidence": 0.4865304706280928,
           "label": "medium"
         },
         {
@@ -10807,7 +10807,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.5357177198977144,
+          "confidence": 0.45872872944934473,
           "label": "medium"
         },
         {
@@ -10815,7 +10815,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.5032499792978529,
+          "confidence": 0.4309269882705965,
           "label": "medium"
         },
         {
@@ -10943,9 +10943,9 @@
     {
       "distance_m": 977.9582711266576,
       "ground_m": -481.0,
-      "evidence": "borehole",
-      "evidence_m": 81.03544304772566,
-      "evidence_factor": 0.9459763713015162,
+      "evidence": "bedding",
+      "evidence_m": 381.0038663130795,
+      "evidence_factor": 0.745997422457947,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -10954,7 +10954,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9461470689125435,
+          "confidence": 0.8084948924585534,
           "label": "high"
         },
         {
@@ -10962,7 +10962,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.9140742869155082,
+          "confidence": 0.7810882859345347,
           "label": "high"
         },
         {
@@ -10970,7 +10970,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8820015049184727,
+          "confidence": 0.7536816794105159,
           "label": "high"
         },
         {
@@ -10978,7 +10978,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.8499287229214374,
+          "confidence": 0.7262750728864972,
           "label": "high"
         },
         {
@@ -10986,39 +10986,39 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.8178559409244021,
-          "label": "high"
+          "confidence": 0.6988684663624785,
+          "label": "medium"
         },
         {
           "top_m": 50.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7857831589273667,
-          "label": "high"
+          "confidence": 0.6714618598384596,
+          "label": "medium"
         },
         {
           "top_m": 60.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7537103769303313,
-          "label": "high"
+          "confidence": 0.6440552533144409,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.7216375949332959,
-          "label": "high"
+          "confidence": 0.6166486467904222,
+          "label": "medium"
         },
         {
           "top_m": 80.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6895648129362606,
+          "confidence": 0.5892420402664034,
           "label": "medium"
         },
         {
@@ -11026,7 +11026,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6574920309392251,
+          "confidence": 0.5618354337423846,
           "label": "medium"
         },
         {
@@ -11034,7 +11034,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.6254192489421898,
+          "confidence": 0.5344288272183658,
           "label": "medium"
         },
         {
@@ -11042,7 +11042,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.5933464669451545,
+          "confidence": 0.5070222206943471,
           "label": "medium"
         },
         {
@@ -11050,7 +11050,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.561273684948119,
+          "confidence": 0.4796156141703283,
           "label": "medium"
         },
         {
@@ -11058,7 +11058,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.5292009029510837,
+          "confidence": 0.4522090076463096,
           "label": "medium"
         },
         {
@@ -11066,7 +11066,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.49712812095404824,
+          "confidence": 0.4248024011222908,
           "label": "medium"
         },
         {
@@ -11194,9 +11194,9 @@
     {
       "distance_m": 1003.3597846624149,
       "ground_m": -480.0,
-      "evidence": "borehole",
-      "evidence_m": 106.43104015801134,
-      "evidence_factor": 0.9290459732279924,
+      "evidence": "bedding",
+      "evidence_m": 406.4053798335782,
+      "evidence_factor": 0.7290630801109479,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -11205,7 +11205,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9344933115719347,
+          "confidence": 0.7968384201430356,
           "label": "high"
         },
         {
@@ -11213,7 +11213,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.9028155721966149,
+          "confidence": 0.7698269482737802,
           "label": "high"
         },
         {
@@ -11221,7 +11221,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8711378328212951,
+          "confidence": 0.7428154764045247,
           "label": "high"
         },
         {
@@ -11229,7 +11229,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.8394600934459753,
+          "confidence": 0.7158040045352694,
           "label": "high"
         },
         {
@@ -11237,39 +11237,39 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.8077823540706555,
-          "label": "high"
+          "confidence": 0.6887925326660139,
+          "label": "medium"
         },
         {
           "top_m": 50.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7761046146953356,
-          "label": "high"
+          "confidence": 0.6617810607967585,
+          "label": "medium"
         },
         {
           "top_m": 60.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7444268753200158,
-          "label": "high"
+          "confidence": 0.634769588927503,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.712749135944696,
-          "label": "high"
+          "confidence": 0.6077581170582476,
+          "label": "medium"
         },
         {
           "top_m": 80.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6810713965693761,
+          "confidence": 0.5807466451889921,
           "label": "medium"
         },
         {
@@ -11277,7 +11277,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6493936571940563,
+          "confidence": 0.5537351733197367,
           "label": "medium"
         },
         {
@@ -11285,7 +11285,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.6177159178187365,
+          "confidence": 0.5267237014504812,
           "label": "medium"
         },
         {
@@ -11293,7 +11293,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.5860381784434167,
+          "confidence": 0.4997122295812258,
           "label": "medium"
         },
         {
@@ -11301,7 +11301,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5543604390680968,
+          "confidence": 0.4727007577119703,
           "label": "medium"
         },
         {
@@ -11309,7 +11309,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.522682699692777,
+          "confidence": 0.4456892858427149,
           "label": "medium"
         },
         {
@@ -11317,7 +11317,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.49100496031745716,
+          "confidence": 0.4186778139734594,
           "label": "medium"
         },
         {
@@ -11445,9 +11445,9 @@
     {
       "distance_m": 1028.7612981981722,
       "ground_m": -478.0,
-      "evidence": "borehole",
-      "evidence_m": 131.82891704063178,
-      "evidence_factor": 0.9121140553062455,
+      "evidence": "bedding",
+      "evidence_m": 431.8068933558721,
+      "evidence_factor": 0.7121287377627519,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -11456,7 +11456,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9228385080691323,
+          "confidence": 0.785181947826694,
           "label": "high"
         },
         {
@@ -11464,7 +11464,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.8915558467786532,
+          "confidence": 0.7585656106122298,
           "label": "high"
         },
         {
@@ -11472,7 +11472,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8602731854881741,
+          "confidence": 0.7319492733977656,
           "label": "high"
         },
         {
@@ -11480,7 +11480,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.828990524197695,
+          "confidence": 0.7053329361833015,
           "label": "high"
         },
         {
@@ -11488,39 +11488,39 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.797707862907216,
-          "label": "high"
+          "confidence": 0.6787165989688373,
+          "label": "medium"
         },
         {
           "top_m": 50.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.766425201616737,
-          "label": "high"
+          "confidence": 0.6521002617543731,
+          "label": "medium"
         },
         {
           "top_m": 60.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7351425403262579,
-          "label": "high"
+          "confidence": 0.6254839245399089,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.7038598790357788,
-          "label": "high"
+          "confidence": 0.5988675873254447,
+          "label": "medium"
         },
         {
           "top_m": 80.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6725772177452998,
+          "confidence": 0.5722512501109804,
           "label": "medium"
         },
         {
@@ -11528,7 +11528,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6412945564548207,
+          "confidence": 0.5456349128965162,
           "label": "medium"
         },
         {
@@ -11536,7 +11536,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.6100118951643417,
+          "confidence": 0.519018575682052,
           "label": "medium"
         },
         {
@@ -11544,7 +11544,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.5787292338738627,
+          "confidence": 0.49240223846758785,
           "label": "medium"
         },
         {
@@ -11552,7 +11552,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5474465725833835,
+          "confidence": 0.4657859012531236,
           "label": "medium"
         },
         {
@@ -11560,7 +11560,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.5161639112929045,
+          "confidence": 0.4391695640386594,
           "label": "medium"
         },
         {
@@ -11568,7 +11568,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.4848812500024254,
+          "confidence": 0.41255322682419515,
           "label": "medium"
         },
         {
@@ -11696,9 +11696,9 @@
     {
       "distance_m": 1054.1628117339294,
       "ground_m": -477.0,
-      "evidence": "borehole",
-      "evidence_m": 157.2279689079199,
-      "evidence_factor": 0.8951813540613868,
+      "evidence": "bedding",
+      "evidence_m": 457.2084068796618,
+      "evidence_factor": 0.6951943954135588,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -11707,7 +11707,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.9111831653789212,
+          "confidence": 0.7735254755096662,
           "label": "high"
         },
         {
@@ -11715,7 +11715,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.8802956004508221,
+          "confidence": 0.7473042729500166,
           "label": "high"
         },
         {
@@ -11723,7 +11723,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8494080355227231,
+          "confidence": 0.7210830703903668,
           "label": "high"
         },
         {
@@ -11731,39 +11731,39 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.8185204705946241,
-          "label": "high"
+          "confidence": 0.6948618678307171,
+          "label": "medium"
         },
         {
           "top_m": 40.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.7876329056665251,
-          "label": "high"
+          "confidence": 0.6686406652710675,
+          "label": "medium"
         },
         {
           "top_m": 50.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.756745340738426,
-          "label": "high"
+          "confidence": 0.6424194627114177,
+          "label": "medium"
         },
         {
           "top_m": 60.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7258577758103271,
-          "label": "high"
+          "confidence": 0.616198260151768,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.694970210882228,
+          "confidence": 0.5899770575921184,
           "label": "medium"
         },
         {
@@ -11771,7 +11771,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.664082645954129,
+          "confidence": 0.5637558550324686,
           "label": "medium"
         },
         {
@@ -11779,7 +11779,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6331950810260301,
+          "confidence": 0.537534652472819,
           "label": "medium"
         },
         {
@@ -11787,7 +11787,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.602307516097931,
+          "confidence": 0.5113134499131692,
           "label": "medium"
         },
         {
@@ -11795,7 +11795,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.571419951169832,
+          "confidence": 0.4850922473535195,
           "label": "medium"
         },
         {
@@ -11803,7 +11803,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5405323862417328,
+          "confidence": 0.45887104479386975,
           "label": "medium"
         },
         {
@@ -11811,7 +11811,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.509644821313634,
+          "confidence": 0.43264984223422015,
           "label": "medium"
         },
         {
@@ -11819,7 +11819,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.47875725638553485,
+          "confidence": 0.4064286396745704,
           "label": "medium"
         },
         {
@@ -11947,9 +11947,9 @@
     {
       "distance_m": 1079.5643252696868,
       "ground_m": -476.0,
-      "evidence": "borehole",
-      "evidence_m": 182.627705525554,
-      "evidence_factor": 0.8782481963162974,
+      "evidence": "bedding",
+      "evidence_m": 482.6099204047116,
+      "evidence_factor": 0.6782600530635257,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -11958,7 +11958,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.8995275084643845,
+          "confidence": 0.7618690031920601,
           "label": "high"
         },
         {
@@ -11966,7 +11966,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.8690350505503376,
+          "confidence": 0.7360429352872445,
           "label": "high"
         },
         {
@@ -11974,7 +11974,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8385425926362906,
+          "confidence": 0.7102168673824288,
           "label": "high"
         },
         {
@@ -11982,39 +11982,39 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.8080501347222437,
-          "label": "high"
+          "confidence": 0.6843907994776133,
+          "label": "medium"
         },
         {
           "top_m": 40.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.7775576768081968,
-          "label": "high"
+          "confidence": 0.6585647315727977,
+          "label": "medium"
         },
         {
           "top_m": 50.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7470652188941499,
-          "label": "high"
+          "confidence": 0.6327386636679821,
+          "label": "medium"
         },
         {
           "top_m": 60.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7165727609801029,
-          "label": "high"
+          "confidence": 0.6069125957631665,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.686080303066056,
+          "confidence": 0.5810865278583509,
           "label": "medium"
         },
         {
@@ -12022,7 +12022,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6555878451520091,
+          "confidence": 0.5552604599535353,
           "label": "medium"
         },
         {
@@ -12030,7 +12030,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6250953872379621,
+          "confidence": 0.5294343920487198,
           "label": "medium"
         },
         {
@@ -12038,7 +12038,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.5946029293239152,
+          "confidence": 0.5036083241439042,
           "label": "medium"
         },
         {
@@ -12046,7 +12046,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.5641104714098683,
+          "confidence": 0.4777822562390886,
           "label": "medium"
         },
         {
@@ -12054,7 +12054,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5336180134958213,
+          "confidence": 0.45195618833427287,
           "label": "medium"
         },
         {
@@ -12062,7 +12062,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.5031255555817744,
+          "confidence": 0.4261301204294574,
           "label": "medium"
         },
         {
@@ -12070,7 +12070,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.47263309766772743,
+          "confidence": 0.4003040525246417,
           "label": "medium"
         },
         {
@@ -12198,9 +12198,9 @@
     {
       "distance_m": 1104.9658388054443,
       "ground_m": -475.0,
-      "evidence": "borehole",
-      "evidence_m": 208.0278760742455,
-      "evidence_factor": 0.8613147492838363,
+      "evidence": "bedding",
+      "evidence_m": 508.0114339308322,
+      "evidence_factor": 0.6613257107127786,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -12209,7 +12209,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.8878716524237072,
+          "confidence": 0.7502125308739624,
           "label": "high"
         },
         {
@@ -12217,7 +12217,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.8577743082737511,
+          "confidence": 0.7247815976239976,
           "label": "high"
         },
         {
@@ -12225,47 +12225,47 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.827676964123795,
-          "label": "high"
+          "confidence": 0.6993506643740328,
+          "label": "medium"
         },
         {
           "top_m": 30.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.7975796199738387,
-          "label": "high"
+          "confidence": 0.673919731124068,
+          "label": "medium"
         },
         {
           "top_m": 40.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.7674822758238826,
-          "label": "high"
+          "confidence": 0.6484887978741032,
+          "label": "medium"
         },
         {
           "top_m": 50.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7373849316739264,
-          "label": "high"
+          "confidence": 0.6230578646241384,
+          "label": "medium"
         },
         {
           "top_m": 60.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.7072875875239703,
-          "label": "high"
+          "confidence": 0.5976269313741736,
+          "label": "medium"
         },
         {
           "top_m": 70.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.677190243374014,
+          "confidence": 0.5721959981242086,
           "label": "medium"
         },
         {
@@ -12273,7 +12273,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6470928992240579,
+          "confidence": 0.5467650648742438,
           "label": "medium"
         },
         {
@@ -12281,7 +12281,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6169955550741018,
+          "confidence": 0.521334131624279,
           "label": "medium"
         },
         {
@@ -12289,7 +12289,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.5868982109241455,
+          "confidence": 0.49590319837431424,
           "label": "medium"
         },
         {
@@ -12297,7 +12297,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.5568008667741894,
+          "confidence": 0.47047226512434936,
           "label": "medium"
         },
         {
@@ -12305,7 +12305,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5267035226242331,
+          "confidence": 0.4450413318743845,
           "label": "medium"
         },
         {
@@ -12313,7 +12313,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.496606178474277,
+          "confidence": 0.41961039862441973,
           "label": "medium"
         },
         {
@@ -12321,8 +12321,8 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.4665088343243208,
-          "label": "medium"
+          "confidence": 0.3941794653744548,
+          "label": "low"
         },
         {
           "top_m": 150.0,
@@ -12449,9 +12449,9 @@
     {
       "distance_m": 1130.3673523412015,
       "ground_m": -473.0,
-      "evidence": "borehole",
-      "evidence_m": 233.42833890127662,
-      "evidence_factor": 0.844381107399149,
+      "evidence": "bedding",
+      "evidence_m": 533.4129474578704,
+      "evidence_factor": 0.6443913683614197,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -12460,7 +12460,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.8762156622597473,
+          "confidence": 0.7385560585554438,
           "label": "high"
         },
         {
@@ -12468,7 +12468,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.8465134364204339,
+          "confidence": 0.7135202599603441,
           "label": "high"
         },
         {
@@ -12476,39 +12476,39 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.8168112105811204,
-          "label": "high"
+          "confidence": 0.6884844613652443,
+          "label": "medium"
         },
         {
           "top_m": 30.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.7871089847418069,
-          "label": "high"
+          "confidence": 0.6634486627701445,
+          "label": "medium"
         },
         {
           "top_m": 40.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.7574067589024935,
-          "label": "high"
+          "confidence": 0.6384128641750447,
+          "label": "medium"
         },
         {
           "top_m": 50.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7277045330631801,
-          "label": "high"
+          "confidence": 0.613377065579945,
+          "label": "medium"
         },
         {
           "top_m": 60.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.6980023072238666,
+          "confidence": 0.5883412669848451,
           "label": "medium"
         },
         {
@@ -12516,7 +12516,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.6683000813845531,
+          "confidence": 0.5633054683897454,
           "label": "medium"
         },
         {
@@ -12524,7 +12524,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6385978555452396,
+          "confidence": 0.5382696697946455,
           "label": "medium"
         },
         {
@@ -12532,7 +12532,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6088956297059261,
+          "confidence": 0.5132338711995458,
           "label": "medium"
         },
         {
@@ -12540,7 +12540,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.5791934038666127,
+          "confidence": 0.488198072604446,
           "label": "medium"
         },
         {
@@ -12548,7 +12548,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.5494911780272993,
+          "confidence": 0.4631622740093462,
           "label": "medium"
         },
         {
@@ -12556,7 +12556,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5197889521879857,
+          "confidence": 0.4381264754142463,
           "label": "medium"
         },
         {
@@ -12564,7 +12564,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.49008672634867234,
+          "confidence": 0.41309067681914663,
           "label": "medium"
         },
         {
@@ -12572,8 +12572,8 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.46038450050935875,
-          "label": "medium"
+          "confidence": 0.3880548782240468,
+          "label": "low"
         },
         {
           "top_m": 150.0,
@@ -12700,9 +12700,9 @@
     {
       "distance_m": 1155.768865876959,
       "ground_m": -472.0,
-      "evidence": "borehole",
-      "evidence_m": 258.8290079575152,
-      "evidence_factor": 0.8274473280283232,
+      "evidence": "bedding",
+      "evidence_m": 558.8144609857014,
+      "evidence_factor": 0.6274570260095325,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -12711,7 +12711,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.8645595774594957,
+          "confidence": 0.7268995862365614,
           "label": "high"
         },
         {
@@ -12719,7 +12719,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.8352524731388349,
+          "confidence": 0.702258922296339,
           "label": "high"
         },
         {
@@ -12727,39 +12727,39 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.805945368818174,
-          "label": "high"
+          "confidence": 0.6776182583561166,
+          "label": "medium"
         },
         {
           "top_m": 30.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.7766382644975132,
-          "label": "high"
+          "confidence": 0.6529775944158942,
+          "label": "medium"
         },
         {
           "top_m": 40.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.7473311601768523,
-          "label": "high"
+          "confidence": 0.6283369304756717,
+          "label": "medium"
         },
         {
           "top_m": 50.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7180240558561914,
-          "label": "high"
+          "confidence": 0.6036962665354493,
+          "label": "medium"
         },
         {
           "top_m": 60.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.6887169515355306,
+          "confidence": 0.5790556025952269,
           "label": "medium"
         },
         {
@@ -12767,7 +12767,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.6594098472148697,
+          "confidence": 0.5544149386550045,
           "label": "medium"
         },
         {
@@ -12775,7 +12775,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6301027428942088,
+          "confidence": 0.5297742747147821,
           "label": "medium"
         },
         {
@@ -12783,7 +12783,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.6007956385735479,
+          "confidence": 0.5051336107745596,
           "label": "medium"
         },
         {
@@ -12791,7 +12791,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.571488534252887,
+          "confidence": 0.48049294683433724,
           "label": "medium"
         },
         {
@@ -12799,7 +12799,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.5421814299322262,
+          "confidence": 0.45585228289411484,
           "label": "medium"
         },
         {
@@ -12807,7 +12807,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5128743256115652,
+          "confidence": 0.4312116189538923,
           "label": "medium"
         },
         {
@@ -12815,7 +12815,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.48356722129090446,
+          "confidence": 0.40657095501366997,
           "label": "medium"
         },
         {
@@ -12823,8 +12823,8 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.4542601169702435,
-          "label": "medium"
+          "confidence": 0.3819302910734475,
+          "label": "low"
         },
         {
           "top_m": 150.0,
@@ -12951,9 +12951,9 @@
     {
       "distance_m": 1181.1703794127163,
       "ground_m": -471.0,
-      "evidence": "borehole",
-      "evidence_m": 284.2298279529231,
-      "evidence_factor": 0.8105134480313846,
+      "evidence": "bedding",
+      "evidence_m": 584.2159745142218,
+      "evidence_factor": 0.6105226836571855,
       "fault_factor": 1.0,
       "reach_m": 150.0,
       "cells": [
@@ -12962,7 +12962,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9833333333333333,
-          "confidence": 0.8529034233949363,
+          "confidence": 0.7152431139173627,
           "label": "high"
         },
         {
@@ -12970,47 +12970,47 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.95,
-          "confidence": 0.8239914429408706,
-          "label": "high"
+          "confidence": 0.6909975846320283,
+          "label": "medium"
         },
         {
           "top_m": 20.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.9166666666666666,
-          "confidence": 0.7950794624868049,
-          "label": "high"
+          "confidence": 0.666752055346694,
+          "label": "medium"
         },
         {
           "top_m": 30.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8833333333333333,
-          "confidence": 0.7661674820327393,
-          "label": "high"
+          "confidence": 0.6425065260613597,
+          "label": "medium"
         },
         {
           "top_m": 40.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.85,
-          "confidence": 0.7372555015786737,
-          "label": "high"
+          "confidence": 0.6182609967760254,
+          "label": "medium"
         },
         {
           "top_m": 50.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.8166666666666667,
-          "confidence": 0.7083435211246081,
-          "label": "high"
+          "confidence": 0.594015467490691,
+          "label": "medium"
         },
         {
           "top_m": 60.0,
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7833333333333333,
-          "confidence": 0.6794315406705425,
+          "confidence": 0.5697699382053567,
           "label": "medium"
         },
         {
@@ -13018,7 +13018,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.75,
-          "confidence": 0.6505195602164768,
+          "confidence": 0.5455244089200224,
           "label": "medium"
         },
         {
@@ -13026,7 +13026,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.7166666666666667,
-          "confidence": 0.6216075797624112,
+          "confidence": 0.5212788796346881,
           "label": "medium"
         },
         {
@@ -13034,7 +13034,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6833333333333333,
-          "confidence": 0.5926955993083456,
+          "confidence": 0.49703335034935375,
           "label": "medium"
         },
         {
@@ -13042,7 +13042,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.65,
-          "confidence": 0.56378361885428,
+          "confidence": 0.47278782106401945,
           "label": "medium"
         },
         {
@@ -13050,7 +13050,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.6166666666666667,
-          "confidence": 0.5348716384002143,
+          "confidence": 0.4485422917786851,
           "label": "medium"
         },
         {
@@ -13058,7 +13058,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5833333333333333,
-          "confidence": 0.5059596579461486,
+          "confidence": 0.4242967624933507,
           "label": "medium"
         },
         {
@@ -13066,7 +13066,7 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.55,
-          "confidence": 0.47704767749208304,
+          "confidence": 0.40005123320801644,
           "label": "medium"
         },
         {
@@ -13074,8 +13074,8 @@
           "state": "interpreted",
           "unit": 2,
           "depth_factor": 0.5166666666666666,
-          "confidence": 0.4481356970380173,
-          "label": "medium"
+          "confidence": 0.37580570392268203,
+          "label": "low"
         },
         {
           "top_m": 150.0,
@@ -13205,7 +13205,7 @@
       "service_id": "ign-mdt-wcs",
       "publisher": "Instituto Geográfico Nacional (IGN)",
       "attribution": "MDT CC-BY 4.0 scne.es",
-      "retrieved_at": "2026-11-26T14:33:32.473302Z",
+      "retrieved_at": "2026-12-24T14:28:51.832634Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": 5.0,
@@ -13217,7 +13217,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-11-26T14:33:34.646356Z",
+      "retrieved_at": "2026-12-24T14:28:58.184304Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -13229,7 +13229,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-11-26T14:33:34.644400Z",
+      "retrieved_at": "2026-12-24T14:28:58.185688Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -13241,7 +13241,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-11-26T14:33:34.645792Z",
+      "retrieved_at": "2026-12-24T14:28:58.184826Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -13253,7 +13253,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-11-26T14:33:34.645216Z",
+      "retrieved_at": "2026-12-24T14:28:58.185287Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -13265,7 +13265,7 @@
       "service_id": "miteco-gw-status",
       "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
       "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-      "retrieved_at": "2026-11-26T14:33:34.646854Z",
+      "retrieved_at": "2026-12-24T14:28:58.186989Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,

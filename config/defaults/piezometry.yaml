@@ -113,13 +113,18 @@ trend:
 
 # The water table at a spot: inverse-distance weighting (this power) of the nearest
 # `max_piezometers` piezometers of the spot's groundwater body within `max_distance_m`;
-# "unknown" beyond. Its range is the piezometers' weighted seasonal range widened by
-# `growth_m_per_km` for each kilometre to the nearest one. Expert defaults.
+# "unknown" beyond. Its half-range adds up: the piezometers' weighted seasonal half-range,
+# `disagreement` times the weighted standard deviation of their levels, and, away from a
+# piezometer, `base_m` plus `growth_m_per_km` for each kilometre to the nearest one.
+# These three were set so the range holds the level of about 8 in 10 piezometers left out
+# of their own estimate: `subphora piezometry check` measures it again (decision 0053).
 water_table:
   max_distance_m: 5000
   max_piezometers: 6
   power: 2
-  growth_m_per_km: 2.0
+  disagreement: 1.0
+  base_m: 3.0
+  growth_m_per_km: 7.0
 
 # Permeability-map labels (DCO) that start with these are carbonate rock: possible karst,
 # where a water table between piezometers is unreliable (flagged, not hidden).

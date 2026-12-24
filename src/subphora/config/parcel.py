@@ -75,6 +75,8 @@ class CandidateSettings(Section):
     min_input_share: float = Field(gt=0, le=1)
     # Half-width of the square whose mean index orders candidates of equal index.
     neighbourhood_m: float = Field(ge=0)
+    # Indices this close to the highest are a tie.
+    tie_index: float = Field(ge=0, le=1)
 
 
 class JobSettings(Section):

@@ -191,6 +191,10 @@ context:
     # A "limit reached" answer (HTTP 429) is asked again after this wait, this many times.
     rate_limit_wait_s: 61
     rate_limit_retries: 3
+    # A server error (HTTP 5xx: AEMET gave one every 50-150 stations in November 2026) is
+    # asked again after this wait, this many times, then ends the build.
+    server_error_wait_s: 30
+    server_error_retries: 5
     # Normals do not change between builds: kept a year. The year's totals take the
     # catalogue's lifetime (a late correction shows the next day).
     normals_cache_lifetime_s: 31536000

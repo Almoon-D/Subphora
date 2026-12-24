@@ -1,6 +1,6 @@
 # 0038 — The report: one shared catalogue, WeasyPrint with no fetching, GDAL for the pack
 
-- Date: 2026-11-26 · Status: accepted · MASTER_PLAN §4.6, hard rules 1, 2, 4
+- Date: 2026-11-26 · Status: accepted, amended by 0055 · MASTER_PLAN §4.6, hard rules 1, 2, 4
 - Decision: the Spanish catalogue moves to `web/src/i18n/es.json`, read by the browser and by
   `report/` alike, so a message is written once. `report/` (above `services`, below `api`)
   builds the PDF as HTML printed by WeasyPrint, whose fetcher accepts only embedded `data:`

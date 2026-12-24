@@ -61,7 +61,9 @@ function CellExplanation({ section, column, cell }: { section: CrossSection; col
         <p className="note">
           {column.ground_m === null
             ? t("section.unknownNoGround")
-            : t("section.unknownBelow", { reach: metres(column.reach_m) })}
+            : cell.top_m < column.reach_m
+              ? t("section.unknownUnit")
+              : t("section.unknownBelow", { reach: metres(column.reach_m) })}
         </p>
       </>
     );
@@ -169,7 +171,7 @@ function Explanation({ section, picked }: { section: CrossSection; picked: Picke
                     c.measurement.direction_deg === null ? "—" : formatNumber(c.measurement.direction_deg, 0),
                   distance: metres(c.measurement_m),
                 })
-              : t(c.state === "at_fault" ? "section.contact.at_fault" : "section.contact.not_projected")}
+              : t(`section.contact.${c.state === "projected" ? "not_projected" : c.state}`)}
           </p>
         </>
       );

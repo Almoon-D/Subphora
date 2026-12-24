@@ -14,6 +14,7 @@ from subphora.config import load_settings
 from subphora.config.depth import CostRange, DrillingSettings
 from subphora.domain.depth import DepthEstimate, DepthUnknown, DrillingCost, LevelsSource
 from subphora.model import PiezometerPoint, depth_at, drilling_cost, water_table
+from subphora.model.depth import held_out
 
 SETTINGS = load_settings()
 TABLE = SETTINGS.piezometry.water_table
@@ -62,8 +63,11 @@ def test_the_water_table_weighs_the_nearer_piezometer_more() -> None:
     assert table.elevation_m == pytest.approx((600 * 9 + 680) / 10)
     assert table.piezometers == 2
     assert table.nearest_m == 1000
-    # Seasonal half-range 1 m, plus 2 m per km to the nearest piezometer.
-    assert table.high_m - table.elevation_m == pytest.approx(1 + TABLE.growth_m_per_km * 1)
+    # Seasonal half-range 1 m, the piezometers' disagreement (weights 0.9 and 0.1 of levels
+    # 80 m apart: a standard deviation of 24 m), and the allowance at 1 km.
+    assert table.high_m - table.elevation_m == pytest.approx(
+        1 + TABLE.disagreement * 24 + TABLE.base_m + TABLE.growth_m_per_km * 1
+    )
 
 
 def test_uncertainty_grows_with_distance_and_ends_in_unknown() -> None:
@@ -98,8 +102,9 @@ def test_depth_is_ground_minus_water_table_with_its_range() -> None:
     result = depth([piezometer(1000, 600)])
     assert result.state == "estimated"
     assert result.depth_m == pytest.approx(100)
-    assert result.low_m == pytest.approx(100 - 3)
-    assert result.high_m == pytest.approx(100 + 3)
+    half = 1 + TABLE.base_m + TABLE.growth_m_per_km
+    assert result.low_m == pytest.approx(100 - half)
+    assert result.high_m == pytest.approx(100 + half)
     assert result.ground_m == 700
     assert result.sources == (SOURCE,)
     assert not result.karst
@@ -110,6 +115,37 @@ def test_a_water_table_above_ground_reads_as_zero_depth() -> None:
     assert (result.depth_m, result.low_m) == (0, 0)
     assert result.high_m is not None
     assert result.high_m < 1
+
+
+def test_two_piezometers_at_the_spot_that_disagree_widen_the_range_in_any_order() -> None:
+    points = [piezometer(0.2, 600), piezometer(-0.4, 640), piezometer(700, 610)]
+    table = water_table(0, 0, *BODY, points, TABLE)
+    assert table is not None
+    assert (table.elevation_m, table.piezometers) == (pytest.approx(620), 2)
+    assert table.high_m - table.elevation_m == pytest.approx(1 + TABLE.disagreement * 20)
+    turned = water_table(0, 0, *BODY, points[::-1], TABLE)
+    assert turned is not None
+    assert (turned.elevation_m, turned.low_m) == pytest.approx((table.elevation_m, table.low_m))
+
+
+def test_each_piezometer_is_checked_against_its_neighbours_alone() -> None:
+    twin = piezometer(1000.5, 900)  # at the second one's place: held out with it
+    checks = held_out(
+        [
+            piezometer(0, 600),
+            piezometer(1000, 602),
+            twin,
+            piezometer(50_000, 500),  # no neighbour within reach: not estimated
+            piezometer(10, 100, body="ES040MSBT000030611"),  # alone in its body
+        ],
+        TABLE,
+    )
+    assert len(checks) == 3
+    # The second one, from the first alone: 2 m off, within the range.
+    assert [c for c in checks if c.error_m == pytest.approx(2) and c.inside]
+    # Its twin says 900 m where the first says 600: outside.
+    assert [c for c in checks if c.error_m == pytest.approx(300) and not c.inside]
+    assert all(c.nearest_m >= 1000 for c in checks)
 
 
 def test_karst_is_flagged_on_an_estimate_and_on_an_unknown() -> None:
@@ -157,10 +193,10 @@ def test_cost_is_metres_drilled_times_cost_per_metre_plus_fixed_costs_in_decimal
         source="test quotes",
         priced_on=date(2026, 11, 26),
     )
-    result = depth([piezometer(1000, 600, spread=0.5)])
+    result = depth([piezometer(0, 600, spread=2.5)])
     cost = drilling_cost(result, drilling)
     assert cost is not None
-    # Depth 97.5-102.5 m (half-range 0.5 + 2 m/km), plus 20 m below the water table.
+    # Depth 97.5-102.5 m, plus 20 m below the water table.
     assert (cost.drilled_low_m, cost.drilled_high_m) == (Decimal("117.5"), Decimal("122.5"))
     # 117.5 x 38.50 + 350 = 4,873.75, rounded half up to the euro; 122.5 x 120 + 3,000.
     assert cost.low == Decimal("4874")
@@ -227,6 +263,9 @@ def test_the_depth_grid_is_the_depth_at_every_cell() -> None:
         piezometer(-2000 - TABLE.max_distance_m, 610),
         PiezometerPoint(
             x=500.0, y=0.5, body=BODY[0], level_m=650, low_m=649, high_m=651, sources=("x",)
+        ),
+        PiezometerPoint(
+            x=500.0, y=-0.2, body=BODY[0], level_m=630, low_m=628, high_m=632, sources=("x",)
         ),
     ]
     xs = np.array([[-2000.0, -1000.0, 0.0, 500.0, 20000.0, 0.0, 0.0]])

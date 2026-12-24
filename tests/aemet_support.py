@@ -19,11 +19,14 @@ HOST = "https://opendata.aemet.es"
 
 
 class FakeAemet:
-    def __init__(self, *, limited: int = 0, expired: int = 0, key: str = "a.b.c") -> None:
+    def __init__(
+        self, *, limited: int = 0, expired: int = 0, broken: int = 0, key: str = "a.b.c"
+    ) -> None:
         # The next ``limited`` first steps answer HTTP 429; the next ``expired`` second
-        # steps answer "datos expirados".
+        # steps answer "datos expirados"; the next ``broken`` first steps answer HTTP 500.
         self.limited = limited
         self.expired = expired
+        self.broken = broken
         self.key = key
         self.calls: Counter[str] = Counter()
         self.keys_seen: list[str] = []
@@ -59,6 +62,9 @@ class FakeAemet:
         self.keys_seen.append(request.headers.get("api_key", ""))
         if request.headers.get("api_key") != self.key:
             return httpx.Response(401, content=(FIXTURES / "bad_key.json").read_bytes())
+        if self.broken:
+            self.broken -= 1
+            return httpx.Response(500)
         if self.limited:
             self.limited -= 1
             return httpx.Response(429, content=(FIXTURES / "rate_limited.json").read_bytes())

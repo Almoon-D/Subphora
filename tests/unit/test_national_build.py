@@ -24,9 +24,10 @@ from subphora.services.national import (
     all_regions,
     resolve_region,
 )
+from subphora.services.national_compute import TileJob, render_tiles
 from subphora.sources import CatalogueClient
 from subphora.store import FileCache
-from subphora.store.national import read_manifests, read_map, region_tif, tiles_path
+from subphora.store.national import RegionManifest, read_manifests, read_map, region_tif, tiles_path
 from tests.national_support import MADRID, FakeSpain, small_settings
 from tests.support import signed_in
 
@@ -285,6 +286,35 @@ def test_the_command_refuses_a_region_outside_spain(capsys: pytest.CaptureFixtur
 def test_the_command_needs_a_region_or_all() -> None:
     with pytest.raises(SystemExit):
         cli.main(["national", "build"])
+
+
+async def test_where_regions_overlap_the_tile_draws_the_one_a_tap_answers(
+    settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    await build(settings, tmp_path, FakeSpain())
+    (manifest,) = read_manifests(output(settings, tmp_path))
+    first, second = (
+        manifest.model_copy(update={"region_id": region_id}) for region_id in ("first", "second")
+    )
+    painted: list[str] = []
+
+    def paint(root: Path, region: RegionManifest, *_: object) -> None:
+        painted.append(region.region_id)
+
+    monkeypatch.setattr("subphora.services.national_compute.read_decimated", paint)
+    render_tiles(
+        TileJob(
+            root=tmp_path,
+            manifests=(first, second),
+            variable=Variable.INDEX,
+            breaks=(0.5,),
+            colours=("#ffffff", "#000000"),
+            tile_size=256,
+            tiles=((9, 250, 193),),
+        )
+    )
+    # A later one paints over an earlier one: the first region, the tap's, goes last.
+    assert painted == ["second", "first"]
 
 
 # ── The served map ─────────────────────────────────────────────────────────────────────

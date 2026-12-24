@@ -13,7 +13,7 @@
   measurement too old: no trend, and the reason. Nothing is filled in.
 - A spot's scenario takes the public piezometers its depth uses, keeps those with a trend,
   and weights their slopes and intervals as the depth weights their levels; it moves the
-  depth and its range by that slope and interval at each horizon. It is what the trend
+  water table and its range by that slope and interval at each horizon. It is what the trend
   would give if it held, not a prediction.
 """
 
@@ -159,13 +159,7 @@ def depth_scenario(
 ) -> DepthScenario:
     """The depth at (x, y) in each horizon if its piezometers' trends continue, or why
     there is no scenario."""
-    if (
-        depth.state != "estimated"
-        or depth.water_table is None
-        or depth.depth_m is None
-        or depth.low_m is None
-        or depth.high_m is None
-    ):
+    if depth.state != "estimated" or depth.water_table is None or depth.ground_m is None:
         return DepthScenario(state="unknown", reason=ScenarioUnknown.DEPTH_UNKNOWN)
     near = nearest_piezometers(x, y, depth.water_table.body, piezometers, table)
     public = [(d, p) for d, p in near if p.well_id is None]
@@ -189,13 +183,16 @@ def depth_scenario(
 
     slope, low, high = weighted("slope_m_per_year"), weighted("slope_low"), weighted("slope_high")
     years = [float(t.years or 0.0) for _, t in trends]
+    # The trend moves the water table itself, which may stand above the ground (confined
+    # water): the depth is cut at 0 only once moved, as in the 3D block.
+    ground, level = depth.ground_m, depth.water_table
     horizons = tuple(
         ScenarioHorizon(
             years=h,
-            depth_m=max(0.0, depth.depth_m - slope * h),
+            depth_m=max(0.0, ground - (level.elevation_m + slope * h)),
             # A rising trend (positive) brings the water nearer the surface.
-            low_m=max(0.0, depth.low_m - high * h),
-            high_m=max(0.0, depth.high_m - low * h),
+            low_m=max(0.0, ground - (level.high_m + high * h)),
+            high_m=max(0.0, ground - (level.low_m + low * h)),
         )
         for h in settings.horizons_years
     )

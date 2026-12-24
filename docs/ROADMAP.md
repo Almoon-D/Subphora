@@ -56,13 +56,6 @@ materials.
 <!-- VERIFY-LIVE(<what>) items: the check, the session that queued it, the condition that
      unblocks it. Removed when verified. -->
 
-- VERIFY-LIVE(past-water-map): make the detailed map of a point near Fuente de Piedra
-  (37.13, -4.73) and turn on "Huellas de agua pasada": the points named for water are
-  drawn with their word counts; a tap names the place, its word and source. On 2026-12-08
-  the three historical layers drew at zoom 11+, but IGN's Nomenclátor answered every
-  BBOX query with HTTP 524 after ~125 s (its capabilities answered at once), so the points
-  were not seen; the panel said so. Retry when NGBE answers. Queued by 19.
-
 - VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts
   and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
   cut, scenario). Queued by 22.
@@ -173,18 +166,20 @@ materials.
   and the groundwater bodies' scale; their confidence uses the "unknown" value until a
   record states them (IGN, MITECO). Queued by 05; unblocked by the IGN's answer or the
   WCS's metadata naming its coverage.
-- VERIFY-LIVE(rainfall-all): on the mini PC, with `AEMET_API_KEY` set, the owner runs
-  `uv run subphora national rainfall` once for all 926 stations (about 2.7 h cold, from
-  then on about half) and checks the points on the map. Almería (19 stations) was read
-  live from the cloud (15a).
-- VERIFY-LIVE(vegetation-detail): a detailed map inside Medio-Bajo Andarax (Almería), the
-  domain whose national validation admitted the vegetation, lists it among its inputs
-  with the 10 m Sentinel-2 source; needs the national map of ES-AL on the same machine.
-  Queued by 15a.
 
 ## Follow-ups
 
 <!-- Out-of-scope findings: one line each, with the session that found it. -->
+
+- The section and the block do not flag karst where the units are carbonate rock; the depth
+  does. (outside review)
+- The terrain's channels depend on the window downloaded: a stream fed from outside it can
+  be missed, so the distance to a channel is a warning, not a measurement. (outside review)
+- The validation's wells come from the inventory the map also uses as an input (distance to
+  water points): part of its skill may be circular. Test it leaving out each well's own
+  point and its neighbours. (outside review)
+- With one neighbour the depth's range holds the level less often (about 65 %); more
+  levels (basin sheets, the owner's wells) are the way to narrow it. (outside review)
 
 - The report and the offline pack do not carry a candidate's trend scenario yet, and a
   tapped point's depth has none; both could reuse `depth_scenario`. (21)
@@ -193,9 +188,6 @@ materials.
 - The EGMS vertical trend beside the scenario waits on session 20. (21)
 - The report and the offline pack do not carry the past-water points yet; the pack could
   hold them once the owner wants them in the field. (19)
-- `scripts/e2e_fixtures.py` regenerates the legal parts of the browser fixtures, which
-  drifted from the code; only the parcel fixtures were patched by hand. Regenerate and fix
-  the e2e assertions together. (19)
 - A hired survey's results (a sounding's layers, a tomography section) have no place in the
   app yet; a session could import them as evidence once the owner has one. (16)
 - `subphora sources check` still marks AEMET "not checked" (it sends no key); it could send
@@ -219,8 +211,6 @@ materials.
   most of Spain until the owner's wells or another source label more wells. (15)
 - The Earth Search pages could be trimmed with the STAC `fields` and `query` extensions
   (both offered) to shrink the cache: about a sixth smaller per page. (15)
-- `scripts/e2e_fixtures.py` now signs in; a full regeneration also changes the legal answers
-  (09a loaded the rules), so the browser tests of the legal panel need updating with it. (14)
 
 - The report's maps have no base map (no network while printing); a PNOA image under them
   would need its terms read for reproduction in a document. The report is Spanish only. (12)
@@ -342,6 +332,21 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — Outside review checked and applied (2026-12-24, version 0.28.0)
+
+- The owner asked to challenge ChatGPT Astra's proposals (PR 51), decide and implement.
+- Landed (decisions 0052-0055): the depth's range set by held-out piezometers and `subphora
+  piezometry check`; only usable dips as the section's evidence, "unresolved" contacts;
+  report and pack by the outline; candidates that tie say so; the trend scenario moves the
+  water table before clipping; the terrain never clears a legal rule alone; wells counted
+  once; tiles and taps from the same region; a renamed farm keeps its map; the soil read
+  inside the area; AEMET's server errors asked again; warnings on a field target.
+- Browser fixtures fully regenerated; their tests follow the loaded legal rules.
+- Live: the range held 46 % of 3,180 real levels before, 80 % now.
+- Not taken: the 13-session plan, kriging, the research harness (0052).
+- VERIFY-LIVE closed: rainfall-all (926 stations: 90 compared, 429 without a normal, 407
+  incomplete), vegetation-detail (Andarax lists it, Níjar does not), past-water-map.
 
 ### 22 — The ground under the parcel in 3D (2026-12-09, version 0.27.0)
 

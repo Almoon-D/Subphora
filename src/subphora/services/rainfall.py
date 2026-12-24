@@ -53,6 +53,7 @@ _log = logging.getLogger(__name__)
 _OK = 200
 _KEY_REFUSED = 401
 _RATE_LIMITED = 429
+_SERVER_ERROR = 500
 _MONTHS = 12
 
 type Box = tuple[float, float, float, float]
@@ -139,10 +140,11 @@ class RainfallBuilder:
         self._sleep = sleep
 
     async def _get(self, url: str) -> bytes:
-        """One GET with the key, asked again after a "limit reached"; raises
-        UpstreamFailure."""
+        """One GET with the key, asked again after a "limit reached" or a server error,
+        each counted apart; raises UpstreamFailure."""
         publisher = self._service.publisher
-        for attempt in range(self._rainfall.rate_limit_retries + 1):
+        limited = failed = 0
+        while True:
             try:
                 response = await self._client.get(
                     url,
@@ -154,16 +156,26 @@ class RainfallBuilder:
             except SourceError as exc:
                 raise UpstreamFailure(f"{publisher}: {exc}") from exc
             if response.status_code == _RATE_LIMITED:
-                if attempt < self._rainfall.rate_limit_retries:
-                    _log.info("AEMET: limit reached; asking again in a minute")
-                    await self._sleep(self._rainfall.rate_limit_wait_s)
+                limited += 1
+                if limited > self._rainfall.rate_limit_retries:
+                    raise UpstreamFailure(f"{publisher}: the request limit was still reached")
+                _log.info("AEMET: limit reached; asking again in a minute")
+                await self._sleep(self._rainfall.rate_limit_wait_s)
+                continue
+            if response.status_code >= _SERVER_ERROR:
+                failed += 1
+                if failed > self._rainfall.server_error_retries:
+                    raise UpstreamFailure(
+                        f"{publisher}: HTTP {response.status_code} after {failed} attempts"
+                    )
+                _log.info("AEMET: HTTP %d; asking again", response.status_code)
+                await self._sleep(self._rainfall.server_error_wait_s)
                 continue
             if response.status_code == _KEY_REFUSED:
                 raise UpstreamFailure(f"{publisher}: the key was refused (HTTP 401)")
             if response.status_code != _OK:
                 raise UpstreamFailure(f"{publisher}: HTTP {response.status_code}")
             return response.content
-        raise UpstreamFailure(f"{publisher}: the request limit was still reached")
 
     async def _two_steps(self, path: str) -> bytes:
         """The data of a two-step call; empty when AEMET holds nothing. A ``datos`` URL

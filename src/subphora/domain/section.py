@@ -7,7 +7,8 @@ apparent dip of the nearest bedding measurement, or marked as not projected, or 
 on a fault), the faults crossed, the public boreholes near the line and the water table
 where session 07 can estimate it. Below the ground, a grid of cells: each one either an
 interpreted unit with its confidence and that confidence's parts, or "unknown" (below the
-deepest evidence at its column), never a guess without a mark.
+deepest evidence at its column, or where the map names no unit), never a guess without a
+mark.
 """
 
 from enum import StrEnum
@@ -98,6 +99,9 @@ class ContactState(StrEnum):
     PROJECTED = "projected"
     # No usable measurement near it: drawn vertical, its dip unknown.
     NOT_PROJECTED = "not_projected"
+    # The nearest bedding is nearly horizontal along the section: which of the two units
+    # lies below is not known. Drawn vertical; nothing deep is interpreted near it.
+    UNRESOLVED = "unresolved"
     # It lies on a fault the line crosses: drawn along the fault, whose dip is not mapped.
     AT_FAULT = "at_fault"
 
@@ -162,8 +166,8 @@ class WaterTablePoint(DomainModel):
 
 
 class EvidenceKind(StrEnum):
+    # The only evidence of what lies below: a borehole without its log is none.
     BEDDING = "bedding"
-    BOREHOLE = "borehole"
 
 
 class SectionCell(DomainModel):
@@ -191,7 +195,7 @@ class SectionCell(DomainModel):
 class SectionColumn(DomainModel):
     distance_m: float = Field(ge=0)
     ground_m: float | None
-    # The nearest evidence (a bedding measurement or a borehole) and its plan distance.
+    # The nearest evidence (a usable bedding measurement) and its plan distance.
     evidence: EvidenceKind | None
     evidence_m: float | None = Field(ge=0)
     evidence_factor: float = _UNIT

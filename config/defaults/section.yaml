@@ -37,6 +37,11 @@ bedding_direction_field: DIRECCION
 # this distance of it; farther from every one it is drawn vertical and marked "not
 # projected" (its dip is unknown, not assumed).
 dip_max_distance_m: 1500
+# A bed whose apparent dip along the section is smaller than this is nearly horizontal in
+# it: a few degrees of error in the compass turn it the other way, so which unit lies
+# below is not known. Its contact is "unresolved": within dip_max_distance_m of it nothing
+# is interpreted below map_reach_m.
+min_apparent_dip_deg: 1
 
 # Public boreholes: the national water-point inventory (national.yaml `water_points`, its
 # kinds), with a depth recorded, within max_distance_m of the line, the nearest
@@ -54,8 +59,9 @@ boreholes:
 water_table_every_m: 50
 
 # The confidence of each cell: (map_only + (1 - map_only) x evidence) x depth, where
-# evidence falls linearly from 1 at a bedding measurement or a borehole to 0 at
-# evidence_range_m from the nearest, and depth falls linearly from 1 at the ground to 0
+# evidence falls linearly from 1 at a usable bedding measurement (one with its dip
+# direction, or horizontal) to 0 at evidence_range_m from the nearest; a borehole without
+# its log is no evidence of the rock (decision 0054); depth falls linearly from 1 at the ground to 0
 # at depth_range_m below it. Within fault_zone_m of a fault crossed it is multiplied by
 # fault_factor (a fault's dip is not mapped, so where it runs at depth is not known).
 # Labels use model.yaml's confidence thresholds.
@@ -66,9 +72,9 @@ confidence:
   depth_range_m: 300
   fault_zone_m: 100
   fault_factor: 0.5
-  # How deep the evidence reaches below the ground: the map alone, a bedding measurement
-  # within evidence_range_m, a borehole within it its own depth. Below the deepest reach
-  # at a column the section is "unknown", drawn as such.
+  # How deep the evidence reaches below the ground: the map alone, and a usable bedding
+  # measurement within evidence_range_m. Below the deepest reach at a column the section
+  # is "unknown", drawn as such.
   map_reach_m: 30
   dip_reach_m: 150
 

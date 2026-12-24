@@ -70,6 +70,23 @@ def select_candidates(
     return chosen
 
 
+def tied_cells(
+    index: NDArray[np.floating],
+    confidence: NDArray[np.floating],
+    eligible: Mask,
+    min_confidence: float,
+    tie_index: float,
+) -> int:
+    """How many cells that may be candidates have an index within ``tie_index`` of the
+    highest among them: the model cannot tell them apart."""
+    allowed = eligible & ~np.isnan(index)
+    allowed &= np.nan_to_num(confidence, nan=-1.0) >= min_confidence
+    if not allowed.any():
+        return 0
+    values = index[allowed]
+    return int((values >= values.max() - tie_index).sum())
+
+
 def complete_cells(
     suitability: Mapping[str, NDArray[np.floating]], inside: Mask, share: float
 ) -> Mask:

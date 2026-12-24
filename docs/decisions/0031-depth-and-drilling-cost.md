@@ -1,6 +1,6 @@
 # 0031 — Depth to water from the national piezometry database; cost as a Decimal range
 
-- Date: 2026-11-26 · Status: accepted · MASTER_PLAN §4.3 (depth, cost)
+- Date: 2026-11-26 · Status: accepted, amended by 0053 · MASTER_PLAN §4.3 (depth, cost)
 - Decision: `subphora piezometry import` reads the hand-downloaded Access file with
   `mdb-export` (median of each piezometer's last 5 years, 10-90 % range). Water table: an
   inverse-distance mean of the spot's own body's piezometers within 5 km, widened 2 m/km to

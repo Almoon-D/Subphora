@@ -441,13 +441,14 @@ class TileJob:
 
 
 def render_tiles(job: TileJob) -> list[tuple[int, int, int, bytes]]:
-    """The PNG of every tile of the batch that has a value; tiles without one are left out."""
+    """The PNG of every tile of the batch that has a value; tiles without one are left out.
+    Where two regions overlap, the first of ``manifests`` is drawn: the one a tap answers."""
     rendered = []
     for z, x, y in job.tiles:
         target = np.full((job.tile_size, job.tile_size), np.nan, dtype=np.float32)
         box = tile_bounds(z, x, y)
         lon_lat = transform_bounds(box, _WEB_MERCATOR, _LON_LAT)
-        for manifest in job.manifests:
+        for manifest in reversed(job.manifests):
             # A context band exists only where its data was imported (EGMS).
             if job.variable not in manifest.bands or not _overlaps(manifest.bbox, lon_lat):
                 continue

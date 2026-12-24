@@ -572,6 +572,56 @@ def test_each_imported_piezometer_carries_its_trend_or_why_not(
     assert "highest in month 1" in printed
 
 
+def _save(settings: Settings, root: Path, *piezometers: Piezometer) -> None:
+    write_piezometry(
+        settings.piezometry.output_path(root),
+        PiezometryDataset(
+            sources=(SOURCE.model_copy(update={"service_id": "miteco-piezometry-db"}),),
+            piezometers_read=len(piezometers),
+            levels_read=len(piezometers),
+            left_out=0,
+            piezometers=piezometers,
+        ),
+    )
+
+
+def test_the_check_command_says_how_often_the_range_holds_the_level(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    settings = settings_for(tmp_path / "x.zip", "mdb-export", tmp_path)
+    monkeypatch.setattr("subphora.__main__.load_settings", lambda: settings)
+    assert main(["piezometry", "check"]) == 1
+    assert "run `subphora piezometry import`" in capsys.readouterr().out
+    first = _point().model_copy(update={"sources": ("miteco-piezometry-db",)})
+
+    def near(key: str, east: float, level: float, longitude: float | None = None) -> Piezometer:
+        moved = (first.longitude if longitude is None else longitude) + east
+        change = {"id": key, "code": key, "longitude": moved, "level_m": level}
+        return first.model_copy(
+            update={**change, "level_low_m": level - 1, "level_high_m": level + 1}
+        )
+
+    _save(settings, tmp_path, near("a", 0, 600))
+    assert main(["piezometry", "check"]) == 1
+    assert "near enough to be checked" in capsys.readouterr().out
+    canary = -15.5
+    _save(
+        settings,
+        tmp_path,
+        near("a", 0, 600),
+        near("b", 0.005, 602),
+        near("c", 0, 100, canary),
+        near("d", 0.005, 300, canary),
+    )
+    assert main(["piezometry", "check"]) == 0
+    printed = capsys.readouterr().out
+    assert "4 of 4 piezometers estimated from their neighbours alone" in printed
+    assert "all: 4 checked, the range held the level 50% of the time" in printed
+    settings.piezometry.output_path(tmp_path).write_text("{}")
+    assert main(["piezometry", "check"]) == 1
+    assert "import` again" in capsys.readouterr().out
+
+
 def test_the_trend_command_needs_imported_levels(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

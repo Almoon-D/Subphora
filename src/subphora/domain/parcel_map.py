@@ -163,6 +163,15 @@ class ContextLayer(DomainModel):
         return self
 
 
+class CandidateTie(DomainModel):
+    """The first candidates have practically the same index: their order says nothing."""
+
+    # Candidates 1 to this one are tied.
+    candidates: int = Field(ge=2)
+    # The part of the area with that same index.
+    area_m2: float = Field(gt=0)
+
+
 class AreaAnalysis(DomainModel):
     """The detailed map of one area: its grid, summary and candidates."""
 
@@ -182,6 +191,8 @@ class AreaAnalysis(DomainModel):
     summary: AreaSummary
     candidates: tuple[Candidate, ...]
     no_candidates: NoCandidates | None
+    # None when the first candidate stands alone (or there is none).
+    tie: CandidateTie | None = None
     # Every input read, per dataset: where and when.
     sources: dict[str, InputSource]
     # The terrain model read (MDT05 until MDT02's download is verified).
@@ -198,6 +209,8 @@ class AreaAnalysis(DomainModel):
         ranks = [c.rank for c in self.candidates]
         if ranks != list(range(1, len(ranks) + 1)):
             raise ValueError("candidates are ranked 1, 2, 3…")
+        if self.tie is not None and self.tie.candidates > len(ranks):
+            raise ValueError("a tie is among the candidates")
         return self
 
 

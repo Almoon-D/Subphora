@@ -14,6 +14,7 @@ from subphora.model.candidates import (
     area_means,
     complete_cells,
     select_candidates,
+    tied_cells,
 )
 from subphora.model.depth import (
     DepthGrid,
@@ -57,6 +58,7 @@ __all__ = [
     "probability_of",
     "select_candidates",
     "skill_of",
+    "tied_cells",
     "validate_domain",
     "water_table",
 ]

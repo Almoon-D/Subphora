@@ -44,7 +44,7 @@ def parcel_settings(**parcel: Any) -> Settings:
     return settings.model_copy(update={"parcel": current.model_copy(update=update)})
 
 
-def _local(lon: float, lat: float, crs: str) -> dict[str, Any]:
+def local(lon: float, lat: float, crs: str) -> dict[str, Any]:
     x, y = Transformer.from_crs("EPSG:4326", crs, always_xy=True).transform(lon, lat)
     return {"crs": crs, "x": x, "y": y}
 
@@ -59,7 +59,7 @@ def point_area(
             "geometry": {"type": "Point", "coordinates": [lon, lat]},
             "bbox": [lon, lat, lon, lat],
             "centre": [lon, lat],
-            "centre_local": _local(lon, lat, crs),
+            "centre_local": local(lon, lat, crs),
             "area_m2": None,
             "municipality": None,
             "province": "Test",
@@ -87,7 +87,7 @@ def polygon_area(
             "geometry": {"type": "MultiPolygon", "coordinates": [[[list(p) for p in ring]]]},
             "bbox": [min(lons), min(lats), max(lons), max(lats)],
             "centre": list(centre),
-            "centre_local": _local(*centre, crs),
+            "centre_local": local(*centre, crs),
             "area_m2": area_m2,
             "municipality": None,
             "province": "Test",

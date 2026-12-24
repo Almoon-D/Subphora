@@ -7,6 +7,23 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.28.0] - 2026-12-24
+
+- The depth to water now has an honest range. Tested on 3,180 real piezometers, the old one
+  held the true level 46 % of the time; the new one, 80 %. Ranges and drilling costs are
+  wider for it. `subphora piezometry check` repeats the test.
+- Candidate spots with practically the same index say they tie, over how many hectares.
+- The cross-section and the 3D block no longer treat a borehole without its rock log as
+  proof of what lies below, and say "unknown" where the map cannot tell which layer it is.
+- The report and the pack leave out notes and wells on land between or beside your parcels,
+  and say so; the GIS layer gives each parcel its own area.
+- Legal guidance: if the official river-zone layer cannot be read, the terrain alone no
+  longer says "clear". Field mode warns when the spot you walk to is blocked or is another
+  area's.
+- Fixed: 10 and 20-year scenarios where the water is at the surface; a renamed farm keeping
+  its old name; a map tile and a tap disagreeing where two regions overlap.
+- The AEMET rainfall download waits and asks again after a server error instead of stopping.
+
 ## [0.27.0] - 2026-12-09
 
 - A finished detailed map has "Ver el subsuelo en 3D": a block of the ground under the

@@ -276,15 +276,21 @@ class ParcelMapService:
         plan = self.plan(area)
         area_id = plan.area_id
         job = self._jobs.get(area_id)
-        if job is not None and job.state in (JobState.QUEUED, JobState.RUNNING, JobState.DONE):
+        if job is not None and job.state in (JobState.QUEUED, JobState.RUNNING):
             return self._answer(area_id, job)
-        finished = await self._finished(area_id)
-        if finished is not None:
-            job = _Job(state=JobState.DONE, analysis=finished)
-        else:
-            job = _Job(state=JobState.QUEUED)
-            job.task = asyncio.create_task(self._run(plan, job))
-        self._jobs[area_id] = job
+        if job is None or job.state is not JobState.DONE:
+            finished = await self._finished(area_id)
+            if finished is not None:
+                job = _Job(state=JobState.DONE, analysis=finished)
+            else:
+                job = _Job(state=JobState.QUEUED)
+                job.task = asyncio.create_task(self._run(plan, job))
+            self._jobs[area_id] = job
+        if job.analysis is not None and job.analysis.label != plan.label:
+            # The same outline asked for under another name (a farm renamed): the map is
+            # the same, its name is the one just given.
+            job.analysis = job.analysis.model_copy(update={"label": plan.label})
+            await asyncio.to_thread(write_analysis, self._root, job.analysis)
         return self._answer(area_id, job)
 
     async def job(self, area_id: str) -> ParcelJob:

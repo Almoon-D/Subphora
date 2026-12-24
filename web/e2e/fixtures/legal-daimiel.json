@@ -1,9 +1,9 @@
 {
-  "state": "rules_not_loaded",
+  "state": "conditions_apply",
   "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-  "assessed_at": "2026-11-26T14:33:32.357272Z",
+  "assessed_at": "2026-12-24T14:28:51.668794Z",
   "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
-  "reason": "The normative part of this district's 2022-2027 basin plan was not read: the official sources (BOE, the authority's site) were out of reach from the session of 2026-11-26. Whether this region's water law adds conditions to a well was not read: the official gazettes were out of reach from the session of 2026-11-26.",
+  "reason": null,
   "region": "ES-CM",
   "authority": {
     "district": "ES030",
@@ -32,7 +32,7 @@
         "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
         "article": "arts. 84.2 and 85",
         "published": "2026-06-03",
-        "checked": "2026-11-24"
+        "checked": "2026-11-26"
       },
       "outcome": "notice",
       "message": "notify_authority",
@@ -53,7 +53,7 @@
         "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
         "article": "art. 87.1",
         "published": "2026-06-03",
-        "checked": "2026-11-24"
+        "checked": "2026-11-26"
       },
       "outcome": "not_applicable",
       "message": "within_small_use",
@@ -75,7 +75,7 @@
         "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
         "article": "art. 84.2",
         "published": "2026-06-03",
-        "checked": "2026-11-24"
+        "checked": "2026-11-26"
       },
       "outcome": "clear",
       "message": "body_not_marked",
@@ -96,12 +96,12 @@
         "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
         "article": "art. 87.2",
         "published": "2026-06-03",
-        "checked": "2026-11-24"
+        "checked": "2026-11-26"
       },
-      "outcome": "check",
-      "message": "distance_not_measured",
+      "outcome": "not_applicable",
+      "message": "superseded",
       "values": {
-        "minimum": 100.0
+        "by": "pht-22-distance"
       },
       "uncertain": {
         "en": "Under 0.15 l/s the distance is 10 m in urban land and 20 m in non-developable land; the land class is not known here, so 20 m is used. The distance applies to the neighbours' unlined ponds and ditches too, which no layer maps.",
@@ -120,40 +120,65 @@
         "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
         "article": "arts. 9, 78 and 87.4",
         "published": "2026-06-03",
-        "checked": "2026-11-24"
+        "checked": "2026-11-26"
       },
       "outcome": "check",
       "message": "channel_not_measured",
       "values": {},
       "uncertain": null
-    }
-  ],
-  "not_loaded": [
+    },
     {
-      "scope": "basin_plan",
-      "area": "ES030",
-      "reason": {
-        "en": "The normative part of this district's 2022-2027 basin plan was not read: the official sources (BOE, the authority's site) were out of reach from the session of 2026-11-26.",
-        "es": "No se leyó la parte normativa del plan hidrológico 2022-2027 de esta demarcación: las fuentes oficiales (BOE, web del organismo) no eran accesibles en la sesión del 2026-11-26."
+      "rule_id": "rgnbsm-108-mining",
+      "area": "ES",
+      "title": {
+        "en": "Prospecting for and abstracting groundwater needs a drilling project approved by the regional mining authority",
+        "es": "Investigar y captar aguas subterráneas necesita un proyecto de sondeo aprobado por la autoridad minera autonómica"
+      },
+      "source": {
+        "name": "Reglamento General de Normas Básicas de Seguridad Minera (Real Decreto 863/1985); ITC 06.0.07 (Orden de 2 de octubre de 1985)",
+        "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1985-10836",
+        "article": "arts. 108–109",
+        "published": "2010-03-18",
+        "checked": "2026-11-26"
+      },
+      "outcome": "authorisation",
+      "message": "authorisation_needed",
+      "values": {},
+      "uncertain": {
+        "en": "The works run under a facultative director named to the mining authority (ITC 06.0.01 and 06.0.07). Each region's mining department processes it; its own forms and fees are not evaluated here.",
+        "es": "Las obras se hacen bajo un director facultativo comunicado a la autoridad minera (ITC 06.0.01 y 06.0.07). Lo tramita el departamento de minas de cada comunidad; sus formularios y tasas no se evalúan aquí."
       }
     },
     {
-      "scope": "regional_law",
-      "area": "ES-CM",
-      "reason": {
-        "en": "Whether this region's water law adds conditions to a well was not read: the official gazettes were out of reach from the session of 2026-11-26.",
-        "es": "No se leyó si la ley de aguas de esta comunidad añade condiciones a un pozo: los boletines oficiales no eran accesibles en la sesión del 2026-11-26."
+      "rule_id": "pht-22-distance",
+      "area": "ES030",
+      "title": {
+        "en": "Minimum distance to existing abstractions, growing with the volume",
+        "es": "Distancia mínima a captaciones existentes, que crece con el volumen"
+      },
+      "source": {
+        "name": "Plan Hidrológico del Tajo 2022-2027 (Real Decreto 35/2023), Annex V",
+        "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2023-3511",
+        "article": "art. 22 and appendix 12",
+        "published": "2023-02-10",
+        "checked": "2026-11-26"
+      },
+      "outcome": "check",
+      "message": "distance_not_measured",
+      "values": {
+        "minimum": 250.0
+      },
+      "uncertain": {
+        "en": "Appendix 12 gives this scale (100 m under 1,000 m³/year, 250 m up to 7,000, then 4 m more per 1,000 m³ up to 400 m) in sub-basins where surface abstraction is barred more than four months a year (appendix 11 map, not loaded), and 100 m in the rest of the basin; the stricter is used. Any new well must also keep 400 m from the points of the quantitative monitoring network (art. 22.3), which no layer here measures.",
+        "es": "El apéndice 12 da esta escala (100 m por debajo de 1.000 m³/año, 250 m hasta 7.000 y luego 4 m más por cada 1.000 m³ hasta 400 m) en las subcuencas con más de cuatro meses al año sin extracción superficial (mapa del apéndice 11, no cargado), y 100 m en el resto de la cuenca; se aplica la más estricta. Todo pozo nuevo debe además estar a más de 400 m de los puntos de la red de control del estado cuantitativo (art. 22.3), que aquí ninguna capa mide."
       }
     }
   ],
+  "not_loaded": [],
   "permits": [
     {
       "en": "A municipal licence for the works: needed; not evaluated.",
       "es": "Licencia municipal de obras: necesaria; no evaluada."
-    },
-    {
-      "en": "The drilling authorisation of the regional mining authority (mining-safety rules): not evaluated, its rules were not read.",
-      "es": "Autorización del sondeo por la autoridad minera autonómica (normas de seguridad minera): no evaluada, sus normas no se han leído."
     }
   ]
 }

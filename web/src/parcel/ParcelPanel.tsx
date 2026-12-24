@@ -206,6 +206,14 @@ function Candidates({ analysis }: { analysis: AreaAnalysis }) {
       ) : (
         <>
           <p className="note">{t("detailed.candidatesHint")}</p>
+          {analysis.tie && (
+            <p className="note" data-tie={analysis.tie.candidates}>
+              {t("detailed.tie", {
+                last: analysis.tie.candidates,
+                area: formatNumber(analysis.tie.area_m2 / 10_000, 1),
+              })}
+            </p>
+          )}
           <ol className="candidates">
             {analysis.candidates.map((c) => (
               <CandidateItem key={c.rank} candidate={c} />

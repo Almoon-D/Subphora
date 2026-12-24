@@ -36,10 +36,11 @@ import numpy as np
 
 from subphora.config import Settings
 from subphora.config.depth import LevelSummary, PiezometrySettings
+from subphora.countries.es.crs import utm_crs, utm_zone
 from subphora.domain.depth import LevelsSource
 from subphora.domain.piezometry import Piezometer, PiezometryDataset
 from subphora.geo.grid import transform_xy
-from subphora.model.depth import PiezometerPoint
+from subphora.model.depth import HeldOut, PiezometerPoint, held_out
 from subphora.model.trend import level_trend
 from subphora.services.basin_levels import BasinLevels, read_basin
 from subphora.sources.piezometry import access_file, export_table, sha256_of
@@ -47,6 +48,8 @@ from subphora.store.piezometry import write_piezometry
 
 _log = logging.getLogger(__name__)
 _LON_LAT = "EPSG:4326"
+# The check reports its result by this many bands of distance.
+_CHECK_BANDS = 4
 _DAYS_PER_YEAR = 365.25
 
 
@@ -354,25 +357,52 @@ def _summarised(
     return piezometer, {s: (min(d), max(d)) for s, d in days.items()}
 
 
+def held_out_levels(
+    dataset: PiezometryDataset, settings: Settings
+) -> list[tuple[str, list[HeldOut]]]:
+    """Every imported piezometer estimated from its neighbours alone (``held_out``), by
+    quarters of the maximum distance to the nearest one used. Each body is measured in the
+    UTM zone of its first piezometer."""
+    table = settings.piezometry.water_table
+    bodies: dict[str, list[Piezometer]] = defaultdict(list)
+    for piezometer in dataset.piezometers:
+        bodies[piezometer.body].append(piezometer)
+    checks: list[HeldOut] = []
+    for members in bodies.values():
+        crs = utm_crs(utm_zone(members[0].longitude))
+        checks += held_out([_projected(p, crs) for p in members], table)
+    step = table.max_distance_m / _CHECK_BANDS
+    return [
+        (
+            f"nearest {band * step:.0f}-{(band + 1) * step:.0f} m",
+            [c for c in checks if min(int(c.nearest_m // step), _CHECK_BANDS - 1) == band],
+        )
+        for band in range(_CHECK_BANDS)
+    ]
+
+
+def _projected(p: Piezometer, crs: str) -> PiezometerPoint:
+    x, y = transform_xy(p.longitude, p.latitude, _LON_LAT, crs)
+    return PiezometerPoint(
+        x=x,
+        y=y,
+        body=p.body,
+        level_m=p.level_m,
+        low_m=p.level_low_m,
+        high_m=p.level_high_m,
+        sources=p.sources,
+        trend=p.trend,
+    )
+
+
 def piezometer_points(
     dataset: PiezometryDataset, crs: str, bounds: tuple[float, float, float, float], reach_m: float
 ) -> list[PiezometerPoint]:
     """The piezometers within ``reach_m`` of ``bounds`` (in ``crs``), projected there."""
     west, south, east, north = bounds
-    points = []
-    for p in dataset.piezometers:
-        x, y = transform_xy(p.longitude, p.latitude, _LON_LAT, crs)
-        if west - reach_m <= x <= east + reach_m and south - reach_m <= y <= north + reach_m:
-            points.append(
-                PiezometerPoint(
-                    x=x,
-                    y=y,
-                    body=p.body,
-                    level_m=p.level_m,
-                    low_m=p.level_low_m,
-                    high_m=p.level_high_m,
-                    sources=p.sources,
-                    trend=p.trend,
-                )
-            )
-    return points
+    points = (_projected(p, crs) for p in dataset.piezometers)
+    return [
+        p
+        for p in points
+        if west - reach_m <= p.x <= east + reach_m and south - reach_m <= p.y <= north + reach_m
+    ]

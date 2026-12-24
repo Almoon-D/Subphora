@@ -5,9 +5,11 @@ entries of every service it cites; and the pack's GIS files written from them.
 
 - The maps are the detailed map's own grids, in its CRS (north up, metres), coloured by
   the national legend: no base map is fetched, so making a report calls no service.
-- Field records belong to an area when they were made inside its box or guided to one of
-  its spots. Their photos and voice memos join the pack only when the owner asks.
-- The owner's wells inside the area's box join the pack only when the owner asks
+- Field records belong to an area when they were made inside its outline (or within
+  ``outline_margin_m`` of it) or guided to one of its spots; one made in the area's box
+  but on someone else's land is left out, and the report and the pack say so (decision
+  0055). Their photos and voice memos join the pack only when the owner asks.
+- The owner's wells inside that outline join the pack only when the owner asks
   (decision 0040); otherwise the pack says they were left out, and the report never
   shows them.
 - A layer that has nothing to hold (no depth without imported levels) is not written, and
@@ -15,6 +17,7 @@ entries of every service it cites; and the pack's GIS files written from them.
 """
 
 import asyncio
+import math
 import shutil
 from dataclasses import dataclass
 from datetime import datetime
@@ -34,6 +37,7 @@ from subphora.domain.potential import Variable
 from subphora.domain.wells import WellRecord
 from subphora.geo.export import FieldValue, VectorLayer, write_cog, write_gpkg
 from subphora.geo.grid import Bounds, transform_xy
+from subphora.geo.outline import belongs, polygon_area
 from subphora.geo.raster import Geometry
 from subphora.geo.render import colour_png
 from subphora.services.field import FieldService
@@ -44,6 +48,8 @@ from subphora.store.national import read_bands, region_tif
 from subphora.store.parcels import depth_path, read_outline
 
 _LON_LAT = "EPSG:4326"
+# A degree of latitude, for a search box only.
+_METRES_PER_DEGREE = 111_000
 _DEPTH_BANDS = ("depth_m", "low_m", "high_m")
 
 
@@ -54,6 +60,8 @@ class Missing(StrEnum):
     DEPTH_NOT_IMPORTED = "depth_not_imported"
     # No field record was made in the area.
     NO_OBSERVATIONS = "no_observations"
+    # Field records made near the area but outside its outline.
+    RECORDS_OUTSIDE = "records_outside"
     # Records have photos or voice memos, left out because the owner did not ask for them.
     MEDIA_LEFT_OUT = "media_left_out"
     # A record declares a file the server never received.
@@ -95,6 +103,10 @@ class ReportData:
     records: tuple[FieldRecord, ...]
     depth_grid: bool
     generated_at: datetime
+    # Field records made in the area's box but outside its outline, left out.
+    records_outside: int = 0
+    # How far past the outline a record still belongs to the area.
+    outline_margin_m: float = 0.0
     # The owner's wells in the area's box, only when asked for; and whether any was left
     # out because they were not.
     wells: tuple[WellRecord, ...] = ()
@@ -150,30 +162,40 @@ class ExportService:
                 services[service_id] = self._settings.sources.service(service_id)
             except KeyError:
                 continue  # the report shows the source's own attribution without it
-        records = tuple(
-            FieldRecord(
-                observation=observation,
-                file=file,
-                local=None
-                if observation.position is None
-                else transform_xy(
-                    observation.position.longitude,
-                    observation.position.latitude,
-                    _LON_LAT,
-                    analysis.crs,
-                ),
-            )
-            for observation, file in await self._field.records_near(area_id, analysis.bbox)
+        margin = self._report.outline_margin_m
+
+        def local(longitude: float, latitude: float) -> tuple[float, float]:
+            return transform_xy(longitude, latitude, _LON_LAT, analysis.crs)
+
+        records = []
+        outside = 0
+        west, south, east, north = analysis.bbox
+        # The records just past the box are within the margin of it.
+        reach = margin / _METRES_PER_DEGREE / math.cos(math.radians((south + north) / 2))
+        box = (west - reach, south - reach, east + reach, north + reach)
+        for observation, file in await self._field.records_near(area_id, box):
+            fix = observation.position
+            at = None if fix is None else local(fix.longitude, fix.latitude)
+            guided = observation.target is not None and observation.target.area_id == area_id
+            if guided or (at is not None and belongs(*at, outline, margin)):
+                records.append(FieldRecord(observation=observation, file=file, local=at))
+            else:
+                outside += 1
+        held = tuple(
+            r
+            for r in await self._wells.records_within(box)
+            if belongs(*local(r.well.longitude, r.well.latitude), outline, margin)
         )
-        held = await self._wells.records_within(analysis.bbox)
         return ReportData(
             analysis=analysis,
             outline=tuple(outline),
             maps=maps,
             services=services,
-            records=records,
+            records=tuple(records),
             depth_grid=depth_path(root, area_id).exists(),
             generated_at=self._clock(),
+            records_outside=outside,
+            outline_margin_m=margin,
             wells=held if wells else (),
             wells_left_out=bool(held) and not wells,
         )
@@ -277,6 +299,8 @@ class ExportService:
             missing.append(Missing.MEDIA_LEFT_OUT)
         if not data.records:
             missing.append(Missing.NO_OBSERVATIONS)
+        if data.records_outside:
+            missing.append(Missing.RECORDS_OUTSIDE)
         if data.wells_left_out:
             missing.append(Missing.WELLS_LEFT_OUT)
         gpkg = folder / "layers.gpkg"
@@ -297,18 +321,22 @@ class ExportService:
         return VectorLayer(
             name="area",
             geometry_type="Polygon",
-            fields=("area_id", "label", "area_m2", "built_at"),
+            # One feature per part (a farm's parcel): ``area_m2`` is that part's, so a sum
+            # over the layer is the area, not a multiple of it.
+            fields=("area_id", "label", "part", "area_m2", "total_area_m2", "built_at"),
             features=tuple(
                 (
                     polygon["coordinates"],
                     {
                         "area_id": analysis.id,
                         "label": analysis.label,
-                        "area_m2": analysis.area_m2,
+                        "part": part,
+                        "area_m2": polygon_area(polygon["coordinates"]),
+                        "total_area_m2": analysis.area_m2,
                         "built_at": analysis.built_at.isoformat(),
                     },
                 )
-                for polygon in data.outline
+                for part, polygon in enumerate(data.outline, start=1)
             ),
         )
 

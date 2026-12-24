@@ -362,7 +362,10 @@ def test_a_distance_never_passes_unmeasured(
         ((), Distance(100.0, 2000, "terrain"), Outcome.CLEAR, "far_from_channel"),
         ((), Distance(None, 2000, "terrain"), Outcome.CLEAR, "no_channel_within"),
         ((), Distance(None, 60, "terrain"), Outcome.CHECK, "channel_not_measured"),
-        (None, Distance(300, 2000, "terrain"), Outcome.CLEAR, "far_from_channel"),
+        # The terrain never clears what the official layer could not say.
+        (None, Distance(300, 2000, "terrain"), Outcome.CHECK, "far_from_channel"),
+        (None, Distance(None, 2000, "terrain"), Outcome.CHECK, "no_channel_within"),
+        (None, Distance(20, 2000, "terrain"), Outcome.AUTHORISATION, "near_channel"),
         (
             ({"Tipo Zona": "Otra"},),
             Distance(300, 2000, "terrain"),

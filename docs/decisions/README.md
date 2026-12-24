@@ -6,6 +6,7 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
+| [0056](0056-eslint-reads-typescript-7-1.md) | ESLint reads its types from TypeScript 7.1; the 6.0 package stays as its dependency | accepted |
 | [0055](0055-records-belong-by-outline.md) | A field record belongs to an area by its outline, not its box | accepted |
 | [0054](0054-only-usable-dips-are-evidence.md) | In the section, only a usable dip is evidence of what lies below | accepted |
 | [0053](0053-depth-range-from-held-out-piezometers.md) | The depth's range is set by piezometers held out, not by judgement | accepted |
@@ -42,10 +43,10 @@ later one supersedes it and both say so. This index lists every decision, newest
 | [0022](0022-same-product-everywhere.md) | The same product everywhere: national layers, every basin's rules, no region in prompts | accepted; regional layers amended by 0023 |
 | [0021](0021-layer-catalogue-proxy-and-taps.md) | Official layers: one catalogue, a tile proxy only where needed, taps through the API | accepted; REDIAM layers removed by 0022 |
 | [0020](0020-no-google-maps.md) | No Google Maps: PNOA and the IGN maps are the base maps | accepted |
-| [0019](0019-typescript-7-1-for-eslint.md) | TypeScript 7.1 for ESLint as soon as it is stable; no TypeScript 6 | accepted |
+| [0019](0019-typescript-7-1-for-eslint.md) | TypeScript 7.1 for ESLint as soon as it is stable; no TypeScript 6 | accepted; carried out by 0056 |
 | [0018](0018-parcel-lookup-route.md) | Parcel lookup: WFS in EPSG:4326, places from the non-protected data service | accepted |
 | [0017](0017-web-checks-in-ci.md) | The front end's checks run in CI (~75 min a month) | accepted |
-| [0016](0016-node-26-and-typescript-7.md) | Node 26 until Node 27 is stable; TypeScript 7 checks, 6 parses for ESLint | accepted |
+| [0016](0016-node-26-and-typescript-7.md) | Node 26 until Node 27 is stable; TypeScript 7 checks, 6 parses for ESLint | accepted; parser part superseded by 0056 |
 | [0015](0015-finish-test-then-permissions.md) | Finish the project, test on the owner's land, then seek permissions | accepted |
 | [0014](0014-spain-wide-country-modules.md) | A Spain-wide product built for more countries; no test area in the repository | accepted |
 | [0013](0013-soilgrids-soil-source.md) | SoilGrids 2.0 as the soil source | accepted; REDIAM layer superseded by 0022 |

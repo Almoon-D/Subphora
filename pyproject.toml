@@ -5,7 +5,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "subphora"
-version = "0.28.0"
+version = "0.28.1"
 description = "Groundwater likelihood map for any Spanish parcel: where to look, how deep, how sure, and whether drilling is allowed."
 readme = "README.md"
 license = "LicenseRef-Proprietary"
@@ -113,6 +113,9 @@ filterwarnings = [
     # rasterio's in-memory warp target is created before its transform is set; under the
     # build tests' thread pool its own catch_warnings (not thread-safe) lets this through.
     "ignore::rasterio.errors.NotGeoreferencedWarning",
+    # The same race: rasterio multiplies affine transforms with the old `*` inside its own
+    # catch_warnings. Only rasterio's calls are let through; ours must use `@`.
+    'ignore:Use .@. matmul:PendingDeprecationWarning:rasterio\.',
 ]
 
 [tool.coverage.run]

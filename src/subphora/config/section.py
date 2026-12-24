@@ -56,9 +56,22 @@ class BlockSettings(Section):
         return self
 
 
+class TappedLine(Section):
+    length_m: PositiveFloat
+    lengths_m: list[PositiveFloat] = Field(min_length=1)
+    turn_deg: float = Field(gt=0, lt=180)
+
+    @model_validator(mode="after")
+    def _offered(self) -> Self:
+        if self.length_m not in self.lengths_m or sorted(set(self.lengths_m)) != self.lengths_m:
+            raise ValueError("from_tap.lengths_m rise and hold length_m")
+        return self
+
+
 class SectionSettings(Section):
     min_length_m: PositiveFloat
     max_length_m: PositiveFloat
+    from_tap: TappedLine
     sample_m: PositiveFloat
     column_m: PositiveFloat
     row_m: PositiveFloat
@@ -76,6 +89,9 @@ class SectionSettings(Section):
     def _consistent(self) -> Self:
         if self.min_length_m >= self.max_length_m:
             raise ValueError("min_length_m must be below max_length_m")
+        offered = self.from_tap.lengths_m
+        if offered[0] < self.min_length_m or offered[-1] > self.max_length_m:
+            raise ValueError("from_tap.lengths_m lie between min_length_m and max_length_m")
         if not self.sample_m <= self.column_m <= self.min_length_m:
             raise ValueError("sample_m <= column_m <= min_length_m: a line has columns")
         if self.block.min_side_m < self.min_length_m:

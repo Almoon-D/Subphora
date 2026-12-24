@@ -108,11 +108,18 @@ class SearchConfig(DomainModel):
     session_areas: int
 
 
+class TappedLine(DomainModel):
+    length_m: float
+    lengths_m: tuple[float, ...]
+    turn_deg: float
+
+
 class SectionLimits(DomainModel):
-    """How long a drawn cross-section's line may be."""
+    """How long a cross-section's line may be, and the one drawn for a tapped point."""
 
     min_length_m: float
     max_length_m: float
+    from_tap: TappedLine
 
 
 class FieldGeolocation(DomainModel):
@@ -374,6 +381,7 @@ def map_config(settings: Settings) -> MapConfig:
         section=SectionLimits(
             min_length_m=settings.section.min_length_m,
             max_length_m=settings.section.max_length_m,
+            from_tap=TappedLine.model_validate(settings.section.from_tap.model_dump()),
         ),
         field=_field(settings),
         packs=_packs(settings),

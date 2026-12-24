@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { AreaOfInterest, ParcelAnswer } from "../api.ts";
 import type { ParcelView } from "../parcel/parcel.ts";
-import { nextStep, onArea, type Spot } from "./next.ts";
+import { nextStep, placeBelow, onArea, type Spot } from "./next.ts";
 
 const read = (name: string) => JSON.parse(readFileSync(`e2e/fixtures/${name}`, "utf-8")) as unknown;
 const POINT = read("area-point-daimiel.json") as AreaOfInterest;
@@ -65,5 +65,15 @@ describe("what to do next on the map", () => {
     expect(nextStep(POINT, DONE, null, true)).toEqual({ step: "done", tapped: false });
     expect(nextStep(POINT, DONE, ON_MAP, true)).toEqual({ step: "done", tapped: true });
     expect(nextStep(POINT, DONE, ELSEWHERE, true)).toEqual({ step: "offer", spot: ELSEWHERE });
+  });
+});
+
+describe("placeBelow", () => {
+  it("is the last tap, else the chosen land's centre, and nowhere from too far", () => {
+    expect(placeBelow(POINT, null)).toEqual(POINT.centre);
+    expect(placeBelow(POINT, ELSEWHERE)).toEqual([ELSEWHERE.longitude, ELSEWHERE.latitude]);
+    expect(placeBelow(POINT, { ...ELSEWHERE, near: false })).toBeNull();
+    expect(placeBelow(TOWN, null)).toBeNull();
+    expect(placeBelow(null, null)).toBeNull();
   });
 });

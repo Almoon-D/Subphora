@@ -217,13 +217,14 @@ button.link[aria-current="true"] {
   font-size: 0.85rem;
 }
 
+/* Its height is MapView's SECTION_SHEET. */
 .section-sheet {
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
   z-index: 2;
-  max-height: 60%;
+  max-height: 70%;
   overflow-y: auto;
   padding: 0 1rem 1rem;
   background: var(--paper);
@@ -247,14 +248,68 @@ button.link[aria-current="true"] {
   font-size: 1.1rem;
 }
 
-.section-badge {
-  margin-left: 0.5rem;
-  padding: 0.1rem 0.4rem;
-  border: 1px solid var(--error);
-  border-radius: 0.25rem;
-  color: var(--error);
-  font-size: 0.75rem;
-  letter-spacing: 0.05em;
+.section-modes,
+.section-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem;
+  margin: 0.4rem 0;
+}
+
+.section-modes button {
+  flex: 1;
+  background: var(--paper);
+  color: inherit;
+  border: 1px solid #5a6570;
+}
+
+.section-modes button[aria-pressed="true"] {
+  background: #1d232a;
+  color: #fff;
+}
+
+.drilled h3,
+.foundation h3 {
+  margin: 0.5rem 0 0.25rem;
+  font-size: 1rem;
+}
+
+.drilled ol {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.drilled li {
+  display: flex;
+  gap: 0.3rem;
+  padding: 0.35rem;
+  border-top: 1px solid #d0d6dc;
+}
+
+.drilled li[aria-current] {
+  background: #fff;
+  outline: 2px solid #1d232a;
+}
+
+.drilled .swatch {
+  flex: none;
+  margin-top: 0.2rem;
+}
+
+.drilled .depths {
+  font-variant-numeric: tabular-nums;
+}
+
+.real-log {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
+}
+
+.foundation ul {
+  margin: 0.25rem 0;
+  padding-left: 1.25rem;
 }
 
 .section-svg {
@@ -324,6 +379,31 @@ button.link[aria-current="true"] {
     max-height: 45%;
     border-right: none;
     border-bottom: 1px solid #d0d6dc;
+  }
+
+  /* A section takes the whole phone: its line on the map above, its page below. */
+  .app:has(.section-sheet) .panel {
+    display: none;
+  }
+
+  /* The result over its buttons, which share one row. */
+  .next-step {
+    flex-wrap: wrap;
+    gap: 0.4rem;
+    padding: 0.4rem 0.6rem calc(0.4rem + env(safe-area-inset-bottom));
+  }
+
+  .next-result {
+    flex: 1 0 100%;
+    text-align: center;
+  }
+
+  .next-colours {
+    justify-content: center;
+  }
+
+  .next-step > button {
+    padding: 0.5rem 0.4rem;
   }
 }
 

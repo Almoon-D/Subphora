@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // What to do next on the map, in one line under it: on a phone the panel is short, and its
 // button for the detailed map and what a tap found lie far below what is seen.
-import type { AoiGeometry, AoiOrigin, AreaOfInterest } from "../api.ts";
+import type { AoiGeometry, AoiOrigin, AreaOfInterest, Position } from "../api.ts";
 import { analysisOf, onAnalysis, type ParcelView } from "../parcel/parcel.ts";
 
 // These find a town or a street, not the land to look at: the next step is to tap it.
@@ -72,4 +72,13 @@ export function nextStep(
     return { step: "start" };
   }
   return { step: near ? "tap" : "approach" };
+}
+
+/** Where "what lies below" is asked for: the last tap once parcels can be told apart, else
+ * the chosen land's centre; null when no place is chosen. */
+export function placeBelow(area: AreaOfInterest | null, spot: Spot | null): Position | null {
+  if (spot) {
+    return spot.near ? [spot.longitude, spot.latitude] : null;
+  }
+  return area && !WAY_THERE.includes(area.origin) ? area.centre : null;
 }

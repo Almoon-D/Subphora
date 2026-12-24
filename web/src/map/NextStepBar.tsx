@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The bar under the map: what to do next, with its button, and once the detailed map is
 // drawn its answer in a few lines: where in the area to look first and why, or that nothing
-// tells its spots apart (then its index, always with its confidence), and its colours.
+// tells its spots apart (then its index, always with its confidence), and its colours. Once
+// a place is chosen, also what lies under it, and with the detailed map the 3D block.
 import type {
   AreaAnalysis,
   DepthEstimate,
@@ -88,6 +89,10 @@ interface Props {
   onStart: () => void;
   /** Bring into view, in the panel, the map's results or what the tap found. */
   onDetails: (what: "parcel" | "tap") => void;
+  /** The section under the chosen place; null while no place is chosen. */
+  onBelow: (() => void) | null;
+  /** The 3D block; null until the detailed map is drawn. */
+  onBlock: (() => void) | null;
 }
 
 function Content({ next, analysis, layer, zones, explained, busy, onOffer, onStart, onDetails }: Props) {
@@ -149,6 +154,16 @@ export function NextStepBar(props: Props) {
   return (
     <section className="next-step" aria-label={t("next.heading")} aria-live="polite" data-next={props.next.step}>
       <Content {...props} />
+      {props.onBelow && (
+        <button type="button" className="secondary" disabled={props.busy} onClick={props.onBelow}>
+          {t("next.below")}
+        </button>
+      )}
+      {props.onBlock && (
+        <button type="button" className="secondary" onClick={props.onBlock}>
+          {t("next.block")}
+        </button>
+      )}
     </section>
   );
 }

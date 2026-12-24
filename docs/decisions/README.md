@@ -6,16 +6,17 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
+| [0061](0061-most-probable-composition.md) | The most probable composition: near borehole logs and the map, checked on boreholes held out | accepted |
 | [0060](0060-compare-the-spots-of-an-area.md) | Inside a farm, compare its spots with each other and rank zones, or say nothing differs | accepted |
 | [0059](0059-materials-from-one-table.md) | The materials a geological text names come from one table | accepted |
 | [0058](0058-good-ideas-wait.md) | A good idea without a test waits in `docs/IDEAS.md`; it is not discarded | accepted |
 | [0057](0057-next-step-under-the-map.md) | One bar under the map always says the next step | accepted |
 | [0056](0056-eslint-reads-typescript-7-1.md) | ESLint reads its types from TypeScript 7.1; the 6.0 package stays as its dependency | accepted |
 | [0055](0055-records-belong-by-outline.md) | A field record belongs to an area by its outline, not its box | accepted |
-| [0054](0054-only-usable-dips-are-evidence.md) | In the section, only a usable dip is evidence of what lies below | accepted |
+| [0054](0054-only-usable-dips-are-evidence.md) | In the section, only a usable dip is evidence of what lies below | accepted; amended by 0061 |
 | [0053](0053-depth-range-from-held-out-piezometers.md) | The depth's range is set by piezometers held out, not by judgement | accepted |
 | [0052](0052-outside-review-verdict.md) | An outside review (PR 51): fix the faults it proved, not its 13-session plan | accepted; ideas kept by 0058 |
-| [0051](0051-subsurface-block.md) | The block under an area: the cross-section repeated, never interpolated | accepted; evidence amended by 0054 |
+| [0051](0051-subsurface-block.md) | The block under an area: the cross-section repeated, never interpolated | accepted; evidence amended by 0054; amended by 0061 |
 | [0050](0050-farms-from-adjacent-parcels.md) | Farms: named groups of parcels, proposed by adjacency, never by owner | accepted |
 | [0049](0049-trends-not-forecasts.md) | Water-table trends as scenarios, never forecasts | accepted |
 | [0048](0048-evidence-of-past-water.md) | Evidence of past water: names as a tried criterion, old maps to look at | accepted |
@@ -33,7 +34,7 @@ later one supersedes it and both say so. This index lists every decision, newest
 | [0036](0036-field-records-and-outbox.md) | Field records: append-only on the device, an idempotent outbox, SQLite on the server | accepted |
 | [0035](0035-legal-rules-per-body-and-volume.md) | Rules narrowed to listed bodies and volume ranges; drilling needs the mining authority | accepted |
 | [0034](0034-legal-rules-as-data.md) | Legal rules as data, evaluated from the official layers at each spot | accepted |
-| [0033](0033-interpretive-cross-section.md) | The cross-section: a straight line, MAGNA units and dips, unknown below the evidence | accepted; evidence amended by 0054 |
+| [0033](0033-interpretive-cross-section.md) | The cross-section: a straight line, MAGNA units and dips, unknown below the evidence | accepted; evidence amended by 0054; amended by 0061 |
 | [0032](0032-basin-piezometry-sheets.md) | Basin piezometry spreadsheets join the national database by code | accepted |
 | [0031](0031-depth-and-drilling-cost.md) | Depth to water from the national piezometry database; cost as a Decimal range | accepted; range amended by 0053 |
 | [0030](0030-validation-against-wells.md) | Validation against public wells: presence-background AUC per body, no probability yet | accepted |

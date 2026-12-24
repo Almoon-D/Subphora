@@ -3,7 +3,7 @@
 Host `mapas.igme.es` (ArcGIS Server: `…/gis/services/<folder>/<service>/MapServer/WMSServer`
 for WMS, `…/gis/rest/services/<folder>/<service>/MapServer/<layer>/query` for queries).
 Catalogue ids: `igme-magna-wms`, `igme-geode-wms`, `igme-permeability-wms`,
-`igme-lithostrat-wms`, `igme-hydrogeo-wms`, `igme-water-points-wms`, `igme-rest`. Findings observed on 2026-11-24.
+`igme-lithostrat-wms`, `igme-hydrogeo-wms`, `igme-water-points-wms`, `igme-rest`, `igme-boreholes`. Findings observed on 2026-11-24.
 
 ## The host
 
@@ -123,13 +123,27 @@ Catalogue ids: `igme-magna-wms`, `igme-geode-wms`, `igme-permeability-wms`,
   `Sistema_Acuifero`, `Provincia`, `Municipio`, `Caudal_Referencia_L_s`, `TOPONIMIA`,
   `COTA_msnm`, `Naturaleza` (pozo, sondeo, manantial…), `PROF_m` (depth), `Metodo_Perforacion`,
   `FECHA_OBRA`, `Motobomba`, `Usos_Agua`, `Organismo`, `URLDetalle`. **No water level, no
-  dry/productive flag and no lithology log** in the map service; many `Caudal_Referencia_L_s`
+  dry/productive flag and no lithology log** in the map service (the logs are in the EPOS
+  API below); many `Caudal_Referencia_L_s`
   are 0.0 (unknown, not dry). `(GET /IGME_PuntosAgua/MapServer/0/query, 2026-11-24)`
 - `URLDetalle` points to `http://info.igme.es/bdaguas/PointInfo.aspx?id=…`, which answers
   404. The current "BD Puntos Agua v2.0" web application (`https://info.igme.es/BDAguas/`)
   shows levels, analyses and charts, but has no documented API; calling its internal
-  endpoints would be scraping (hard rule 4). Levels per point need IGME's permission or a
-  documented download: `VERIFY-LIVE(igme-water-levels)`. `(GET /BDAguas/, 2026-11-24)`
+  endpoints would be scraping (hard rule 4). `(GET /BDAguas/, 2026-11-24)`
+- **EPOS API** (`https://info.igme.es/epos/api`): JSON, no key, one borehole per request, no
+  CORS header. The European Borehole Index (WFS `https://data.geoscience.earth/api/wxsBorehole`,
+  type `epos-gsmlp:BoreholeView`) links to it from each Spanish borehole, so it is published
+  for reuse; `robots.txt` allows it. The id is `{HOJA}-{Octante}-{PUNTO}` of the inventory.
+  `(GET, 2026-12-24)`
+  - `/geologicaldescription/{id}`: `result` lists `hoja`, `oct`, `punto`, `numorden`, `top`,
+    `bottom` (metres below the ground), `age`, `lithology` (free text) and INSPIRE codes. One
+    row per material, so an interval can repeat; `top` and `bottom` are null where only the
+    unit is named. Status 400 with an empty body: no log.
+  - Of 3,420 boreholes at least 10 m deep asked over all Spain, 612 had a log with depths:
+    about one in six, very unevenly (many in Alcalá, Valladolid, Requena or Burgos, few in
+    Galicia). About 0.3 s each; read at three at a time.
+  - `/groundwaterlevel/{id}`: dated levels (`fechaPz`, `nivelpzM`…). Seen, not used yet.
+  - Terms: IGME's general licence (2022): free reuse, also commercial, citing the source.
 - IRYDA boreholes (`BasesDatos/IGME_SondeosIRYDA`): `NIVEL_AGUA`, `F_NIVEL`, `TRANSMISIV`,
   `PROFUNDIDA`, `Z`, `NATUR_SOND`, `MET_PERFOR`, `url_inform` (scanned report): historical
   boreholes with a water level and transmissivity — useful labels for session 07.

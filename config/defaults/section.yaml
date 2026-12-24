@@ -10,6 +10,12 @@
 # this long (a longer one is refused: the window it reads grows with its square).
 min_length_m: 100
 max_length_m: 5000
+# The line drawn for a tapped point, with no line to draw by hand: west to east through it,
+# length_m long; the page then turns it by turn_deg and lengthens it along lengths_m.
+from_tap:
+  length_m: 1000
+  lengths_m: [500, 1000, 2000, 4000]
+  turn_deg: 45
 # The ground profile is read every sample_m along the line: the terrain's cell (MDT05).
 sample_m: 5
 # The section's cells: a column every column_m along the line, a row every row_m below
@@ -45,9 +51,8 @@ min_apparent_dip_deg: 1
 
 # Public boreholes: the national water-point inventory (national.yaml `water_points`, its
 # kinds), with a depth recorded, within max_distance_m of the line, the nearest
-# max_count. The inventory holds each borehole's depth and ground elevation but not its
-# lithological log (docs/knowledge/igme.md), so a borehole shows how deep it went, not
-# what it crossed.
+# max_count. The inventory holds each borehole's depth and ground elevation; what it
+# crossed comes from IGME's log service, which has it for some (composition.yaml `logs`).
 boreholes:
   depth_field: PROF_m
   ground_field: COTA_msnm
@@ -60,8 +65,9 @@ water_table_every_m: 50
 
 # The confidence of each cell: (map_only + (1 - map_only) x evidence) x depth, where
 # evidence falls linearly from 1 at a usable bedding measurement (one with its dip
-# direction, or horizontal) to 0 at evidence_range_m from the nearest; a borehole without
-# its log is no evidence of the rock (decision 0054); depth falls linearly from 1 at the ground to 0
+# direction, or horizontal) to 0 at evidence_range_m from the nearest; a borehole is no
+# evidence of the unit (decision 0054): its log goes into the most probable composition
+# (composition.yaml), beside this interpretation; depth falls linearly from 1 at the ground to 0
 # at depth_range_m below it. Within fault_zone_m of a fault crossed it is multiplied by
 # fault_factor (a fault's dip is not mapped, so where it runs at depth is not known).
 # Labels use model.yaml's confidence thresholds.

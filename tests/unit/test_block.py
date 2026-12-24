@@ -90,6 +90,39 @@ def test_a_column_pairs_each_unit_with_its_confidence() -> None:
             BlockColumn.model_validate(wrong)
 
 
+def _estimated() -> dict[str, Any]:
+    return {
+        "first": [0, 0],
+        "first_share": [0.6, 0.6],
+        "second": [1, 1],
+        "second_share": [0.3, 0.3],
+        "logs": [0, 0],
+        "right": [0.4, 0.4],
+        "nearest_log_m": None,
+    }
+
+
+def _composition(**figures: Any) -> dict[str, Any]:
+    return {
+        "groups": [
+            {"index": 0, "id": "coarse", "water": "usual"},
+            {"index": 1, "id": "fine", "water": "rare"},
+        ],
+        "min_right": 0.5,
+        "logs_used": 0,
+        "logs_asked": 0,
+        "check": {
+            "wells": 10,
+            "rows": 100,
+            "right": 0.7,
+            "map_right": 0.5,
+            "surface_right": 0.4,
+            "commonest_right": 0.3,
+        },
+        "columns": [_estimated(), _estimated()],
+    } | figures
+
+
 def _block(**figures: Any) -> dict[str, Any]:
     return {
         "area_id": "0123456789abcdef",
@@ -114,6 +147,7 @@ def _block(**figures: Any) -> dict[str, Any]:
         "sources": {},
         "levels": [],
         "gaps": ["no_borehole_logs"],
+        "composition": _composition(),
     } | figures
 
 
@@ -126,6 +160,8 @@ def test_a_block_is_whole_ordered_and_says_what_it_lacks() -> None:
         _block(units=[]),
         _block(units=[{"index": 1, "label": None}]),
         _block(gaps=[]),
+        _block(composition=_composition(columns=[_estimated()])),
+        _block(composition=_composition(columns=[_estimated(), None])),
         _block(thresholds=(0.8, 0.7)),
     ):
         with pytest.raises(ValidationError):
@@ -175,7 +211,12 @@ async def test_a_point_gets_its_block_across_the_fault(settings: Settings, tmp_p
     assert {u for u in rows if u is not None} >= {0, 1}
     assert {c.water.reason for c in block.columns} == {"not_imported"}
     assert SectionGap.NO_WATER_TABLE in block.gaps
-    assert SectionGap.NO_BOREHOLE_LOGS in block.gaps
+    # The borehole's log goes into the most probable composition of every column.
+    assert block.composition.logs_used == 1
+    assert len(block.composition.columns) == len(block.columns)
+    assert all(c and c.logs[0] == 1 for c in block.composition.columns)
+    assert SectionGap.NO_BOREHOLE_LOGS not in block.gaps
+    assert "borehole_logs" in block.sources
     assert block.soil is not None
     assert block.soil.state == "complete"
     assert set(block.sources) >= {"terrain", "lithology", "bedding", "groundwater_bodies"}

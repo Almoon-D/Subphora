@@ -8,9 +8,11 @@ import {
   contactLine,
   exaggeration,
   faultBlock,
+  frameOf,
   pick,
   unitColour,
   verticalRange,
+  waterBelow,
   waterTableStretches,
   withinReach,
 } from "./section.ts";
@@ -139,5 +141,32 @@ describe("withinReach", () => {
     expect(kept?.[1][1]).toBeGreaterThanOrEqual(ground - column.reach_m - 1e-6);
     expect(kept?.[1][1]).toBeLessThan(ground - column.reach_m + 10);
     expect(withinReach(SECTION, [[column.distance_m, ground - 999], [column.distance_m, ground - 1000]])).toBeNull();
+  });
+});
+
+describe("frameOf", () => {
+  it("is as wide as its place, one unit per pixel", () => {
+    expect(frameOf(361)).toMatchObject({ width: 361, height: 300 });
+    expect(frameOf(1000)).toMatchObject({ width: 1000, height: 380 });
+    expect(frameOf(10).width).toBe(280);
+  });
+});
+
+describe("waterBelow", () => {
+  it("gives the depth and its range from the nearest estimate, and nothing far from one", () => {
+    const point = SECTION.water_table.find((p) => p.water_table !== null);
+    const table = point?.water_table;
+    const column = SECTION.columns[0];
+    if (!point || !table || !column) {
+      throw new Error("the fixture has a water table");
+    }
+    const here = { ...column, distance_m: point.distance_m, ground_m: table.elevation_m + 20 };
+    const found = waterBelow(SECTION, here, 50);
+    expect(found?.depth).toBeCloseTo(20);
+    expect(found?.low).toBeLessThanOrEqual(20);
+    expect(found?.high).toBeGreaterThanOrEqual(20);
+    expect(waterBelow(SECTION, { ...here, ground_m: null }, 50)).toBeNull();
+    expect(waterBelow({ ...SECTION, water_table: [] }, here, 50)).toBeNull();
+    expect(waterBelow(SECTION, { ...here, distance_m: -1e6 }, 50)).toBeNull();
   });
 });

@@ -1,11 +1,12 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The block of ground under an area (decision 0051), as arithmetic kept out of the 3D
 // component so it is tested: which cells a cut leaves visible and where each one lies, the
-// colour of a cell by unit or by confidence, the water table now or "if the trend
+// colour of a cell by its most probable composition, by unit or by confidence, the water table now or "if the trend
 // continues", a cell's description for a tap, and the vertical exaggeration that keeps a
 // block readable. Coordinates: x east and y north in the block's CRS (metres), z up
 // (metres above sea level); the 3D component places them in its own scene.
 import type { BlockColumn, SubsurfaceBlock } from "../api.ts";
+import { faded, groupColour } from "../section/composition.ts";
 import { unitColour } from "../section/section.ts";
 
 /** What a cut leaves: rows up to `north` (south to north), columns up to `east` (west to
@@ -34,6 +35,11 @@ export interface Cell {
   bottom: number;
   unit: number | null;
   confidence: number | null;
+  /** The most probable composition's first and second groups there, and how often such an
+   * estimate is right. */
+  group: number;
+  second: number;
+  right: number;
 }
 
 /** The cells a cut leaves visible: interpreted ones and "unknown" ones (unit null). A
@@ -48,6 +54,7 @@ export function visibleCells(block: SubsurfaceBlock, cut: Cut): Cell[] {
     if (cut.insideOnly && !column.inside) {
       return;
     }
+    const estimated = block.composition.columns[index];
     for (let k = 0; k < rows; k++) {
       cells.push({
         index,
@@ -58,6 +65,9 @@ export function visibleCells(block: SubsurfaceBlock, cut: Cut): Cell[] {
         bottom: column.ground_m - (k + 1) * block.row_m,
         unit: column.units[k] ?? null,
         confidence: column.confidence[k] ?? null,
+        group: estimated?.first[k] ?? 0,
+        second: estimated?.second[k] ?? 0,
+        right: estimated?.right[k] ?? 0,
       });
     }
   });
@@ -104,13 +114,23 @@ export const CONFIDENCE_COLOURS: Readonly<Record<ConfidenceClass, string>> = {
 export const UNKNOWN_COLOUR = "#9e9e9e";
 export const WATER_COLOUR = "#2b7bd6";
 
-export type ColourBy = "unit" | "confidence";
+export const COLOURINGS = ["composition", "unit", "confidence"] as const;
+export type ColourBy = (typeof COLOURINGS)[number];
 
-export function cellColour(cell: Cell, by: ColourBy, thresholds: readonly [number, number]): string {
+/** Whether a cell is drawn solid: the composition is estimated everywhere, the units only
+ * as deep as their evidence. */
+export function isSolid(cell: Cell, by: ColourBy): boolean {
+  return by === "composition" || cell.unit !== null;
+}
+
+export function cellColour(cell: Cell, by: ColourBy, block: SubsurfaceBlock): string {
+  if (by === "composition") {
+    return faded(groupColour(block.composition.groups[cell.group]?.id), cell.right);
+  }
   if (cell.unit === null || cell.confidence === null) {
     return UNKNOWN_COLOUR;
   }
-  return by === "unit" ? unitColour(cell.unit) : CONFIDENCE_COLOURS[confidenceClass(cell.confidence, thresholds)];
+  return by === "unit" ? unitColour(cell.unit) : CONFIDENCE_COLOURS[confidenceClass(cell.confidence, block.thresholds)];
 }
 
 /** The units the block holds, in order, each with its colour (as cellColour gives it). */

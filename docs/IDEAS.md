@@ -37,7 +37,7 @@ schedules nothing: the owner picks an idea and its session gets a prompt from
 | The date and edition of each layer, and "refresh" that keeps the old map beside the new | Whether a change is the ground's or the data's | When a source publishes a new edition | m01 |
 | Depth from levels of the same aquifer and date only; kriging tried against today's method | Narrower ranges where the data allow it | With more levels: at least 30 independent sites in one aquifer | h01, h02 |
 | The trend scenario tested against the past | Whether "if the trend continues" ever held | Now possible, on the piezometers already loaded | h01 |
-| In the section, more than one possible shape, and a written description | Shows doubt as doubt; readable without the drawing | With the first borehole log of the owner's | g01 |
+| In the section, more than one possible shape of the layers (the second most probable material and the written list are there, decision 0061) | Shows doubt as doubt | With the first borehole log of the owner's | g01 |
 
 ## For the wells and other people
 

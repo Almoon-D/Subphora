@@ -3,7 +3,7 @@
 // drawing tools, the selected area with its detailed map and this session's others, their
 // comparison, the layer panel, what a tap found, the map, and the cross-section under a
 // drawn line.
-import { useEffect, useRef, useState, type SubmitEvent } from "react";
+import { lazy, Suspense, useEffect, useRef, useState, type SubmitEvent } from "react";
 
 import {
   type AreaOfInterest,
@@ -59,7 +59,7 @@ import {
 } from "./parcel/parcel.ts";
 import { LegalPanel } from "./legal/LegalPanel.tsx";
 import { cadastreVisible } from "./map/cadastre.ts";
-import { nextStep, type Spot } from "./map/next.ts";
+import { nextStep, placeBelow, type Spot } from "./map/next.ts";
 import { NextStepBar } from "./map/NextStepBar.tsx";
 import { usePacks } from "./packs/hooks.ts";
 import { PacksPanel } from "./packs/PacksPanel.tsx";
@@ -68,6 +68,7 @@ import { registerServiceWorker } from "./sw/register.ts";
 import { ParcelPanel } from "./parcel/ParcelPanel.tsx";
 import { zoneLegend } from "./parcel/zones.ts";
 import { WellsPanel } from "./wells/WellsPanel.tsx";
+import { endsOf, type Through } from "./section/composition.ts";
 import { SectionPanel, type SectionView } from "./section/SectionPanel.tsx";
 import {
   areaHeading,
@@ -79,6 +80,11 @@ import {
   type SessionAreas,
   withArea,
 } from "./search/areas.ts";
+
+// The block's page and its 3D view load only when opened.
+const BlockPanel = lazy(() => import("./block/BlockPanel.tsx").then((m) => ({ default: m.BlockPanel })));
+
+const WEST_TO_EAST = 90;
 
 type Search =
   | { state: "idle" }
@@ -302,7 +308,11 @@ export function App() {
   // The cross-section under the last drawn line, and that line.
   const [section, setSection] = useState<SectionView | null>(null);
   const [sectionLine, setSectionLine] = useState<[Position, Position] | null>(null);
+  // That line's middle, direction and length when it was drawn for a tapped point.
+  const [through, setThrough] = useState<Through | null>(null);
   const sectionCount = useRef(0);
+  // The detailed map whose 3D block is open, from the bar under the map.
+  const [blockOf, setBlockOf] = useState<string | null>(null);
   // Only the answers to the latest tap, and to the latest search, are shown.
   const tapCount = useRef(0);
   const searchCount = useRef(0);
@@ -510,15 +520,22 @@ export function App() {
     }
   }
 
-  async function onSection(start: Position, end: Position) {
+  async function onSection(start: Position, end: Position, around: Through | null = null) {
     const count = ++sectionCount.current;
     setDraft(null);
+    setThrough(around);
     setSectionLine([start, end]);
     setSection({ state: "asking" });
     const result = await fetchSection(start, end);
     if (count === sectionCount.current) {
       setSection(result.ok ? { state: "done", section: result.section } : { state: "failed", failure: result.failure });
     }
+  }
+
+  /** The section under a line through a point, asked for or changed on its page. */
+  function onThrough(line: Through) {
+    const [start, end] = endsOf(line);
+    void onSection(start, end, line);
   }
 
   function onDraw(lon: number, lat: number) {
@@ -583,6 +600,7 @@ export function App() {
   const spotStands = spot?.area === (area ? areaKey(area) : null) && spot.map === (selectedAnalysis?.id ?? null);
   const lastSpot = spotStands ? spot.at : null;
   const next = nextStep(area, parcelView, lastSpot, config !== null && cadastreVisible(config.cadastre, zoom));
+  const below = placeBelow(area, lastSpot);
   const fieldDrawing: FieldDrawing | null = field.on ? { fix: located.fix, target: field.target, follow } : null;
   return (
     <div className="app">
@@ -811,12 +829,36 @@ export function App() {
             onDetails={(what) => {
               document.querySelector(what === "tap" ? ".panel .info" : ".panel .parcel")?.scrollIntoView({ block: "start" });
             }}
+            onBelow={
+              below &&
+              (() => {
+                onThrough({ centre: below, azimuth: WEST_TO_EAST, length: config.section.from_tap.length_m });
+              })
+            }
+            onBlock={
+              selectedAnalysis &&
+              (() => {
+                setBlockOf(selectedAnalysis.id);
+              })
+            }
           />
+        )}
+        {blockOf !== null && (
+          <Suspense fallback={null}>
+            <BlockPanel
+              areaId={blockOf}
+              onClose={() => {
+                setBlockOf(null);
+              }}
+            />
+          </Suspense>
         )}
         {config && section && (
           <SectionPanel
             view={section}
             limits={config.section}
+            through={through}
+            onLine={onThrough}
             onClose={() => {
               sectionCount.current += 1;
               setSection(null);

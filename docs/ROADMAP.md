@@ -65,6 +65,10 @@ materials.
   to the water map and a tapped depth without help. An iPhone 15 emulation with live data
   passed on 2026-12-24. Queued by 0.29.0.
 
+- VERIFY-LIVE(below-phone): on the owner's iPhone, tap a parcel, "Qué hay debajo", turn and
+  lengthen the line, tap the drawing; and "Debajo en 3D" once the detailed map is done. An
+  emulated iPhone passed on 2026-12-24. Queued by version 0.31.0.
+
 - VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts
   and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
   cut, scenario). Queued by 22.
@@ -129,8 +133,6 @@ materials.
 - VERIFY-LIVE(water-authorities-unreached): CH Guadalquivir, Segura, Tajo, Miño-Sil, Augas de
   Galicia and the Canary island councils published no reachable data service from the cloud;
   find their endpoints from a browser. Queued by 01; session 07 (levels) and 09 (rules).
-- VERIFY-LIVE(igme-water-levels): levels per IGME water point exist only in the BDAguas web
-  app, with no documented API; ask IGME or find a download. Queued by 01; still open after 07.
 - VERIFY-LIVE(igme-geode-download): the GEODE vector download route and size. Queued by 01;
   the national model (05) needed none; session 06 or 08 if it reads GEODE in bulk.
 - VERIFY-LIVE(cnig-mdt02-coverage): MDT02 coverage and download route (the CNIG download
@@ -244,7 +246,12 @@ materials.
 - An export file is not read back by the server yet: `subphora field import` would close
   the loop for data that never synced. (10)
 
-- The section's answer is about 170 KB per kilometre of line (every cell spelled out); a
+- The estimated composition ignores the measured dips (level with the ground, layers of a
+  tilted series are missed) and the owner's own wells: a log column in the well registry
+  would be its best evidence. (0.31.0)
+- IGME's `/epos/api/groundwaterlevel/{id}` gives dated water levels per inventory borehole:
+  more points for the depth to water, to check like decision 0053. (0.31.0)
+- The section's answer is about 280 KB per kilometre of line (every cell spelled out); a
   compact encoding would help phones on mobile data. (08)
 - IGME's IRYDA boreholes hold a water level and transmissivity per borehole: the section
   could show them beside the water-point depths once their fields are verified live. (08)
@@ -344,6 +351,21 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — What most probably lies below, in 2D and 3D (2026-12-24, version 0.31.0)
+
+- Landed (decision 0061): the most probable composition every 10 m to 300 m, in sections and
+  blocks, from IGME's borehole logs (new service `igme-boreholes`) and the map, with how often
+  it is right; "Solo lo conocido" keeps the interpretation. `subphora composition check`
+  measures it. `materials.yaml` reads the materials a text names.
+- Landed: "Qué hay debajo" in the bar under the map (no line to draw, no detailed map to wait
+  for; turn, shorter, longer) and "Debajo en 3D"; on a phone the section takes the screen.
+- Live: 3,420 boreholes asked over all Spain, 612 with a log; held out, right 69 % of 4,498
+  rows, 49 % from the map alone. Sections in Alcalá (16 logs), Antequera (9), Daimiel (2) and
+  Villalba (none: it says so); a first one took 12 s at most, a repeated one 0.3 s.
+- Limits said on the page: within a farm it often changes little (the logs are far apart).
+- Deferred: dips and the owner's wells as evidence, IGME's water levels (Follow-ups).
+- VERIFY-LIVE: below-phone (the owner's iPhone). Closed: igme-water-levels (an API exists).
 
 ### Owner request — Where to drill inside the farm (2026-12-24, version 0.30.0)
 

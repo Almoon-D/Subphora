@@ -1,20 +1,29 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
-// The interpretive cross-section under a drawn line: while it is asked, why it failed, or
-// the section itself — its cells coloured by unit and faded by confidence, "unknown"
-// hatched, the ground, contacts, faults, boreholes and water table — with its vertical
-// exaggeration, a legend, the "interpretation" label always shown, and what a tap on any
-// part of it means.
-import { type MouseEvent, useState } from "react";
+// The cross-section under a line: while it is asked, why it failed, or the section itself,
+// in one of two views. "The most probable" (decision 0061) colours every row by the group
+// of materials most probably there, paler where the estimate is right less often and
+// hatched where it is no answer, and lists what a borehole at the marked column would
+// cross. "Only what is known" is the interpretation of the map and the measured dips, its
+// cells coloured by unit and faded by confidence, "unknown" hatched below. Both draw the
+// ground, faults, boreholes and water table, with the vertical exaggeration, a legend, the
+// view's label always shown, and what a tap on any part of it means. A line through a
+// tapped point can be turned and lengthened.
+import { type MouseEvent, type ReactNode, useCallback, useState } from "react";
 
 import type { CrossSection, MapConfig, SectionCell, SectionColumn, SectionFailure } from "../api.ts";
 import { formatDate, formatNumber, t } from "../i18n/index.ts";
+import { compass, faded, groupColour, stretchesOf, type Through } from "./composition.ts";
+import { CompositionLegend, DrilledHere, Foundation, groupName, PatternDefs, patternFill, RealLog } from "./Composition.tsx";
 import {
   contactLine,
   exaggeration,
+  type Frame,
+  frameOf,
   type Picked,
   pick,
   unitColour,
   verticalRange,
+  waterBelow,
   waterTableStretches,
   withinReach,
 } from "./section.ts";
@@ -24,14 +33,8 @@ export type SectionView =
   | { state: "done"; section: CrossSection }
   | { state: "failed"; failure: SectionFailure };
 
-const WIDTH = 1000;
-const HEIGHT = 380;
-const LEFT = 60;
-const RIGHT = 12;
-const TOP = 28;
-const BOTTOM = 30;
-const PLOT_W = WIDTH - LEFT - RIGHT;
-const PLOT_H = HEIGHT - TOP - BOTTOM;
+type Mode = "probable" | "known";
+
 // How near, in pixels, a tap must be to a mark to pick it rather than the cell under it.
 const PICK_PX = 6;
 const WATER = "#1f6fd1";
@@ -123,7 +126,7 @@ function Explanation({ section, picked }: { section: CrossSection; picked: Picke
             <strong>{t("section.borehole", { kind: b.kind, depth: metres(b.depth_m) })}</strong>
           </p>
           <p>{t("section.boreholeOffset", { along: metres(b.distance_m), offset: metres(Math.abs(b.offset_m)) })}</p>
-          <p className="note">{t("section.noLog")}</p>
+          <RealLog log={b.log} />
         </>
       );
     }
@@ -179,13 +182,90 @@ function Explanation({ section, picked }: { section: CrossSection; picked: Picke
   }
 }
 
-function Drawing({ section, onPick }: { section: CrossSection; onPick: (picked: Picked | null) => void }) {
+interface DrawingProps {
+  section: CrossSection;
+  mode: Mode;
+  frame: Frame;
+  /** The column whose stretches are listed (its position), marked on the drawing. */
+  marked: number | null;
+  onPick: (picked: Picked | null) => void;
+}
+
+/** The composition's rows, joined into each column's stretches. */
+function ProbableCells({ section, x, y }: { section: CrossSection; x: (d: number) => number; y: (e: number) => number }) {
+  const { composition } = section;
+  const half = section.column_m / 2;
+  return section.columns.flatMap((column, index) => {
+    const estimated = composition.columns[index];
+    const ground = column.ground_m;
+    if (!estimated || ground === null) {
+      return [];
+    }
+    const left = x(column.distance_m - half);
+    const width = Math.max(0.5, x(column.distance_m + half) - left) + 0.4;
+    return stretchesOf(estimated, section.row_m, composition.min_right).map((s) => {
+      const group = composition.groups[s.first];
+      const top = y(ground - s.from);
+      const box = { x: left, y: top, width, height: Math.max(0.5, y(ground - s.to) - top) };
+      return (
+        <g key={`${String(column.distance_m)}-${String(s.from)}`} data-group={group?.id} data-clear={s.clear}>
+          <rect {...box} fill={faded(groupColour(group?.id), s.right)} />
+          <rect {...box} fill={s.clear ? patternFill(group) : "url(#section-unclear)"} />
+        </g>
+      );
+    });
+  });
+}
+
+/** Each wide enough band's name on it, at the marked column's side. */
+function BandNames({
+  section,
+  marked,
+  frame,
+  x,
+  y,
+}: {
+  section: CrossSection;
+  marked: number | null;
+  frame: Frame;
+  x: (d: number) => number;
+  y: (e: number) => number;
+}) {
+  const column = marked === null ? undefined : section.columns[marked];
+  const estimated = marked === null ? null : section.composition.columns[marked];
+  const ground = column?.ground_m;
+  if (!column || !estimated || ground == null) {
+    return null;
+  }
+  const at = x(column.distance_m);
+  const right = at < frame.width / 2;
+  return (
+    <g fontSize={12} fontWeight="bold" fill="#1d232a" stroke="#ffffff" strokeWidth={3} paintOrder="stroke" pointerEvents="none">
+      {stretchesOf(estimated, section.row_m, section.composition.min_right).map((s) => {
+        const top = y(ground - s.from);
+        const bottom = y(ground - s.to);
+        return bottom - top < 15 ? null : (
+          <text key={s.from} x={right ? at + 8 : at - 8} y={(top + bottom) / 2 + 4} textAnchor={right ? "start" : "end"}>
+            {s.clear ? groupName(section.composition, s.first) : t("composition.unclear")}
+          </text>
+        );
+      })}
+    </g>
+  );
+}
+
+function Drawing({ section, mode, frame, marked, onPick }: DrawingProps) {
+  const { width: WIDTH, height: HEIGHT, left: LEFT, top: TOP } = frame;
+  const PLOT_W = WIDTH - LEFT - frame.right;
+  const PLOT_H = HEIGHT - TOP - frame.bottom;
   const { bottom, top } = verticalRange(section);
   const span = top - bottom;
   const x = (distance: number) => LEFT + (distance / section.length_m) * PLOT_W;
   const y = (elevation: number) => TOP + ((top - elevation) / span) * PLOT_H;
   const half = section.column_m / 2;
   const ratio = exaggeration(PLOT_W, PLOT_H, section.length_m, span);
+  const probable = mode === "probable";
+  const markedAt = marked === null ? undefined : section.columns[marked];
 
   const ground: string[][] = [[]];
   for (const point of section.profile) {
@@ -214,10 +294,10 @@ function Drawing({ section, onPick }: { section: CrossSection; onPick: (picked: 
     }
     const along = (PICK_PX / PLOT_W) * section.length_m;
     const up = (PICK_PX / PLOT_H) * span;
-    onPick(pick(section, distance, elevation, along, up));
+    onPick(pick(section, distance, elevation, along, up, probable ? [] : undefined));
   }
 
-  const ticks = [0, 0.25, 0.5, 0.75, 1].map((share) => share * section.length_m);
+  const ticks = (WIDTH < 500 ? [0, 0.5, 1] : [0, 0.25, 0.5, 0.75, 1]).map((share) => share * section.length_m);
   const levels = [0, 0.25, 0.5, 0.75, 1].map((share) => bottom + share * span);
   return (
     <>
@@ -233,9 +313,14 @@ function Drawing({ section, onPick }: { section: CrossSection; onPick: (picked: 
             <rect width="8" height="8" fill="#eeeeee" />
             <line x1="0" y1="0" x2="0" y2="8" stroke="#9a9a9a" strokeWidth="2" />
           </pattern>
+          <pattern id="section-unclear" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <line x1="0" y1="0" x2="0" y2="8" stroke="#ffffff" strokeWidth="6" />
+          </pattern>
+          {probable && <PatternDefs groups={section.composition.groups} />}
         </defs>
+        {probable && <ProbableCells section={section} x={x} y={y} />}
         <g className="section-cells">
-          {section.columns.flatMap((column) =>
+          {!probable && section.columns.flatMap((column) =>
             column.ground_m === null
               ? []
               : column.cells.map((cell) => {
@@ -276,7 +361,7 @@ function Drawing({ section, onPick }: { section: CrossSection; onPick: (picked: 
               </g>
             );
           })}
-        {section.contacts
+        {(probable ? [] : section.contacts)
           .filter((c) => c.state !== "at_fault")
           .map((c) => {
             const drawn = withinReach(section, contactLine(c, section.faults, section.length_m, bottom));
@@ -306,19 +391,43 @@ function Drawing({ section, onPick }: { section: CrossSection; onPick: (picked: 
             </text>
           </g>
         ))}
-        {section.boreholes.map((b) =>
-          b.ground_m === null ? null : (
-            <rect
-              key={`borehole-${String(b.distance_m)}`}
-              x={x(b.distance_m) - 2}
-              y={y(b.ground_m)}
-              width={4}
-              height={Math.max(1, y(b.ground_m - b.depth_m) - y(b.ground_m))}
-              fill="#111"
-              data-borehole=""
-            />
-          ),
+        {probable && markedAt && (
+          <line
+            x1={x(markedAt.distance_m)}
+            y1={TOP}
+            x2={x(markedAt.distance_m)}
+            y2={TOP + PLOT_H}
+            stroke="#1d232a"
+            strokeWidth={1.5}
+            strokeDasharray="2 3"
+            data-marked=""
+          />
         )}
+        {section.boreholes.map((b) => {
+          const mouth = b.ground_m;
+          if (mouth === null) {
+            return null;
+          }
+          const at = x(b.distance_m);
+          return (
+            <g key={`borehole-${String(b.distance_m)}`} data-borehole="" data-logged={b.log.length > 0}>
+              <rect x={at - 2} y={y(mouth)} width={4} height={Math.max(1, y(mouth - b.depth_m) - y(mouth))} fill="#111" />
+              {probable &&
+                b.log.map((s) => (
+                  <rect
+                    key={`${String(s.top_m)}-${s.text}`}
+                    x={at - 5}
+                    y={y(mouth - s.top_m)}
+                    width={10}
+                    height={Math.max(1, y(mouth - s.bottom_m) - y(mouth - s.top_m))}
+                    fill={s.groups[0] === undefined ? "#ffffff" : groupColour(section.composition.groups[s.groups[0]]?.id)}
+                    stroke="#111"
+                    strokeWidth={1.5}
+                  />
+                ))}
+            </g>
+          );
+        })}
         {ground.map(
           (points, index) =>
             points.length > 1 && (
@@ -342,9 +451,18 @@ function Drawing({ section, onPick }: { section: CrossSection; onPick: (picked: 
             </text>
           ))}
         </g>
-        <text x={LEFT + 6} y={TOP - 10} fontSize={14} fontWeight="bold" fill="#a4161a" className="section-stamp">
-          {t("section.stamp")}
+        {probable && <BandNames section={section} marked={marked} frame={frame} x={x} y={y} />}
+        <text x={WIDTH / 2} y={TOP - 10} textAnchor="middle" fontSize={14} fontWeight="bold" fill="#a4161a" className="section-stamp">
+          {t(probable ? "composition.stamp" : "section.stamp")}
         </text>
+        <g fontSize={12} fontWeight="bold" fill="#1d232a">
+          <text x={LEFT} y={TOP - 10} data-end="start">
+            {t(`compass.${compass(section.azimuth_deg + 180)}`)}
+          </text>
+          <text x={WIDTH - frame.right} y={TOP - 10} textAnchor="end" data-end="end">
+            {t(`compass.${compass(section.azimuth_deg)}`)}
+          </text>
+        </g>
       </svg>
       <p className="note" data-exaggeration={ratio.toFixed(2)}>
         {t("section.exaggeration", { ratio: formatNumber(ratio, ratio < 10 ? 1 : 0) })}
@@ -353,33 +471,44 @@ function Drawing({ section, onPick }: { section: CrossSection; onPick: (picked: 
   );
 }
 
-function Legend({ section }: { section: CrossSection }) {
+function Legend({ section, mode }: { section: CrossSection; mode: Mode }) {
+  const probable = mode === "probable";
   return (
     <ul className="section-legend">
-      {section.units.map((u) => (
-        <li key={u.index}>
-          <span className="swatch" style={{ background: unitColour(u.index) }} />
-          {u.label ?? t("section.noUnit")}
-        </li>
-      ))}
+      {probable ? (
+        <CompositionLegend composition={section.composition} />
+      ) : (
+        section.units.map((u) => (
+          <li key={u.index}>
+            <span className="swatch" style={{ background: unitColour(u.index) }} />
+            {u.label ?? t("section.noUnit")}
+          </li>
+        ))
+      )}
       <li>
         <span className="swatch unknown" />
-        {t("section.legendUnknown")}
+        {t(probable ? "composition.legendUnclear" : "section.legendUnknown")}
       </li>
-      <li>
-        <span className="swatch" style={{ background: WATER }} />
-        {t("section.legendWater")}
-      </li>
-      <li>
-        <span className="swatch" style={{ background: FAULT }} />
-        {t("section.legendFault")}
-      </li>
-      <li>
-        <span className="swatch" style={{ background: "#111" }} />
-        {t("section.legendBorehole")}
-      </li>
-      <li className="note">{t("section.legendContacts")}</li>
-      <li className="note">{t("section.legendConfidence")}</li>
+      {section.water_table.some((p) => p.state === "estimated") && (
+        <li>
+          <span className="swatch" style={{ background: WATER }} />
+          {t("section.legendWater")}
+        </li>
+      )}
+      {section.faults.length > 0 && (
+        <li>
+          <span className="swatch" style={{ background: FAULT }} />
+          {t("section.legendFault")}
+        </li>
+      )}
+      {section.boreholes.length > 0 && (
+        <li>
+          <span className="swatch" style={{ background: "#111" }} />
+          {t(probable ? "composition.legendBorehole" : "section.legendBorehole")}
+        </li>
+      )}
+      {!probable && <li className="note">{t("section.legendContacts")}</li>}
+      <li className="note">{t(probable ? "composition.legendPale" : "section.legendConfidence")}</li>
     </ul>
   );
 }
@@ -396,61 +525,174 @@ function failureText(failure: SectionFailure, limits: MapConfig["section"]): str
   }
 }
 
+/** Turn or lengthen the line through a tapped point. */
+function LineControls({ through, limits, onChange }: { through: Through; limits: MapConfig["section"]; onChange: (line: Through) => void }) {
+  const { lengths_m, turn_deg } = limits.from_tap;
+  const at = lengths_m.indexOf(through.length);
+  const resize = (step: number, label: "section.shorter" | "section.longer") => {
+    const length = lengths_m[at + step];
+    return (
+      <button
+        type="button"
+        className="secondary"
+        disabled={length === undefined}
+        onClick={() => {
+          if (length !== undefined) {
+            onChange({ ...through, length });
+          }
+        }}
+      >
+        {t(label)}
+      </button>
+    );
+  };
+  return (
+    <div className="section-line">
+      <button
+        type="button"
+        className="secondary"
+        onClick={() => {
+          onChange({ ...through, azimuth: (through.azimuth + turn_deg) % 180 });
+        }}
+      >
+        {t("section.turn")}
+      </button>
+      {resize(-1, "section.shorter")}
+      {resize(1, "section.longer")}
+      <span className="note">{metres(through.length)}</span>
+    </div>
+  );
+}
+
+function Done({ section, controls }: { section: CrossSection; controls: ReactNode }) {
+  const [mode, setMode] = useState<Mode>("probable");
+  const [picked, setPicked] = useState<Picked | null>(null);
+  const [width, setWidth] = useState(0);
+  // The drawing takes its container's width, now and when it changes.
+  const measure = useCallback((element: HTMLDivElement | null) => {
+    if (!element) {
+      return;
+    }
+    const observer = new ResizeObserver(() => {
+      setWidth(element.clientWidth);
+    });
+    observer.observe(element);
+    return () => {
+      observer.disconnect();
+    };
+  }, []);
+  const probable = mode === "probable";
+  const { composition } = section;
+  // The estimate does not use the measured dips.
+  const gaps = section.gaps.filter((gap) => !probable || gap !== "no_bedding");
+  const middle = Math.floor(section.columns.length / 2);
+  const tapped = picked?.kind === "cell" ? section.columns.indexOf(picked.column) : -1;
+  const marked = tapped >= 0 ? tapped : middle;
+  const column = section.columns[marked];
+  const estimated = composition.columns[marked];
+  return (
+    <>
+      <div className="section-modes" role="group" aria-label={t("composition.views")}>
+        {(["probable", "known"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            aria-pressed={mode === m}
+            onClick={() => {
+              setMode(m);
+              setPicked(null);
+            }}
+          >
+            {t(`composition.mode.${m}`)}
+          </button>
+        ))}
+      </div>
+      {!probable && <p className="note">{t("section.interpretationNote")}</p>}
+      <div ref={measure}>
+        {width > 0 && (
+          <Drawing section={section} mode={mode} frame={frameOf(width)} marked={probable ? marked : null} onPick={setPicked} />
+        )}
+      </div>
+      {controls}
+      <div className="section-explain" aria-live="polite">
+        {picked && (!probable || picked.kind !== "cell") && <Explanation section={section} picked={picked} />}
+        {!picked && <p className="note">{t(probable ? "composition.tapHint" : "section.tapHint")}</p>}
+        {probable &&
+          column &&
+          (estimated ? (
+            <DrilledHere
+              composition={composition}
+              column={estimated}
+              row_m={section.row_m}
+              water={waterBelow(section, column, section.column_m * 2)}
+              depth={picked?.kind === "cell" ? picked.cell.top_m : null}
+            />
+          ) : (
+            <p className="note">{t("section.unknownNoGround")}</p>
+          ))}
+      </div>
+      <Legend section={section} mode={mode} />
+      {probable && <Foundation composition={composition} />}
+      {gaps.length > 0 && (
+        <ul className="missing">
+          {gaps.map((gap) => (
+            <li key={gap} data-gap={gap}>
+              {t(`section.gap.${gap}`)}
+            </li>
+          ))}
+        </ul>
+      )}
+      <p className="note">
+        {t("section.sources", {
+          sources: [...new Set(Object.values(section.sources).map((s) => s.attribution))].join("; "),
+          date: formatDate(
+            Object.values(section.sources)
+              .map((s) => s.retrieved_at)
+              .sort()[0] ?? section.built_at,
+          ),
+        })}
+      </p>
+    </>
+  );
+}
+
 export function SectionPanel({
   view,
   limits,
+  through,
+  onLine,
   onClose,
 }: {
   view: SectionView;
   limits: MapConfig["section"];
+  /** The line's middle, direction and length when it was drawn for a tapped point. */
+  through: Through | null;
+  onLine: (line: Through) => void;
   onClose: () => void;
 }) {
-  const [picked, setPicked] = useState<Picked | null>(null);
+  const controls = through && <LineControls through={through} limits={limits} onChange={onLine} />;
   return (
     <section className="section-sheet" aria-labelledby="section-heading">
       <div className="section-header">
-        <h2 id="section-heading">
-          {t("section.heading")} <span className="section-badge">{t("section.stamp")}</span>
-        </h2>
+        <h2 id="section-heading">{t("section.heading")}</h2>
         <button type="button" className="secondary" onClick={onClose}>
           {t("section.close")}
         </button>
       </div>
-      {view.state === "asking" && <p className="note">{t("section.asking")}</p>}
-      {view.state === "failed" && (
-        <p className="error" role="alert">
-          {failureText(view.failure, limits)}
+      {view.state === "asking" && (
+        <p className="note" aria-busy="true">
+          {t("section.asking")}
         </p>
       )}
-      {view.state === "done" && (
+      {view.state === "failed" && (
         <>
-          <p className="note">{t("section.interpretationNote")}</p>
-          <Drawing section={view.section} onPick={setPicked} />
-          <div className="section-explain" aria-live="polite">
-            {picked ? <Explanation section={view.section} picked={picked} /> : <p className="note">{t("section.tapHint")}</p>}
-          </div>
-          <Legend section={view.section} />
-          {view.section.gaps.length > 0 && (
-            <ul className="missing">
-              {view.section.gaps.map((gap) => (
-                <li key={gap} data-gap={gap}>
-                  {t(`section.gap.${gap}`)}
-                </li>
-              ))}
-            </ul>
-          )}
-          <p className="note">
-            {t("section.sources", {
-              sources: [...new Set(Object.values(view.section.sources).map((s) => s.attribution))].join("; "),
-              date: formatDate(
-                Object.values(view.section.sources)
-                  .map((s) => s.retrieved_at)
-                  .sort()[0] ?? view.section.built_at,
-              ),
-            })}
+          <p className="error" role="alert">
+            {failureText(view.failure, limits)}
           </p>
+          {controls}
         </>
       )}
+      {view.state === "done" && <Done key={view.section.built_at} section={view.section} controls={controls} />}
     </section>
   );
 }

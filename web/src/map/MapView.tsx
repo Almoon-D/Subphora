@@ -10,6 +10,7 @@ import {
   type GeoJSONSource,
   type ImageSource,
   type LayerSpecification,
+  LngLatBounds,
   type RasterSourceSpecification,
   type StyleSpecification,
   Map as MaplibreMap,
@@ -62,6 +63,8 @@ const baseId = (id: string) => `base-${id}`;
 const overlayId = (id: string) => `overlay-${id}`;
 const regionalId = (id: string) => `regional-${id}`;
 const nationalId = (id: string) => `national-${id}`;
+// The share of the map a section's page covers (styles.css .section-sheet).
+const SECTION_SHEET = 0.7;
 const CADASTRE = "cadastre";
 const AREA = "area";
 const AREA_COLOUR = "#ffd400";
@@ -785,6 +788,19 @@ export function MapView({
       map.doubleClickZoom.enable();
     }
   }, [draft, section, drawing, loaded]);
+
+  // The section's line, brought into the strip of map its page leaves uncovered.
+  useEffect(() => {
+    const map = mapRef.current;
+    const [start, end] = section ?? [];
+    if (!map || !loaded || !start || !end) {
+      return;
+    }
+    map.resize();
+    const bounds = new LngLatBounds([start[0], start[1]], [start[0], start[1]]).extend([end[0], end[1]]);
+    const covered = map.getContainer().clientHeight * SECTION_SHEET;
+    map.fitBounds(bounds, { padding: { top: 20, left: 40, right: 40, bottom: covered + 20 }, animate: false });
+  }, [section, loaded]);
 
   useEffect(() => {
     const map = mapRef.current;

@@ -12,6 +12,24 @@ export function unitColour(index: number): string {
   return UNIT_COLOURS[index % UNIT_COLOURS.length] ?? "#999999";
 }
 
+/** The drawing's size in its own units, one per screen pixel so that its text is read at
+ * its real size on a phone, and the margins around the plot. */
+export interface Frame {
+  width: number;
+  height: number;
+  left: number;
+  right: number;
+  top: number;
+  bottom: number;
+}
+
+const NARROW_PX = 600;
+
+export function frameOf(width: number): Frame {
+  const height = width < NARROW_PX ? 300 : 380;
+  return { width: Math.max(280, Math.round(width)), height, left: 56, right: 12, top: 28, bottom: 30 };
+}
+
 /** The elevations drawn: from the deepest cell bottom to a little above the highest ground. */
 export function verticalRange(section: CrossSection): { bottom: number; top: number } {
   const grounds = section.profile.map((p) => p.ground_m).filter((g): g is number => g !== null);
@@ -92,6 +110,26 @@ export function withinReach(section: CrossSection, line: [[number, number], [num
   return last === null ? null : [line[0], last];
 }
 
+/** The water table's depth below the ground of a column with its range, from the nearest
+ * estimated point within `within` metres along the line; null without one. */
+export function waterBelow(
+  section: CrossSection,
+  column: SectionColumn,
+  within: number,
+): { depth: number; low: number; high: number } | null {
+  const ground = column.ground_m;
+  const point = nearest(
+    section.water_table.filter((p) => p.water_table !== null),
+    (p) => Math.abs(p.distance_m - column.distance_m),
+  );
+  const table = point && point.gap <= within ? point.item.water_table : null;
+  if (ground === null || !table) {
+    return null;
+  }
+  const below = (elevation: number) => Math.max(0, ground - elevation);
+  return { depth: below(table.elevation_m), low: below(table.high_m), high: below(table.low_m) };
+}
+
 /** The runs of consecutive estimated water-table points (a gap where it is unknown). */
 export function waterTableStretches(points: readonly WaterTablePoint[]): WaterTablePoint[][] {
   const stretches: WaterTablePoint[][] = [];
@@ -130,8 +168,16 @@ function nearest<T>(items: readonly T[], distanceOf: (item: T) => number): { ite
 }
 
 /** What a tap at (distance, elevation) points at; `along` and `up` are how near (in
- * metres along the line and in height) a mark must be to be picked before the cell. */
-export function pick(section: CrossSection, distance: number, elevation: number, along: number, up: number): Picked | null {
+ * metres along the line and in height) a mark must be to be picked before the cell;
+ * `contacts`: those drawn. */
+export function pick(
+  section: CrossSection,
+  distance: number,
+  elevation: number,
+  along: number,
+  up: number,
+  contacts: readonly Contact[] = section.contacts,
+): Picked | null {
   const borehole = nearest(section.boreholes, (b) => Math.abs(b.distance_m - distance));
   if (borehole && borehole.gap <= along) {
     const ground = borehole.item.ground_m;
@@ -151,7 +197,7 @@ export function pick(section: CrossSection, distance: number, elevation: number,
     return { kind: "fault", fault: fault.item };
   }
   const { bottom } = verticalRange(section);
-  const contact = nearest(section.contacts, (c) => {
+  const contact = nearest(contacts, (c) => {
     const [[x0, y0], [x1, y1]] = contactLine(c, section.faults, section.length_m, bottom);
     if (elevation > Math.max(y0, y1) + up || elevation < Math.min(y0, y1) - up) {
       return Infinity;

@@ -143,7 +143,12 @@ export interface MapConfig {
   /** The zoom a selected point is shown at. */
   point_zoom: number;
   /** How long a drawn cross-section's line may be, in metres. */
-  section: { min_length_m: number; max_length_m: number };
+  section: {
+    min_length_m: number;
+    max_length_m: number;
+    /** The line drawn for a tapped point, and how the page changes it. */
+    from_tap: { length_m: number; lengths_m: number[]; turn_deg: number };
+  };
   field: FieldConfig;
   packs: PacksConfig;
   search: {
@@ -1251,6 +1256,50 @@ export async function fetchSoilProfile(id: string, lon: number, lat: number, fet
   return answer.ok ? { ok: true, profile: answer.body as SoilProfile } : answer;
 }
 
+// ── The most probable composition of the ground (decision 0061) ────────────────────────
+
+/** A stretch a borehole crossed, as the public inventory describes it. */
+export interface LogStretch {
+  top_m: number;
+  bottom_m: number;
+  text: string;
+  age: string | null;
+  /** The groups its text names (CompositionGroup.index). */
+  groups: number[];
+}
+
+export interface CompositionGroup {
+  index: number;
+  id: string;
+  /** Whether such ground usually gives water. */
+  water: "usual" | "variable" | "rare";
+}
+
+/** Every list has a value per row below the ground, top first. */
+export interface CompositionColumn {
+  first: number[];
+  first_share: number[];
+  second: number[];
+  second_share: number[];
+  /** Boreholes whose log reaches the row. */
+  logs: number[];
+  /** How often such an estimate was right on boreholes left out of it (0 to 1). */
+  right: number[];
+  nearest_log_m: number | null;
+}
+
+/** An estimate, column by column of the section or block; null: no ground there. */
+export interface Composition {
+  label: "estimate";
+  groups: CompositionGroup[];
+  /** Below this `right`, a row is said to be unclear. */
+  min_right: number;
+  logs_used: number;
+  logs_asked: number;
+  check: { wells: number; rows: number; right: number; map_right: number; surface_right: number; commonest_right: number };
+  columns: (CompositionColumn | null)[];
+}
+
 // ── The block of ground under an area (GET /api/parcel/{id}/block, decision 0051) ─────
 
 /** The water table under a column now, and its piezometers' trend where they have one. */
@@ -1291,6 +1340,7 @@ export interface BlockBorehole {
   kind: string;
   depth_m: number;
   ground_m: number | null;
+  log: LogStretch[];
 }
 
 /** The interpretive block under a detailed map: its cross-sections on west-to-east lines,
@@ -1320,6 +1370,7 @@ export interface SubsurfaceBlock {
   sources: Record<string, InputSource>;
   levels: LevelsSource[];
   gaps: string[];
+  composition: Composition;
 }
 
 export type BlockResult = { ok: true; block: SubsurfaceBlock } | { ok: false; failure: ParcelFailure };
@@ -1387,6 +1438,7 @@ export type SectionGap =
   | "no_bedding"
   | "no_boreholes"
   | "no_borehole_logs"
+  | "logs_incomplete"
   | "no_water_table"
   | "ground_incomplete";
 
@@ -1434,6 +1486,7 @@ export interface Borehole {
   kind: string;
   depth_m: number;
   ground_m: number | null;
+  log: LogStretch[];
 }
 
 export interface WaterTablePoint {
@@ -1485,6 +1538,7 @@ export interface CrossSection {
   sources: Record<string, InputSource>;
   levels: LevelsSource[];
   gaps: SectionGap[];
+  composition: Composition;
 }
 
 export type SectionResult = { ok: true; section: CrossSection } | { ok: false; failure: SectionFailure };

@@ -309,7 +309,7 @@ async def test_a_line_through_the_fault_gets_its_section(
     assert borehole["ground_m"] is not None
     assert borehole["ground_m"] > 0
     assert [m["kind"] for m in body["bedding"]] == ["Estratificación"]
-    assert set(body["gaps"]) == {SectionGap.NO_BOREHOLE_LOGS, SectionGap.NO_WATER_TABLE}
+    assert set(body["gaps"]) == {SectionGap.NO_WATER_TABLE}
     assert {p["reason"] for p in body["water_table"]} == {"not_imported"}
     assert set(body["sources"]) == {
         "terrain",
@@ -318,6 +318,7 @@ async def test_a_line_through_the_fault_gets_its_section(
         "bedding",
         "boreholes",
         "groundwater_bodies",
+        "borehole_logs",
     }
     cells = [c for col in body["columns"] for c in col["cells"]]
     assert {c["state"] for c in cells} == {"interpreted", "unknown"}

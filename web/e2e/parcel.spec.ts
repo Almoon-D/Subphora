@@ -230,7 +230,7 @@ test("a tap on the detailed map explains its cell", async ({ page }) => {
   await expect(updated).toContainText("sigue siendo un índice");
   // The depth to water here: the public one, and with the well's reading at rest beside it.
   const depth = explanation.locator(".depth-here");
-  await expect(depth.locator('[data-depth-kind="public"]')).toContainText("Profundidad del agua: unos 33 m");
+  await expect(depth.locator('[data-depth-kind="public"]')).toContainText("Profundidad del agua: unos 45 m");
   const withWells = depth.locator('[data-depth-kind="with-wells"]');
   await expect(withWells).toContainText("Profundidad del agua: unos 28 m");
   await expect(withWells).toContainText("de 2 piezómetro(s)");

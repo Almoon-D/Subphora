@@ -6,6 +6,8 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
+| [0060](0060-compare-the-spots-of-an-area.md) | Inside a farm, compare its spots with each other and rank zones, or say nothing differs | accepted |
+| [0059](0059-materials-from-one-table.md) | The materials a geological text names come from one table | accepted |
 | [0058](0058-good-ideas-wait.md) | A good idea without a test waits in `docs/IDEAS.md`; it is not discarded | accepted |
 | [0057](0057-next-step-under-the-map.md) | One bar under the map always says the next step | accepted |
 | [0056](0056-eslint-reads-typescript-7-1.md) | ESLint reads its types from TypeScript 7.1; the 6.0 package stays as its dependency | accepted |

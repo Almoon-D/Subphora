@@ -45,7 +45,7 @@ layer:
   id: farm-comparison
   variable: spot_rating
   visible: true
-  opacity: 0.7
+  opacity: 0.8
   unit: zone
   breaks: [0.2, 0.4, 0.6, 0.8]
   colours: ["#ffffcc", "#a1dab4", "#41b6c4", "#2c7fb8", "#253494"]

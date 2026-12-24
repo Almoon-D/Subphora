@@ -3,7 +3,7 @@
 // and how far that was tested; or, said as plainly, that nothing public tells its spots
 // apart. Short in the bar under the map, whole in the panel.
 import type { AreaComparison, LegendClass, SpotComparison, WaterComparison } from "../api.ts";
-import { formatArea, t } from "../i18n/index.ts";
+import { formatAreaShort, t } from "../i18n/index.ts";
 import { evidence, mapWords, reason, spotHeight, zoneColour, zoneHeight } from "./zones.ts";
 
 function ZoneSwatch({ rank, zones, legend }: { rank: number; zones: number; legend: LegendClass[] }) {
@@ -27,7 +27,7 @@ export function ZonesBrief({ comparison, legend }: { comparison: AreaComparison;
     <>
       <p className="zone-title">
         <ZoneSwatch rank={1} zones={zones.length} legend={legend} />
-        {t("zones.start", { area: formatArea(first.area_m2) })}
+        {t("zones.start", { area: formatAreaShort(first.area_m2) })}
       </p>
       <p className="note zone-why">{reason(comparison)}</p>
     </>
@@ -75,7 +75,7 @@ export function ZonesSection({ comparison, legend }: { comparison: AreaCompariso
             <li key={zone.rank}>
               <ZoneSwatch rank={zone.rank} zones={zones.length} legend={legend} />
               <div>
-                {t("zones.item", { rank: zone.rank, area: formatArea(zone.area_m2) })}
+                {t("zones.item", { rank: zone.rank, area: formatAreaShort(zone.area_m2) })}
                 {zone.ground.length > 0 && <p className="note">{zone.ground.map(mapWords).join(" · ")}</p>}
                 <p className="note">{zoneHeight(zone, water)}</p>
               </div>
@@ -84,7 +84,7 @@ export function ZonesSection({ comparison, legend }: { comparison: AreaCompariso
         </ol>
       )}
       {comparison.not_compared_m2 > 0 && zones.length > 0 && (
-        <p className="note">{t("zones.notCompared", { area: formatArea(comparison.not_compared_m2) })}</p>
+        <p className="note">{t("zones.notCompared", { area: formatAreaShort(comparison.not_compared_m2) })}</p>
       )}
       <h4>{t("zones.evidenceHeading")}</h4>
       {evidence(comparison).map((line) => (

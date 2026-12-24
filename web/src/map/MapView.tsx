@@ -1002,7 +1002,7 @@ export function MapView({
           )}
         </div>
       )}
-      {loaded && layers.cadastre.visible && !cadastreReached && <p className="map-hint">{t("map.cadastreHidden")}</p>}
+      {loaded && layers.cadastre.visible && !cadastreReached && !parcel?.analysis && <p className="map-hint">{t("map.cadastreHidden")}</p>}
       {missingAreas.length > 0 && <p className="map-hint">{t("map.areaMissing", { areas: missingAreas.map((id) => lookup(`area.${id}`, id)).join(", ") })}</p>}
     </div>
   );

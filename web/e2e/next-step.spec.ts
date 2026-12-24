@@ -79,6 +79,9 @@ test("the bar under the map leads from a tap to the water map", async ({ page })
   await expect(bar(page).getByRole("button", { name: "Estudiar el agua de esta zona" })).toBeInViewport();
   await tapBeside(page);
   await expect(bar(page)).toContainText("Suele tardar unos minutos");
+  // A tap while waiting changes nothing: neither the wait nor, later, the result.
+  await tapMap(page, 20, 20);
+  await expect(bar(page)).toContainText("Suele tardar unos minutos");
   api.finish();
   await expect(bar(page)).toHaveAttribute("data-next", "done");
   // The index never without its confidence, nor its colours without what they mean.
@@ -86,6 +89,7 @@ test("the bar under the map leads from a tap to the water map", async ({ page })
   await expect(bar(page).locator(".score")).toContainText("Confianza");
   await expect(bar(page)).toContainText("Peor");
   await expect(bar(page)).toContainText("Mejor");
+  await expect(bar(page)).toContainText("Toca los colores");
   await expect(bar(page)).toBeInViewport({ ratio: 1 });
   await tapMap(page, 20, 20);
   await expect(bar(page)).toContainText("Profundidad del agua: unos");

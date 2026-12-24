@@ -288,8 +288,9 @@ export function App() {
   const [zoom, setZoom] = useState(0);
   const [tapped, setTapped] = useState<Position | null>(null);
   const [tap, setTap] = useState<Tap>({ state: "idle" });
-  // The last tap and the area selected then: it counts until another area is chosen.
-  const [spot, setSpot] = useState<{ at: Spot; area: string | null } | null>(null);
+  // The last tap, with the area and the detailed map there were then: it counts until either
+  // changes (a map finished since never answered it).
+  const [spot, setSpot] = useState<{ at: Spot; area: string | null; map: string | null } | null>(null);
   // Each area's detailed map, by area key; and the layer of it drawn (undefined: the default).
   const [parcels, setParcels] = useState<Record<string, ParcelView>>({});
   const [parcelLayer, setParcelLayer] = useState<string | null | undefined>(undefined);
@@ -401,7 +402,11 @@ export function App() {
       return;
     }
     setTapped([lon, lat]);
-    setSpot({ at: { longitude: lon, latitude: lat, near: cadastreVisible(config.cadastre, tapZoom) }, area: area ? areaKey(area) : null });
+    setSpot({
+      at: { longitude: lon, latitude: lat, near: cadastreVisible(config.cadastre, tapZoom) },
+      area: area ? areaKey(area) : null,
+      map: selectedAnalysis?.id ?? null,
+    });
     const asked = queryableOverlays(config, layers, lon, lat, tapZoom);
     const askNational = nationalAnswersTap(national, layers, lon, lat);
     const detailed = onAnalysis(selectedAnalysis, lon, lat) ? selectedAnalysis : null;
@@ -574,7 +579,8 @@ export function App() {
     };
   }, [pastWaterUrl, pastWaterRead]);
   const searching = search.state === "searching";
-  const lastSpot = spot && spot.area === (area ? areaKey(area) : null) ? spot.at : null;
+  const spotStands = spot?.area === (area ? areaKey(area) : null) && spot.map === (selectedAnalysis?.id ?? null);
+  const lastSpot = spotStands ? spot.at : null;
   const next = nextStep(area, parcelView, lastSpot, config !== null && cadastreVisible(config.cadastre, zoom));
   const fieldDrawing: FieldDrawing | null = field.on ? { fix: located.fix, target: field.target, follow } : null;
   return (

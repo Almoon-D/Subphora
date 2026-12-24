@@ -22,8 +22,10 @@ from pypdf import PdfReader
 
 from subphora.config import REPO_ROOT, Settings
 from subphora.domain.aoi import AreaOfInterest
+from subphora.domain.comparison import AreaComparison, GroundState
 from subphora.domain.field import ObservationKind
 from subphora.domain.legal import LegalState
+from subphora.domain.parcel_map import AreaAnalysis
 from subphora.domain.validation import NO_BODY
 from subphora.model.validation import not_validated
 from subphora.report.catalogue import Catalogue, CatalogueError
@@ -38,6 +40,7 @@ from tests.parcel_support import (
     serve,
     write_levels,
 )
+from tests.unit.test_comparison import farm, halves
 from tests.unit.test_parcel_jobs import analyse
 from tests.unit.test_wells import well
 
@@ -50,6 +53,7 @@ DATASETS = (
     "water_points",
     "faults",
     "bedding",
+    "lithology",
 )
 PHOTO = b"\xff\xd8\xff\xe0 synthetic jpeg bytes"
 SECTIONS = (
@@ -152,6 +156,12 @@ async def test_the_report_and_pack_hold_everything_with_depth_and_field_records(
     assert "no es una probabilidad" in text
     for candidate in analysis["candidates"]:
         assert f"Candidato {candidate['rank']}" in text
+    # Where to look first and why, before the means; each candidate with its zone.
+    assert "Empieza por la zona 1" in text
+    assert "Su terreno suele dar mejor el agua: Areniscas" in text
+    assert "no está demostrado con pozos" in text
+    assert "Zona 1 de 2" in text
+    assert text.index("Empieza por la zona 1") < text.index("Índice 0,")
     assert "Profundidad del agua: unos" in text
     assert "Coste de perforación: entre" in text
     assert "Roca carbonatada (posible karst)" in text
@@ -174,6 +184,7 @@ async def test_the_report_and_pack_hold_everything_with_depth_and_field_records(
     assert {
         "report.pdf",
         "layers.gpkg",
+        "farm-comparison.tif",
         "potential-index.tif",
         "potential-confidence.tif",
         "depth.tif",
@@ -210,6 +221,7 @@ async def test_the_report_and_pack_hold_everything_with_depth_and_field_records(
     rows = list(csv.DictReader(io.StringIO(pack.read("candidates.csv").decode("utf-8-sig"))))
     assert [int(r["rank"]) for r in rows] == [c["rank"] for c in analysis["candidates"]]
     assert rows[0]["confidence"]
+    assert (rows[0]["zone"], rows[0]["zones"], rows[0]["ground"]) == ("1", "2", "Areniscas")
     assert rows[0]["legal_state"] == first["legal"]["state"]
 
     media_pack, media_manifest = unpack(with_media.content, tmp_path / "media")
@@ -334,6 +346,32 @@ def test_an_unvalidated_domain_reads_in_spanish_without_the_server_reason() -> N
     assert "national build" not in outside + body
 
 
+def zones_section(comparison: AreaComparison | None) -> str:
+    writer = _Writer.__new__(_Writer)
+    writer.c = catalogue()
+    writer.analysis = AreaAnalysis.model_construct(comparison=comparison)
+    return writer.zones()
+
+
+def test_the_report_says_plainly_that_no_spot_stands_out_and_what_was_not_tested() -> None:
+    assert zones_section(None) == ""
+    flat = zones_section(farm(2, ("Margas", "Margas")).answer)
+    assert "Aquí ningún sitio destaca sobre otro." in flat
+    assert "<table" not in flat
+    assert "sondeos eléctricos" in flat
+    # By height alone, in one groundwater body: metres of water; in two, a rule of thumb.
+    one = zones_section(farm(40, ("MARGAS", "MARGAS")).answer)
+    assert "Es la parte más baja" in one
+    assert "<td>Margas</td>" in one
+    assert "m más honda." in one
+    assert "solo orientativa" not in one
+    two = zones_section(farm(40, ("Margas", "Margas"), bodies=halves()).answer)
+    assert "m más honda." not in two
+    assert "solo orientativa" in two
+    # Ground the map does not name is said to be left out.
+    assert "Sin comparar: 2" in zones_section(farm(40, ("Margas", None)).answer)
+
+
 def test_every_message_the_report_names_is_in_the_catalogue() -> None:
     messages = json.loads((REPO_ROOT / "web/src/i18n/es.json").read_text(encoding="utf-8"))
     named: set[str] = set()
@@ -342,6 +380,8 @@ def test_every_message_the_report_names_is_in_the_catalogue() -> None:
         named |= set(re.findall(r"""(?:\.t|lookup)\(\s*["']([a-zA-Z0-9_.-]+)["']""", source))
     built = (
         [f"report.limit.{n}" for n in range(1, 7)]
+        + [f"zones.ground.{state}" for state in GroundState]
+        + ["zones.check", "zones.noneCheck", "detailed.candidatesHintZones", "detailed.tieZone"]
         + [f"report.legalShort.{state}" for state in LegalState]
         + [f"report.kind.{kind}" for kind in ObservationKind]
         + [f"pack.missing.{missing}" for missing in Missing]

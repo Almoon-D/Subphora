@@ -155,7 +155,7 @@ class ExportService:
             raise ParcelError(ParcelFailure.UNREADABLE, str(exc)) from exc
         if outline is None:
             raise ParcelError(ParcelFailure.UNREADABLE, f"the outline of {area_id} is missing")
-        maps = await asyncio.to_thread(self._maps, area_id)
+        maps = await asyncio.to_thread(self._maps, analysis)
         services: dict[str, Service] = {}
         for service_id in _cited(analysis):
             try:
@@ -200,23 +200,26 @@ class ExportService:
             wells_left_out=bool(held) and not wells,
         )
 
-    def _layers(self) -> list[TileLayer]:
+    def _layers(self, analysis: AreaAnalysis) -> list[TileLayer]:
+        """The comparison of the area's spots, where it drew one, and the report's layers."""
         tiles = self._settings.national.tiles
-        return [tiles.layer(layer_id) for layer_id in self._report.layers]
+        comparison = self._settings.comparison.layer
+        compared = [comparison] if comparison.variable in analysis.layers else []
+        return [*compared, *(tiles.layer(layer_id) for layer_id in self._report.layers)]
 
-    def _grids(self, area_id: str) -> tuple[dict[str, NDArray[np.float32]], Affine, str]:
+    def _grids(self, analysis: AreaAnalysis) -> tuple[dict[str, NDArray[np.float32]], Affine, str]:
         try:
             return read_bands(
-                region_tif(self._parcel.root, area_id),
-                [layer.variable.value for layer in self._layers()],
+                region_tif(self._parcel.root, analysis.id),
+                [layer.variable.value for layer in self._layers(analysis)],
             )
         except ValueError as exc:
             raise ParcelError(ParcelFailure.UNREADABLE, str(exc)) from exc
 
-    def _maps(self, area_id: str) -> tuple[MapFigure, ...]:
-        bands, transform, _crs = self._grids(area_id)
+    def _maps(self, analysis: AreaAnalysis) -> tuple[MapFigure, ...]:
+        bands, transform, _crs = self._grids(analysis)
         figures = []
-        for layer in self._layers():
+        for layer in self._layers(analysis):
             grid = bands[layer.variable.value]
             height, width = grid.shape
             step = max(1, -(-max(height, width) // self._report.map_max_px))
@@ -245,8 +248,8 @@ class ExportService:
         pack = self._report.pack
         files: list[tuple[str, Path]] = []
         missing: list[Missing] = []
-        bands, transform, crs = self._grids(area_id)
-        for layer in self._layers():
+        bands, transform, crs = self._grids(analysis)
+        for layer in self._layers(analysis):
             name = f"{layer.id}.tif"
             write_cog(
                 folder / name,
@@ -343,6 +346,8 @@ class ExportService:
 
 _CANDIDATE_FIELDS = (
     "rank",
+    "zone",
+    "ground",
     "longitude",
     "latitude",
     "kind",
@@ -369,6 +374,8 @@ def _candidate_fields(candidate: Candidate) -> dict[str, FieldValue]:
     authority = candidate.legal.authority
     return {
         "rank": candidate.rank,
+        "zone": None if candidate.spot is None else candidate.spot.zone,
+        "ground": None if candidate.spot is None else candidate.spot.ground,
         "longitude": candidate.longitude,
         "latitude": candidate.latitude,
         "kind": estimate.kind,

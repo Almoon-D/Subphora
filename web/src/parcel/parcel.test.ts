@@ -68,7 +68,7 @@ describe("the finished map", () => {
   });
 
   it("draws the first layer configured visible, or the first", () => {
-    expect(initialParcelLayer(DONE.layers)).toBe("potential-index");
+    expect(initialParcelLayer(DONE.layers)).toBe("farm-comparison");
     const hidden = DONE.layers.map((l) => ({ ...l, visible: false }));
     expect(initialParcelLayer(hidden)).toBe(hidden[0]?.id);
     expect(initialParcelLayer([])).toBeNull();

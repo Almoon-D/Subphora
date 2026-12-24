@@ -59,11 +59,13 @@ from subphora.geo.grid import (
 from subphora.geo.raster import Geometry
 from subphora.geo.render import elevation_tile, transparent_png
 from subphora.geo.tiles import tile_exists
+from subphora.services.comparison import compared_at
 from subphora.services.fetching import Fetched
 from subphora.services.inputs import Features, InputFailure, InputFetcher
 from subphora.services.legal import LegalService
 from subphora.services.national_map import estimate_at
 from subphora.services.parcel_compute import (
+    LITHOLOGY,
     PAST_WATER,
     SOIL_PROFILE,
     SURFACE_WATER,
@@ -177,6 +179,9 @@ class ParcelMapService:
                 settings.piezometry.model_dump_json(),
                 settings.drilling.model_dump_json(),
                 settings.soil.model_dump_json(),
+                settings.comparison.model_dump_json(),
+                settings.materials.model_dump_json(),
+                settings.section.lithology.model_dump_json(),
             )
         )
 
@@ -403,7 +408,7 @@ class ParcelMapService:
             (permeability, bodies, points, faults, bedding),
             (terrain, soil),
             vegetation,
-            (profile, surface, past_water),
+            (profile, surface, past_water, lithology),
         ) = await asyncio.gather(
             features,
             rasters,
@@ -452,6 +457,11 @@ class ParcelMapService:
             sources[PAST_WATER] = inputs.source(
                 national.past_water.service, national.past_water.detail, past_water[1]
             )
+        if isinstance(lithology, InputFailure):
+            failures[LITHOLOGY] = lithology.detail
+        else:
+            dataset = self._settings.section.lithology
+            sources[LITHOLOGY] = inputs.source(dataset.service, dataset.detail, lithology[1])
         return ParcelJobSpec(
             root=self._root,
             area_id=plan.area_id,
@@ -472,6 +482,9 @@ class ParcelMapService:
             piezometers=piezometers,
             levels=None if levels is None else levels.source_map(),
             soil=self._settings.soil,
+            comparison=self._settings.comparison,
+            materials=self._settings.materials,
+            lithology=self._settings.section.lithology,
             context_failures=failures,
             inputs=ParcelInputs(
                 permeability=permeability[0],
@@ -486,6 +499,7 @@ class ParcelMapService:
                 soil_profile=None if isinstance(profile, InputFailure) else profile.windows,
                 surface_water=None if isinstance(surface, InputFailure) else surface[0],
                 past_water=None if isinstance(past_water, InputFailure) else past_water[0],
+                lithology=None if isinstance(lithology, InputFailure) else lithology[0],
             ),
         )
 
@@ -495,11 +509,12 @@ class ParcelMapService:
         SoilDownload | InputFailure,
         tuple[bytes, Fetched] | InputFailure,
         tuple[list[PastWaterPoint], list[Fetched]] | InputFailure,
+        tuple[Features, list[Fetched]] | InputFailure,
     ]:
         """The soil profile's coverages over the area, the surface water over its window
-        (decision 0047) and the places named for water around it (0048): context, so a
-        failure is kept as the reason, never fatal. A past-water criterion a domain
-        admitted is then missing there, and says so."""
+        (decision 0047), the places named for water around it (0048) and the geological
+        map's units under it (0060): a failure is kept as the reason, never fatal. A
+        past-water criterion a domain admitted is then missing there, and says so."""
 
         async def kept[T](read: Awaitable[T]) -> T | InputFailure:
             try:
@@ -509,6 +524,7 @@ class ParcelMapService:
                 return exc
 
         crs = plan.window.crs
+        lithology = self._settings.section.lithology
         return await asyncio.gather(
             kept(self._soil.profile_stack(plan.area_bounds, crs)),
             kept(self._soil.surface_water(plan.window)),
@@ -518,6 +534,16 @@ class ParcelMapService:
                     self._settings.national.datasets.past_water,
                     buffered(plan.area_bounds, self._parcel.past_water.radius_m),
                     crs,
+                )
+            ),
+            kept(
+                self._inputs.arcgis(
+                    lithology.service,
+                    lithology.path,
+                    plan.area_bounds,
+                    crs,
+                    [lithology.label_field],
+                    lithology.page_size,
                 )
             ),
         )
@@ -603,6 +629,13 @@ class ParcelMapService:
         estimate = await asyncio.to_thread(estimate_at, self._root, manifest, lon, lat)
         if estimate is None:
             raise ParcelError(ParcelFailure.OUTSIDE_GRID, "the point lies outside the area")
+        spot = (
+            None
+            if analysis.comparison is None
+            else await asyncio.to_thread(
+                compared_at, self._root, manifest, analysis.comparison, lon, lat
+            )
+        )
         return ParcelExplanation(
             longitude=lon,
             latitude=lat,
@@ -610,6 +643,7 @@ class ParcelMapService:
             cell_m=analysis.cell_m,
             built_at=analysis.built_at,
             estimate=estimate,
+            spot=spot,
         )
 
     async def soil(self, area_id: str, lon: float, lat: float) -> SoilProfile:
@@ -664,9 +698,8 @@ class ParcelMapService:
 
     async def image(self, area_id: str, layer_id: str) -> bytes:
         """A layer's image; a transparent pixel when the layer has no value in the area."""
-        if layer_id not in self._parcel.layers and layer_id not in {
-            layer.id for layer in self._settings.soil.layers
-        }:
+        own = {layer.id for layer in (self._settings.comparison.layer, *self._settings.soil.layers)}
+        if layer_id not in self._parcel.layers and layer_id not in own:
             raise ParcelError(ParcelFailure.UNKNOWN_LAYER, f"no layer {layer_id!r}")
         await self._done(area_id)
         path = image_path(self._root, area_id, layer_id)

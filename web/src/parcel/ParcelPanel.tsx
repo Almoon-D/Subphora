@@ -1,13 +1,22 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The selected area's detailed map: the button that asks for it, its job while it runs or
-// why it failed, then its mean index and confidence and how well the model did against
-// wells there, its layers with their legends, and its ranked candidate spots, each with its
+// why it failed, then where in it to look first (or that nothing tells its spots apart), its
+// mean index and confidence and how well the model did against wells there, its layers with their legends, and its ranked candidate spots, each with its
 // explanation, legal status, depth to water and drilling cost (or why they are unknown);
 // and the downloads of its PDF report and export pack.
 import { Suspense, lazy, useState } from "react";
 
 import { packPath, reportPath } from "../api.ts";
-import type { AreaAnalysis, Candidate, DrillingCost, ParcelFailure, ParcelLayer, PastWaterResult } from "../api.ts";
+import type {
+  AreaAnalysis,
+  Candidate,
+  DrillingCost,
+  LegendClass,
+  ParcelFailure,
+  ParcelLayer,
+  PastWaterResult,
+  WaterComparison,
+} from "../api.ts";
 import { formatArea, formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
 import {
   ConfidenceBreakdown,
@@ -23,6 +32,8 @@ import { LegalStatusView } from "../legal/LegalPanel.tsx";
 import { Depth } from "./Depth.tsx";
 import { PastWaterSection } from "./PastWater.tsx";
 import { Scenario } from "./Scenario.tsx";
+import { SpotZone, ZonesSection } from "./Zones.tsx";
+import { zoneLegend } from "./zones.ts";
 import type { ParcelView } from "./parcel.ts";
 
 interface Props {
@@ -129,7 +140,7 @@ function Layers({
             {shown.legend.map((item) => (
               <li key={item.colour}>
                 <span className="swatch" style={{ background: item.colour }} aria-hidden="true" />
-                {legendText(item, shown.unit)}
+                {shown.unit !== "zone" && legendText(item, shown.unit)}
               </li>
             ))}
           </ul>
@@ -161,7 +172,15 @@ function Cost({ cost }: { cost: DrillingCost }) {
   );
 }
 
-function CandidateItem({ candidate }: { candidate: Candidate }) {
+function CandidateItem({
+  candidate,
+  water,
+  legend,
+}: {
+  candidate: Candidate;
+  water: WaterComparison | null;
+  legend: LegendClass[];
+}) {
   const { local, estimate, legal } = candidate;
   return (
     <li className="candidate" data-rank={candidate.rank} data-blocked={isBlocked(legal) || undefined}>
@@ -169,6 +188,7 @@ function CandidateItem({ candidate }: { candidate: Candidate }) {
         {t("detailed.candidate", { rank: candidate.rank })}
         {isBlocked(legal) && <span className="blocked"> · {t("detailed.blocked")}</span>}
       </h4>
+      {candidate.spot && water && <SpotZone spot={candidate.spot} water={water} legend={legend} />}
       <ScoreWithConfidence estimate={estimate} />
       <p className="note">
         {t("detailed.candidatePosition", {
@@ -195,7 +215,8 @@ function CandidateItem({ candidate }: { candidate: Candidate }) {
   );
 }
 
-function Candidates({ analysis }: { analysis: AreaAnalysis }) {
+function Candidates({ analysis, legend }: { analysis: AreaAnalysis; legend: LegendClass[] }) {
+  const zoned = Boolean(analysis.comparison?.zones.length);
   return (
     <>
       <h3>{t("detailed.candidatesHeading")}</h3>
@@ -205,10 +226,10 @@ function Candidates({ analysis }: { analysis: AreaAnalysis }) {
         </p>
       ) : (
         <>
-          <p className="note">{t("detailed.candidatesHint")}</p>
+          <p className="note">{t(zoned ? "detailed.candidatesHintZones" : "detailed.candidatesHint")}</p>
           {analysis.tie && (
             <p className="note" data-tie={analysis.tie.candidates}>
-              {t("detailed.tie", {
+              {t(zoned ? "detailed.tieZone" : "detailed.tie", {
                 last: analysis.tie.candidates,
                 area: formatNumber(analysis.tie.area_m2 / 10_000, 1),
               })}
@@ -216,7 +237,7 @@ function Candidates({ analysis }: { analysis: AreaAnalysis }) {
           )}
           <ol className="candidates">
             {analysis.candidates.map((c) => (
-              <CandidateItem key={c.rank} candidate={c} />
+              <CandidateItem key={c.rank} candidate={c} water={analysis.comparison?.water ?? null} legend={legend} />
             ))}
           </ol>
         </>
@@ -308,6 +329,7 @@ function Body({ view, layer, onStart, onLayer, pastWater, pastWaterShown, onPast
   }
   return (
     <>
+      {job.analysis.comparison && <ZonesSection comparison={job.analysis.comparison} legend={zoneLegend(layers)} />}
       <Summary analysis={job.analysis} />
       <BlockOpener areaId={job.analysis.id} />
       <Layers layers={layers} layer={layer} onLayer={onLayer} />
@@ -319,7 +341,7 @@ function Body({ view, layer, onStart, onLayer, pastWater, pastWaterShown, onPast
           onShow={onPastWater ?? (() => undefined)}
         />
       )}
-      <Candidates analysis={job.analysis} />
+      <Candidates analysis={job.analysis} legend={zoneLegend(layers)} />
       <Downloads analysis={job.analysis} />
       <p className="note">{t("detailed.built", { date: formatDate(job.analysis.built_at) })}</p>
     </>

@@ -27,12 +27,15 @@ def _dos_letter(letter: str) -> str:
     return letter
 
 
+def repaired(text: str) -> str:
+    """The text with its DOS letters put back."""
+    return "".join(map(_dos_letter, text))
+
+
 def plain(text: str) -> str:
     """The text in capitals, its DOS letters put back and its accents removed."""
-    repaired = "".join(map(_dos_letter, text)).upper()
-    return "".join(
-        c for c in unicodedata.normalize("NFD", repaired) if not unicodedata.combining(c)
-    )
+    letters = unicodedata.normalize("NFD", repaired(text).upper())
+    return "".join(c for c in letters if not unicodedata.combining(c))
 
 
 def materials_in(text: str | None, settings: MaterialsSettings) -> tuple[Material, ...]:

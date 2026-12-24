@@ -56,6 +56,12 @@ class Variable(StrEnum):
     # the share of observations in which surface water was seen (JRC), in percent.
     SOIL_WATER_MM = "soil_water_mm"
     SURFACE_WATER_PCT = "surface_water_pct"
+    # The detailed map's spots compared with each other (decision 0060): 1 in the first zone
+    # to look at to 0 in the last; how many metres a cell lies above the lowest ground of its
+    # own kind; and the geological map's unit (a code).
+    SPOT_RATING = "spot_rating"
+    ABOVE_LOWEST_M = "above_lowest_m"
+    GROUND_UNIT = "ground_unit"
     INDEX = "index"
     CONFIDENCE = "confidence"
     # The confidence's skill component where the cell's domain was measured; NaN elsewhere.
@@ -65,7 +71,12 @@ class Variable(StrEnum):
 # Variables whose values are categories: a code into the region's category list, -1 where
 # the input has no feature at the cell.
 CATEGORICAL: frozenset[Variable] = frozenset(
-    {Variable.PERMEABILITY_CLASS, Variable.GROUNDWATER_STATUS, Variable.GROUNDWATER_BODY}
+    {
+        Variable.PERMEABILITY_CLASS,
+        Variable.GROUNDWATER_STATUS,
+        Variable.GROUNDWATER_BODY,
+        Variable.GROUND_UNIT,
+    }
 )
 # Variables that are distances, capped at how far their input was read ("at least this far").
 DISTANCES: frozenset[Variable] = frozenset(
@@ -84,6 +95,9 @@ AUXILIARY: frozenset[Variable] = frozenset(
         Variable.GROUND_MOTION_MM_YR,
         Variable.SOIL_WATER_MM,
         Variable.SURFACE_WATER_PCT,
+        Variable.SPOT_RATING,
+        Variable.ABOVE_LOWEST_M,
+        Variable.GROUND_UNIT,
     }
 )
 

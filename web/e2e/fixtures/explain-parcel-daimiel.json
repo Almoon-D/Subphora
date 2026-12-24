@@ -1,12 +1,12 @@
 {
-  "longitude": -3.6115976237064067,
-  "latitude": 39.06972892522118,
-  "area_id": "e6be67b7c1a30d9f",
+  "longitude": -3.6108807725349092,
+  "latitude": 39.06702933923454,
+  "area_id": "47f9dc3fc95cc3c3",
   "cell_m": 5.0,
-  "built_at": "2026-12-24T14:28:52.769891Z",
+  "built_at": "2026-12-24T22:04:24.654977Z",
   "estimate": {
     "kind": "index",
-    "score": 0.7594444444444445,
+    "score": 0.7461111111111112,
     "confidence": {
       "value": 0.8214222222222223,
       "label": "high",
@@ -62,7 +62,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-24T14:28:51.716582Z",
+          "retrieved_at": "2026-12-24T22:04:23.903241Z",
           "detail": {
             "scale_denominator": 200000,
             "cell_m": null,
@@ -89,7 +89,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-24T14:28:51.718854Z",
+          "retrieved_at": "2026-12-24T22:04:23.904517Z",
           "detail": {
             "scale_denominator": 50000,
             "cell_m": null,
@@ -116,7 +116,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-24T14:28:51.718353Z",
+          "retrieved_at": "2026-12-24T22:04:23.905041Z",
           "detail": {
             "scale_denominator": 50000,
             "cell_m": null,
@@ -143,7 +143,7 @@
           "service_id": "ign-mdt-wcs",
           "publisher": "Instituto Geográfico Nacional (IGN)",
           "attribution": "MDT CC-BY 4.0 scne.es",
-          "retrieved_at": "2026-12-24T14:28:51.749027Z",
+          "retrieved_at": "2026-12-24T22:04:23.941603Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 5.0,
@@ -157,7 +157,7 @@
         "weight": 0.08,
         "share": 0.08888888888888889,
         "value": {
-          "number": 14.073935508728027,
+          "number": 14.047027587890625,
           "unit": "twi",
           "at_least": false,
           "category": null,
@@ -170,7 +170,7 @@
           "service_id": "ign-mdt-wcs",
           "publisher": "Instituto Geográfico Nacional (IGN)",
           "attribution": "MDT CC-BY 4.0 scne.es",
-          "retrieved_at": "2026-12-24T14:28:51.749027Z",
+          "retrieved_at": "2026-12-24T22:04:23.941603Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 5.0,
@@ -184,20 +184,20 @@
         "weight": 0.08,
         "share": 0.08888888888888889,
         "value": {
-          "number": 1995.0250244140625,
+          "number": 2000.0,
           "unit": "m",
-          "at_least": false,
+          "at_least": true,
           "category": null,
           "label": null,
           "absent": false
         },
-        "suitability": 0.35,
-        "contribution": 0.03111111111111111,
+        "suitability": 0.2,
+        "contribution": 0.017777777777777778,
         "source": {
           "service_id": "ign-mdt-wcs",
           "publisher": "Instituto Geográfico Nacional (IGN)",
           "attribution": "MDT CC-BY 4.0 scne.es",
-          "retrieved_at": "2026-12-24T14:28:51.749027Z",
+          "retrieved_at": "2026-12-24T22:04:23.941603Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 5.0,
@@ -224,7 +224,7 @@
           "service_id": "soilgrids-wcs",
           "publisher": "ISRIC World Soil Information",
           "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-          "retrieved_at": "2026-12-24T14:28:51.806844Z",
+          "retrieved_at": "2026-12-24T22:04:24.020818Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 250.0,
@@ -251,7 +251,7 @@
           "service_id": "miteco-gw-status",
           "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
           "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-          "retrieved_at": "2026-12-24T14:28:51.717224Z",
+          "retrieved_at": "2026-12-24T22:04:23.905697Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": null,
@@ -265,7 +265,7 @@
         "weight": 0.1,
         "share": 0.11111111111111112,
         "value": {
-          "number": 247.49343872070312,
+          "number": 74.81310272216797,
           "unit": "m",
           "at_least": false,
           "category": null,
@@ -278,7 +278,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-24T14:28:51.717795Z",
+          "retrieved_at": "2026-12-24T22:04:23.903940Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": null,
@@ -326,7 +326,7 @@
         "water_points"
       ],
       "labels_source": "IGME water-point inventory: wells and boreholes with a recorded yield (productive); no public source records dry wells yet.",
-      "validated_at": "2026-12-24T14:28:45.799243Z",
+      "validated_at": "2026-12-24T22:04:20.853572Z",
       "trials": [
         {
           "criterion": "vegetation",
@@ -372,10 +372,10 @@
   },
   "updated": {
     "kind": "index",
-    "prior": 0.7594444444444445,
-    "value": 0.8300156160150052,
-    "low": 0.4137256505105505,
-    "high": 0.9992698859734866,
+    "prior": 0.7461111111111112,
+    "value": 0.8205945534076322,
+    "low": 0.3985934954411715,
+    "high": 0.9989652862058563,
     "level": 0.9,
     "prior_strength": 2.0,
     "half_weight_m": 150.0,
@@ -384,8 +384,8 @@
       {
         "well_id": "5d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b1a",
         "outcome": "productive",
-        "distance_m": 40.23770250260923,
-        "weight": 0.8303253500838098
+        "distance_m": 40.23480529842054,
+        "weight": 0.8303364664926478
       }
     ]
   },
@@ -395,17 +395,17 @@
       "reason": null,
       "ground_m": -498.0,
       "water_table": {
-        "elevation_m": -531.0685141251447,
-        "low_m": -603.3948375393012,
-        "high_m": -458.74219071098827,
+        "elevation_m": -542.7297476256146,
+        "low_m": -618.4579563874241,
+        "high_m": -467.00153886380497,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
-        "nearest_m": 1161.348767633794
+        "nearest_m": 1291.678136758635
       },
-      "depth_m": 33.0685141251447,
+      "depth_m": 44.72974762561455,
       "low_m": 0.0,
-      "high_m": 105.3948375393012,
+      "high_m": 120.45795638742413,
       "karst": true,
       "sources": [
         {
@@ -426,17 +426,17 @@
       "reason": null,
       "ground_m": -498.0,
       "water_table": {
-        "elevation_m": -525.5102574462652,
-        "low_m": -531.3679192109719,
-        "high_m": -519.6525956815585,
+        "elevation_m": -525.5299427815204,
+        "low_m": -531.504093124839,
+        "high_m": -519.5557924382018,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 3,
-        "nearest_m": 40.23770250260923
+        "nearest_m": 40.23480529842054
       },
-      "depth_m": 27.5102574462652,
-      "low_m": 21.652595681558523,
-      "high_m": 33.36791921097188,
+      "depth_m": 27.52994278152039,
+      "low_m": 21.55579243820182,
+      "high_m": 33.50409312483896,
       "karst": true,
       "sources": [
         {
@@ -453,7 +453,7 @@
       "own_levels": [
         {
           "well_id": "5d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b1a",
-          "distance_m": 40.23770250260923,
+          "distance_m": 40.23480529842054,
           "ground_m": -496.0,
           "level_m": -525.5,
           "low_m": -525.5,
@@ -467,5 +467,11 @@
     },
     "left_out": {},
     "min_stopped_minutes": 120
+  },
+  "spot": {
+    "zone": 1,
+    "zones": 4,
+    "ground": "Areniscas",
+    "above_m": 3.244903564453125
   }
 }

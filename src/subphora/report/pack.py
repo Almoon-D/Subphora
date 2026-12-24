@@ -34,6 +34,10 @@ def _csv(header: Sequence[str], rows: Iterable[Row]) -> bytes:
 def _candidates(analysis: AreaAnalysis) -> bytes:
     header = (
         "rank",
+        "zone",
+        "zones",
+        "ground",
+        "above_lowest_m",
         "x",
         "y",
         "longitude",
@@ -63,6 +67,10 @@ def _candidates(analysis: AreaAnalysis) -> bytes:
         rows.append(
             (
                 c.rank,
+                None if c.spot is None else c.spot.zone,
+                None if c.spot is None else c.spot.zones,
+                None if c.spot is None else c.spot.ground,
+                None if c.spot is None else c.spot.above_m,
                 c.local.x,
                 c.local.y,
                 c.longitude,

@@ -58,7 +58,7 @@ services:
   # Keeps a free DuckDNS name pointing at the home connection's changing address. Started
   # only with `--profile duckdns`; not needed with a domain of your own and a fixed address.
   duckdns:
-    image: curlimages/curl:8.23.0
+    image: curlimages/curl:8.24.0
     restart: unless-stopped
     profiles: [duckdns]
     environment:

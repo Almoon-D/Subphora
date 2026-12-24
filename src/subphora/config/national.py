@@ -269,6 +269,8 @@ class Rainfall(Section):
     min_normal_years: PositiveInt
     rate_limit_wait_s: float = Field(ge=0)
     rate_limit_retries: int = Field(ge=0)
+    server_error_wait_s: float = Field(ge=0)
+    server_error_retries: int = Field(ge=0)
     normals_cache_lifetime_s: PositiveInt
     # Written in the build's output directory.
     file: str = Field(pattern=r"^[a-z0-9_.-]+\.json$")

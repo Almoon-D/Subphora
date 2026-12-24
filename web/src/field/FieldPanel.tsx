@@ -109,9 +109,22 @@ function TargetBlock({
   onTarget: (target: Target | null) => void;
 }) {
   const candidates = analysis?.candidates ?? [];
+  // The target is kept while another area is opened: its number is not one of this area's.
+  const elsewhere = target !== null && analysis !== null && target.area_id !== analysis.id;
+  const going = elsewhere ? undefined : candidates.find((c) => c.rank === target?.rank);
   return (
     <section className="field-block" aria-labelledby="field-target">
       <h2 id="field-target">{target ? t("field.targetHeading", { rank: target.rank }) : t("field.noTarget")}</h2>
+      {elsewhere && (
+        <p className="error" role="alert" data-target="elsewhere">
+          {t("field.targetElsewhere")}
+        </p>
+      )}
+      {going && isBlocked(going.legal) && (
+        <p className="error" role="alert" data-target="blocked">
+          {t("field.targetBlocked")}
+        </p>
+      )}
       {target && <Guidance fix={fix} target={target} atSpotM={atSpotM} />}
       {analysis && candidates.length > 0 ? (
         <div className="field-row" role="group" aria-label={t("field.choose")}>

@@ -488,7 +488,11 @@ class _Writer:
             [self._overview(candidate) for candidate in a.candidates],
             "overview",
         )
-        body = _p(c.t("detailed.candidatesHint"), "note") + overview
+        body = _p(c.t("detailed.candidatesHint"), "note")
+        if a.tie is not None:
+            hectares = c.number(a.tie.area_m2 / 10_000, 1)
+            body += _p(c.t("detailed.tie", last=a.tie.candidates, area=hectares), "tie")
+        body += overview
         body += "".join(self._candidate(candidate) for candidate in a.candidates)
         return _section("candidates", c.t("report.section.candidates"), body)
 
@@ -825,17 +829,20 @@ class _Writer:
 
     def observations(self) -> str:
         c = self.c
-        records = self.data.records
+        records, outside = self.data.records, self.data.records_outside
+        left_out = _p(c.t("report.observationsOutside", count=outside), "note") if outside else ""
         if not records:
             return _section(
                 "observations",
                 c.t("report.section.observations"),
-                _p(c.t("report.noObservations"), "missing", missing="observations"),
+                _p(c.t("report.noObservations"), "missing", missing="observations") + left_out,
             )
         rows = [self._record(r) for r in records if r.observation.kind.value != "track_point"]
         tracks = len({r.observation.track_id for r in records if r.observation.track_id})
         points = sum(1 for r in records if r.observation.kind.value == "track_point")
-        body = _p(c.t("report.observationsIntro", count=len(records)), "note")
+        margin = c.number(self.data.outline_margin_m)
+        body = _p(c.t("report.observationsIntro", count=len(records), margin=margin), "note")
+        body += left_out
         if rows:
             body += _table(
                 [

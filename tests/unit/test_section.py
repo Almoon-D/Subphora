@@ -13,9 +13,9 @@ import pytest
 from subphora.config import Settings
 from subphora.domain.potential import ConfidenceLabel
 from subphora.domain.section import (
-    Borehole,
     ContactState,
     FaultCrossing,
+    SectionColumn,
     SectionGap,
 )
 from subphora.model.section import (
@@ -129,7 +129,6 @@ def test_a_line_with_no_dip_data_draws_vertical_contacts_with_low_confidence(
         contacts,
         [],
         [],
-        [],
         settings.section,
         settings.model.confidence,
     )
@@ -165,7 +164,6 @@ def test_a_fault_bounds_the_projection_and_holds_its_contact(settings: Settings)
         contacts,
         faults,
         bedding,
-        [],
         settings.section,
         settings.model.confidence,
     )
@@ -178,48 +176,88 @@ def test_a_fault_bounds_the_projection_and_holds_its_contact(settings: Settings)
     assert all(c.fault_factor == 1 for c in away)
 
 
+def _columns(
+    settings: Settings, units: Any, contacts: Any, bedding: Any, grounds: Any = _GROUNDS
+) -> list[SectionColumn]:
+    return columns_of(
+        Line(0, 0, 1000, 0),
+        _DISTANCES,
+        grounds,
+        units,
+        contacts,
+        [],
+        bedding,
+        settings.section,
+        settings.model.confidence,
+    )
+
+
 def test_the_unknown_zone_lies_below_the_deepest_evidence(settings: Settings) -> None:
     line = Line(0, 0, 1000, 0)
     units, _positions = _units(
         (1000, "A"),
     )
-    borehole = Borehole(distance_m=100, offset_m=0, kind="Sondeo", depth_m=220, ground_m=500)
-    columns = columns_of(
-        line,
-        _DISTANCES,
-        _GROUNDS,
-        units,
-        [],
-        [],
-        [],
-        [borehole],
-        settings.section,
-        settings.model.confidence,
+    bedding = place_bedding(line, [BeddingPoint(100, 0, 30, 90, "Estratificación")])
+    near = min(
+        _columns(settings, units, [], bedding), key=lambda column: abs(column.distance_m - 100)
     )
-    near = min(columns, key=lambda c: abs(c.distance_m - 100))
-    assert near.reach_m == 220
+    reach = settings.section.confidence.dip_reach_m
+    assert near.reach_m == reach
     assert near.evidence is not None
-    assert near.evidence.value == "borehole"
-    assert {c.state for c in near.cells if c.top_m < 220} == {"interpreted"}
-    assert {c.state for c in near.cells if c.top_m >= 220} == {"unknown"}
+    assert near.evidence.value == "bedding"
+    assert {c.state for c in near.cells if c.top_m < reach} == {"interpreted"}
+    assert {c.state for c in near.cells if c.top_m >= reach} == {"unknown"}
     # Confidence falls with depth.
     values = [c.confidence for c in near.cells if c.confidence is not None]
     assert values == sorted(values, reverse=True)
     # A column with no ground elevation is all unknown.
-    holes: list[float | None] = [None] * len(_DISTANCES)
-    blind = columns_of(
-        line,
-        _DISTANCES,
-        holes,
-        units,
-        [],
-        [],
-        [],
-        [borehole],
-        settings.section,
-        settings.model.confidence,
-    )
+    blind = _columns(settings, units, [], bedding, [None] * len(_DISTANCES))
     assert all(c.state == "unknown" for col in blind for c in col.cells)
+
+
+def test_a_measurement_without_a_direction_is_no_evidence(settings: Settings) -> None:
+    units, _positions = _units((1000, "A"))
+    bedding = place_bedding(
+        Line(0, 0, 1000, 0), [BeddingPoint(100, 0, 30, None, "Estratificación")]
+    )
+    columns = _columns(settings, units, [], bedding)
+    assert all(c.evidence is None for c in columns)
+    assert {c.reach_m for c in columns} == {settings.section.confidence.map_reach_m}
+
+
+def test_ground_the_map_does_not_name_is_unknown_at_every_depth(settings: Settings) -> None:
+    units, contacts = surface_units(
+        _DISTANCES, ["A" if d < 500 else None for d in _DISTANCES], 1000.0
+    )
+    line = Line(0, 0, 1000, 0)
+    placed = contacts_of(line, contacts, _DISTANCES, _GROUNDS, [], [], settings.section)
+    columns = _columns(settings, units, placed, [])
+    named = [c for col in columns if col.distance_m < 450 for c in col.cells]
+    unnamed = [c for col in columns if col.distance_m > 550 for c in col.cells]
+    assert "interpreted" in {c.state for c in named}
+    assert {c.state for c in unnamed} == {"unknown"}
+
+
+def test_beds_flat_along_the_line_leave_the_contact_unresolved_either_way(
+    settings: Settings,
+) -> None:
+    # The beds dip north and the line runs along their strike: nothing says whether A or B
+    # lies below, whichever end the line is drawn from.
+    names = ["A" if d < 500 else "B" for d in _DISTANCES]
+    seen = []
+    for line, labels in ((Line(0, 0, 1000, 0), names), (Line(1000, 0, 0, 0), names[::-1])):
+        units, positions = surface_units(_DISTANCES, labels, 1000.0)
+        bedding = place_bedding(line, [BeddingPoint(500, 0, 30, 0, "Estratificación")])
+        contacts = contacts_of(line, positions, _DISTANCES, _GROUNDS, bedding, [], settings.section)
+        assert [c.state for c in contacts] == [ContactState.UNRESOLVED]
+        assert contacts[0].apparent_dip_deg is None
+        columns = _columns(settings, units, contacts, bedding)
+        assert {c.reach_m for c in columns} == {settings.section.confidence.map_reach_m}
+        rows = [
+            [None if c.unit is None else units[c.unit].label for c in col.cells] for col in columns
+        ]
+        seen.append(rows if line.x0 == 0 else rows[::-1])
+    assert seen[0] == seen[1]
 
 
 def test_boreholes_are_chosen_by_distance_from_the_line(settings: Settings) -> None:

@@ -346,18 +346,19 @@ class _Evaluator:
         if channel is None:
             return self.finding(rule, Outcome.CHECK, "channel_not_measured")
         values: dict[str, str | float] = {"limit": rule.distance_m, "method": channel.method}
+        # With the official zones unread the terrain can still warn, never clear.
+        far = Outcome.CLEAR
         if official is None:
             values["official"] = "unread"
+            far = Outcome.CHECK
         if channel.metres is None:
             if channel.reach_m < rule.distance_m:
                 return self.finding(rule, Outcome.CHECK, "channel_not_measured", **values)
-            return self.finding(
-                rule, Outcome.CLEAR, "no_channel_within", reach=channel.reach_m, **values
-            )
+            return self.finding(rule, far, "no_channel_within", reach=channel.reach_m, **values)
         values["distance"] = round(channel.metres, 1)
         if channel.metres < rule.distance_m:
             return self.finding(rule, Outcome.AUTHORISATION, "near_channel", **values)
-        return self.finding(rule, Outcome.CLEAR, "far_from_channel", **values)
+        return self.finding(rule, far, "far_from_channel", **values)
 
 
 def layers_read(

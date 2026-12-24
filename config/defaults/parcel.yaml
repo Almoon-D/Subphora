@@ -117,6 +117,9 @@ candidates:
   min_separation_m: 50
   min_input_share: 0.5
   neighbourhood_m: 50
+  # Indices this close are a tie: the interface shows two decimals, and nothing measured
+  # says a hundredth means more water. The candidates tied with the first say so.
+  tie_index: 0.01
 
 # The map layers published at the grid's resolution: national.yaml tile layers, coloured
 # and explained by the same legends. Each is one image over the grid, at most

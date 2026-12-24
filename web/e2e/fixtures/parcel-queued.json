@@ -1,11 +1,13 @@
 {
   "job": {
-    "id": "d3e0cb6e394da068",
+    "id": "e6be67b7c1a30d9f",
     "state": "queued",
     "failure": null,
     "detail": null,
     "poll_after_s": 2.0,
     "analysis": null
   },
-  "layers": []
+  "layers": [],
+  "relief": null,
+  "past_water": null
 }

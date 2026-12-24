@@ -16,6 +16,7 @@ const DAIMIEL = fixture("parcel-daimiel.json");
 const CAMPOS_DONE = fixture("parcel-campos.json");
 const EXPLAIN = fixture("explain-parcel-daimiel.json");
 const LEGAL = fixture("legal-daimiel.json");
+const LEGAL_NOT_LOADED = fixture("legal-rules-not-loaded.json");
 const SOIL = fixture("soil-daimiel.json");
 const PAST_WATER = fixture("past-water-daimiel.json");
 const DAIMIEL_ID = (JSON.parse(DAIMIEL) as { job: { id: string } }).job.id;
@@ -97,9 +98,8 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   await openWith(page, [POINT]);
   // The area's legal panel comes first, before anything is computed.
   const legalPanel = page.locator("section.legal-panel");
-  await expect(legalPanel.locator(".legal-status")).toHaveAttribute("data-legal", "rules_not_loaded");
+  await expect(legalPanel.locator(".legal-status")).toHaveAttribute("data-legal", "conditions_apply");
   await expect(legalPanel).toContainText("Masa de agua subterránea: Synthetic body (ES030MSBT000)");
-  await expect(legalPanel).toContainText("Ley autonómica ES-CM");
   await expect(legalPanel).toContainText("Licencia municipal de obras");
   await expect(panel(page)).toHaveAttribute("data-state", "idle");
   await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
@@ -115,14 +115,16 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   const candidates = panel(page).locator(".candidate");
   await expect(candidates).toHaveCount(5);
   const legal = candidates.first().locator(".legal-status");
-  await expect(legal).toHaveAttribute("data-legal", "rules_not_loaded");
-  await expect(legal).toContainText("Normas no cargadas");
+  // The synthetic borehole is closer than the basin plan allows.
+  await expect(legal).toHaveAttribute("data-legal", "probably_not_allowed");
+  await expect(legal).toContainText("Probablemente no permitido");
   await expect(legal).toContainText("Organismo competente: Confederación Hidrográfica del Tajo");
-  await expect(legal.locator('[data-scope="basin_plan"]')).toContainText("No se leyó la parte normativa");
   await legal.getByText(/Normas evaluadas/).click();
-  await expect(legal.locator('[data-rule="rdph-87-2-distance"]')).toContainText("inventario del IGME");
+  await expect(legal.locator('[data-rule="pht-22-distance"]')).toContainText("el mínimo es 250 m");
   await expect(legal.locator('[data-rule="rdph-87-2-distance"] a')).toContainText("art. 87.2");
   await expect(candidates.first()).toContainText("Orientación, no asesoramiento legal");
+  // The first one stands alone: nothing says it ties.
+  await expect(panel(page).locator("[data-tie]")).toHaveCount(0);
   // Each candidate has its depth to water and its drilling cost, and the area its validation.
   await expect(candidates.first().locator(".depth")).toHaveAttribute("data-depth", "estimated");
   await expect(candidates.first()).toContainText("Profundidad del agua: unos");
@@ -153,6 +155,17 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:terrain-slope:5`);
   await expect.poll(() => mocks.images).toContain(`/api/parcel/${DAIMIEL_ID}/layers/terrain-slope`);
   await expect(panel(page).locator('[data-legend="parcel-terrain-slope"]')).toContainText("≥ 30°");
+});
+
+test("rules that were not read are said, never a blank", async ({ page }) => {
+  await mockApi(page, () => ({ status: 202, body: QUEUED_NOW }), { [DAIMIEL_ID]: DAIMIEL });
+  await page.route("**/api/legal?*", (route) => route.fulfill({ contentType: "application/json", body: LEGAL_NOT_LOADED }));
+  await openWith(page, [POINT]);
+  const legal = page.locator("section.legal-panel .legal-status");
+  await expect(legal).toHaveAttribute("data-legal", "rules_not_loaded");
+  await expect(legal).toContainText("Normas no cargadas");
+  await expect(legal).toContainText("Ley autonómica ES-CM");
+  await expect(legal.locator('[data-scope="basin_plan"]')).toContainText("No se leyó la parte normativa");
 });
 
 test("a tap on the detailed map explains its cell", async ({ page }) => {
@@ -280,6 +293,8 @@ test("two areas with their detailed maps are compared side by side", async ({ pa
   await page.locator(".session").getByRole("button").nth(1).click();
   await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
   await expect(map(page)).toHaveAttribute("data-parcel", `${CAMPOS_ID}:potential-index:5`);
+  // Its five candidates have the same index: their order says nothing, and it is said.
+  await expect(panel(page).locator('[data-tie="5"]')).toContainText("Los puntos 1 a 5 empatan");
   const rows = page.locator("section.comparison tbody tr");
   await expect(rows).toHaveCount(2);
   await expect(rows.first()).toHaveAttribute("data-compare", DAIMIEL_ID);

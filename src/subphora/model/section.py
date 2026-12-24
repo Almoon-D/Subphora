@@ -10,14 +10,17 @@ perpendicular to it (positive to the right looking along it), elevations in metr
 - **Contacts.** Where the surface unit changes along the line, the contact is projected
   downward with the apparent dip of the nearest bedding measurement within reach; with
   none it is drawn vertical and marked "not projected"; on a fault crossed it follows the
-  fault (vertical: a fault's dip is not mapped).
+  fault (vertical: a fault's dip is not mapped). A bed nearly horizontal along the section
+  does not say which unit lies below: its contact is "unresolved", and the columns near it
+  are interpreted no deeper than the map alone reaches, whichever way the line runs.
 - **Fault blocks.** Faults cut the section into blocks. A contact is projected only within
   its own block: a fault's throw is not mapped, so nothing is carried across it.
 - **Cells.** A cell takes the unit of its block that its depth and the projected contacts
   put it in. Its confidence is (map_only + (1 - map_only)·evidence)·depth·fault: evidence
-  falls with the plan distance to the nearest bedding measurement or borehole, depth with
-  the depth below ground. Below the deepest reach of the evidence at its column it is
-  "unknown".
+  falls with the plan distance to the nearest usable bedding measurement, depth with the
+  depth below ground. Below the deepest reach of the evidence at its column, or where the
+  map names no unit, it is "unknown". A public borehole records how deep it went, not the
+  rock it crossed, so it is drawn but is no evidence of a unit.
 """
 
 import math
@@ -40,9 +43,6 @@ from subphora.domain.section import (
     SurfaceUnit,
 )
 from subphora.model.evaluate import label
-
-# Below this, a tangent is a horizontal bed (its contact never reaches another column).
-_FLAT = 1e-9
 
 
 @dataclass(frozen=True, slots=True)
@@ -195,6 +195,9 @@ def contacts_of(
         apparent = apparent_dip_deg(
             measurement.dip_deg, measurement.direction_deg or 0.0, line.azimuth_deg
         )
+        if abs(apparent) < settings.min_apparent_dip_deg:
+            contacts.append(contact(ContactState.UNRESOLVED))
+            continue
         contacts.append(
             contact(
                 ContactState.PROJECTED,
@@ -207,17 +210,21 @@ def contacts_of(
 
 
 def boundary_at(contact: Contact, elevation: float) -> float:
-    """Where the contact lies at ``elevation`` (a distance along the line; ±inf for a
-    horizontal one that never reaches that elevation)."""
+    """Where the contact lies at ``elevation`` (a distance along the line)."""
     if contact.state is not ContactState.PROJECTED or contact.ground_m is None:
         return contact.distance_m
     tangent = math.tan(math.radians(contact.apparent_dip_deg or 0.0))
-    depth = contact.ground_m - elevation
-    if abs(tangent) < _FLAT:
-        if depth == 0:
-            return contact.distance_m
-        return math.inf if depth > 0 else -math.inf
-    return contact.distance_m + depth / tangent
+    return contact.distance_m + (contact.ground_m - elevation) / tangent
+
+
+def _block(
+    distance: float, contacts: Sequence[Contact], faults: Sequence[FaultCrossing]
+) -> tuple[float, list[Contact]]:
+    """Where the fault block holding ``distance`` starts, and its contacts."""
+    edges = sorted(f.distance_m for f in faults)
+    low = max((e for e in edges if e <= distance), default=-math.inf)
+    high = min((e for e in edges if e > distance), default=math.inf)
+    return low, [c for c in contacts if low <= c.distance_m < high]
 
 
 def unit_at(
@@ -228,10 +235,7 @@ def unit_at(
     faults: Sequence[FaultCrossing],
 ) -> int:
     """The surface unit a point of the section is interpreted as, within its fault block."""
-    edges = sorted(f.distance_m for f in faults)
-    low = max((e for e in edges if e <= distance), default=-math.inf)
-    high = min((e for e in edges if e > distance), default=math.inf)
-    block = [c for c in contacts if low <= c.distance_m < high]
+    low, block = _block(distance, contacts, faults)
     first = next((u.index for u in units if u.from_m <= max(low, 0.0) < u.to_m), units[0].index)
     # Within the block the units are consecutive; each contact passed adds one.
     passed = sum(1 for c in block if boundary_at(c, elevation) <= distance)
@@ -242,33 +246,34 @@ def unit_at(
 class Evidence:
     kind: EvidenceKind
     distance_m: float
-    reach_m: float
 
 
 def column_evidence(
     distance: float,
     bedding: Sequence[BeddingMeasurement],
-    boreholes: Sequence[Borehole],
+    contacts: Sequence[Contact],
+    faults: Sequence[FaultCrossing],
     settings: SectionSettings,
 ) -> tuple[Evidence | None, float]:
-    """The nearest evidence to a column, and how deep the evidence within range reaches."""
+    """The nearest evidence to a column, and how deep the section is interpreted there."""
     confidence = settings.confidence
-    found: list[Evidence] = [
-        Evidence(
-            EvidenceKind.BEDDING,
-            math.hypot(m.distance_m - distance, m.offset_m),
-            confidence.dip_reach_m,
-        )
-        for m in bedding
-    ]
-    found.extend(
-        Evidence(EvidenceKind.BOREHOLE, math.hypot(b.distance_m - distance, b.offset_m), b.depth_m)
-        for b in boreholes
+    nearest = min(
+        (
+            Evidence(EvidenceKind.BEDDING, math.hypot(m.distance_m - distance, m.offset_m))
+            for m in bedding
+            if _usable(m)
+        ),
+        key=lambda e: e.distance_m,
+        default=None,
     )
-    within = [e for e in found if e.distance_m <= confidence.evidence_range_m]
-    reach = max([confidence.map_reach_m, *(e.reach_m for e in within)])
-    nearest = min(found, key=lambda e: e.distance_m, default=None)
-    return nearest, reach
+    unresolved = any(
+        c.state is ContactState.UNRESOLVED
+        and abs(c.distance_m - distance) <= settings.dip_max_distance_m
+        for c in _block(distance, contacts, faults)[1]
+    )
+    if nearest is None or nearest.distance_m > confidence.evidence_range_m or unresolved:
+        return nearest, confidence.map_reach_m
+    return nearest, confidence.dip_reach_m
 
 
 def columns_of(
@@ -279,7 +284,6 @@ def columns_of(
     contacts: Sequence[Contact],
     faults: Sequence[FaultCrossing],
     bedding: Sequence[BeddingMeasurement],
-    boreholes: Sequence[Borehole],
     settings: SectionSettings,
     thresholds: ConfidenceSettings,
 ) -> list[SectionColumn]:
@@ -291,7 +295,7 @@ def columns_of(
     columns = []
     for centre in centres:
         ground = _ground_at(distances, grounds, centre)
-        nearest, reach = column_evidence(centre, bedding, boreholes, settings)
+        nearest, reach = column_evidence(centre, bedding, contacts, faults, settings)
         evidence = (
             0.0
             if nearest is None
@@ -306,6 +310,10 @@ def columns_of(
                 cells.append(SectionCell(top_m=top, state="unknown"))
                 continue
             middle = top + settings.row_m / 2
+            unit = unit_at(centre, ground - middle, units, contacts, faults)
+            if units[unit].label is None:  # the map names no unit there
+                cells.append(SectionCell(top_m=top, state="unknown"))
+                continue
             depth_factor = max(0.0, 1 - middle / confidence.depth_range_m)
             value = (confidence.map_only + (1 - confidence.map_only) * evidence) * depth_factor
             value *= fault
@@ -313,7 +321,7 @@ def columns_of(
                 SectionCell(
                     top_m=top,
                     state="interpreted",
-                    unit=unit_at(centre, ground - middle, units, contacts, faults),
+                    unit=unit,
                     depth_factor=depth_factor,
                     confidence=value,
                     label=label(value, thresholds),

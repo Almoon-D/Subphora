@@ -1,7 +1,7 @@
 {
   "kind": "index",
   "built": true,
-  "rendered_at": "2026-11-26T14:33:32.212866Z",
+  "rendered_at": "2026-12-24T14:28:51.260923Z",
   "bounds": [
     -3.8,
     38.85,
@@ -18,7 +18,7 @@
         -3.5,
         39.3
       ],
-      "built_at": "2026-11-26T14:33:30.588772Z"
+      "built_at": "2026-12-24T14:28:45.799243Z"
     },
     {
       "id": "box-3.800+40.300-3.550+40.550",
@@ -29,7 +29,7 @@
         -3.55,
         40.55
       ],
-      "built_at": "2026-11-26T14:33:30.208802Z"
+      "built_at": "2026-12-24T14:28:44.601572Z"
     }
   ],
   "layers": [
@@ -358,6 +358,10 @@
     "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
     "MDT CC-BY 4.0 scne.es",
     "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-    "© Ministerio para la Transición Ecológica y el Reto Demográfico"
+    "© Ministerio para la Transición Ecológica y el Reto Demográfico",
+    "Contains modified Copernicus Sentinel data [year]",
+    "NGBE CC-BY 4.0 ign.es",
+    "SIGPAC, FEGA, CC BY 4.0",
+    "European Ground Motion Service, Copernicus Land Monitoring Service"
   ]
 }

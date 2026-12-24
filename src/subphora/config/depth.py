@@ -44,6 +44,8 @@ class WaterTableSettings(Section):
     max_distance_m: PositiveFloat
     max_piezometers: PositiveInt
     power: PositiveFloat
+    disagreement: float = Field(ge=0)
+    base_m: float = Field(ge=0)
     growth_m_per_km: float = Field(ge=0)
 
 

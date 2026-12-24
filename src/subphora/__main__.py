@@ -101,6 +101,11 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="one imported piezometer's water-table trend and seasonal cycle, with its interval",
     )
     piezometry_trend.add_argument("code", help="the piezometer's code, e.g. 04.04.002")
+    piezometry_sub.add_parser(
+        "check",
+        help="estimate each imported piezometer from its neighbours alone: how often the "
+        "depth range holds the real level",
+    )
     field = sub.add_parser("field", help="the field observations synced to this server")
     field_sub = field.add_subparsers(dest="field_command", required=True)
     field_sub.add_parser(
@@ -136,6 +141,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _national_build(settings, args.region, all_provinces=args.all)
     if args.command == "piezometry" and args.piezometry_command == "trend":
         return _piezometry_trend(settings, args.code)
+    if args.command == "piezometry" and args.piezometry_command == "check":
+        return _piezometry_check(settings)
     if args.command == "piezometry":
         return _piezometry_import(settings, args.file)
     if args.command == "field":
@@ -480,6 +487,42 @@ def _piezometry_import(settings: Settings, file: str | None) -> int:
         if basin.service not in imported:
             print(f"  {basin.service}: not imported ({basin.input} missing or no level kept)")
     print(f"Written to {settings.piezometry.output_path(REPO_ROOT)}")
+    return 0
+
+
+def _piezometry_check(settings: Settings) -> int:
+    import statistics
+
+    from subphora.config import REPO_ROOT
+    from subphora.services.piezometry import held_out_levels
+    from subphora.store.piezometry import read_piezometry
+
+    try:
+        dataset = read_piezometry(settings.piezometry.output_path(REPO_ROOT))
+    except ValueError as exc:
+        print(f"FAILED: {exc}")
+        return EXIT_FAILED_CHECK
+    if dataset is None:
+        print("FAILED: no levels imported yet: run `subphora piezometry import`")
+        return EXIT_FAILED_CHECK
+    bands = held_out_levels(dataset, settings)
+    everything = [check for _, checks in bands for check in checks]
+    if not everything:
+        print("FAILED: no piezometer has another of its body near enough to be checked")
+        return EXIT_FAILED_CHECK
+    print(
+        f"{len(everything)} of {len(dataset.piezometers)} piezometers estimated from their "
+        "neighbours alone"
+    )
+    for name, checks in (("all", everything), *bands):
+        if not checks:
+            continue
+        held = sum(c.inside for c in checks) / len(checks)
+        print(
+            f"  {name}: {len(checks)} checked, the range held the level {held:.0%} of the time; "
+            f"median error {statistics.median(c.error_m for c in checks):.1f} m, "
+            f"median half-range {statistics.median(c.half_width_m for c in checks):.1f} m"
+        )
     return 0
 
 

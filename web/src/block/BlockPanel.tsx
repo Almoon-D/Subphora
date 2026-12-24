@@ -47,7 +47,7 @@ function Picked({ block, cell, years }: { block: SubsurfaceBlock; cell: Cell | n
           {" · "}
           {t("block.depthRange", { from: metres(found.from), to: metres(found.to) })}
           {" · "}
-          {t("block.unknownWhy", { reach: metres(found.reach) })}
+          {found.from < found.reach ? t("block.unknownUnit") : t("block.unknownWhy", { reach: metres(found.reach) })}
         </p>
       )}
       <p className="note">

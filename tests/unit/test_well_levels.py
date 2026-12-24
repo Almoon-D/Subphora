@@ -9,6 +9,7 @@ reading in the logs, the report or an unticked export. Every well and place is s
 import contextlib
 import io
 import logging
+import re
 import shutil
 import uuid
 import zipfile
@@ -493,5 +494,6 @@ async def test_no_reading_reaches_the_logs_the_report_or_an_unticked_export(
     from pypdf import PdfReader
 
     text = "".join(page.extract_text() for page in PdfReader(io.BytesIO(report.content)).pages)
+    # As a figure of its own: a range of the public estimate may hold it ("116,9 m").
     for figure in ("17,4", "16,9", "17.4"):
-        assert figure not in text
+        assert not re.search(rf"(?<!\d){re.escape(figure)}", text)

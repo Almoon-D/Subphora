@@ -4,8 +4,11 @@
 - The water table is interpolated only from piezometers of the spot's own groundwater
   body: inverse-distance weighting of the nearest ones within the maximum distance. A
   piezometer of another body is never used, however near.
-- Its range is the piezometers' weighted seasonal half-range, widened with the distance to
-  the nearest one; past the maximum distance the depth is "unknown".
+- Its half-range is the piezometers' weighted seasonal half-range, plus how much their
+  levels disagree (their weighted standard deviation), plus an allowance that grows with
+  the distance to the nearest one; past the maximum distance the depth is "unknown".
+- Piezometers at the spot itself are taken alone, all of them with the same weight: two
+  that disagree there (two screens, a wrong code) widen the range, whatever their order.
 - The owner's wells read at rest are points like the piezometers, of their own body, that
   carry the well's id instead of a public source: the estimate lists them apart.
 - Depth = ground elevation (the terrain model) - water table, never below 0; the range
@@ -68,13 +71,13 @@ def nearest_piezometers(
     settings: WaterTableSettings,
 ) -> list[tuple[float, PiezometerPoint]]:
     """``body``'s piezometers used at (x, y): the nearest within the maximum distance, or
-    the one at the spot alone."""
+    those at the spot alone."""
     near = sorted(
         ((math.hypot(p.x - x, p.y - y), p) for p in piezometers if p.body == body),
         key=lambda pair: pair[0],
     )
     near = [pair for pair in near if pair[0] <= settings.max_distance_m][: settings.max_piezometers]
-    return near[:1] if near and near[0][0] < _AT_SPOT_M else near
+    return [pair for pair in near if pair[0] < _AT_SPOT_M] or near
 
 
 def piezometer_weight(distance_m: float, settings: WaterTableSettings) -> float:
@@ -102,7 +105,10 @@ def water_table(
     spread = (
         sum(w * (p.high_m - p.low_m) / 2 for w, (_, p) in zip(weights, near, strict=True)) / total
     )
-    half = spread + settings.growth_m_per_km * nearest / 1000
+    variance = sum(w * (p.level_m - level) ** 2 for w, (_, p) in zip(weights, near, strict=True))
+    half = spread + settings.disagreement * math.sqrt(variance / total)
+    if nearest >= _AT_SPOT_M:
+        half += settings.base_m + settings.growth_m_per_km * nearest / 1000
     return WaterTable(
         elevation_m=level,
         low_m=level - half,
@@ -202,8 +208,9 @@ def depth_grid(
         distances = np.asarray(found[0], dtype=np.float64).reshape(len(query), k)
         indices = np.asarray(found[1], dtype=np.int64).reshape(len(query), k)
         used = np.isfinite(distances)
-        # A piezometer at the spot is taken alone.
-        used[distances[:, 0] < _AT_SPOT_M, 1:] = False
+        # Piezometers at the spot are taken alone.
+        at_spot = distances[:, 0] < _AT_SPOT_M
+        used[at_spot] &= distances[at_spot] < _AT_SPOT_M
         with np.errstate(divide="ignore"):
             weights = np.where(distances < _AT_SPOT_M, 1.0, 1.0 / distances**settings.power)
         weights = np.where(used, weights, 0.0)
@@ -213,9 +220,11 @@ def depth_grid(
         known = used[:, 0]
         total = np.where(known, weights.sum(axis=1), 1.0)
         level = (weights * levels).sum(axis=1) / total
-        half = (weights * halves).sum(axis=1) / total + settings.growth_m_per_km * np.where(
-            known, distances[:, 0], 0.0
-        ) / 1000
+        variance = (weights * (levels - level[:, None]) ** 2).sum(axis=1) / total
+        half = (weights * halves).sum(axis=1) / total + settings.disagreement * np.sqrt(variance)
+        away = known & ~at_spot
+        nearest = np.where(away, distances[:, 0], 0.0)
+        half += np.where(away, settings.base_m + settings.growth_m_per_km * nearest / 1000, 0.0)
         surface = ground[cells].astype(np.float64)
         rows = np.flatnonzero(cells.ravel())[known]
         for grid, values in (
@@ -225,6 +234,42 @@ def depth_grid(
         ):
             grid.ravel()[rows] = np.maximum(0.0, values[known])
     return DepthGrid(depth=depth, low=low, high=high)
+
+
+@dataclass(frozen=True, slots=True)
+class HeldOut:
+    """A piezometer's level against the estimate its neighbours give for its place."""
+
+    error_m: float
+    half_width_m: float
+    nearest_m: float
+
+    @property
+    def inside(self) -> bool:
+        return self.error_m <= self.half_width_m
+
+
+def held_out(piezometers: Sequence[PiezometerPoint], settings: WaterTableSettings) -> list[HeldOut]:
+    """Each piezometer estimated from the others of its body: what the range is worth where
+    nobody has measured. Those at its own place are left out with it, because at a new spot
+    there is none; one with no other within the maximum distance is not estimated."""
+    bodies: dict[str, list[PiezometerPoint]] = {}
+    for point in piezometers:
+        bodies.setdefault(point.body, []).append(point)
+    checks = []
+    for body, points in bodies.items():
+        for point in points:
+            others = [p for p in points if math.hypot(p.x - point.x, p.y - point.y) >= _AT_SPOT_M]
+            table = water_table(point.x, point.y, body, body, others, settings)
+            if table is not None:
+                checks.append(
+                    HeldOut(
+                        error_m=abs(table.elevation_m - point.level_m),
+                        half_width_m=(table.high_m - table.low_m) / 2,
+                        nearest_m=table.nearest_m,
+                    )
+                )
+    return checks
 
 
 def drilling_cost(depth: DepthEstimate, settings: DrillingSettings) -> DrillingCost | None:

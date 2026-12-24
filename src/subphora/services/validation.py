@@ -62,7 +62,8 @@ def _text(value: Any) -> str:
 def labelled_wells(
     features: Sequence[dict[str, Any]], dataset: WaterPointsDataset, labels: LabelSettings
 ) -> Wells:
-    """The productive and dry wells among the water points."""
+    """The productive and dry wells among the water points, each position once: a well
+    listed twice is one piece of evidence."""
     productive: list[tuple[float, float]] = []
     dry: list[tuple[float, float]] = []
     for feature in features:
@@ -83,7 +84,7 @@ def labelled_wells(
             and flow > labels.productive_min_l_s
         ):
             productive.append(position)
-    return Wells(productive=productive, dry=dry)
+    return Wells(productive=list(dict.fromkeys(productive)), dry=list(dict.fromkeys(dry)))
 
 
 def domain_keys(categories: Sequence[Category]) -> list[tuple[str, str]]:

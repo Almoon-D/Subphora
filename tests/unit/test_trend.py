@@ -185,6 +185,16 @@ def test_a_rising_water_table_never_reads_above_the_ground() -> None:
     assert scenario.horizons[-1].low_m == 0.0
 
 
+def test_a_falling_water_table_starts_from_its_level_not_from_the_ground() -> None:
+    # 5 m above the ground today and falling 0.5 m a year: still at the surface in 10 years,
+    # 5 m down in 20, not 5 and 10.
+    point = _point(0.0, 605.0, FALLING)
+    scenario = depth_scenario(0.0, 0.0, _depth([point]), [point], TABLE, TREND)
+    ten, twenty = scenario.horizons
+    assert ten.depth_m == pytest.approx(0, abs=0.2)
+    assert twenty.depth_m == pytest.approx(5, abs=0.4)
+
+
 def test_without_a_trend_or_a_depth_there_is_no_scenario_and_it_says_why() -> None:
     points = [_point(1000.0, 560.0, no_trend(SETTINGS)), _point(500.0, 570.0, None, "w1")]
     scenario = depth_scenario(0.0, 0.0, _depth(points), points, TABLE, TREND)

@@ -1,12 +1,12 @@
 {
   "job": {
-    "id": "787a133302ad16d2",
+    "id": "26a622b1109feb19",
     "state": "done",
     "failure": null,
     "detail": null,
     "poll_after_s": 2.0,
     "analysis": {
-      "id": "787a133302ad16d2",
+      "id": "26a622b1109feb19",
       "label": "34:48:0:0:13:12:1",
       "crs": "EPSG:25830",
       "cell_m": 5.0,
@@ -17,7 +17,7 @@
         41.95120283991412
       ],
       "area_m2": 62744.0,
-      "built_at": "2026-11-26T14:33:33.706272Z",
+      "built_at": "2026-12-24T14:28:56.622076Z",
       "layers": [
         "index",
         "confidence",
@@ -79,7 +79,7 @@
               "service_id": "igme-rest",
               "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
               "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-              "retrieved_at": "2026-11-26T14:33:33.579228Z",
+              "retrieved_at": "2026-12-24T14:28:55.335937Z",
               "detail": {
                 "scale_denominator": 200000,
                 "cell_m": null,
@@ -98,7 +98,7 @@
               "service_id": "igme-rest",
               "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
               "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-              "retrieved_at": "2026-11-26T14:33:33.636961Z",
+              "retrieved_at": "2026-12-24T14:28:55.365449Z",
               "detail": {
                 "scale_denominator": 50000,
                 "cell_m": null,
@@ -117,7 +117,7 @@
               "service_id": "igme-rest",
               "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
               "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-              "retrieved_at": "2026-11-26T14:33:33.636011Z",
+              "retrieved_at": "2026-12-24T14:28:55.336458Z",
               "detail": {
                 "scale_denominator": 50000,
                 "cell_m": null,
@@ -136,7 +136,7 @@
               "service_id": "ign-mdt-wcs",
               "publisher": "Instituto Geográfico Nacional (IGN)",
               "attribution": "MDT CC-BY 4.0 scne.es",
-              "retrieved_at": "2026-11-26T14:33:33.607782Z",
+              "retrieved_at": "2026-12-24T14:28:55.276599Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": 5.0,
@@ -155,7 +155,7 @@
               "service_id": "ign-mdt-wcs",
               "publisher": "Instituto Geográfico Nacional (IGN)",
               "attribution": "MDT CC-BY 4.0 scne.es",
-              "retrieved_at": "2026-11-26T14:33:33.607782Z",
+              "retrieved_at": "2026-12-24T14:28:55.276599Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": 5.0,
@@ -174,7 +174,7 @@
               "service_id": "ign-mdt-wcs",
               "publisher": "Instituto Geográfico Nacional (IGN)",
               "attribution": "MDT CC-BY 4.0 scne.es",
-              "retrieved_at": "2026-11-26T14:33:33.607782Z",
+              "retrieved_at": "2026-12-24T14:28:55.276599Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": 5.0,
@@ -193,7 +193,7 @@
               "service_id": "soilgrids-wcs",
               "publisher": "ISRIC World Soil Information",
               "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-              "retrieved_at": "2026-11-26T14:33:33.613251Z",
+              "retrieved_at": "2026-12-24T14:28:55.334588Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": 250.0,
@@ -212,7 +212,7 @@
               "service_id": "miteco-gw-status",
               "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
               "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-              "retrieved_at": "2026-11-26T14:33:33.579912Z",
+              "retrieved_at": "2026-12-24T14:28:55.335388Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": null,
@@ -231,7 +231,7 @@
               "service_id": "igme-rest",
               "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
               "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-              "retrieved_at": "2026-11-26T14:33:33.579586Z",
+              "retrieved_at": "2026-12-24T14:28:55.336855Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": null,
@@ -242,6 +242,16 @@
           }
         ],
         "missing": [
+          {
+            "criterion": "vegetation",
+            "weight": 0.08,
+            "reason": "not_admitted"
+          },
+          {
+            "criterion": "past_water",
+            "weight": 0.05,
+            "reason": "not_admitted"
+          },
           {
             "criterion": "piezometric_depth",
             "weight": 0.1,
@@ -271,12 +281,12 @@
       "candidates": [
         {
           "rank": 1,
-          "longitude": -4.950677909010639,
-          "latitude": 41.951103064671564,
+          "longitude": -4.950891620813506,
+          "latitude": 41.95019881402899,
           "local": {
             "crs": "EPSG:25830",
-            "x": 338322.5,
-            "y": 4646187.5
+            "x": 338302.5,
+            "y": 4646087.5
           },
           "estimate": {
             "kind": "index",
@@ -336,7 +346,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.579228Z",
+                  "retrieved_at": "2026-12-24T14:28:55.335937Z",
                   "detail": {
                     "scale_denominator": 200000,
                     "cell_m": null,
@@ -363,7 +373,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.636961Z",
+                  "retrieved_at": "2026-12-24T14:28:55.365449Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -390,7 +400,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.636011Z",
+                  "retrieved_at": "2026-12-24T14:28:55.336458Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -417,7 +427,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -431,7 +441,7 @@
                 "weight": 0.08,
                 "share": 0.08888888888888889,
                 "value": {
-                  "number": 11.67858600616455,
+                  "number": 11.634766578674316,
                   "unit": "twi",
                   "at_least": false,
                   "category": null,
@@ -444,7 +454,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -471,7 +481,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -498,7 +508,7 @@
                   "service_id": "soilgrids-wcs",
                   "publisher": "ISRIC World Soil Information",
                   "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-                  "retrieved_at": "2026-11-26T14:33:33.613251Z",
+                  "retrieved_at": "2026-12-24T14:28:55.334588Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 250.0,
@@ -525,7 +535,7 @@
                   "service_id": "miteco-gw-status",
                   "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
                   "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-                  "retrieved_at": "2026-11-26T14:33:33.579912Z",
+                  "retrieved_at": "2026-12-24T14:28:55.335388Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -539,7 +549,7 @@
                 "weight": 0.1,
                 "share": 0.11111111111111112,
                 "value": {
-                  "number": 172.31202697753906,
+                  "number": 75.13609313964844,
                   "unit": "m",
                   "at_least": false,
                   "category": null,
@@ -552,7 +562,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.579586Z",
+                  "retrieved_at": "2026-12-24T14:28:55.336855Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -563,6 +573,16 @@
               }
             ],
             "missing": [
+              {
+                "criterion": "vegetation",
+                "weight": 0.08,
+                "reason": "no_dataset"
+              },
+              {
+                "criterion": "past_water",
+                "weight": 0.05,
+                "reason": "not_admitted"
+              },
               {
                 "criterion": "piezometric_depth",
                 "weight": 0.1,
@@ -589,11 +609,11 @@
             "probability": null
           },
           "legal": {
-            "state": "rules_not_loaded",
+            "state": "probably_not_allowed",
             "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-            "assessed_at": "2026-11-26T14:33:34.605693Z",
+            "assessed_at": "2026-12-24T14:28:58.169750Z",
             "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
-            "reason": "The normative part of this district's 2022-2027 basin plan was not read: the official sources (BOE, the authority's site) were out of reach from the session of 2026-11-26. Whether this region's water law adds conditions to a well was not read: the official gazettes were out of reach from the session of 2026-11-26.",
+            "reason": null,
             "region": "ES-CL",
             "authority": {
               "district": "ES030",
@@ -622,7 +642,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "arts. 84.2 and 85",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "notice",
                 "message": "notify_authority",
@@ -643,7 +663,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 87.1",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "not_applicable",
                 "message": "within_small_use",
@@ -665,7 +685,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 84.2",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "clear",
                 "message": "body_not_marked",
@@ -686,14 +706,12 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 87.2",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
-                "outcome": "clear",
-                "message": "point_far_enough",
+                "outcome": "not_applicable",
+                "message": "superseded",
                 "values": {
-                  "minimum": 100.0,
-                  "method": "inventory",
-                  "distance": 172.3
+                  "by": "pht-22-distance"
                 },
                 "uncertain": {
                   "en": "Under 0.15 l/s the distance is 10 m in urban land and 20 m in non-developable land; the land class is not known here, so 20 m is used. The distance applies to the neighbours' unlined ponds and ditches too, which no layer maps.",
@@ -712,7 +730,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "arts. 9, 78 and 87.4",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "clear",
                 "message": "no_channel_within",
@@ -722,40 +740,67 @@
                   "method": "terrain"
                 },
                 "uncertain": null
-              }
-            ],
-            "not_loaded": [
+              },
               {
-                "scope": "basin_plan",
-                "area": "ES030",
-                "reason": {
-                  "en": "The normative part of this district's 2022-2027 basin plan was not read: the official sources (BOE, the authority's site) were out of reach from the session of 2026-11-26.",
-                  "es": "No se leyó la parte normativa del plan hidrológico 2022-2027 de esta demarcación: las fuentes oficiales (BOE, web del organismo) no eran accesibles en la sesión del 2026-11-26."
+                "rule_id": "rgnbsm-108-mining",
+                "area": "ES",
+                "title": {
+                  "en": "Prospecting for and abstracting groundwater needs a drilling project approved by the regional mining authority",
+                  "es": "Investigar y captar aguas subterráneas necesita un proyecto de sondeo aprobado por la autoridad minera autonómica"
+                },
+                "source": {
+                  "name": "Reglamento General de Normas Básicas de Seguridad Minera (Real Decreto 863/1985); ITC 06.0.07 (Orden de 2 de octubre de 1985)",
+                  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1985-10836",
+                  "article": "arts. 108–109",
+                  "published": "2010-03-18",
+                  "checked": "2026-11-26"
+                },
+                "outcome": "authorisation",
+                "message": "authorisation_needed",
+                "values": {},
+                "uncertain": {
+                  "en": "The works run under a facultative director named to the mining authority (ITC 06.0.01 and 06.0.07). Each region's mining department processes it; its own forms and fees are not evaluated here.",
+                  "es": "Las obras se hacen bajo un director facultativo comunicado a la autoridad minera (ITC 06.0.01 y 06.0.07). Lo tramita el departamento de minas de cada comunidad; sus formularios y tasas no se evalúan aquí."
                 }
               },
               {
-                "scope": "regional_law",
-                "area": "ES-CL",
-                "reason": {
-                  "en": "Whether this region's water law adds conditions to a well was not read: the official gazettes were out of reach from the session of 2026-11-26.",
-                  "es": "No se leyó si la ley de aguas de esta comunidad añade condiciones a un pozo: los boletines oficiales no eran accesibles en la sesión del 2026-11-26."
+                "rule_id": "pht-22-distance",
+                "area": "ES030",
+                "title": {
+                  "en": "Minimum distance to existing abstractions, growing with the volume",
+                  "es": "Distancia mínima a captaciones existentes, que crece con el volumen"
+                },
+                "source": {
+                  "name": "Plan Hidrológico del Tajo 2022-2027 (Real Decreto 35/2023), Annex V",
+                  "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2023-3511",
+                  "article": "art. 22 and appendix 12",
+                  "published": "2023-02-10",
+                  "checked": "2026-11-26"
+                },
+                "outcome": "blocks",
+                "message": "too_close_to_point",
+                "values": {
+                  "minimum": 250.0,
+                  "method": "inventory",
+                  "distance": 75.1
+                },
+                "uncertain": {
+                  "en": "Appendix 12 gives this scale (100 m under 1,000 m³/year, 250 m up to 7,000, then 4 m more per 1,000 m³ up to 400 m) in sub-basins where surface abstraction is barred more than four months a year (appendix 11 map, not loaded), and 100 m in the rest of the basin; the stricter is used. Any new well must also keep 400 m from the points of the quantitative monitoring network (art. 22.3), which no layer here measures.",
+                  "es": "El apéndice 12 da esta escala (100 m por debajo de 1.000 m³/año, 250 m hasta 7.000 y luego 4 m más por cada 1.000 m³ hasta 400 m) en las subcuencas con más de cuatro meses al año sin extracción superficial (mapa del apéndice 11, no cargado), y 100 m en el resto de la cuenca; se aplica la más estricta. Todo pozo nuevo debe además estar a más de 400 m de los puntos de la red de control del estado cuantitativo (art. 22.3), que aquí ninguna capa mide."
                 }
               }
             ],
+            "not_loaded": [],
             "permits": [
               {
                 "en": "A municipal licence for the works: needed; not evaluated.",
                 "es": "Licencia municipal de obras: necesaria; no evaluada."
-              },
-              {
-                "en": "The drilling authorisation of the regional mining authority (mining-safety rules): not evaluated, its rules were not read.",
-                "es": "Autorización del sondeo por la autoridad minera autonómica (normas de seguridad minera): no evaluada, sus normas no se han leído."
               }
             ]
           },
           "site": {
             "water_point": {
-              "metres": 172.31202697753906,
+              "metres": 75.13609313964844,
               "reach_m": 10000.0
             },
             "channel": {
@@ -796,12 +841,12 @@
         },
         {
           "rank": 2,
-          "longitude": -4.951508269389586,
-          "latitude": 41.95063863960184,
+          "longitude": -4.951427378638181,
+          "latitude": 41.94996455137891,
           "local": {
             "crs": "EPSG:25830",
-            "x": 338252.5,
-            "y": 4646137.5
+            "x": 338257.5,
+            "y": 4646062.5
           },
           "estimate": {
             "kind": "index",
@@ -861,7 +906,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.579228Z",
+                  "retrieved_at": "2026-12-24T14:28:55.335937Z",
                   "detail": {
                     "scale_denominator": 200000,
                     "cell_m": null,
@@ -875,7 +920,7 @@
                 "weight": 0.06,
                 "share": 0.06666666666666667,
                 "value": {
-                  "number": 1.2668300867080688,
+                  "number": 1.279561996459961,
                   "unit": "km_km2",
                   "at_least": false,
                   "category": null,
@@ -888,7 +933,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.636961Z",
+                  "retrieved_at": "2026-12-24T14:28:55.365449Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -915,7 +960,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.636011Z",
+                  "retrieved_at": "2026-12-24T14:28:55.336458Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -942,7 +987,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -956,7 +1001,7 @@
                 "weight": 0.08,
                 "share": 0.08888888888888889,
                 "value": {
-                  "number": 11.656915664672852,
+                  "number": 11.623504638671875,
                   "unit": "twi",
                   "at_least": false,
                   "category": null,
@@ -969,7 +1014,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -996,7 +1041,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -1023,7 +1068,7 @@
                   "service_id": "soilgrids-wcs",
                   "publisher": "ISRIC World Soil Information",
                   "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-                  "retrieved_at": "2026-11-26T14:33:33.613251Z",
+                  "retrieved_at": "2026-12-24T14:28:55.334588Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 250.0,
@@ -1050,7 +1095,7 @@
                   "service_id": "miteco-gw-status",
                   "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
                   "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-                  "retrieved_at": "2026-11-26T14:33:33.579912Z",
+                  "retrieved_at": "2026-12-24T14:28:55.335388Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -1064,7 +1109,7 @@
                 "weight": 0.1,
                 "share": 0.11111111111111112,
                 "value": {
-                  "number": 108.9515151977539,
+                  "number": 33.94013214111328,
                   "unit": "m",
                   "at_least": false,
                   "category": null,
@@ -1077,7 +1122,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.579586Z",
+                  "retrieved_at": "2026-12-24T14:28:55.336855Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -1088,6 +1133,16 @@
               }
             ],
             "missing": [
+              {
+                "criterion": "vegetation",
+                "weight": 0.08,
+                "reason": "no_dataset"
+              },
+              {
+                "criterion": "past_water",
+                "weight": 0.05,
+                "reason": "not_admitted"
+              },
               {
                 "criterion": "piezometric_depth",
                 "weight": 0.1,
@@ -1114,11 +1169,11 @@
             "probability": null
           },
           "legal": {
-            "state": "rules_not_loaded",
+            "state": "probably_not_allowed",
             "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-            "assessed_at": "2026-11-26T14:33:34.607027Z",
+            "assessed_at": "2026-12-24T14:28:58.169999Z",
             "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
-            "reason": "The normative part of this district's 2022-2027 basin plan was not read: the official sources (BOE, the authority's site) were out of reach from the session of 2026-11-26. Whether this region's water law adds conditions to a well was not read: the official gazettes were out of reach from the session of 2026-11-26.",
+            "reason": null,
             "region": "ES-CL",
             "authority": {
               "district": "ES030",
@@ -1147,7 +1202,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "arts. 84.2 and 85",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "notice",
                 "message": "notify_authority",
@@ -1168,7 +1223,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 87.1",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "not_applicable",
                 "message": "within_small_use",
@@ -1190,7 +1245,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 84.2",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "clear",
                 "message": "body_not_marked",
@@ -1211,14 +1266,12 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 87.2",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
-                "outcome": "clear",
-                "message": "point_far_enough",
+                "outcome": "not_applicable",
+                "message": "superseded",
                 "values": {
-                  "minimum": 100.0,
-                  "method": "inventory",
-                  "distance": 109.0
+                  "by": "pht-22-distance"
                 },
                 "uncertain": {
                   "en": "Under 0.15 l/s the distance is 10 m in urban land and 20 m in non-developable land; the land class is not known here, so 20 m is used. The distance applies to the neighbours' unlined ponds and ditches too, which no layer maps.",
@@ -1237,7 +1290,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "arts. 9, 78 and 87.4",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "clear",
                 "message": "no_channel_within",
@@ -1247,40 +1300,67 @@
                   "method": "terrain"
                 },
                 "uncertain": null
-              }
-            ],
-            "not_loaded": [
+              },
               {
-                "scope": "basin_plan",
-                "area": "ES030",
-                "reason": {
-                  "en": "The normative part of this district's 2022-2027 basin plan was not read: the official sources (BOE, the authority's site) were out of reach from the session of 2026-11-26.",
-                  "es": "No se leyó la parte normativa del plan hidrológico 2022-2027 de esta demarcación: las fuentes oficiales (BOE, web del organismo) no eran accesibles en la sesión del 2026-11-26."
+                "rule_id": "rgnbsm-108-mining",
+                "area": "ES",
+                "title": {
+                  "en": "Prospecting for and abstracting groundwater needs a drilling project approved by the regional mining authority",
+                  "es": "Investigar y captar aguas subterráneas necesita un proyecto de sondeo aprobado por la autoridad minera autonómica"
+                },
+                "source": {
+                  "name": "Reglamento General de Normas Básicas de Seguridad Minera (Real Decreto 863/1985); ITC 06.0.07 (Orden de 2 de octubre de 1985)",
+                  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1985-10836",
+                  "article": "arts. 108–109",
+                  "published": "2010-03-18",
+                  "checked": "2026-11-26"
+                },
+                "outcome": "authorisation",
+                "message": "authorisation_needed",
+                "values": {},
+                "uncertain": {
+                  "en": "The works run under a facultative director named to the mining authority (ITC 06.0.01 and 06.0.07). Each region's mining department processes it; its own forms and fees are not evaluated here.",
+                  "es": "Las obras se hacen bajo un director facultativo comunicado a la autoridad minera (ITC 06.0.01 y 06.0.07). Lo tramita el departamento de minas de cada comunidad; sus formularios y tasas no se evalúan aquí."
                 }
               },
               {
-                "scope": "regional_law",
-                "area": "ES-CL",
-                "reason": {
-                  "en": "Whether this region's water law adds conditions to a well was not read: the official gazettes were out of reach from the session of 2026-11-26.",
-                  "es": "No se leyó si la ley de aguas de esta comunidad añade condiciones a un pozo: los boletines oficiales no eran accesibles en la sesión del 2026-11-26."
+                "rule_id": "pht-22-distance",
+                "area": "ES030",
+                "title": {
+                  "en": "Minimum distance to existing abstractions, growing with the volume",
+                  "es": "Distancia mínima a captaciones existentes, que crece con el volumen"
+                },
+                "source": {
+                  "name": "Plan Hidrológico del Tajo 2022-2027 (Real Decreto 35/2023), Annex V",
+                  "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2023-3511",
+                  "article": "art. 22 and appendix 12",
+                  "published": "2023-02-10",
+                  "checked": "2026-11-26"
+                },
+                "outcome": "blocks",
+                "message": "too_close_to_point",
+                "values": {
+                  "minimum": 250.0,
+                  "method": "inventory",
+                  "distance": 33.9
+                },
+                "uncertain": {
+                  "en": "Appendix 12 gives this scale (100 m under 1,000 m³/year, 250 m up to 7,000, then 4 m more per 1,000 m³ up to 400 m) in sub-basins where surface abstraction is barred more than four months a year (appendix 11 map, not loaded), and 100 m in the rest of the basin; the stricter is used. Any new well must also keep 400 m from the points of the quantitative monitoring network (art. 22.3), which no layer here measures.",
+                  "es": "El apéndice 12 da esta escala (100 m por debajo de 1.000 m³/año, 250 m hasta 7.000 y luego 4 m más por cada 1.000 m³ hasta 400 m) en las subcuencas con más de cuatro meses al año sin extracción superficial (mapa del apéndice 11, no cargado), y 100 m en el resto de la cuenca; se aplica la más estricta. Todo pozo nuevo debe además estar a más de 400 m de los puntos de la red de control del estado cuantitativo (art. 22.3), que aquí ninguna capa mide."
                 }
               }
             ],
+            "not_loaded": [],
             "permits": [
               {
                 "en": "A municipal licence for the works: needed; not evaluated.",
                 "es": "Licencia municipal de obras: necesaria; no evaluada."
-              },
-              {
-                "en": "The drilling authorisation of the regional mining authority (mining-safety rules): not evaluated, its rules were not read.",
-                "es": "Autorización del sondeo por la autoridad minera autonómica (normas de seguridad minera): no evaluada, sus normas no se han leído."
               }
             ]
           },
           "site": {
             "water_point": {
-              "metres": 108.9515151977539,
+              "metres": 33.94013214111328,
               "reach_m": 10000.0
             },
             "channel": {
@@ -1321,12 +1401,12 @@
         },
         {
           "rank": 3,
-          "longitude": -4.9507847656090425,
-          "latitude": 41.950650939400916,
+          "longitude": -4.95196313247491,
+          "latitude": 41.949730286301055,
           "local": {
             "crs": "EPSG:25830",
-            "x": 338312.5,
-            "y": 4646137.5
+            "x": 338212.5,
+            "y": 4646037.5
           },
           "estimate": {
             "kind": "index",
@@ -1386,7 +1466,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.579228Z",
+                  "retrieved_at": "2026-12-24T14:28:55.335937Z",
                   "detail": {
                     "scale_denominator": 200000,
                     "cell_m": null,
@@ -1413,7 +1493,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.636961Z",
+                  "retrieved_at": "2026-12-24T14:28:55.365449Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -1440,7 +1520,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.636011Z",
+                  "retrieved_at": "2026-12-24T14:28:55.336458Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -1467,7 +1547,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -1481,7 +1561,7 @@
                 "weight": 0.08,
                 "share": 0.08888888888888889,
                 "value": {
-                  "number": 11.656915664672852,
+                  "number": 11.612114906311035,
                   "unit": "twi",
                   "at_least": false,
                   "category": null,
@@ -1494,7 +1574,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -1521,7 +1601,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -1548,7 +1628,7 @@
                   "service_id": "soilgrids-wcs",
                   "publisher": "ISRIC World Soil Information",
                   "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-                  "retrieved_at": "2026-11-26T14:33:33.613251Z",
+                  "retrieved_at": "2026-12-24T14:28:55.334588Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 250.0,
@@ -1575,7 +1655,7 @@
                   "service_id": "miteco-gw-status",
                   "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
                   "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-                  "retrieved_at": "2026-11-26T14:33:33.579912Z",
+                  "retrieved_at": "2026-12-24T14:28:55.335388Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -1589,7 +1669,7 @@
                 "weight": 0.1,
                 "share": 0.11111111111111112,
                 "value": {
-                  "number": 122.7535400390625,
+                  "number": 44.254180908203125,
                   "unit": "m",
                   "at_least": false,
                   "category": null,
@@ -1602,7 +1682,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.579586Z",
+                  "retrieved_at": "2026-12-24T14:28:55.336855Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -1613,6 +1693,16 @@
               }
             ],
             "missing": [
+              {
+                "criterion": "vegetation",
+                "weight": 0.08,
+                "reason": "no_dataset"
+              },
+              {
+                "criterion": "past_water",
+                "weight": 0.05,
+                "reason": "not_admitted"
+              },
               {
                 "criterion": "piezometric_depth",
                 "weight": 0.1,
@@ -1639,11 +1729,11 @@
             "probability": null
           },
           "legal": {
-            "state": "rules_not_loaded",
+            "state": "probably_not_allowed",
             "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-            "assessed_at": "2026-11-26T14:33:34.608009Z",
+            "assessed_at": "2026-12-24T14:28:58.169590Z",
             "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
-            "reason": "The normative part of this district's 2022-2027 basin plan was not read: the official sources (BOE, the authority's site) were out of reach from the session of 2026-11-26. Whether this region's water law adds conditions to a well was not read: the official gazettes were out of reach from the session of 2026-11-26.",
+            "reason": null,
             "region": "ES-CL",
             "authority": {
               "district": "ES030",
@@ -1672,7 +1762,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "arts. 84.2 and 85",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "notice",
                 "message": "notify_authority",
@@ -1693,7 +1783,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 87.1",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "not_applicable",
                 "message": "within_small_use",
@@ -1715,7 +1805,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 84.2",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "clear",
                 "message": "body_not_marked",
@@ -1736,14 +1826,12 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 87.2",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
-                "outcome": "clear",
-                "message": "point_far_enough",
+                "outcome": "not_applicable",
+                "message": "superseded",
                 "values": {
-                  "minimum": 100.0,
-                  "method": "inventory",
-                  "distance": 122.8
+                  "by": "pht-22-distance"
                 },
                 "uncertain": {
                   "en": "Under 0.15 l/s the distance is 10 m in urban land and 20 m in non-developable land; the land class is not known here, so 20 m is used. The distance applies to the neighbours' unlined ponds and ditches too, which no layer maps.",
@@ -1762,7 +1850,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "arts. 9, 78 and 87.4",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "clear",
                 "message": "no_channel_within",
@@ -1772,40 +1860,67 @@
                   "method": "terrain"
                 },
                 "uncertain": null
-              }
-            ],
-            "not_loaded": [
+              },
               {
-                "scope": "basin_plan",
-                "area": "ES030",
-                "reason": {
-                  "en": "The normative part of this district's 2022-2027 basin plan was not read: the official sources (BOE, the authority's site) were out of reach from the session of 2026-11-26.",
-                  "es": "No se leyó la parte normativa del plan hidrológico 2022-2027 de esta demarcación: las fuentes oficiales (BOE, web del organismo) no eran accesibles en la sesión del 2026-11-26."
+                "rule_id": "rgnbsm-108-mining",
+                "area": "ES",
+                "title": {
+                  "en": "Prospecting for and abstracting groundwater needs a drilling project approved by the regional mining authority",
+                  "es": "Investigar y captar aguas subterráneas necesita un proyecto de sondeo aprobado por la autoridad minera autonómica"
+                },
+                "source": {
+                  "name": "Reglamento General de Normas Básicas de Seguridad Minera (Real Decreto 863/1985); ITC 06.0.07 (Orden de 2 de octubre de 1985)",
+                  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1985-10836",
+                  "article": "arts. 108–109",
+                  "published": "2010-03-18",
+                  "checked": "2026-11-26"
+                },
+                "outcome": "authorisation",
+                "message": "authorisation_needed",
+                "values": {},
+                "uncertain": {
+                  "en": "The works run under a facultative director named to the mining authority (ITC 06.0.01 and 06.0.07). Each region's mining department processes it; its own forms and fees are not evaluated here.",
+                  "es": "Las obras se hacen bajo un director facultativo comunicado a la autoridad minera (ITC 06.0.01 y 06.0.07). Lo tramita el departamento de minas de cada comunidad; sus formularios y tasas no se evalúan aquí."
                 }
               },
               {
-                "scope": "regional_law",
-                "area": "ES-CL",
-                "reason": {
-                  "en": "Whether this region's water law adds conditions to a well was not read: the official gazettes were out of reach from the session of 2026-11-26.",
-                  "es": "No se leyó si la ley de aguas de esta comunidad añade condiciones a un pozo: los boletines oficiales no eran accesibles en la sesión del 2026-11-26."
+                "rule_id": "pht-22-distance",
+                "area": "ES030",
+                "title": {
+                  "en": "Minimum distance to existing abstractions, growing with the volume",
+                  "es": "Distancia mínima a captaciones existentes, que crece con el volumen"
+                },
+                "source": {
+                  "name": "Plan Hidrológico del Tajo 2022-2027 (Real Decreto 35/2023), Annex V",
+                  "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2023-3511",
+                  "article": "art. 22 and appendix 12",
+                  "published": "2023-02-10",
+                  "checked": "2026-11-26"
+                },
+                "outcome": "blocks",
+                "message": "too_close_to_point",
+                "values": {
+                  "minimum": 250.0,
+                  "method": "inventory",
+                  "distance": 44.3
+                },
+                "uncertain": {
+                  "en": "Appendix 12 gives this scale (100 m under 1,000 m³/year, 250 m up to 7,000, then 4 m more per 1,000 m³ up to 400 m) in sub-basins where surface abstraction is barred more than four months a year (appendix 11 map, not loaded), and 100 m in the rest of the basin; the stricter is used. Any new well must also keep 400 m from the points of the quantitative monitoring network (art. 22.3), which no layer here measures.",
+                  "es": "El apéndice 12 da esta escala (100 m por debajo de 1.000 m³/año, 250 m hasta 7.000 y luego 4 m más por cada 1.000 m³ hasta 400 m) en las subcuencas con más de cuatro meses al año sin extracción superficial (mapa del apéndice 11, no cargado), y 100 m en el resto de la cuenca; se aplica la más estricta. Todo pozo nuevo debe además estar a más de 400 m de los puntos de la red de control del estado cuantitativo (art. 22.3), que aquí ninguna capa mide."
                 }
               }
             ],
+            "not_loaded": [],
             "permits": [
               {
                 "en": "A municipal licence for the works: needed; not evaluated.",
                 "es": "Licencia municipal de obras: necesaria; no evaluada."
-              },
-              {
-                "en": "The drilling authorisation of the regional mining authority (mining-safety rules): not evaluated, its rules were not read.",
-                "es": "Autorización del sondeo por la autoridad minera autonómica (normas de seguridad minera): no evaluada, sus normas no se han leído."
               }
             ]
           },
           "site": {
             "water_point": {
-              "metres": 122.7535400390625,
+              "metres": 44.254180908203125,
               "reach_m": 10000.0
             },
             "channel": {
@@ -1846,12 +1961,12 @@
         },
         {
           "rank": 4,
-          "longitude": -4.950061261377612,
-          "latitude": 41.95066323464376,
+          "longitude": -4.952498882323697,
+          "latitude": 41.94949601879551,
           "local": {
             "crs": "EPSG:25830",
-            "x": 338372.5,
-            "y": 4646137.5
+            "x": 338167.5,
+            "y": 4646012.5
           },
           "estimate": {
             "kind": "index",
@@ -1911,7 +2026,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.579228Z",
+                  "retrieved_at": "2026-12-24T14:28:55.335937Z",
                   "detail": {
                     "scale_denominator": 200000,
                     "cell_m": null,
@@ -1925,7 +2040,7 @@
                 "weight": 0.06,
                 "share": 0.06666666666666667,
                 "value": {
-                  "number": 1.2413661479949951,
+                  "number": 1.2540980577468872,
                   "unit": "km_km2",
                   "at_least": false,
                   "category": null,
@@ -1938,7 +2053,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.636961Z",
+                  "retrieved_at": "2026-12-24T14:28:55.365449Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -1965,7 +2080,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.636011Z",
+                  "retrieved_at": "2026-12-24T14:28:55.336458Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -1992,7 +2107,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -2006,7 +2121,7 @@
                 "weight": 0.08,
                 "share": 0.08888888888888889,
                 "value": {
-                  "number": 11.656915664672852,
+                  "number": 11.600594520568848,
                   "unit": "twi",
                   "at_least": false,
                   "category": null,
@@ -2019,7 +2134,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -2046,7 +2161,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -2073,7 +2188,7 @@
                   "service_id": "soilgrids-wcs",
                   "publisher": "ISRIC World Soil Information",
                   "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-                  "retrieved_at": "2026-11-26T14:33:33.613251Z",
+                  "retrieved_at": "2026-12-24T14:28:55.334588Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 250.0,
@@ -2100,7 +2215,7 @@
                   "service_id": "miteco-gw-status",
                   "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
                   "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-                  "retrieved_at": "2026-11-26T14:33:33.579912Z",
+                  "retrieved_at": "2026-12-24T14:28:55.335388Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -2114,7 +2229,7 @@
                 "weight": 0.1,
                 "share": 0.11111111111111112,
                 "value": {
-                  "number": 159.58206176757812,
+                  "number": 89.80496978759766,
                   "unit": "m",
                   "at_least": false,
                   "category": null,
@@ -2127,7 +2242,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.579586Z",
+                  "retrieved_at": "2026-12-24T14:28:55.336855Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -2138,6 +2253,16 @@
               }
             ],
             "missing": [
+              {
+                "criterion": "vegetation",
+                "weight": 0.08,
+                "reason": "no_dataset"
+              },
+              {
+                "criterion": "past_water",
+                "weight": 0.05,
+                "reason": "not_admitted"
+              },
               {
                 "criterion": "piezometric_depth",
                 "weight": 0.1,
@@ -2164,11 +2289,11 @@
             "probability": null
           },
           "legal": {
-            "state": "rules_not_loaded",
+            "state": "probably_not_allowed",
             "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-            "assessed_at": "2026-11-26T14:33:34.607416Z",
+            "assessed_at": "2026-12-24T14:28:58.169878Z",
             "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
-            "reason": "The normative part of this district's 2022-2027 basin plan was not read: the official sources (BOE, the authority's site) were out of reach from the session of 2026-11-26. Whether this region's water law adds conditions to a well was not read: the official gazettes were out of reach from the session of 2026-11-26.",
+            "reason": null,
             "region": "ES-CL",
             "authority": {
               "district": "ES030",
@@ -2197,7 +2322,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "arts. 84.2 and 85",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "notice",
                 "message": "notify_authority",
@@ -2218,7 +2343,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 87.1",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "not_applicable",
                 "message": "within_small_use",
@@ -2240,7 +2365,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 84.2",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "clear",
                 "message": "body_not_marked",
@@ -2261,14 +2386,12 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 87.2",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
-                "outcome": "clear",
-                "message": "point_far_enough",
+                "outcome": "not_applicable",
+                "message": "superseded",
                 "values": {
-                  "minimum": 100.0,
-                  "method": "inventory",
-                  "distance": 159.6
+                  "by": "pht-22-distance"
                 },
                 "uncertain": {
                   "en": "Under 0.15 l/s the distance is 10 m in urban land and 20 m in non-developable land; the land class is not known here, so 20 m is used. The distance applies to the neighbours' unlined ponds and ditches too, which no layer maps.",
@@ -2287,7 +2410,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "arts. 9, 78 and 87.4",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "clear",
                 "message": "no_channel_within",
@@ -2297,40 +2420,67 @@
                   "method": "terrain"
                 },
                 "uncertain": null
-              }
-            ],
-            "not_loaded": [
+              },
               {
-                "scope": "basin_plan",
-                "area": "ES030",
-                "reason": {
-                  "en": "The normative part of this district's 2022-2027 basin plan was not read: the official sources (BOE, the authority's site) were out of reach from the session of 2026-11-26.",
-                  "es": "No se leyó la parte normativa del plan hidrológico 2022-2027 de esta demarcación: las fuentes oficiales (BOE, web del organismo) no eran accesibles en la sesión del 2026-11-26."
+                "rule_id": "rgnbsm-108-mining",
+                "area": "ES",
+                "title": {
+                  "en": "Prospecting for and abstracting groundwater needs a drilling project approved by the regional mining authority",
+                  "es": "Investigar y captar aguas subterráneas necesita un proyecto de sondeo aprobado por la autoridad minera autonómica"
+                },
+                "source": {
+                  "name": "Reglamento General de Normas Básicas de Seguridad Minera (Real Decreto 863/1985); ITC 06.0.07 (Orden de 2 de octubre de 1985)",
+                  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1985-10836",
+                  "article": "arts. 108–109",
+                  "published": "2010-03-18",
+                  "checked": "2026-11-26"
+                },
+                "outcome": "authorisation",
+                "message": "authorisation_needed",
+                "values": {},
+                "uncertain": {
+                  "en": "The works run under a facultative director named to the mining authority (ITC 06.0.01 and 06.0.07). Each region's mining department processes it; its own forms and fees are not evaluated here.",
+                  "es": "Las obras se hacen bajo un director facultativo comunicado a la autoridad minera (ITC 06.0.01 y 06.0.07). Lo tramita el departamento de minas de cada comunidad; sus formularios y tasas no se evalúan aquí."
                 }
               },
               {
-                "scope": "regional_law",
-                "area": "ES-CL",
-                "reason": {
-                  "en": "Whether this region's water law adds conditions to a well was not read: the official gazettes were out of reach from the session of 2026-11-26.",
-                  "es": "No se leyó si la ley de aguas de esta comunidad añade condiciones a un pozo: los boletines oficiales no eran accesibles en la sesión del 2026-11-26."
+                "rule_id": "pht-22-distance",
+                "area": "ES030",
+                "title": {
+                  "en": "Minimum distance to existing abstractions, growing with the volume",
+                  "es": "Distancia mínima a captaciones existentes, que crece con el volumen"
+                },
+                "source": {
+                  "name": "Plan Hidrológico del Tajo 2022-2027 (Real Decreto 35/2023), Annex V",
+                  "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2023-3511",
+                  "article": "art. 22 and appendix 12",
+                  "published": "2023-02-10",
+                  "checked": "2026-11-26"
+                },
+                "outcome": "blocks",
+                "message": "too_close_to_point",
+                "values": {
+                  "minimum": 250.0,
+                  "method": "inventory",
+                  "distance": 89.8
+                },
+                "uncertain": {
+                  "en": "Appendix 12 gives this scale (100 m under 1,000 m³/year, 250 m up to 7,000, then 4 m more per 1,000 m³ up to 400 m) in sub-basins where surface abstraction is barred more than four months a year (appendix 11 map, not loaded), and 100 m in the rest of the basin; the stricter is used. Any new well must also keep 400 m from the points of the quantitative monitoring network (art. 22.3), which no layer here measures.",
+                  "es": "El apéndice 12 da esta escala (100 m por debajo de 1.000 m³/año, 250 m hasta 7.000 y luego 4 m más por cada 1.000 m³ hasta 400 m) en las subcuencas con más de cuatro meses al año sin extracción superficial (mapa del apéndice 11, no cargado), y 100 m en el resto de la cuenca; se aplica la más estricta. Todo pozo nuevo debe además estar a más de 400 m de los puntos de la red de control del estado cuantitativo (art. 22.3), que aquí ninguna capa mide."
                 }
               }
             ],
+            "not_loaded": [],
             "permits": [
               {
                 "en": "A municipal licence for the works: needed; not evaluated.",
                 "es": "Licencia municipal de obras: necesaria; no evaluada."
-              },
-              {
-                "en": "The drilling authorisation of the regional mining authority (mining-safety rules): not evaluated, its rules were not read.",
-                "es": "Autorización del sondeo por la autoridad minera autonómica (normas de seguridad minera): no evaluada, sus normas no se han leído."
               }
             ]
           },
           "site": {
             "water_point": {
-              "metres": 159.58206176757812,
+              "metres": 89.80496978759766,
               "reach_m": 10000.0
             },
             "channel": {
@@ -2371,12 +2521,12 @@
         },
         {
           "rank": 5,
-          "longitude": -4.952044028470249,
-          "latitude": 41.95040437405935,
+          "longitude": -4.953034628184546,
+          "latitude": 41.94926174886229,
           "local": {
             "crs": "EPSG:25830",
-            "x": 338207.5,
-            "y": 4646112.5
+            "x": 338122.5,
+            "y": 4645987.5
           },
           "estimate": {
             "kind": "index",
@@ -2436,7 +2586,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.579228Z",
+                  "retrieved_at": "2026-12-24T14:28:55.335937Z",
                   "detail": {
                     "scale_denominator": 200000,
                     "cell_m": null,
@@ -2450,7 +2600,7 @@
                 "weight": 0.06,
                 "share": 0.06666666666666667,
                 "value": {
-                  "number": 1.2668300867080688,
+                  "number": 1.228634238243103,
                   "unit": "km_km2",
                   "at_least": false,
                   "category": null,
@@ -2463,7 +2613,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.636961Z",
+                  "retrieved_at": "2026-12-24T14:28:55.365449Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -2490,7 +2640,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.636011Z",
+                  "retrieved_at": "2026-12-24T14:28:55.336458Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -2517,7 +2667,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -2531,7 +2681,7 @@
                 "weight": 0.08,
                 "share": 0.08888888888888889,
                 "value": {
-                  "number": 11.645902633666992,
+                  "number": 11.58893871307373,
                   "unit": "twi",
                   "at_least": false,
                   "category": null,
@@ -2544,7 +2694,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -2571,7 +2721,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-11-26T14:33:33.607782Z",
+                  "retrieved_at": "2026-12-24T14:28:55.276599Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -2598,7 +2748,7 @@
                   "service_id": "soilgrids-wcs",
                   "publisher": "ISRIC World Soil Information",
                   "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-                  "retrieved_at": "2026-11-26T14:33:33.613251Z",
+                  "retrieved_at": "2026-12-24T14:28:55.334588Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 250.0,
@@ -2625,7 +2775,7 @@
                   "service_id": "miteco-gw-status",
                   "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
                   "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-                  "retrieved_at": "2026-11-26T14:33:33.579912Z",
+                  "retrieved_at": "2026-12-24T14:28:55.335388Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -2639,7 +2789,7 @@
                 "weight": 0.1,
                 "share": 0.11111111111111112,
                 "value": {
-                  "number": 96.83456420898438,
+                  "number": 139.54006958007812,
                   "unit": "m",
                   "at_least": false,
                   "category": null,
@@ -2652,7 +2802,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-11-26T14:33:33.579586Z",
+                  "retrieved_at": "2026-12-24T14:28:55.336855Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -2663,6 +2813,16 @@
               }
             ],
             "missing": [
+              {
+                "criterion": "vegetation",
+                "weight": 0.08,
+                "reason": "no_dataset"
+              },
+              {
+                "criterion": "past_water",
+                "weight": 0.05,
+                "reason": "not_admitted"
+              },
               {
                 "criterion": "piezometric_depth",
                 "weight": 0.1,
@@ -2691,7 +2851,7 @@
           "legal": {
             "state": "probably_not_allowed",
             "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-            "assessed_at": "2026-11-26T14:33:34.607910Z",
+            "assessed_at": "2026-12-24T14:28:58.169194Z",
             "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
             "reason": null,
             "region": "ES-CL",
@@ -2722,7 +2882,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "arts. 84.2 and 85",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "notice",
                 "message": "notify_authority",
@@ -2743,7 +2903,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 87.1",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "not_applicable",
                 "message": "within_small_use",
@@ -2765,7 +2925,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 84.2",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "clear",
                 "message": "body_not_marked",
@@ -2786,14 +2946,12 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "art. 87.2",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
-                "outcome": "blocks",
-                "message": "too_close_to_point",
+                "outcome": "not_applicable",
+                "message": "superseded",
                 "values": {
-                  "minimum": 100.0,
-                  "method": "inventory",
-                  "distance": 96.8
+                  "by": "pht-22-distance"
                 },
                 "uncertain": {
                   "en": "Under 0.15 l/s the distance is 10 m in urban land and 20 m in non-developable land; the land class is not known here, so 20 m is used. The distance applies to the neighbours' unlined ponds and ditches too, which no layer maps.",
@@ -2812,7 +2970,7 @@
                   "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1986-10638",
                   "article": "arts. 9, 78 and 87.4",
                   "published": "2026-06-03",
-                  "checked": "2026-11-24"
+                  "checked": "2026-11-26"
                 },
                 "outcome": "clear",
                 "message": "no_channel_within",
@@ -2822,40 +2980,67 @@
                   "method": "terrain"
                 },
                 "uncertain": null
-              }
-            ],
-            "not_loaded": [
+              },
               {
-                "scope": "basin_plan",
-                "area": "ES030",
-                "reason": {
-                  "en": "The normative part of this district's 2022-2027 basin plan was not read: the official sources (BOE, the authority's site) were out of reach from the session of 2026-11-26.",
-                  "es": "No se leyó la parte normativa del plan hidrológico 2022-2027 de esta demarcación: las fuentes oficiales (BOE, web del organismo) no eran accesibles en la sesión del 2026-11-26."
+                "rule_id": "rgnbsm-108-mining",
+                "area": "ES",
+                "title": {
+                  "en": "Prospecting for and abstracting groundwater needs a drilling project approved by the regional mining authority",
+                  "es": "Investigar y captar aguas subterráneas necesita un proyecto de sondeo aprobado por la autoridad minera autonómica"
+                },
+                "source": {
+                  "name": "Reglamento General de Normas Básicas de Seguridad Minera (Real Decreto 863/1985); ITC 06.0.07 (Orden de 2 de octubre de 1985)",
+                  "url": "https://www.boe.es/buscar/act.php?id=BOE-A-1985-10836",
+                  "article": "arts. 108–109",
+                  "published": "2010-03-18",
+                  "checked": "2026-11-26"
+                },
+                "outcome": "authorisation",
+                "message": "authorisation_needed",
+                "values": {},
+                "uncertain": {
+                  "en": "The works run under a facultative director named to the mining authority (ITC 06.0.01 and 06.0.07). Each region's mining department processes it; its own forms and fees are not evaluated here.",
+                  "es": "Las obras se hacen bajo un director facultativo comunicado a la autoridad minera (ITC 06.0.01 y 06.0.07). Lo tramita el departamento de minas de cada comunidad; sus formularios y tasas no se evalúan aquí."
                 }
               },
               {
-                "scope": "regional_law",
-                "area": "ES-CL",
-                "reason": {
-                  "en": "Whether this region's water law adds conditions to a well was not read: the official gazettes were out of reach from the session of 2026-11-26.",
-                  "es": "No se leyó si la ley de aguas de esta comunidad añade condiciones a un pozo: los boletines oficiales no eran accesibles en la sesión del 2026-11-26."
+                "rule_id": "pht-22-distance",
+                "area": "ES030",
+                "title": {
+                  "en": "Minimum distance to existing abstractions, growing with the volume",
+                  "es": "Distancia mínima a captaciones existentes, que crece con el volumen"
+                },
+                "source": {
+                  "name": "Plan Hidrológico del Tajo 2022-2027 (Real Decreto 35/2023), Annex V",
+                  "url": "https://www.boe.es/buscar/doc.php?id=BOE-A-2023-3511",
+                  "article": "art. 22 and appendix 12",
+                  "published": "2023-02-10",
+                  "checked": "2026-11-26"
+                },
+                "outcome": "blocks",
+                "message": "too_close_to_point",
+                "values": {
+                  "minimum": 250.0,
+                  "method": "inventory",
+                  "distance": 139.5
+                },
+                "uncertain": {
+                  "en": "Appendix 12 gives this scale (100 m under 1,000 m³/year, 250 m up to 7,000, then 4 m more per 1,000 m³ up to 400 m) in sub-basins where surface abstraction is barred more than four months a year (appendix 11 map, not loaded), and 100 m in the rest of the basin; the stricter is used. Any new well must also keep 400 m from the points of the quantitative monitoring network (art. 22.3), which no layer here measures.",
+                  "es": "El apéndice 12 da esta escala (100 m por debajo de 1.000 m³/año, 250 m hasta 7.000 y luego 4 m más por cada 1.000 m³ hasta 400 m) en las subcuencas con más de cuatro meses al año sin extracción superficial (mapa del apéndice 11, no cargado), y 100 m en el resto de la cuenca; se aplica la más estricta. Todo pozo nuevo debe además estar a más de 400 m de los puntos de la red de control del estado cuantitativo (art. 22.3), que aquí ninguna capa mide."
                 }
               }
             ],
+            "not_loaded": [],
             "permits": [
               {
                 "en": "A municipal licence for the works: needed; not evaluated.",
                 "es": "Licencia municipal de obras: necesaria; no evaluada."
-              },
-              {
-                "en": "The drilling authorisation of the regional mining authority (mining-safety rules): not evaluated, its rules were not read.",
-                "es": "Autorización del sondeo por la autoridad minera autonómica (normas de seguridad minera): no evaluada, sus normas no se han leído."
               }
             ]
           },
           "site": {
             "water_point": {
-              "metres": 96.83456420898438,
+              "metres": 139.54006958007812,
               "reach_m": 10000.0
             },
             "channel": {
@@ -2896,12 +3081,16 @@
         }
       ],
       "no_candidates": null,
+      "tie": {
+        "candidates": 5,
+        "area_m2": 9375.0
+      },
       "sources": {
         "permeability": {
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-11-26T14:33:33.579228Z",
+          "retrieved_at": "2026-12-24T14:28:55.335937Z",
           "detail": {
             "scale_denominator": 200000,
             "cell_m": null,
@@ -2913,7 +3102,7 @@
           "service_id": "ign-mdt-wcs",
           "publisher": "Instituto Geográfico Nacional (IGN)",
           "attribution": "MDT CC-BY 4.0 scne.es",
-          "retrieved_at": "2026-11-26T14:33:33.607782Z",
+          "retrieved_at": "2026-12-24T14:28:55.276599Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 5.0,
@@ -2925,7 +3114,7 @@
           "service_id": "soilgrids-wcs",
           "publisher": "ISRIC World Soil Information",
           "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-          "retrieved_at": "2026-11-26T14:33:33.613251Z",
+          "retrieved_at": "2026-12-24T14:28:55.334588Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 250.0,
@@ -2937,7 +3126,7 @@
           "service_id": "miteco-gw-status",
           "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
           "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-          "retrieved_at": "2026-11-26T14:33:33.579912Z",
+          "retrieved_at": "2026-12-24T14:28:55.335388Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": null,
@@ -2949,7 +3138,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-11-26T14:33:33.579586Z",
+          "retrieved_at": "2026-12-24T14:28:55.336855Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": null,
@@ -2961,7 +3150,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-11-26T14:33:33.636961Z",
+          "retrieved_at": "2026-12-24T14:28:55.365449Z",
           "detail": {
             "scale_denominator": 50000,
             "cell_m": null,
@@ -2973,7 +3162,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-11-26T14:33:33.636011Z",
+          "retrieved_at": "2026-12-24T14:28:55.336458Z",
           "detail": {
             "scale_denominator": 50000,
             "cell_m": null,
@@ -2985,7 +3174,7 @@
           "service_id": "soilgrids-wcs",
           "publisher": "ISRIC World Soil Information",
           "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-          "retrieved_at": "2026-12-08T16:51:01.630057Z",
+          "retrieved_at": "2026-12-24T14:28:55.388610Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 250.0,
@@ -2997,13 +3186,25 @@
           "service_id": "jrc-gsw",
           "publisher": "European Commission, Joint Research Centre",
           "attribution": "EC JRC/Google, Global Surface Water (Pekel et al. 2016), CC BY 4.0",
-          "retrieved_at": "2026-12-08T16:51:02.304719Z",
+          "retrieved_at": "2026-12-24T14:28:56.609037Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 30.0,
             "edition": 2021
           },
           "resolution_m": 30.0
+        },
+        "past_water": {
+          "service_id": "ign-ngbe-wfs",
+          "publisher": "Instituto Geográfico Nacional (IGN)",
+          "attribution": "NGBE CC-BY 4.0 ign.es",
+          "retrieved_at": "2026-12-24T14:28:56.544520Z",
+          "detail": {
+            "scale_denominator": 25000,
+            "cell_m": null,
+            "edition": null
+          },
+          "resolution_m": 12.5
         }
       },
       "terrain_model": "MDT05",
@@ -3025,8 +3226,8 @@
         }
       ],
       "soil": {
-        "longitude": -4.9514378316446495,
-        "latitude": 41.949659142432814,
+        "longitude": -4.95143776745825,
+        "latitude": 41.94965917296589,
         "cell_longitude": -4.952111983573348,
         "cell_latitude": 41.949894229244435,
         "cell_m": 250.0,
@@ -3310,7 +3511,7 @@
           "service_id": "soilgrids-wcs",
           "publisher": "ISRIC World Soil Information",
           "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-          "retrieved_at": "2026-12-08T16:51:01.630057Z",
+          "retrieved_at": "2026-12-24T14:28:55.388610Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 250.0,
@@ -3327,7 +3528,7 @@
     {
       "id": "potential-index",
       "variable": "index",
-      "image": "/api/parcel/787a133302ad16d2/layers/potential-index",
+      "image": "/api/parcel/26a622b1109feb19/layers/potential-index",
       "opacity": 0.65,
       "visible": true,
       "unit": "index",
@@ -3362,7 +3563,7 @@
     {
       "id": "potential-confidence",
       "variable": "confidence",
-      "image": "/api/parcel/787a133302ad16d2/layers/potential-confidence",
+      "image": "/api/parcel/26a622b1109feb19/layers/potential-confidence",
       "opacity": 0.7,
       "visible": false,
       "unit": "confidence",
@@ -3387,7 +3588,7 @@
     {
       "id": "model-skill",
       "variable": "skill",
-      "image": "/api/parcel/787a133302ad16d2/layers/model-skill",
+      "image": "/api/parcel/26a622b1109feb19/layers/model-skill",
       "opacity": 0.6,
       "visible": false,
       "unit": "skill",
@@ -3417,7 +3618,7 @@
     {
       "id": "terrain-slope",
       "variable": "slope_deg",
-      "image": "/api/parcel/787a133302ad16d2/layers/terrain-slope",
+      "image": "/api/parcel/26a622b1109feb19/layers/terrain-slope",
       "opacity": 0.7,
       "visible": false,
       "unit": "deg",
@@ -3457,7 +3658,7 @@
     {
       "id": "terrain-drainage",
       "variable": "drainage_distance_m",
-      "image": "/api/parcel/787a133302ad16d2/layers/terrain-drainage",
+      "image": "/api/parcel/26a622b1109feb19/layers/terrain-drainage",
       "opacity": 0.7,
       "visible": false,
       "unit": "m",
@@ -3492,7 +3693,7 @@
     {
       "id": "terrain-wetness",
       "variable": "twi",
-      "image": "/api/parcel/787a133302ad16d2/layers/terrain-wetness",
+      "image": "/api/parcel/26a622b1109feb19/layers/terrain-wetness",
       "opacity": 0.7,
       "visible": false,
       "unit": "twi",
@@ -3527,7 +3728,7 @@
     {
       "id": "soil-water",
       "variable": "soil_water_mm",
-      "image": "/api/parcel/787a133302ad16d2/layers/soil-water",
+      "image": "/api/parcel/26a622b1109feb19/layers/soil-water",
       "opacity": 0.7,
       "visible": false,
       "unit": "mm",
@@ -3567,7 +3768,7 @@
     {
       "id": "potential-wells",
       "variable": "index",
-      "image": "/api/parcel/787a133302ad16d2/layers/potential-wells?wells=84037f7ffb743c60",
+      "image": "/api/parcel/26a622b1109feb19/layers/potential-wells?wells=8bdffbf1e3e50e1f",
       "opacity": 0.65,
       "visible": false,
       "unit": "index",
@@ -3601,7 +3802,7 @@
     }
   ],
   "relief": {
-    "tiles": "/api/parcel/787a133302ad16d2/elevation/{z}/{x}/{y}.png",
+    "tiles": "/api/parcel/26a622b1109feb19/elevation/{z}/{x}/{y}.png",
     "encoding": "terrarium",
     "tile_size": 256,
     "min_zoom": 8,
@@ -3618,7 +3819,7 @@
     "layer_id": "past-water",
     "state": "empty",
     "detail": null,
-    "url": "/api/parcel/787a133302ad16d2/past-water",
+    "url": "/api/parcel/26a622b1109feb19/past-water",
     "tap_radius_px": 12
   }
 }

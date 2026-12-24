@@ -1,6 +1,6 @@
 # 0051 — The block under an area: the cross-section repeated, never interpolated
 
-- Date: 2026-12-09 · Status: accepted · MASTER_PLAN §§ 4.1, 4.4; 0033, 0047, 0049
+- Date: 2026-12-09 · Status: accepted, amended by 0054 · MASTER_PLAN §§ 4.1, 4.4; 0033, 0047, 0049
 - Decision: the block is §4.4's section on west-to-east lines across the outline's box,
   one every column width (25 m, widened so a side has at most 40 columns; box at least
   200 m, at most 5 km). Each column is its own section column: dips are apparent along

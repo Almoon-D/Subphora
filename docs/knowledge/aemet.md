@@ -40,6 +40,11 @@ rainfall` (decision 0045). Findings observed on 2026-11-24 and, with the owner's
   two steps each): about 10 s, so all 926 stations take some 2.7 h cold; normals are kept
   a year in the cache, so a later run costs about half.
 
+- On the full run of 926 stations (owner's PC, about 3 h) it answered HTTP 500 to a request
+  every 50 to 150 stations; the same request answered when asked again. A server error
+  therefore waits `server_error_wait_s` and is asked again up to `server_error_retries`
+  times. `(2026-11-29)`
+
 ## Climate data used
 
 - Inventory: `/valores/climatologicos/inventarioestaciones/todasestaciones`, 926 stations;

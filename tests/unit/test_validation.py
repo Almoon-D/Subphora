@@ -218,6 +218,8 @@ def test_only_wells_with_a_recorded_yield_are_productive_and_dry_kinds_are_dry()
         _feature(3, 3, Naturaleza="Sondeo", Caudal_Referencia_L_s=0.0),
         _feature(4, 4, Naturaleza="Manantial", Caudal_Referencia_L_s=9.0),
         _feature(5, 5, Naturaleza="Sondeo"),
+        # The same place inventoried twice is one well.
+        _feature(1, 1, Naturaleza="Sondeo", Caudal_Referencia_L_s=8.0),
         _feature(6, 6, Naturaleza="Sondeo seco"),
         {"type": "Feature", "geometry": None, "properties": {"Naturaleza": "Sondeo"}},
     ]

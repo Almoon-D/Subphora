@@ -297,11 +297,33 @@ test("a candidate of the detailed map becomes the spot to walk to", async ({ pag
   await expect(page.getByRole("heading", { name: "Destino: punto 2" })).toBeVisible();
   await expect(page.locator(".map")).toHaveAttribute("data-field", /\|target:2$/);
   await expect(page.locator(".guidance")).toHaveAttribute("data-distance", /^\d+$/);
+  // Its legal status goes with it: a blocked spot says so all the way there.
+  await expect(page.locator('[data-target="blocked"]')).toContainText("prohíbe el pozo");
+  await expect(page.locator('[data-target="elsewhere"]')).toHaveCount(0);
   // The spot is kept for a reload of the tab, and leaving field mode returns to the area.
   await page.reload();
   await expect(page.getByRole("heading", { name: "Destino: punto 2" })).toBeVisible();
   await page.getByRole("button", { name: "Salir" }).click();
   await expect(page.locator("section.parcel")).toBeVisible();
+});
+
+test("a target of another area says it is not of the one open", async ({ page }) => {
+  await mockApi(page);
+  await page.route("**/api/parcel", (route) => route.fulfill({ contentType: "application/json", body: DAIMIEL }));
+  await page.route("**/api/parcel/*/layers/*", (route) => route.fulfill({ contentType: "image/png", body: PNG }));
+  await page.addInitScript((session) => {
+    window.sessionStorage.setItem("subphora.session-areas", session);
+  }, JSON.stringify({ areas: [POINT], selected: 0 }));
+  await openField(page);
+  await page.getByRole("button", { name: "Salir" }).click();
+  await page.locator("section.parcel").getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await expect(page.locator("section.parcel")).toHaveAttribute("data-state", "done");
+  await page.getByRole("button", { name: "Modo campo" }).click();
+  await expect(page.getByRole("heading", { name: "Destino: punto 1" })).toBeVisible();
+  await expect(page.locator('[data-target="elsewhere"]')).toContainText("es de otra zona");
+  await expect(page.locator('[data-target="blocked"]')).toHaveCount(0);
+  await page.getByRole("button", { name: "Ir al punto 1" }).click();
+  await expect(page.locator('[data-target="elsewhere"]')).toHaveCount(0);
 });
 
 test.describe("without permission to locate", () => {

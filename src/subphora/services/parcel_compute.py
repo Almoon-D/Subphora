@@ -43,6 +43,7 @@ from subphora.domain.parcel_map import (
     AreaAnalysis,
     AreaSummary,
     Candidate,
+    CandidateTie,
     ContextLayer,
     ContextState,
     CriterionSummary,
@@ -100,6 +101,7 @@ from subphora.model import (
     evaluate,
     explain_cell,
     select_candidates,
+    tied_cells,
 )
 from subphora.model.soil_profile import cell_values, profile_at_cell, water_grid
 from subphora.model.trend import depth_scenario
@@ -505,6 +507,13 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     complete = complete_cells(
         evaluation.suitability, inside, spec.parcel.candidates.min_input_share
     )
+    ties = tied_cells(
+        grids[Variable.INDEX],
+        grids[Variable.CONFIDENCE],
+        inside & complete,
+        spec.parcel.candidates.min_confidence,
+        spec.parcel.candidates.tie_index,
+    )
     candidates, no_candidates = _candidates(
         spec, window, grids, inside, complete, categories, quality, by_domain
     )
@@ -520,10 +529,11 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
         summary=_summary(spec, evaluation, inside, sources, grids, body_categories, by_domain),
         candidates=candidates,
         no_candidates=no_candidates,
+        tie=_tie(candidates, ties, window.cell_m, spec.parcel.candidates.tie_index),
         sources=spec.sources,
         terrain_model=spec.parcel.terrain.model,
         context=_context(spec, grids),
-        soil=None if stack is None else _centre_profile(spec, stack),
+        soil=None if stack is None else _centre_profile(spec, stack, window, inside),
     )
     write_analysis(spec.root, analysis)
     return analysis
@@ -609,10 +619,22 @@ def _context(spec: ParcelJobSpec, grids: dict[Variable, FloatGrid]) -> tuple[Con
     return tuple(layers)
 
 
-def _centre_profile(spec: ParcelJobSpec, stack: SoilStack) -> SoilProfile | None:
-    """The profile at the centre of the area's box (the point itself, for a point)."""
-    west, south, east, north = lon_lat_bounds(geometry_bounds(spec.area), spec.window.crs)
-    lon, lat = (west + east) / 2, (south + north) / 2
+def _centre_profile(
+    spec: ParcelJobSpec, stack: SoilStack, window: GridWindow, inside: NDArray[np.bool_]
+) -> SoilProfile | None:
+    """The profile at the centre of the area's box (the point itself, for a point), or at
+    the area's cell nearest to it where the centre falls outside the area (a farm of
+    separate parcels)."""
+    west, south, east, north = geometry_bounds(spec.area)
+    x, y = (west + east) / 2, (south + north) / 2
+    cell_at = window.cell_of(x, y)
+    if inside.any() and (cell_at is None or not inside[cell_at]):
+        rows, columns = np.nonzero(inside)
+        xs = window.west + (columns + 0.5) * window.cell_m
+        ys = window.north - (rows + 0.5) * window.cell_m
+        nearest = int(np.argmin((xs - x) ** 2 + (ys - y) ** 2))
+        x, y = float(xs[nearest]), float(ys[nearest])
+    lon, lat = transform_xy(x, y, window.crs, _LON_LAT)
     cell = cell_of(stack, lon, lat)
     source = spec.sources.get(SOIL_PROFILE)
     if cell is None or source is None:
@@ -779,6 +801,18 @@ def _candidates(
             )
         )
     return tuple(candidates), None
+
+
+def _tie(
+    candidates: tuple[Candidate, ...], cells: int, cell_m: float, tie_index: float
+) -> CandidateTie | None:
+    """The first candidates the index cannot tell apart, or None when the first one stands
+    alone."""
+    scores = [c.estimate.score for c in candidates if c.estimate.score is not None]
+    tied = sum(1 for s in scores if s >= scores[0] - tie_index)
+    if tied < 2:
+        return None
+    return CandidateTie(candidates=tied, area_m2=cells * cell_m**2)
 
 
 def _site(values: dict[Variable, float], caps: dict[Variable, float]) -> Site:

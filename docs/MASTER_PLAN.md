@@ -227,7 +227,7 @@ never interpolated silently.
 source, date and resolution, the missing inputs, and the confidence breakdown.
 
 **Candidates.** The top cells of a parcel by score among those above a minimum confidence,
-separated by a minimum distance (both in `config/`), each with score, confidence, estimated
+separated by a minimum distance (both in `config/`), saying when the first ones tie, each with score, confidence, estimated
 depth and legal status ("not evaluated" until session 09).
 
 **Validation and calibration (07).** Against public water points (productive where yield is
@@ -238,8 +238,10 @@ in `config/`), a calibration turns the index into a probability with an interval
 stays an index.
 
 **Depth and cost (07).** Water-table elevation is interpolated only within one groundwater
-body from piezometric levels, with uncertainty growing with distance and "unknown" beyond a
-maximum distance (in `config/`). The owner's wells read with the pump at rest join them as
+body from piezometric levels, with uncertainty growing with distance and with the piezometers'
+disagreement, and "unknown" beyond a maximum distance (in `config/`). The range is set by
+estimating each piezometer from its neighbours alone (`subphora piezometry check`,
+decision 0053). The owner's wells read with the pump at rest join them as
 private levels of their own body, computed when asked beside the public depth, never
 written into the public data, and never from a reading taken while pumping (decision
 0043); time since the pump stopped is labelled as the only evidence of rest, never as a
@@ -265,7 +267,8 @@ Along a line the user draws, the app draws an interpretive section of the ground
 elevation from LiDAR, the geological units cut by the line, their dips projected downward,
 public borehole logs near the line, and the water-table estimate of §4.3 where it exists.
 It is labelled "interpretation" throughout, with confidence falling with depth and with the
-distance to the nearest borehole; below the deepest evidence the section is drawn as
+distance to the nearest measured dip; a borehole without its log is drawn but is no evidence
+of the rock (decision 0054); below the deepest evidence the section is drawn as
 unknown, never extrapolated without a mark. No national 3D model of the subsurface exists,
 so this view never pretends to be one.
 
@@ -291,7 +294,8 @@ rule found" or "rules not loaded for this basin". Every output carries the discl
 `report/` renders a per-parcel PDF (WeasyPrint) that a hydrogeologist or water authority can
 read: maps, candidates, scores with confidence, explanations, validation skill, depth and
 cost ranges, legal guidance, every source with its date and attribution, and the
-limitations. The professional export pack adds a ZIP with the layers (GeoPackage, COG) and
+limitations. Field records belong to the area by its outline (decision 0055). The
+professional export pack adds a ZIP with the layers (GeoPackage, COG) and
 tables (CSV).
 
 ### 4.7 Field mode and offline

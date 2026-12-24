@@ -66,6 +66,7 @@ class SectionSettings(Section):
     lithology: LithologyDataset
     bedding_direction_field: str = Field(min_length=1)
     dip_max_distance_m: PositiveFloat
+    min_apparent_dip_deg: float = Field(gt=0, lt=90)
     boreholes: BoreholeSettings
     water_table_every_m: PositiveFloat
     confidence: SectionConfidence

@@ -915,6 +915,13 @@ export interface AreaSummary {
   validation: DomainValidation[];
 }
 
+export interface CandidateTie {
+  /** Candidates 1 to this one are tied. */
+  candidates: number;
+  /** The part of the area with that same index. */
+  area_m2: number;
+}
+
 export interface AreaAnalysis {
   id: string;
   label: string | null;
@@ -928,6 +935,8 @@ export interface AreaAnalysis {
   summary: AreaSummary;
   candidates: Candidate[];
   no_candidates: "no_score" | "low_confidence" | null;
+  /** The first candidates have practically the same index; absent when the first stands alone. */
+  tie?: CandidateTie | null;
   sources: Record<string, InputSource>;
   terrain_model: string;
   /** The context layers (soil water, surface water) and what became of each. */
@@ -1202,7 +1211,7 @@ export interface BlockColumn {
   y: number;
   inside: boolean;
   ground_m: number | null;
-  evidence: "bedding" | "borehole" | null;
+  evidence: "bedding" | null;
   evidence_m: number | null;
   reach_m: number;
   units: (number | null)[];
@@ -1335,7 +1344,7 @@ export interface BeddingMeasurement {
   kind: string;
 }
 
-export type ContactState = "projected" | "not_projected" | "at_fault";
+export type ContactState = "projected" | "not_projected" | "unresolved" | "at_fault";
 
 export interface Contact {
   distance_m: number;
@@ -1380,7 +1389,7 @@ export interface SectionCell {
 export interface SectionColumn {
   distance_m: number;
   ground_m: number | null;
-  evidence: "bedding" | "borehole" | null;
+  evidence: "bedding" | null;
   evidence_m: number | null;
   evidence_factor: number;
   fault_factor: number;

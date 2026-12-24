@@ -22,6 +22,7 @@ from subphora.domain.parcel_map import (
     AreaAnalysis,
     AreaSummary,
     Candidate,
+    CandidateTie,
     CriterionSummary,
     JobState,
     NoCandidates,
@@ -45,6 +46,7 @@ from subphora.model import (
     explain_cell,
     not_validated,
     select_candidates,
+    tied_cells,
 )
 from tests.unit.test_national_settings import edit, refused
 
@@ -129,6 +131,15 @@ def test_a_cell_missing_an_input_the_area_has_is_never_a_candidate() -> None:
     ]
     # An empty area requires nothing.
     assert complete_cells({"permeability": permeability}, np.zeros((3, 3), dtype=bool), 0.5).all()
+
+
+def test_the_cells_tied_with_the_best_are_counted() -> None:
+    index = np.array([[0.700, 0.695, 0.68], [0.9, np.nan, 0.692]])
+    confidence = np.array([[0.5, 0.5, 0.5], [0.1, 0.5, 0.5]])
+    everywhere = np.ones(index.shape, dtype=bool)
+    # 0.9 lacks confidence, so 0.7 is the best; 0.68 is more than a hundredth below it.
+    assert tied_cells(index, confidence, everywhere, 0.4, 0.01) == 3
+    assert tied_cells(index, confidence, everywhere, 0.99, 0.01) == 0
 
 
 def _grids(values: dict[Variable, Any], shape: tuple[int, int]) -> InputGrids:
@@ -377,6 +388,8 @@ def test_an_analysis_has_ranked_candidates_or_says_why_not() -> None:
         _analysis(no_candidates=NoCandidates.LOW_CONFIDENCE)
     with pytest.raises(ValidationError, match="ranked"):
         _analysis(candidates=(_candidate(rank=2),))
+    with pytest.raises(ValidationError, match="among the candidates"):
+        _analysis(tie=CandidateTie(candidates=2, area_m2=100))
 
 
 def test_a_job_is_consistent_with_its_state() -> None:

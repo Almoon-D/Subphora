@@ -21,6 +21,7 @@ import rasterio
 from pypdf import PdfReader
 
 from subphora.config import REPO_ROOT, Settings
+from subphora.domain.aoi import AreaOfInterest
 from subphora.domain.field import ObservationKind
 from subphora.domain.legal import LegalState
 from subphora.domain.validation import NO_BODY
@@ -29,8 +30,16 @@ from subphora.report.catalogue import Catalogue, CatalogueError
 from subphora.report.document import _Writer, fetcher
 from subphora.services.export import Missing
 from tests.national_support import FakeSpain
-from tests.parcel_support import parcel_settings, point_area, serve, write_levels
+from tests.parcel_support import (
+    local,
+    parcel_settings,
+    point_area,
+    polygon_area,
+    serve,
+    write_levels,
+)
 from tests.unit.test_parcel_jobs import analyse
+from tests.unit.test_wells import well
 
 # The datasets a detailed map reads (services/parcel.py), each named in the report.
 DATASETS = (
@@ -357,3 +366,116 @@ def test_report_settings_refuse(change: dict[str, Any], message: str) -> None:
     raw["report"] = {**raw["report"], **change}
     with pytest.raises(ValueError, match=message):
         Settings.model_validate(raw)
+
+
+# ── A farm of separate parcels ─────────────────────────────────────────────────────────
+
+# Two parcels of about 220 m a side with some 170 m of someone else's land between them.
+_WEST_PARCEL = [[-3.7060, 40.4190], [-3.7034, 40.4190], [-3.7034, 40.4210], [-3.7060, 40.4210]]
+_EAST_PARCEL = [[-3.7014, 40.4190], [-3.6988, 40.4190], [-3.6988, 40.4210], [-3.7014, 40.4210]]
+_IN_WEST, _IN_GAP = (-3.7047, 40.42), (-3.7024, 40.42)
+
+
+def two_parcels(label: str = "Cortijo de prueba") -> AreaOfInterest:
+    rings = [[*ring, ring[0]] for ring in (_WEST_PARCEL, _EAST_PARCEL)]
+    square = polygon_area([(p[0], p[1]) for p in rings[0]], 98_000)
+    west, south, east, north = -3.7060, 40.4190, -3.6988, 40.4210
+    centre = ((west + east) / 2, (south + north) / 2)
+    return AreaOfInterest.model_validate(
+        {
+            **square.model_dump(mode="json"),
+            "label": label,
+            "geometry": {"type": "MultiPolygon", "coordinates": [[ring] for ring in rings]},
+            "bbox": [west, south, east, north],
+            "centre": list(centre),
+            "centre_local": local(*centre, "EPSG:25830"),
+        }
+    )
+
+
+def _note(text: str, lon: float, lat: float, target: dict[str, Any] | None) -> dict[str, Any]:
+    note = observations("", lon, lat)[0]
+    return {**note, "id": str(uuid.uuid7()), "text": text, "target": target}
+
+
+async def test_what_was_noted_on_the_land_between_two_parcels_stays_out(
+    settings: Settings, tmp_path: Path
+) -> None:
+    async with serve(settings, tmp_path) as client:
+        _, body = await analyse(client, two_parcels())
+        analysis = body["job"]["analysis"]
+        area_id = analysis["id"]
+        first = analysis["candidates"][0]
+        target = {
+            "area_id": area_id,
+            "rank": 1,
+            "longitude": first["longitude"],
+            "latitude": first["latitude"],
+        }
+        # 5 m past the western parcel's edge: a phone's error, still the parcel's.
+        edge = (-3.7034 + 5 / 84_800, 40.42)
+        notes = [
+            _note("Nota dentro", *_IN_WEST, None),
+            _note("Nota en el borde", *edge, None),
+            _note("Nota del vecino", *_IN_GAP, None),
+            _note("Nota guiada", *_IN_GAP, target),
+        ]
+        sent = await client.post("/api/field/observations", json={"observations": notes})
+        assert sent.status_code == 200
+        for name, (lon, lat) in (("Pozo propio", _IN_WEST), ("Pozo del vecino", _IN_GAP)):
+            own = well(lon=lon, lat=lat, name=name)
+            put = await client.put(f"/api/wells/{own.id}", content=own.model_dump_json())
+            assert put.status_code == 201
+        pdf = await client.get(f"/api/parcel/{area_id}/report.pdf")
+        packed = await client.get(f"/api/parcel/{area_id}/pack.zip", params={"wells": "true"})
+    text = pdf_text(pdf.content)
+    assert "Nota dentro" in text
+    assert "Nota en el borde" in text
+    assert "Nota guiada" in text
+    assert "Nota del vecino" not in text
+    assert "Registros cercanos hechos fuera del área y no incluidos: 1." in text
+    pack, manifest = unpack(packed.content, tmp_path / "pack")
+    assert "records_outside" in manifest["missing"]
+    assert "hechas fuera del área" in pack.read("LEEME.txt").decode()
+    everything = b"".join(pack.read(name) for name in pack.namelist())
+    assert b"Nota del vecino" not in everything
+    assert b"Pozo del vecino" not in everything
+    assert "Pozo propio" in pack.read("wells.csv").decode("utf-8-sig")
+    # One feature per parcel, each with its own area; together, the area's.
+    meta, _, _, columns = pyogrio.raw.read(tmp_path / "pack" / "layers.gpkg", layer="area")
+    area = dict(zip(meta["fields"], columns, strict=True))
+    assert list(area["part"]) == [1, 2]
+    assert area["area_m2"][0] == pytest.approx(area["area_m2"][1], rel=0.01)
+    # The degrees of the test's square, measured on the ground.
+    assert area["area_m2"][0] == pytest.approx(49_000, rel=0.02)
+    assert set(area["total_area_m2"]) == {analysis["area_m2"]}
+
+
+async def test_a_renamed_farm_keeps_its_map_under_the_new_name(
+    settings: Settings, tmp_path: Path
+) -> None:
+    async with serve(settings, tmp_path) as client:
+        _, body = await analyse(client, two_parcels("Nombre viejo"))
+        _, again = await analyse(client, two_parcels("Nombre nuevo"))
+    old, new = body["job"]["analysis"], again["job"]["analysis"]
+    assert new == {**old, "label": "Nombre nuevo"}
+    # The name is kept on disk: a restart does not bring the old one back.
+    offline = FakeSpain(fail={"mapas.igme.es": 500, "servicios.idee.es": 500})
+    async with serve(settings, tmp_path, offline) as client:
+        job = (await client.get(f"/api/parcel/{old['id']}")).json()
+        _, third = await analyse(client, two_parcels("Tercer nombre"))
+    assert job["job"]["analysis"]["label"] == "Nombre nuevo"
+    assert third["job"]["analysis"]["label"] == "Tercer nombre"
+    assert offline.requests == []
+
+
+async def test_the_soil_of_two_parcels_is_read_in_one_of_them(
+    settings: Settings, tmp_path: Path
+) -> None:
+    async with serve(settings, tmp_path) as client:
+        _, body = await analyse(client, two_parcels())
+    soil = body["job"]["analysis"]["soil"]
+    on_west = -3.7060 <= soil["longitude"] <= -3.7034
+    on_east = -3.7014 <= soil["longitude"] <= -3.6988
+    assert on_west or on_east
+    assert 40.4190 <= soil["latitude"] <= 40.4210

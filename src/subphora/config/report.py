@@ -29,6 +29,7 @@ class ReportSettings(Section):
     map_width_mm: float = Field(gt=0, le=200)
     outline_colour: str = Field(pattern=_COLOUR)
     candidate_colour: str = Field(pattern=_COLOUR)
+    outline_margin_m: float = Field(ge=0)
     pack: PackSettings
 
     @model_validator(mode="after")

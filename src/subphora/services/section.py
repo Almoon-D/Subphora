@@ -638,7 +638,6 @@ class SectionService:
             contacts,
             faults,
             bedding,
-            boreholes,
             section,
             settings.model.confidence,
         )

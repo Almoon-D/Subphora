@@ -33,6 +33,8 @@
 | 22 | `docs/sessions/done/22-subsurface-block.md` | Opus 5.5, high | done |
 | maintenance | `docs/sessions/maintenance.md` | Opus 5.5, medium | when needed |
 
+Ideas worth building that are not scheduled are in `docs/IDEAS.md` (decision 0058).
+
 The build path of `MASTER_PLAN.md` §6 is done; sessions 18–21 were added at the owner's
 request (2026-12-08). Each next session writes its own prompt from its entry below, in the
 format of `docs/sessions/TEMPLATE.md`, then runs it.
@@ -55,6 +57,10 @@ materials.
 
 <!-- VERIFY-LIVE(<what>) items: the check, the session that queued it, the condition that
      unblocks it. Removed when verified. -->
+
+- VERIFY-LIVE(next-step-phone): on the owner's iPhone, the bar under the map leads from a town
+  to the water map and a tapped depth without help. An iPhone 15 emulation with live data
+  passed on 2026-12-24. Queued by 0.29.0.
 
 - VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts
   and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
@@ -167,6 +173,8 @@ materials.
 
 <!-- Out-of-scope findings: one line each, with the session that found it. -->
 
+- "Estudiar el agua aquí" studies a point and its surroundings, not the parcel under it: the
+  parcel needs its reference. Asking Catastro for the parcel at the point would join both. (0057)
 - Pillow 13.0.0 has an open advisory with no fixed release (CVE-2026-137940: a crash in
   `ImageMath`, which Subphora never calls; it only opens images in `geo/render.py`).
   Dependabot opens the security pull request once a fix exists. (maintenance)
@@ -329,6 +337,18 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — The next step under the map; ideas kept (2026-12-24, version 0.29.0)
+
+- The owner tried the app on an iPhone and saw no water map. Cause: the interface, not the
+  phone (decision 0057); our own instructions ("tap the map") were wrong too.
+- Landed: the bar under the map, from the first tap to the result and its details; what a
+  search answers scrolls into view; `docs/IDEAS.md` with the outside review's good ideas
+  (decision 0058, amends 0052).
+- Live (cloud, emulated iPhone 15, real services, Antequera): town, closer, tap, water map,
+  tapped depth, all from the bar. A first map in a place took about 2 minutes; one next to it, 9 s.
+- Deferred: the parcel under the tap as the area (Follow-ups).
+- VERIFY-LIVE: next-step-phone (the owner's iPhone).
 
 ### Maintenance — Security alerts and December's updates (2026-12-24, version 0.28.1)
 

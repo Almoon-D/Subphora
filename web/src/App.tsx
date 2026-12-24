@@ -3,7 +3,7 @@
 // drawing tools, the selected area with its detailed map and this session's others, their
 // comparison, the layer panel, what a tap found, the map, and the cross-section under a
 // drawn line.
-import { useCallback, useEffect, useRef, useState, type SubmitEvent } from "react";
+import { useEffect, useRef, useState, type SubmitEvent } from "react";
 
 import {
   type AreaOfInterest,
@@ -58,6 +58,9 @@ import {
   withParcelResult,
 } from "./parcel/parcel.ts";
 import { LegalPanel } from "./legal/LegalPanel.tsx";
+import { cadastreVisible } from "./map/cadastre.ts";
+import { nextStep, type Spot } from "./map/next.ts";
+import { NextStepBar } from "./map/NextStepBar.tsx";
 import { usePacks } from "./packs/hooks.ts";
 import { PacksPanel } from "./packs/PacksPanel.tsx";
 import { type PackRecord, withStoredAnswers } from "./packs/store.ts";
@@ -106,6 +109,11 @@ function Sources({ area }: { area: AreaOfInterest }) {
   return <p className="note">{t("parcel.sources", { sources, date: formatDate(oldest) })}</p>;
 }
 
+// On a phone the panel is short: what a search answers must come into view.
+function bringIntoView(element: HTMLElement | null): void {
+  element?.scrollIntoView({ block: "nearest" });
+}
+
 function AreaCard({ area }: { area: AreaOfInterest }) {
   const local = area.centre_local;
   const coordinates = { crs: local.crs, x: formatNumber(local.x), y: formatNumber(local.y) };
@@ -126,7 +134,7 @@ function AreaCard({ area }: { area: AreaOfInterest }) {
     : t("aoi.province", { province: area.province });
   const centreKey = parcel ? "parcel.point" : area.geometry.type === "Point" ? "aoi.point" : "aoi.centre";
   return (
-    <section className="area" aria-live="polite">
+    <section className="area" aria-live="polite" ref={bringIntoView}>
       <h2>{areaHeading(area)}</h2>
       <p>{place}</p>
       {size && <p>{size}</p>}
@@ -280,6 +288,8 @@ export function App() {
   const [zoom, setZoom] = useState(0);
   const [tapped, setTapped] = useState<Position | null>(null);
   const [tap, setTap] = useState<Tap>({ state: "idle" });
+  // The last tap and the area selected then: it counts until another area is chosen.
+  const [spot, setSpot] = useState<{ at: Spot; area: string | null } | null>(null);
   // Each area's detailed map, by area key; and the layer of it drawn (undefined: the default).
   const [parcels, setParcels] = useState<Record<string, ParcelView>>({});
   const [parcelLayer, setParcelLayer] = useState<string | null | undefined>(undefined);
@@ -291,10 +301,6 @@ export function App() {
   const [section, setSection] = useState<SectionView | null>(null);
   const [sectionLine, setSectionLine] = useState<[Position, Position] | null>(null);
   const sectionCount = useRef(0);
-  // On a phone the panel is short: the readings to choose from must come into view.
-  const showChoices = useCallback((element: HTMLElement | null) => {
-    element?.scrollIntoView({ block: "nearest" });
-  }, []);
   // Only the answers to the latest tap, and to the latest search, are shown.
   const tapCount = useRef(0);
   const searchCount = useRef(0);
@@ -395,6 +401,7 @@ export function App() {
       return;
     }
     setTapped([lon, lat]);
+    setSpot({ at: { longitude: lon, latitude: lat, near: cadastreVisible(config.cadastre, tapZoom) }, area: area ? areaKey(area) : null });
     const asked = queryableOverlays(config, layers, lon, lat, tapZoom);
     const askNational = nationalAnswersTap(national, layers, lon, lat);
     const detailed = onAnalysis(selectedAnalysis, lon, lat) ? selectedAnalysis : null;
@@ -434,17 +441,19 @@ export function App() {
   }
 
   /** Select the area of an answer, or say why there is none (and select nothing). */
-  function settle(result: AreaResult, count: number) {
+  function settle(result: AreaResult, count: number): AreaOfInterest | null {
     if (count !== searchCount.current) {
-      return;
+      return null;
     }
+    setSpot(null);
     if (result.ok) {
       setSession((current) => withArea(current, result.area, config?.search.session_areas ?? 1));
       setSearch({ state: "idle" });
-    } else {
-      setSession((current) => ({ ...current, selected: -1 }));
-      setSearch({ state: "failed", message: failureMessage(result) });
+      return result.area;
     }
+    setSession((current) => ({ ...current, selected: -1 }));
+    setSearch({ state: "failed", message: failureMessage(result) });
+    return null;
   }
 
   async function choose(reading: Interpretation) {
@@ -478,13 +487,21 @@ export function App() {
     }
   }
 
-  async function send(request: Promise<AreaResult>) {
+  async function send(request: Promise<AreaResult>): Promise<AreaOfInterest | null> {
     const count = ++searchCount.current;
     setSending(true);
     const result = await request;
     setSending(false);
     setDraft(null);
-    settle(result, count);
+    return settle(result, count);
+  }
+
+  /** "Estudiar el agua aquí": the tapped point becomes the area, and its detailed map starts. */
+  async function onOffer(lon: number, lat: number) {
+    const chosen = await send(drawnPoint(lon, lat));
+    if (chosen) {
+      await onStartParcel(chosen);
+    }
   }
 
   async function onSection(start: Position, end: Position) {
@@ -557,6 +574,8 @@ export function App() {
     };
   }, [pastWaterUrl, pastWaterRead]);
   const searching = search.state === "searching";
+  const lastSpot = spot && spot.area === (area ? areaKey(area) : null) ? spot.at : null;
+  const next = nextStep(area, parcelView, lastSpot, config !== null && cadastreVisible(config.cadastre, zoom));
   const fieldDrawing: FieldDrawing | null = field.on ? { fix: located.fix, target: field.target, follow } : null;
   return (
     <div className="app">
@@ -648,7 +667,7 @@ export function App() {
           />
         )}
         {search.state === "choosing" && (
-          <section className="choices" aria-labelledby="choices-heading" ref={showChoices}>
+          <section className="choices" aria-labelledby="choices-heading" ref={bringIntoView}>
             <h2 id="choices-heading">{t("choice.heading")}</h2>
             <p className="note">{t("choice.hint")}</p>
             <ul>
@@ -678,11 +697,11 @@ export function App() {
           </section>
         )}
         {search.state === "failed" && (
-          <p className="error" role="alert">
+          <p className="error" role="alert" ref={bringIntoView}>
             {search.message}
           </p>
         )}
-        {area && <AreaCard area={area} />}
+        {area && <AreaCard key={areaKey(area)} area={area} />}
         {area && <LegalPanel area={area} />}
         {area && (
           <ParcelPanel
@@ -765,6 +784,26 @@ export function App() {
           />
         ) : (
           !configFailed && <p>{t("app.loading")}</p>
+        )}
+        {config && layers && !field.on && !draft && !section && (
+          <NextStepBar
+            next={next}
+            analysis={selectedAnalysis}
+            layer={drawing?.layer ?? null}
+            explained={tap.state === "done" ? tap.parcel : null}
+            busy={sending}
+            onOffer={(lon, lat) => {
+              void onOffer(lon, lat);
+            }}
+            onStart={() => {
+              if (area) {
+                void onStartParcel(area);
+              }
+            }}
+            onDetails={(what) => {
+              document.querySelector(what === "tap" ? ".panel .info" : ".panel .parcel")?.scrollIntoView({ block: "start" });
+            }}
+          />
         )}
         {config && section && (
           <SectionPanel

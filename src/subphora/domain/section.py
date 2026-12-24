@@ -17,6 +17,7 @@ from typing import Literal, Self
 from pydantic import AwareDatetime, Field, model_validator
 
 from subphora.domain import DomainModel
+from subphora.domain.composition import Composition, LogStretch
 from subphora.domain.depth import DepthUnknown, LevelsSource, WaterTable
 from subphora.domain.parcels import Position
 from subphora.domain.potential import ConfidenceLabel, InputSource
@@ -53,8 +54,10 @@ class SectionGap(StrEnum):
     NO_BEDDING = "no_bedding"
     # No public borehole with a recorded depth lies near the line.
     NO_BOREHOLES = "no_boreholes"
-    # The public inventory records each borehole's depth, not its lithological log.
+    # No public borehole near enough has a log with depths: only the map speaks.
     NO_BOREHOLE_LOGS = "no_borehole_logs"
+    # The service of the logs did not answer for every borehole asked.
+    LOGS_INCOMPLETE = "logs_incomplete"
     # The water table is unknown all along the line.
     NO_WATER_TABLE = "no_water_table"
     # The terrain model has no elevation somewhere along the line.
@@ -140,7 +143,8 @@ class FaultCrossing(DomainModel):
 
 
 class Borehole(DomainModel):
-    """A public borehole near the line: how deep it went (no lithological log)."""
+    """A public borehole near the line: how deep it went, and what it crossed where the
+    inventory holds its log."""
 
     distance_m: float
     offset_m: float
@@ -148,6 +152,7 @@ class Borehole(DomainModel):
     depth_m: float = Field(gt=0)
     # The inventory's ground elevation, else the terrain's; None when neither has one.
     ground_m: float | None
+    log: tuple[LogStretch, ...] = ()
 
 
 class WaterTablePoint(DomainModel):
@@ -236,11 +241,14 @@ class CrossSection(DomainModel):
     boreholes: tuple[Borehole, ...]
     water_table: tuple[WaterTablePoint, ...]
     columns: tuple[SectionColumn, ...] = Field(min_length=1)
-    # Per dataset: terrain, lithology, bedding, faults, boreholes, groundwater_bodies.
+    # Per dataset: terrain, lithology, bedding, faults, boreholes, groundwater_bodies,
+    # borehole_logs.
     sources: dict[str, InputSource]
     # The sources of the piezometric levels behind the water table.
     levels: tuple[LevelsSource, ...]
     gaps: tuple[SectionGap, ...]
+    # The most probable composition, a column for each of ``columns``.
+    composition: Composition
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -253,8 +261,11 @@ class CrossSection(DomainModel):
         for column in self.columns:
             if any(c.unit is not None and c.unit not in known for c in column.cells):
                 raise ValueError("a cell's unit is one of the section's units")
-        if SectionGap.NO_BOREHOLE_LOGS not in self.gaps:
-            raise ValueError("the missing borehole logs are always said")
+        if (SectionGap.NO_BOREHOLE_LOGS in self.gaps) != (self.composition.logs_used == 0):
+            raise ValueError("a composition without borehole logs says so")
+        self.composition.fits(
+            [c.ground_m is not None for c in self.columns], len(self.columns[0].cells)
+        )
         if abs(self.profile[-1].distance_m - self.length_m) > _TOLERANCE + 1e-3:
             raise ValueError("the profile runs the whole line")
         return self

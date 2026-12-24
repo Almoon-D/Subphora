@@ -18,6 +18,7 @@ from typing import Literal, Self
 from pydantic import AwareDatetime, Field, model_validator
 
 from subphora.domain import DomainModel
+from subphora.domain.composition import Composition, LogStretch
 from subphora.domain.depth import DepthUnknown, LevelsSource
 from subphora.domain.potential import InputSource
 from subphora.domain.section import EvidenceKind, SectionGap
@@ -119,13 +120,15 @@ class BlockColumn(DomainModel):
 
 
 class BlockBorehole(DomainModel):
-    """A public borehole within the block: how deep it went (no lithological log)."""
+    """A public borehole within the block: how deep it went, and what it crossed
+    where the inventory holds its log."""
 
     x: float
     y: float
     kind: str = Field(min_length=1)
     depth_m: float = Field(gt=0)
     ground_m: float | None
+    log: tuple[LogStretch, ...] = ()
 
 
 class SubsurfaceBlock(DomainModel):
@@ -159,10 +162,13 @@ class SubsurfaceBlock(DomainModel):
     trend_interval: float = Field(ge=0, le=1)
     # The soil at the area's centre (decision 0047); None when it was not read.
     soil: SoilProfile | None
-    # Per dataset: terrain, lithology, bedding, faults, boreholes, groundwater_bodies.
+    # Per dataset: terrain, lithology, bedding, faults, boreholes, groundwater_bodies,
+    # borehole_logs.
     sources: dict[str, InputSource]
     levels: tuple[LevelsSource, ...]
     gaps: tuple[SectionGap, ...]
+    # The most probable composition, a column for each of ``columns``.
+    composition: Composition
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -180,8 +186,9 @@ class SubsurfaceBlock(DomainModel):
                 raise ValueError("every column has depth_m / row_m rows")
             if any(u is not None and u not in known for u in column.units):
                 raise ValueError("a row's unit is one of the block's units")
-        if SectionGap.NO_BOREHOLE_LOGS not in self.gaps:
-            raise ValueError("the missing borehole logs are always said")
+        if (SectionGap.NO_BOREHOLE_LOGS in self.gaps) != (self.composition.logs_used == 0):
+            raise ValueError("a composition without borehole logs says so")
+        self.composition.fits([c.ground_m is not None for c in self.columns], rows)
         low, high = self.thresholds
         if not 0 <= low <= high <= 1:
             raise ValueError("the thresholds are medium <= high within 0..1")

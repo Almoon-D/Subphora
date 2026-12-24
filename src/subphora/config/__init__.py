@@ -14,6 +14,7 @@ from pydantic import model_validator
 from subphora.config.auth import AuthSettings
 from subphora.config.backup import BackupSettings
 from subphora.config.base import Section
+from subphora.config.composition import CompositionSettings
 from subphora.config.depth import DrillingSettings, PiezometrySettings
 from subphora.config.farms import FarmsSettings
 from subphora.config.field import FieldSettings
@@ -44,6 +45,7 @@ __all__ = [
     "ApiSettings",
     "AuthSettings",
     "BackupSettings",
+    "CompositionSettings",
     "CoreSettings",
     "DrillingSettings",
     "FarmsSettings",
@@ -102,6 +104,7 @@ class Settings(Section):
     wells: WellsSettings
     soil: SoilSettings
     farms: FarmsSettings
+    composition: CompositionSettings
 
     @model_validator(mode="after")
     def _validation_and_depth_consistent(self) -> Self:
@@ -140,6 +143,17 @@ class Settings(Section):
         self._catalogued("section.lithology", lithology.service, "rest")
         if lithology.ageing not in self.model.confidence.ageing:
             raise ValueError(f"section.lithology: no ageing profile {lithology.ageing!r}")
+        return self
+
+    @model_validator(mode="after")
+    def _composition_consistent(self) -> Self:
+        """The borehole logs are a catalogued REST service, and every material belongs to
+        one group."""
+        self._catalogued("composition.logs.service", self.composition.logs.service, "rest")
+        materials = sorted(m.id for m in self.materials.materials)
+        grouped = sorted(m for g in self.composition.groups for m in g.materials)
+        if materials != grouped:
+            raise ValueError("composition.groups: each material belongs to one group")
         return self
 
     @model_validator(mode="after")

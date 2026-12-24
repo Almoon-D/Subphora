@@ -11,14 +11,35 @@ import { fetchBlock } from "../api.ts";
 import { formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
 import { SoilProfileView } from "../parcel/SoilProfileView.tsx";
 import { hasWebGl2 } from "../parcel/soil.ts";
+import { CompositionLegend, Foundation, groupName } from "../section/Composition.tsx";
+import { outOfTen } from "../section/composition.ts";
 import type { Cell, ColourBy, Cut } from "./block.ts";
-import { CONFIDENCE_COLOURS, UNKNOWN_COLOUR, WATER_COLOUR, defaultExaggeration, describe, fullCut, legend, waterCount, waterLevel } from "./block.ts";
+import { COLOURINGS, CONFIDENCE_COLOURS, UNKNOWN_COLOUR, WATER_COLOUR, defaultExaggeration, describe, fullCut, legend, waterCount, waterLevel } from "./block.ts";
 
 const BlockView = lazy(() => import("./BlockView.tsx"));
 
 const metres = (value: number, digits = 0) => `${formatNumber(value, digits)}\u00a0m`;
 
-function Picked({ block, cell, years }: { block: SubsurfaceBlock; cell: Cell | null; years: number }) {
+/** The most probable composition of a tapped cell, and how often such an estimate is right. */
+function Probable({ block, cell, from, to }: { block: SubsurfaceBlock; cell: Cell; from: number; to: number }) {
+  const { composition } = block;
+  const names = { first: groupName(composition, cell.group), second: groupName(composition, cell.second) };
+  const group = composition.groups[cell.group];
+  const clear = cell.right >= composition.min_right;
+  return (
+    <p>
+      <strong>{clear ? names.first : t("composition.unclear")}</strong>
+      {" · "}
+      {t("block.depthRange", { from: metres(from), to: metres(to) })}
+      {clear && group && ` · ${t(`composition.water.${group.water}`)}`}
+      <br />
+      {t("composition.right", { count: outOfTen(cell.right) })}{" "}
+      {clear ? t("composition.else", { second: names.second }) : t("composition.unclearBetween", names)}
+    </p>
+  );
+}
+
+function Picked({ block, cell, years, colourBy }: { block: SubsurfaceBlock; cell: Cell | null; years: number; colourBy: ColourBy }) {
   if (cell === null) {
     return <p className="note">{t("block.tapHint")}</p>;
   }
@@ -29,8 +50,10 @@ function Picked({ block, cell, years }: { block: SubsurfaceBlock; cell: Cell | n
   const water = waterLevel(found.column, years);
   const ground = found.column.ground_m;
   return (
-    <div className="block-picked" data-block-picked={found.kind}>
-      {found.kind === "interpreted" ? (
+    <div className="block-picked" data-block-picked={colourBy === "composition" ? "composition" : found.kind}>
+      {colourBy === "composition" ? (
+        <Probable block={block} cell={cell} from={found.from} to={found.to} />
+      ) : found.kind === "interpreted" ? (
         <p>
           <strong>{found.unit ?? t("block.noUnit")}</strong>
           {" · "}
@@ -50,11 +73,11 @@ function Picked({ block, cell, years }: { block: SubsurfaceBlock; cell: Cell | n
           {found.from < found.reach ? t("block.unknownUnit") : t("block.unknownWhy", { reach: metres(found.reach) })}
         </p>
       )}
-      <p className="note">
+      {colourBy !== "composition" && <p className="note">
         {found.column.evidence === null || found.column.evidence_m === null
           ? t("block.noEvidence")
           : t("block.evidence", { kind: t(`block.evidenceKind.${found.column.evidence}`), distance: metres(found.column.evidence_m) })}
-      </p>
+      </p>}
       {ground !== null && water !== null ? (
         <p>
           {t(years === 0 ? "block.waterNow" : "block.waterScenario", {
@@ -79,20 +102,26 @@ function Legend({ block, colourBy }: { block: SubsurfaceBlock; colourBy: ColourB
   const swatch = (colour: string) => <span className="swatch" style={{ background: colour }} aria-hidden="true" />;
   return (
     <ul className="legend block-legend">
-      {colourBy === "unit"
-        ? legend(block).map((u) => (
-            <li key={u.index}>
-              {swatch(u.colour)} {u.label ?? t("block.noUnit")}
-            </li>
-          ))
-        : (["high", "medium", "low"] as const).map((c) => (
-            <li key={c}>
-              {swatch(CONFIDENCE_COLOURS[c])} {t(`block.confidenceClass.${c}`)}
-            </li>
-          ))}
-      <li>
-        {swatch(UNKNOWN_COLOUR)} {t("block.unknown")}
-      </li>
+      {colourBy === "composition" && <CompositionLegend composition={block.composition} />}
+      {colourBy === "unit" &&
+        legend(block).map((u) => (
+          <li key={u.index}>
+            {swatch(u.colour)} {u.label ?? t("block.noUnit")}
+          </li>
+        ))}
+      {colourBy === "confidence" &&
+        (["high", "medium", "low"] as const).map((c) => (
+          <li key={c}>
+            {swatch(CONFIDENCE_COLOURS[c])} {t(`block.confidenceClass.${c}`)}
+          </li>
+        ))}
+      {colourBy === "composition" ? (
+        <li className="note">{t("composition.legendPale")}</li>
+      ) : (
+        <li>
+          {swatch(UNKNOWN_COLOUR)} {t("block.unknown")}
+        </li>
+      )}
       <li>
         {swatch(WATER_COLOUR)} {t("block.waterLegend")}
       </li>
@@ -178,7 +207,7 @@ function Controls(props: {
       </label>
       <fieldset>
         <legend>{t("block.colourBy")}</legend>
-        {(["unit", "confidence"] as const).map((by) => (
+        {COLOURINGS.map((by) => (
           <label key={by}>
             <input
               type="radio"
@@ -257,7 +286,7 @@ function Controls(props: {
 
 function Loaded({ block }: { block: SubsurfaceBlock }) {
   const [cut, setCut] = useState<Cut>(() => fullCut(block));
-  const [colourBy, setColourBy] = useState<ColourBy>("unit");
+  const [colourBy, setColourBy] = useState<ColourBy>("composition");
   const [exaggeration, setExaggeration] = useState(() => defaultExaggeration(block));
   const [years, setYears] = useState(0);
   const [showWater, setShowWater] = useState(true);
@@ -289,7 +318,7 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
         <p className="block-hint">{t("block.gesture")}</p>
       </div>
       <div className="block-side">
-        <Picked block={block} cell={picked} years={years} />
+        <Picked block={block} cell={picked} years={years} colourBy={colourBy} />
         <Controls
           block={block}
           cut={cut}
@@ -306,6 +335,7 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
           onShowBoreholes={setShowBoreholes}
         />
         <Legend block={block} colourBy={colourBy} />
+        {colourBy === "composition" && <Foundation composition={block.composition} />}
         <h3>{t("block.gapsHeading")}</h3>
         <ul className="block-gaps">
           {block.gaps.map((gap) => (

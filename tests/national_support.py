@@ -23,7 +23,9 @@ httpx.MockTransport, answering any window with made-up but well-formed data.
 - IGME MAGNA lithology: limestone west of 500 m before the box's centre, marl from there
   to the centre (where the fault runs) and sandstone east of it; none when ``lithology``
   is false.
-- The borehole of the water points (300 m east of the centre) went 120 m deep.
+- The borehole of the water points (300 m east of the centre) went 120 m deep; IGME's log
+  service says it crossed gravel and sand to 40 m, clay to 90 m and limestone, or holds no
+  log (``logs`` false).
 - Earth Search: one Sentinel-2 scene of tile MGRS-30TVK per summer searched, 5 % cloud.
   Its bands (``read_band``, in place of GDAL's range reader) cover the region in EPSG:25830:
   NDVI 0.5 within ``green_m`` of the valley floor (0.2 elsewhere), clear sky everywhere.
@@ -206,11 +208,14 @@ class FakeSpain:
         green_m: float = 600.0,
         no_soil_x: float = _NO_SOIL_X,
         past_water: frozenset[str] | None = None,
+        logs: bool = True,
     ) -> None:
         self.fail = fail or {}
         self.bedding = bedding
         self.lithology = lithology
         self.wells = wells
+        # Whether IGME holds the borehole's log.
+        self.logs = logs
         self.whole_body = whole_body
         self.green_m = green_m
         self.no_soil_x = no_soil_x
@@ -253,6 +258,8 @@ class FakeSpain:
             return self._bedding(request)
         if host == "mapas.igme.es" and path.endswith("IGME_MAGNA_50/MapServer/11/query"):
             return self._lithology(request)
+        if host == "info.igme.es":
+            return self._borehole_log(request)
         if host == "gis.miteco.gob.es" and request.url.params.get("REQUEST") == "GetFeatureInfo":
             return self._feature_info(request)
         if host == "gis.miteco.gob.es":
@@ -327,7 +334,16 @@ class FakeSpain:
 
         points = [
             point(x, y, "Manantial"),
-            point(x + 300, y, "Sondeo", PROF_m=120.0, COTA_msnm=0.0),
+            point(
+                x + 300,
+                y,
+                "Sondeo",
+                PROF_m=120.0,
+                COTA_msnm=0.0,
+                HOJA="2021",
+                Octante="7",
+                PUNTO="0053",
+            ),
             point(x - 3000, y, "Cauce superficial"),
         ]
         if self.wells:
@@ -342,6 +358,16 @@ class FakeSpain:
                 qx, qy = to_grid.transform(_VALLEY_X + 2500, float(northing))
                 points.append(point(qx, qy, "Pozo", Caudal_Referencia_L_s=0.0))
         return _collection(points, exceededTransferLimit=False)
+
+    def _borehole_log(self, request: httpx.Request) -> httpx.Response:
+        if not self.logs or not request.url.path.endswith("/2021-7-0053"):
+            return httpx.Response(400, content=b"")
+        layers = [
+            {"top": None, "bottom": 40, "lithology": "Gravas y arenas", "age": "CUATERNARIO"},
+            {"top": 40, "bottom": 90, "lithology": "Arcillas", "age": "MIOCENO"},
+            {"top": 90, "bottom": 120, "lithology": "Calizas", "age": "MIOCENO"},
+        ]
+        return httpx.Response(200, json={"result": layers})
 
     @staticmethod
     def _faults(request: httpx.Request) -> httpx.Response:

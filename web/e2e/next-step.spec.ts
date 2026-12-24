@@ -34,6 +34,7 @@ async function mockApi(page: Page, point: { status: number; body: string }) {
     route.fulfill({ ...json, body: fixture("explain-parcel-daimiel.json") }),
   );
   await page.route("**/api/parcel/*/soil?*", (route) => route.fulfill({ ...json, body: fixture("soil-daimiel.json") }));
+  await page.route("**/api/parcel/*/block", (route) => route.fulfill({ ...json, body: fixture("block-daimiel.json") }));
   await page.route("**/api/parcel/*/past-water", (route) =>
     route.fulfill({ ...json, body: fixture("past-water-daimiel.json") }),
   );
@@ -94,6 +95,12 @@ test("the bar under the map leads from a tap to the water map", async ({ page })
   await tapMap(page, 20, 20);
   await expect(bar(page)).toContainText("Profundidad del agua: unos");
   await expect(bar(page).locator(".score")).toContainText("Confianza");
+  // The 3D block is there too, once there is a map.
+  await bar(page).getByRole("button", { name: "Debajo en 3D" }).tap();
+  const block = page.getByRole("dialog", { name: "Subsuelo de la parcela en 3D" });
+  await expect(block).toBeVisible();
+  await block.getByRole("button", { name: "Cerrar" }).tap();
+  await expect(block).toHaveCount(0);
   await bar(page).getByRole("button", { name: "Ver detalles" }).tap();
   await expect(page.getByRole("heading", { name: "En el punto tocado" })).toBeInViewport();
 });

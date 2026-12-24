@@ -14,7 +14,7 @@
 
 import asyncio
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
 
@@ -31,7 +31,9 @@ from subphora.domain.block import (
     BlockWater,
     SubsurfaceBlock,
 )
+from subphora.domain.composition import Composition, CompositionColumn
 from subphora.domain.depth import LevelsSource
+from subphora.domain.layers import LayerDetail
 from subphora.domain.parcels import Position
 from subphora.domain.section import (
     CrossSection,
@@ -40,6 +42,7 @@ from subphora.domain.section import (
     SectionError,
     SectionFailure,
     SectionGap,
+    SurfaceUnit,
     WaterTablePoint,
 )
 from subphora.domain.soil import SoilProfile
@@ -66,6 +69,7 @@ from subphora.model.section import (
     surface_units,
 )
 from subphora.model.trend import depth_scenario
+from subphora.services.composition import Composer, LogReader, Logs, stretches
 from subphora.services.inputs import Features, InputFailure, InputFetcher
 from subphora.services.national_compute import body_grid, warped
 from subphora.services.parcel_compute import line_vertices
@@ -110,8 +114,10 @@ class _Downloaded:
     lithology: Features
     faults: Features
     bedding: Features
-    water_points: Features
     bodies: Features
+    # The water points as boreholes, each with its log where one was read.
+    boreholes: list[BoreholePoint]
+    logs: Logs
 
 
 def _text(value: Any) -> str:
@@ -125,12 +131,67 @@ def _number(value: Any) -> float | None:
     return None if math.isnan(number) else number
 
 
+def _well_id(sheet: Any, octant: Any, point: Any) -> str | None:
+    """A water point's id in the inventory; None when it lacks a part of it."""
+    parts = [_text(sheet), _text(octant), _text(point)]
+    return "-".join(parts) if all(p.isalnum() for p in parts) else None
+
+
 def _sample(grid: FloatGrid, window: GridWindow, x: float, y: float) -> float | None:
     cell = window.cell_of(x, y)
     if cell is None:
         return None
     value = float(grid[cell])
     return None if math.isnan(value) else value
+
+
+def _label_at(units: list[SurfaceUnit], distance: float) -> str | None:
+    return next((u.label for u in units if u.from_m <= distance <= u.to_m), None)
+
+
+def _log_gaps(composition: Composition, logs: Logs) -> list[SectionGap]:
+    gaps = [] if composition.logs_used else [SectionGap.NO_BOREHOLE_LOGS]
+    return gaps if logs.complete else [*gaps, SectionGap.LOGS_INCOMPLETE]
+
+
+def borehole_points(features: Features, settings: Settings) -> list[BoreholePoint]:
+    dataset = settings.national.datasets.water_points
+    boreholes = settings.section.boreholes
+    logs = settings.composition.logs
+    found = []
+    for feature in features:
+        properties = feature.get("properties") or {}
+        kind = _text(properties.get(dataset.kind_field))
+        depth = _number(properties.get(boreholes.depth_field))
+        geometry = feature.get("geometry") or {}
+        coordinates = geometry.get("coordinates") if isinstance(geometry, dict) else None
+        if (
+            kind in dataset.exclude_kinds
+            or not kind
+            or depth is None
+            or depth <= 0
+            or geometry.get("type") != "Point"
+            or not isinstance(coordinates, list)
+            or len(coordinates) < 2
+        ):
+            continue
+        ground = _number(properties.get(boreholes.ground_field))
+        found.append(
+            BoreholePoint(
+                x=float(coordinates[0]),
+                y=float(coordinates[1]),
+                kind=kind,
+                depth_m=depth,
+                # 0 is the inventory's blank, not sea level.
+                ground_m=ground if ground else None,
+                id=_well_id(
+                    properties.get(logs.sheet_field),
+                    properties.get(logs.octant_field),
+                    properties.get(logs.point_field),
+                ),
+            )
+        )
+    return found
 
 
 class SectionService:
@@ -143,6 +204,7 @@ class SectionService:
         clock: Clock = utc_now,
     ) -> None:
         self._inputs = InputFetcher(client, settings, cache, clock)
+        self._logs = LogReader(client, settings, cache, clock)
         self._settings = settings
         self._levels_path = settings.piezometry.output_path(root)
         self._clock = clock
@@ -319,7 +381,8 @@ class SectionService:
         )
         labels: dict[str | None, int] = {}
         columns: list[BlockColumn] = []
-        gaps: set[SectionGap] = {SectionGap.NO_BOREHOLE_LOGS}
+        composed: list[CompositionColumn | None] = []
+        gaps: set[SectionGap] = set()
         used: set[str] = set()
         rows = math.ceil(widened.depth_m / widened.row_m)
         any_units = any_bedding = False
@@ -338,6 +401,8 @@ class SectionService:
                 ground_grid,
                 widened,
             )
+            composed += cut.composition.columns[: plan.columns_x]
+            composition = cut.composition
             any_units = any_units or bool(cut.units)
             any_bedding = any_bedding or bool(cut.bedding)
             if SectionGap.GROUND_INCOMPLETE in cut.gaps:
@@ -369,6 +434,8 @@ class SectionService:
                     )
                 )
         columns_x = len(columns) // plan.rows_y
+        composition = composition.model_copy(update={"columns": tuple(composed)})
+        gaps.update(_log_gaps(composition, downloaded.logs))
         if not any_units:
             gaps.add(SectionGap.NO_UNITS)
         if not any_bedding:
@@ -382,8 +449,9 @@ class SectionService:
                 ground_m=b.ground_m
                 if b.ground_m is not None
                 else _sample(ground_grid, window, b.x, b.y),
+                log=b.log,
             )
-            for b in self._boreholes(downloaded.water_points)
+            for b in downloaded.boreholes
             if west <= b.x <= east and south <= b.y <= plan.box[3] and b.depth_m > 0
         ]
         if not boreholes:
@@ -415,6 +483,7 @@ class SectionService:
             sources=sources,
             levels=tuple(s for key, s in (levels or {}).items() if key in used),
             gaps=tuple(g for g in SectionGap if g in gaps),
+            composition=composition,
         )
 
     def _block_water(
@@ -470,6 +539,7 @@ class SectionService:
         inputs = self._inputs
         settings = self._settings
         parcel, section, national = settings.parcel, settings.section, settings.national.datasets
+        logs = settings.composition.logs
         lithology = section.lithology
         bedding_reach = max(section.dip_max_distance_m, section.confidence.evidence_range_m)
         (
@@ -519,17 +589,28 @@ class SectionService:
             inputs.arcgis(
                 national.water_points.service,
                 national.water_points.path,
-                buffered(box, section.boreholes.max_distance_m),
+                buffered(box, max(section.boreholes.max_distance_m, logs.max_distance_m)),
                 crs,
                 [
                     national.water_points.kind_field,
                     section.boreholes.depth_field,
                     section.boreholes.ground_field,
+                    logs.sheet_field,
+                    logs.octant_field,
+                    logs.point_field,
                 ],
                 national.water_points.page_size,
             ),
             inputs.bodies(national.groundwater_bodies, window.bounds, crs),
         )
+        boreholes = borehole_points(points[0], settings)
+        read = await self._logs.near(boreholes, box)
+        boreholes = [
+            replace(b, log=stretches(read.layers[b.id], settings))
+            if b.id is not None and b.id in read.layers
+            else b
+            for b in boreholes
+        ]
         sources = {
             "terrain": inputs.source(parcel.terrain.service, parcel.terrain.detail, terrain[1]),
             "lithology": inputs.source(lithology.service, lithology.detail, litho[1]),
@@ -542,14 +623,17 @@ class SectionService:
                 national.groundwater_bodies.service, national.groundwater_bodies.detail, bodies[1]
             ),
         }
+        if read.fetched:
+            sources["borehole_logs"] = inputs.source(logs.service, LayerDetail(), read.fetched)
         return (
             _Downloaded(
                 terrain=terrain[0],
                 lithology=litho[0],
                 faults=faults[0],
                 bedding=bedding[0],
-                water_points=points[0],
                 bodies=bodies[0],
+                boreholes=boreholes,
+                logs=read,
             ),
             sources,
         )
@@ -614,7 +698,7 @@ class SectionService:
             units, positions = [], []
         faults = self._faults(line, downloaded.faults)
         bedding = place_bedding(line, self._bedding(downloaded.bedding))
-        boreholes = select_boreholes(line, self._boreholes(downloaded.water_points), section)
+        boreholes = select_boreholes(line, downloaded.boreholes, section)
         boreholes = [
             b
             if b.ground_m is not None
@@ -641,11 +725,21 @@ class SectionService:
             section,
             settings.model.confidence,
         )
+        rows = len(columns[0].cells)
+        composer = Composer(settings, downloaded.boreholes, downloaded.logs, section.row_m, rows)
+        composition = composer.composition(
+            [
+                None
+                if c.ground_m is None
+                else composer.column(*line.point_at(c.distance_m), _label_at(units, c.distance_m))
+                for c in columns
+            ]
+        )
         table, used = self._water_table(
             line, window, downloaded.bodies, ground_grid, piezometers, levels
         )
 
-        gaps = [SectionGap.NO_BOREHOLE_LOGS]
+        gaps = _log_gaps(composition, downloaded.logs)
         if not units:
             gaps.append(SectionGap.NO_UNITS)
         if not bedding:
@@ -680,6 +774,7 @@ class SectionService:
             sources=sources,
             levels=tuple(s for key, s in (levels or {}).items() if key in used),
             gaps=tuple(gaps),
+            composition=composition,
         )
 
     def _labels(
@@ -741,39 +836,6 @@ class SectionService:
                     found.append(BeddingPoint((x0 + x1) / 2, (y0 + y1) / 2, dip, direction, kind))
         return found
 
-    def _boreholes(self, features: Features) -> list[BoreholePoint]:
-        dataset = self._settings.national.datasets.water_points
-        boreholes = self._settings.section.boreholes
-        found = []
-        for feature in features:
-            properties = feature.get("properties") or {}
-            kind = _text(properties.get(dataset.kind_field))
-            depth = _number(properties.get(boreholes.depth_field))
-            geometry = feature.get("geometry") or {}
-            coordinates = geometry.get("coordinates") if isinstance(geometry, dict) else None
-            if (
-                kind in dataset.exclude_kinds
-                or not kind
-                or depth is None
-                or depth <= 0
-                or geometry.get("type") != "Point"
-                or not isinstance(coordinates, list)
-                or len(coordinates) < 2
-            ):
-                continue
-            ground = _number(properties.get(boreholes.ground_field))
-            found.append(
-                BoreholePoint(
-                    x=float(coordinates[0]),
-                    y=float(coordinates[1]),
-                    kind=kind,
-                    depth_m=depth,
-                    # 0 is the inventory's blank, not sea level.
-                    ground_m=ground if ground else None,
-                )
-            )
-        return found
-
     def _water_table(
         self,
         line: Line,
@@ -822,4 +884,4 @@ class SectionService:
         return points, used
 
 
-__all__ = ["SectionService"]
+__all__ = ["SectionService", "borehole_points"]

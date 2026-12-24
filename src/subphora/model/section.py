@@ -19,8 +19,9 @@ perpendicular to it (positive to the right looking along it), elevations in metr
   put it in. Its confidence is (map_only + (1 - map_only)·evidence)·depth·fault: evidence
   falls with the plan distance to the nearest usable bedding measurement, depth with the
   depth below ground. Below the deepest reach of the evidence at its column, or where the
-  map names no unit, it is "unknown". A public borehole records how deep it went, not the
-  rock it crossed, so it is drawn but is no evidence of a unit.
+  map names no unit, it is "unknown". A public borehole does not raise that
+  confidence: its log, where it has one, names materials and not the map's units, and feeds
+  the most probable composition instead (``model.composition``).
 """
 
 import math
@@ -31,6 +32,7 @@ from typing import Any
 
 from subphora.config.model import ConfidenceSettings
 from subphora.config.section import SectionSettings
+from subphora.domain.composition import LogStretch
 from subphora.domain.section import (
     BeddingMeasurement,
     Borehole,
@@ -351,6 +353,9 @@ class BoreholePoint:
     kind: str
     depth_m: float
     ground_m: float | None
+    # Its id in the inventory ("sheet-octant-point"), to ask for its log; and the log.
+    id: str | None = None
+    log: tuple[LogStretch, ...] = ()
 
 
 def select_boreholes(
@@ -375,6 +380,7 @@ def select_boreholes(
             kind=p.kind,
             depth_m=p.depth_m,
             ground_m=p.ground_m,
+            log=p.log,
         )
         for _, distance, offset, p in chosen
     ]

@@ -507,6 +507,27 @@ services:
       expect_content_type: application/json
       expect_text: "PROF_m"
 
+  # The borehole records behind the European Borehole Index (EPOS), one per well: the index
+  # (https://data.geoscience.earth/api/wxsBorehole) links to them.
+  - id: igme-boreholes
+    name: Borehole logs of the national inventory (IGME, EPOS node)
+    publisher: Instituto Geológico y Minero de España (IGME-CSIC)
+    kind: rest
+    coverage: [ES]
+    base_url: https://info.igme.es/epos
+    cors: false
+    licence: "IGME generic licence (2022): free reuse, commercial or not, with attribution"
+    attribution: "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)"
+    terms_url: https://info.igme.es/media/Pdfs/LicUsoIGME_GENERICA_2022.pdf
+    knowledge: docs/knowledge/igme.md
+    # One small request per well: a first look at an area asks for up to 40.
+    politeness: {max_concurrent: 3, min_interval_s: 0.15, cache_lifetime_s: 7776000}
+    sample:
+      description: the layers crossed by one well north of Alcalá de Henares
+      path: /api/geologicaldescription/2021-7-0053
+      expect_content_type: application/json
+      expect_text: "inspireLithology"
+
   # ── MITECO and basin authorities (docs/knowledge/miteco-basins.md) ────────────────────
   - id: miteco-gw-bodies
     name: Groundwater bodies, basin plans 2022-2027 (WMS)

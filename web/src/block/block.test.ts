@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 import { describe as group, expect, it } from "vitest";
 
-import type { BlockColumn, BlockWater, SubsurfaceBlock } from "../api.ts";
+import type { BlockColumn, BlockWater, CompositionColumn, SubsurfaceBlock } from "../api.ts";
 import {
   CONFIDENCE_COLOURS,
   UNKNOWN_COLOUR,
@@ -11,12 +11,14 @@ import {
   describe,
   elevationRange,
   fullCut,
+  isSolid,
   legend,
   outlineAtGround,
   visibleCells,
   waterCount,
   waterLevel,
 } from "./block.ts";
+import { faded, groupColour } from "../section/composition.ts";
 import { unitColour } from "../section/section.ts";
 
 const UNKNOWN_WATER: BlockWater = {
@@ -49,6 +51,16 @@ function column(row: number, col: number, extra: Partial<BlockColumn> = {}): Blo
     ...extra,
   };
 }
+
+const ESTIMATED: CompositionColumn = {
+  first: [0, 0, 1],
+  first_share: [0.9, 0.8, 0.5],
+  second: [1, 1, 0],
+  second_share: [0.1, 0.2, 0.4],
+  logs: [0, 0, 0],
+  right: [1, 0.8, 0.4],
+  nearest_log_m: null,
+};
 
 function block(extra: Partial<SubsurfaceBlock> = {}): SubsurfaceBlock {
   return {
@@ -86,6 +98,18 @@ function block(extra: Partial<SubsurfaceBlock> = {}): SubsurfaceBlock {
     sources: {},
     levels: [],
     gaps: ["no_borehole_logs"],
+    composition: {
+      label: "estimate",
+      groups: [
+        { index: 0, id: "coarse", water: "usual" },
+        { index: 1, id: "fine", water: "rare" },
+      ],
+      min_right: 0.5,
+      logs_used: 0,
+      logs_asked: 0,
+      check: { wells: 10, rows: 100, right: 0.7, map_right: 0.5, surface_right: 0.4, commonest_right: 0.3 },
+      columns: [ESTIMATED, ESTIMATED, ESTIMATED, null],
+    },
     ...extra,
   };
 }
@@ -120,10 +144,25 @@ group("colours and confidence", () => {
     if (!first || !second || !third) {
       throw new Error("cells expected");
     }
-    expect(cellColour(first, "unit", [0.4, 0.7])).toBe(unitColour(0));
-    expect(cellColour(first, "confidence", [0.4, 0.7])).toBe(CONFIDENCE_COLOURS.high);
-    expect(cellColour(second, "confidence", [0.4, 0.7])).toBe(CONFIDENCE_COLOURS.medium);
-    expect(cellColour(third, "unit", [0.4, 0.7])).toBe(UNKNOWN_COLOUR);
+    expect(cellColour(first, "unit", block())).toBe(unitColour(0));
+    expect(cellColour(first, "confidence", block())).toBe(CONFIDENCE_COLOURS.high);
+    expect(cellColour(second, "confidence", block())).toBe(CONFIDENCE_COLOURS.medium);
+    expect(cellColour(third, "unit", block())).toBe(UNKNOWN_COLOUR);
+  });
+
+  it("colours a cell by its most probable composition, paler where it is right less often", () => {
+    const [first, second, third] = visibleCells(block(), fullCut(block()));
+    if (!first || !second || !third) {
+      throw new Error("cells expected");
+    }
+    expect(first).toMatchObject({ group: 0, second: 1, right: 1 });
+    expect(cellColour(first, "composition", block())).toBe(groupColour("coarse"));
+    expect(cellColour(second, "composition", block())).toBe(faded(groupColour("coarse"), 0.8));
+    // Estimated and drawn solid where the units are unknown.
+    expect(third.unit).toBeNull();
+    expect(cellColour(third, "composition", block())).toBe(faded(groupColour("fine"), 0.4));
+    expect(isSolid(third, "composition")).toBe(true);
+    expect(isSolid(third, "unit")).toBe(false);
   });
 
   it("lists only the units the block uses", () => {

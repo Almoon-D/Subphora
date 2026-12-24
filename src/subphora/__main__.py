@@ -106,6 +106,19 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="estimate each imported piezometer from its neighbours alone: how often the "
         "depth range holds the real level",
     )
+    composition = sub.add_parser(
+        "composition", help="the most probable composition of the ground, from borehole logs"
+    )
+    composition_check = composition.add_subparsers(
+        dest="composition_command", required=True
+    ).add_parser(
+        "check",
+        help="estimate a sample of Spain's logged boreholes without their own log: how often "
+        "the most probable material is right (reads IGME; the full sample takes about an hour)",
+    )
+    composition_check.add_argument(
+        "--wells", type=int, metavar="N", help="boreholes to ask for instead of the configured"
+    )
     field = sub.add_parser("field", help="the field observations synced to this server")
     field_sub = field.add_subparsers(dest="field_command", required=True)
     field_sub.add_parser(
@@ -145,6 +158,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _piezometry_check(settings)
     if args.command == "piezometry":
         return _piezometry_import(settings, args.file)
+    if args.command == "composition":
+        return _composition_check(settings, args.wells)
     if args.command == "field":
         return _field_summary(settings)
     if args.command == "wells":
@@ -524,6 +539,39 @@ def _piezometry_check(settings: Settings) -> int:
             f"median half-range {statistics.median(c.half_width_m for c in checks):.1f} m"
         )
     return 0
+
+
+def _composition_check(settings: Settings, wells: int | None) -> int:
+    from subphora.config import REPO_ROOT
+    from subphora.services.composition_check import CompositionCheckService, as_config
+    from subphora.store import FileCache
+
+    async def run() -> int:
+        async with CatalogueClient(settings.sources, __version__) as client:
+            cache = FileCache(settings.store.cache_path(REPO_ROOT))
+            service = CompositionCheckService(client, settings, cache)
+            asked = wells or settings.composition.calibration.wells
+            sample = await service.sample(asked, print)
+        if sample.failed:
+            print(f"{sample.failed} requests got no answer; run it again to read them")
+        if not sample.wells:
+            print("FAILED: no borehole of the sample has a log with depths")
+            return EXIT_FAILED_CHECK
+        result = service.measure(sample)
+        if result.rows == 0:
+            print("FAILED: the logs of the sample name no material the configuration knows")
+            return EXIT_FAILED_CHECK
+        print(
+            f"{result.wells} boreholes, {result.rows} stretches of {settings.section.row_m:g} m: "
+            f"the most probable material was there {result.right:.0%} of the time "
+            f"(from the map alone {result.map_right:.0%}; the surface carried down "
+            f"{result.surface_right:.0%}; always the commonest {result.commonest_right:.0%})"
+        )
+        print("# for config/defaults/composition.yaml:")
+        print(as_config(result, settings))
+        return 0
+
+    return asyncio.run(run())
 
 
 def _piezometry_trend(settings: Settings, code: str) -> int:

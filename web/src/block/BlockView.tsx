@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The block of ground drawn in 3D with three.js (decision 0051), loaded only when it is
-// opened. One box per visible cell (instanced): coloured by unit or by confidence, grey and
-// see-through where the evidence does not reach ("unknown"); the water table as a blue
-// plate per column seen through the rock, now or "if the trend continues"; public boreholes as dark sticks; the
+// opened. One box per visible cell (instanced): coloured by its most probable composition, by unit or by
+// confidence, grey and see-through where a unit's evidence does not reach ("unknown"); the water table as a blue
+// plate per column seen through the rock, now or "if the trend continues"; public boreholes as dark sticks, what they
+// crossed in colour; the
 // area's outline on the ground. One finger (or the mouse) turns it, two pinch and move it;
 // a tap on a cell picks it. It draws on demand, not in a loop, to spare the phone.
 import { useEffect, useRef } from "react";
@@ -10,8 +11,9 @@ import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 import type { SubsurfaceBlock } from "../api.ts";
-import { UNKNOWN_COLOUR, WATER_COLOUR, cellColour, elevationRange, outlineAtGround, visibleCells, waterLevel } from "./block.ts";
+import { UNKNOWN_COLOUR, WATER_COLOUR, cellColour, elevationRange, isSolid, outlineAtGround, visibleCells, waterLevel } from "./block.ts";
 import type { Cell, ColourBy, Cut } from "./block.ts";
+import { groupColour } from "../section/composition.ts";
 
 export interface BlockViewProps {
   block: SubsurfaceBlock;
@@ -85,9 +87,9 @@ function build(stage: Stage, props: BlockViewProps): number {
   const [, south, , north] = block.bounds;
   const size = { x: block.spacing_m, y: (north - south) / block.rows_y };
   const cells = visibleCells(block, cut);
-  const known = cells.filter((c) => c.unit !== null);
-  const unknown = cells.filter((c) => c.unit === null);
-  const solid = boxes(known, (c) => cellColour(c, colourBy, block.thresholds), new THREE.MeshLambertMaterial(), size, at, exaggeration);
+  const known = cells.filter((c) => isSolid(c, colourBy));
+  const unknown = cells.filter((c) => !isSolid(c, colourBy));
+  const solid = boxes(known, (c) => cellColour(c, colourBy, block), new THREE.MeshLambertMaterial(), size, at, exaggeration);
   const ghost = boxes(
     unknown,
     () => UNKNOWN_COLOUR,
@@ -129,13 +131,21 @@ function build(stage: Stage, props: BlockViewProps): number {
       if (hole.ground_m === null) {
         continue;
       }
-      const height = hole.depth_m * exaggeration;
-      const stick = new THREE.Mesh(
-        new THREE.CylinderGeometry(size.x * 0.08, size.x * 0.08, height, 8),
-        new THREE.MeshLambertMaterial({ color: "#222222" }),
-      );
-      stick.position.copy(at(hole.x, hole.y, hole.ground_m)).add(new THREE.Vector3(0, -height / 2 + 1, 0));
-      stage.content.add(stick);
+      const stick = (top: number, bottom: number, radius: number, colour: string) => {
+        const height = (bottom - top) * exaggeration;
+        const mesh = new THREE.Mesh(
+          new THREE.CylinderGeometry(size.x * radius, size.x * radius, height, 8),
+          new THREE.MeshLambertMaterial({ color: colour }),
+        );
+        mesh.position.copy(at(hole.x, hole.y, hole.ground_m ?? 0)).add(new THREE.Vector3(0, 1 - top * exaggeration - height / 2, 0));
+        stage.content.add(mesh);
+      };
+      stick(0, hole.depth_m, 0.08, "#222222");
+      for (const crossed of hole.log) {
+        if (crossed.groups[0] !== undefined) {
+          stick(crossed.top_m, crossed.bottom_m, 0.16, groupColour(block.composition.groups[crossed.groups[0]]?.id));
+        }
+      }
     }
   }
 

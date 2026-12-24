@@ -33,3 +33,7 @@ strips: 10
 # Necessary screens only. Worst-case independent bounded paired differences, normal approximation.
 power: 0.8
 min_effective_blocks: 5
+# Packed scientific eligibility of the development base in the verified m01 replay.
+eligible_sha256:
+  5: 2d8227b1f2806ac177672a2c8bce6454b1b428810e61d94442cf66d25a29ff04
+  100: 93eb5b6968ae40f177974366719f2d77d695aa3dae15f53dc7c39d53513df5d4

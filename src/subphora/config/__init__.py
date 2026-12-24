@@ -19,6 +19,7 @@ from subphora.config.farms import FarmsSettings
 from subphora.config.field import FieldSettings
 from subphora.config.legal import LegalSettings
 from subphora.config.map import Legend, MapSettings
+from subphora.config.materials import MaterialsSettings
 from subphora.config.model import BreaksLookup, ModelSettings
 from subphora.config.national import NationalSettings
 from subphora.config.packs import PacksSettings
@@ -49,6 +50,7 @@ __all__ = [
     "FieldSettings",
     "LegalSettings",
     "MapSettings",
+    "MaterialsSettings",
     "ModelSettings",
     "NationalSettings",
     "PacksSettings",
@@ -83,6 +85,7 @@ class Settings(Section):
     map: MapSettings
     regional: RegionalSettings
     search: SearchSettings
+    materials: MaterialsSettings
     model: ModelSettings
     national: NationalSettings
     parcel: ParcelSettings

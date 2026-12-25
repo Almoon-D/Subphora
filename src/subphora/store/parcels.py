@@ -18,7 +18,7 @@ Layout under the jobs' output directory (git-ignored, hard rule 6):
 - ``past_water/<id>.json``: the places of IGN's Nomenclátor named for water around the
   area, with their source (decision 0048); only when they were read.
 - ``old_wells/<id>.json``: the dated levels of the inventory's old wells around the area
-  (decision 0063); only when some was read.
+  (decision 0064); only when some was read.
 - ``analyses/<id>.json``: the area's analysis (summary and candidates). It is written
   last, so an area without one was never finished and is computed again.
 

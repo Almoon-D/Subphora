@@ -8,7 +8,7 @@ at a place and a depth. Two kinds of evidence are added up:
   ground, with a weight exp(-distance / ``kernel.distance_m``). A log that ends above that
   depth says nothing there.
 - **What logs usually cross** at that depth, with the weight ``kernel.prior_weight``: those
-  of the region (``regions``, decision 0064), the nearer the more, over Spain's under the
+  of the region (``regions``, decision 0065), the nearer the more, over Spain's under the
   material the geological map names at the surface (``table``).
 
 The result is each group's share of the total weight. A share is not a probability: how

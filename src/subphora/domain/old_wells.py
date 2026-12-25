@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""The dated water levels of the inventory's old wells around an area (decision 0063): what
+"""The dated water levels of the inventory's old wells around an area (decision 0064): what
 the depth to water rests on where no piezometer is near enough. Written beside the area's
 map, so that a tap reads the same wells as the map."""
 

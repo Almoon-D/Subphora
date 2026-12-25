@@ -216,7 +216,7 @@ class ParcelJobSpec:
     # their levels by service (None when no levels were imported).
     piezometers: list[PiezometerPoint]
     levels: dict[str, LevelsSource] | None
-    # The inventory's old wells near the area, where no piezometer is (decision 0063).
+    # The inventory's old wells near the area, where no piezometer is (decision 0064).
     old_wells: OldWellLevels | None
     soil: SoilSettings
     # The comparison of the area's spots, the materials it reads in the geological map's

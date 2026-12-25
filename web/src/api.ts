@@ -792,7 +792,7 @@ export interface DepthEstimate {
 }
 
 /** The old wells behind a depth: how many, how near, and the years of their last readings
- * (decision 0063). The water table then counts 0 piezometers. */
+ * (decision 0064). The water table then counts 0 piezometers. */
 export interface OldWellsUsed {
   wells: number;
   nearest_m: number;

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""The dated levels of the inventory's old wells (decision 0063): read for an area, one
+"""The dated levels of the inventory's old wells (decision 0064): read for an area, one
 request per well (IGME's EPOS node, cached), and ``subphora piezometry check-old-wells``,
 which measures how near they come to real piezometers.
 

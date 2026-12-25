@@ -1,4 +1,4 @@
-# 0062 — Between piezometers the water follows the land in part, and its range fits its depth
+# 0063 — Between piezometers the water follows the land in part, and its range fits its depth
 
 - Date: 2026-12-25 · Status: accepted · MASTER_PLAN §4.3; amends 0031 and 0053
 - Decision: each piezometer's level is moved to the spot's height by the slope its neighbours

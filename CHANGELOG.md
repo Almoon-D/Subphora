@@ -7,7 +7,7 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
-## [0.32.0] - 2026-12-25
+## [0.33.0] - 2026-12-25
 
 - The depth to water comes nearer to the real one: between piezometers it now follows the land
   as the levels around do. On 3,001 piezometers left out, the usual miss goes from 5.0 to 4.4 m.

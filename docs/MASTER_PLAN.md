@@ -248,9 +248,9 @@ stays an index.
 body from piezometric levels, following the land in part as the levels around do, with
 uncertainty growing with distance, with the depth and with the piezometers' disagreement. The
 range is set by estimating each piezometer from its neighbours alone (`subphora piezometry
-check`, decisions 0053 and 0062). Beyond a maximum distance (in `config/`) the depth comes from
+check`, decisions 0053 and 0063). Beyond a maximum distance (in `config/`) the depth comes from
 the dated levels of the inventory's old wells around, said to be old, with a range set the same
-way (`subphora piezometry check-old-wells`, decision 0063), and is "unknown" where those are
+way (`subphora piezometry check-old-wells`, decision 0064), and is "unknown" where those are
 too few. The owner's wells read with the pump at rest join them as
 private levels of their own body, computed when asked beside the public depth, never
 written into the public data, and never from a reading taken while pumping (decision
@@ -286,10 +286,11 @@ Beside it, and shown first, the same section gives the **most probable compositi
 0061): for every 10 m down to 300 m, the group of materials the evidence favours and the
 second one. The evidence is what near public boreholes crossed at that depth (IGME's logs),
 weighted by distance, and what logs usually cross: those of the region, the nearer the more
-(decision 0064), and Spain's under the material the geological map names at the surface. It is labelled "estimate", never a probability: each row carries
-how often such an estimate was right on boreholes left out of it, and one right less than
-half the time is drawn as not clear. It is a sum of weights, no generative AI (§2). A line
-through a tapped point needs no drawing and no detailed map.
+(decision 0065), and Spain's under the material the geological map names at the surface. It is
+labelled "estimate", never a probability: each row carries how often such an estimate was
+right on boreholes left out of it, and one right less than half the time is drawn as not
+clear. It is a sum of weights, no generative AI (§2). A line through a tapped point needs no
+drawing and no detailed map.
 
 The same section, repeated on parallel west-to-east lines across a finished detailed map,
 makes the block of ground under the area (decision 0051): drawn in 3D to turn and cut, each

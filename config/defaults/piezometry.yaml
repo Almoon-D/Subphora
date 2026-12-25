@@ -115,7 +115,7 @@ trend:
 # `max_piezometers` piezometers of the spot's groundwater body within `max_distance_m`;
 # "unknown" beyond. The figures below were chosen on the imported piezometers, each one
 # estimated from the others alone: `subphora piezometry check` measures them again
-# (decisions 0053 and 0062).
+# (decisions 0053 and 0063).
 water_table:
   max_distance_m: 5000
   max_piezometers: 6
@@ -136,7 +136,7 @@ water_table:
   range: {disagreement: 0.5, base_m: 0.5, growth_m_per_km: 2.3, depth_share: 0.3}
 
 # Where no piezometer is near enough: the depth to water of the inventory's old wells, most
-# measured in the 1970s (decision 0063, docs/knowledge/igme.md). The water points of
+# measured in the 1970s (decision 0064, docs/knowledge/igme.md). The water points of
 # national.yaml `water_points`, less `exclude_kinds` (water that comes out by itself or a
 # stream), the `ask` nearest to the area; one request each, until `budget_s`. A well's level
 # is the median of the `recent_years` before its last reading; readings after pumping are

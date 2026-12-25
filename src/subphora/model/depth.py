@@ -8,7 +8,7 @@
   spot with the difference in ground height between them, times its ``relief`` (how much
   the levels around it rise per metre the ground rises, ``relief_near``), times a factor
   that starts at 0 beside the piezometer, where the table is flat, and nears 1 a few
-  kilometres away (decision 0062). A piezometer without its ground height is carried flat.
+  kilometres away (decision 0063). A piezometer without its ground height is carried flat.
 - Its half-range is the piezometers' weighted seasonal half-range, plus a part of how much
   their carried levels disagree (their weighted standard deviation), plus an allowance that
   grows with the distance to the nearest one and with the depth to the water; past the
@@ -19,7 +19,7 @@
 - The owner's wells read at rest are points like the piezometers, of their own body, that
   carry the well's id instead of a public source: the estimate lists them apart.
 - Where no piezometer is near enough, the inventory's old wells give the depth
-  (``model.old_wells``, decision 0063).
+  (``model.old_wells``, decision 0064).
 - Depth = ground elevation (the terrain model) - water table, never below 0; the range
   follows from the water table's. Carbonate rock (possible karst) is flagged.
 - The same rules give a depth grid over a whole area (``depth_grid``), for the export

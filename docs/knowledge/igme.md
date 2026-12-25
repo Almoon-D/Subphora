@@ -159,6 +159,10 @@ Catalogue ids: `igme-magna-wms`, `igme-geode-wms`, `igme-permeability-wms`,
     allowed by `robots.txt`. All 2,436 were read: 2,424 have the layers crossed with depths, 975 a
     usable pumping test (flow, level at rest and while pumping). Levels below the borehole's own
     bottom exist (a typing error): left out. Terms: IGME's general licence.
+  - A position may be a stand-in: 292 boreholes lie on 25 points that 5 to 46 of them share, with
+    unrelated names and mostly no altitude. `MED_COORD` does not tell them apart. Alone or in
+    groups of 2-4 (one site), the altitude on the sheet is within 5-7 m of the ground's in the
+    middle case, 50 m or more off in about 1 of 10.
   - Its boreholes that are also in the inventory lie 100-300 m from their other position (an old
     datum): the same depth within 500 m is taken as the same borehole.
   - Two of them under 2 km apart give, per metre the water falls, flows 1.7 times different in

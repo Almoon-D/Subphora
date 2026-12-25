@@ -418,7 +418,7 @@ def test_the_report_lists_the_old_boreholes_as_facts_and_what_is_missing() -> No
     assert "puede ser muy distinto" in text
     assert "puede faltar alguno" not in text
     none = OldBoreholes(searched_m=5000, complete=True, provenance=None, boreholes=())
-    assert "No hay ninguno a menos de 5 km" in boreholes_section(none)
+    assert "No hay ninguno con sitio conocido a menos de 5 km" in boreholes_section(none)
     failed = boreholes_section(none.model_copy(update={"complete": False}))
     assert "No hay ninguno" not in failed
     assert "puede faltar alguno" in failed

@@ -11,6 +11,7 @@ page: what was read before the first failure or the end of the time budget is us
 import asyncio
 import math
 import re
+from collections import Counter
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
@@ -74,6 +75,10 @@ def _year(milliseconds: Any) -> int | None:
     return year if year >= _FIRST_YEAR else None
 
 
+def _place(feature: dict[str, Any]) -> tuple[Any, ...]:
+    return tuple((feature.get("geometry") or {}).get("coordinates") or ())
+
+
 class IrydaReader:
     def __init__(
         self,
@@ -89,7 +94,8 @@ class IrydaReader:
     async def index(self, box: Bounds, crs: str) -> list[IrydaBorehole]:
         """The boreholes in ``box`` deep enough to use, in ``crs``; raises InputFailure. The
         service turns the box into its own CRS and answers some around it: those are left
-        out, so that two boxes side by side never share one."""
+        out, so that two boxes side by side never share one. So are those at a point that
+        many share: it stands for a town or a scheme, not for where they were drilled."""
         west, south, east, north = box
         dataset = self._settings.composition.iryda
         features, _ = await self._inputs.arcgis(
@@ -107,6 +113,7 @@ class IrydaReader:
             ],
             None,
         )
+        shared = Counter(_place(feature) for feature in features)
         found: dict[str, IrydaBorehole] = {}
         for feature in features:
             properties: dict[str, Any] = feature.get("properties") or {}
@@ -119,6 +126,7 @@ class IrydaReader:
                 or depth is None
                 or depth < self._settings.composition.logs.min_depth_m
                 or geometry.get("type") != "Point"
+                or shared[_place(feature)] >= dataset.placeholder_from
                 or not (west <= at[0] < east and south <= at[1] < north)
             ):
                 continue

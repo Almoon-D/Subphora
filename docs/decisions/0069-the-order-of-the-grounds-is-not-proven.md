@@ -3,7 +3,7 @@
 - Date: 2026-12-25 · Status: accepted · tests 0060 with 0068's pumping tests
 - Decision: the zones keep their order. Where the ground orders them, the app and the report say
   how that order did on real boreholes, and the first zone is first "in theory".
-- Evidence (`subphora comparison check`, 953 boreholes with a pumping test): of two under 2 km
+- Evidence (`subphora comparison check`, 909 boreholes with a pumping test): of two under 2 km
   apart on grounds as different as the app separates, the better one gave more in 63 % of 329
   pairs, with a 95 % interval of 31-69 % by squares. A coin gives 50 %.
 - Rejected, no better: an order learned from the tests themselves (its correlation with them on

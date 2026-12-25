@@ -53,6 +53,8 @@ class IrydaDataset(Section):
     # The kind shown for one the index gives none for.
     kind_unnamed: str = Field(min_length=1)
     max_wells: PositiveInt
+    # Boreholes at one exact point from which the point is a stand-in, and none is read.
+    placeholder_from: int = Field(ge=2)
     # A logged borehole of the inventory as deep, give or take twin_depth_m, and nearer than
     # twin_m is the same one: only the inventory's counts.
     twin_m: PositiveFloat

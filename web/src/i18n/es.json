@@ -1167,7 +1167,7 @@
   "oldBoreholes.test": "Al bombear dio {flow} litros por segundo y el agua bajó {drawdown} m.",
   "oldBoreholes.noTest": "Sin prueba de bombeo que se pueda usar.",
   "oldBoreholes.remark": "Se anotó: «{remark}»",
-  "oldBoreholes.none": "No hay ninguno a menos de {km} km en el archivo del antiguo IRYDA.",
+  "oldBoreholes.none": "No hay ninguno con sitio conocido a menos de {km} km en el archivo del antiguo IRYDA.",
   "oldBoreholes.incomplete": "El archivo no ha contestado del todo: puede faltar alguno. Vuelve a calcular el mapa más tarde.",
   "oldBoreholes.source": "{attribution}. Sondeos del antiguo IRYDA, consultados el {date}.",
   "land.noCandidates": "Por qué no hay sitios marcados",

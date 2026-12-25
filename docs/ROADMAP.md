@@ -366,10 +366,12 @@ materials.
 - Landed (decision 0068): its logs in the composition; the nearest boreholes, with their pumping
   tests and remarks, beside the zones and in the report. Landed (0069): the order of the grounds
   tested on them, kept, and said to be not proven.
-- Measured: composition 51 to 61 % right on 131 of its boreholes, no change on the inventory's.
-  Over all 3,016 held out, 63 % (inventory 69 %, as before; IRYDA 63 %).
+- Measured: composition 51 to 61 % right on 122 of its boreholes, no change on the inventory's.
+  Over all 2,735 held out, 64 % (inventory 69 %, as before; IRYDA 63 %).
 - Measured and left out: an expected flow (honest range of 9 times); heights with decimals (no
   better than whole metres); greenness in dry summers (right in 55 % of pairs).
+- Found: 292 of its boreholes share their point with four or more others (up to 46), a stand-in
+  for a lost position; they are left out. The rest are where they say (altitude off by 5-7 m).
 - Live (cloud): 15 sheets around Daimiel in 2.7 s; where there is none, 0.6 s.
 - Follow-ups: ask IGME for its old electrical soundings.
 - VERIFY-LIVE: farm-zones, now also whether the old boreholes read well.

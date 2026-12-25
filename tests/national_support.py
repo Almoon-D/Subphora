@@ -405,6 +405,8 @@ class FakeSpain:
                 (8, 100, "SOMERO", 4, None),
                 # Outside the box, as the real service answers in another CRS than its own.
                 (9, 1e6, "LEJOS", 90, None),
+                # A stand-in for lost positions: five at one point.
+                *((n, 50, f"POZO {n}", 90, None) for n in range(21, 26)),
             )
         ]
         return _collection(listed)

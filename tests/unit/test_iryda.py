@@ -123,6 +123,18 @@ async def test_the_nearest_boreholes_are_read_with_what_the_index_says(
     assert set(only.sheets) == {"iryda-1202"}
 
 
+async def test_boreholes_at_a_stand_in_for_a_lost_position_are_not_read(
+    settings: Settings, tmp_path: Path
+) -> None:
+    # Five share a point nearer than any other: none is read. Were six needed, all would be.
+    read = await _near(settings, tmp_path, FakeSpain(iryda=True), count=9)
+    assert set(read.sheets) == {"iryda-1202", "iryda-7"}
+    iryda = settings.composition.iryda.model_copy(update={"placeholder_from": 6})
+    composition = settings.composition.model_copy(update={"iryda": iryda})
+    lax = settings.model_copy(update={"composition": composition})
+    assert len((await _near(lax, tmp_path, FakeSpain(iryda=True), count=9)).boreholes) == 7
+
+
 @pytest.mark.parametrize(
     "spain",
     [

@@ -1,7 +1,7 @@
 {
   "state": "conditions_apply",
   "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-  "assessed_at": "2026-12-25T11:47:07.130195Z",
+  "assessed_at": "2026-12-25T12:03:48.521636Z",
   "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
   "reason": null,
   "region": "ES-CM",

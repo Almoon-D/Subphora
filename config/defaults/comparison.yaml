@@ -24,7 +24,7 @@ ground:
     within_m: 2000
     interval: 0.95
     resamples: 1000
-    boreholes: 953
+    boreholes: 909
     pairs: 329
     right: 0.63
     low: 0.31

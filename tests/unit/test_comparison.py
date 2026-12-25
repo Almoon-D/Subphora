@@ -22,7 +22,6 @@ from subphora.domain.comparison import (
     Zone,
 )
 from subphora.domain.layers import LayerDetail
-from subphora.domain.parcel_map import AreaAnalysis
 from subphora.domain.potential import InputSource, Variable
 from subphora.geo.grid import GridWindow
 from subphora.model.candidates import select_candidates
@@ -462,15 +461,14 @@ def test_the_comparisons_layer_has_an_id_of_its_own() -> None:
         Settings.model_validate(values)
 
 
-async def test_candidates_only_where_nothing_is_compared_do_not_tie(
-    settings: Settings, tmp_path: Path
-) -> None:
-    async with serve(settings, tmp_path) as client:
-        _, body = await analyse(client, point_area())
-    found = AreaAnalysis.model_validate(body["job"]["analysis"]).candidates
-    nowhere = SpotComparison(zone=None, zones=2, ground=None)
-    outside = tuple(c.model_copy(update={"spot": nowhere}) for c in found)
-    assert _tie(outside, 0, 10, 0.01) is None
-    together = _tie(found, 7, 10, 0.01)
+def test_candidates_only_where_nothing_is_compared_do_not_tie(settings: Settings) -> None:
+    rating = np.array([[np.nan, np.nan, 1.0, 1.0, 0.0]], dtype=np.float32)
+    confidence = np.full(rating.shape, 0.9, dtype=np.float32)
+    inside = np.ones(rating.shape, dtype=bool)
+    rules = settings.parcel.candidates
+    assert _tie([(0, 0), (0, 1)], [rating], confidence, inside, rules, 10) is None
+    assert _tie([], [rating], confidence, inside, rules, 10) is None
+    assert _tie([(0, 2), (0, 4)], [rating], confidence, inside, rules, 10) is None
+    together = _tie([(0, 2), (0, 3), (0, 4)], [rating], confidence, inside, rules, 10)
     assert together is not None
-    assert together.area_m2 == 700
+    assert (together.candidates, together.area_m2) == (2, 200)

@@ -71,11 +71,9 @@ class CandidateSettings(Section):
     count: PositiveInt
     min_confidence: float = Field(ge=0, le=1)
     min_separation_m: float = Field(ge=0)
-    # An input present in at least this share of the area must be present at a candidate.
-    min_input_share: float = Field(gt=0, le=1)
     # Half-width of the square whose mean index orders candidates of equal index.
     neighbourhood_m: float = Field(ge=0)
-    # Indices this close to the highest are a tie.
+    # Indices this close to the first candidate's are a tie.
     tie_index: float = Field(ge=0, le=1)
 
 

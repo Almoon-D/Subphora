@@ -12,7 +12,7 @@ from subphora.model.candidates import (
     AreaMeans,
     CriterionMeans,
     area_means,
-    complete_cells,
+    cautious_index,
     select_candidates,
     tied_cells,
 )
@@ -46,7 +46,7 @@ __all__ = [
     "PiezometerPoint",
     "Quality",
     "area_means",
-    "complete_cells",
+    "cautious_index",
     "confidence_of",
     "dataset_quality",
     "depth_at",

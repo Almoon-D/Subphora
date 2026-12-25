@@ -7,6 +7,16 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.34.1] - 2026-12-25
+
+- The suggested spots no longer jump to worse ground because a minor figure is missing. In a
+  flat valley, where the dip of the layers is seldom measured, the whole valley floor could
+  be left out as soon as half of the land had that figure.
+- A missing figure now counts against a spot by its weight, as if it were the worst it could
+  be: it never moves a spot up, and a minor one hardly moves it down.
+- The index, the zones and their colours are the same. Maps already computed must be computed
+  again to get the new spots.
+
 ## [0.34.0] - 2026-12-25
 
 - The zones of a farm are shaded: inside each type of ground the colour follows the height with

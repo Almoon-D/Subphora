@@ -361,6 +361,16 @@ materials.
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
 
+### Maintenance — Suggested spots and missing inputs (2026-12-25, version 0.34.1)
+
+- Landed (decision 0066): a cell that lacks an input is no longer refused as a candidate; the
+  order counts what it lacks at its worst. `min_input_share` is gone. The index is unchanged.
+- Found on a real farm, which is not in the repository: the dip reached half of it and ruled
+  out its valley floor. Its five spots are back there, on a higher index and shallower water.
+- Live (cloud): three public 196 ha squares, near Antequera, Carmona and Daimiel, keep the same
+  five spots before and after.
+- Deferred: nothing. VERIFY-LIVE: none.
+
 ### Owner request — Shaded zones (2026-12-25, version 0.34.0)
 
 - The owner asked for a gradient in the zones' colours, and for a challenge to it.

@@ -14,6 +14,7 @@ embedded in it: the report calls no service (hard rule 4).
 """
 
 import base64
+import math
 from collections.abc import Iterable, Sequence
 from html import escape
 from importlib import resources
@@ -24,6 +25,7 @@ from subphora.config import ReportSettings
 from subphora.config.comparison import ZoneLayer
 from subphora.domain.comparison import AreaComparison, GroundState, WaterComparison, Zone
 from subphora.domain.depth import DepthEstimate, DrillingCost, LevelsSource
+from subphora.domain.drought import DroughtOutlook, LevelCourse
 from subphora.domain.legal import Finding, LegalState, LegalStatus, RuleSource
 from subphora.domain.old_boreholes import OldBorehole, Outcome
 from subphora.domain.parcel_map import AreaAnalysis, Candidate
@@ -760,6 +762,7 @@ class _Writer:
         parts.append(self._explanation(estimate))
         parts.append(self._site(candidate))
         parts.append(self._depth(candidate.depth))
+        parts.append(self._drought(candidate.drought))
         parts.append(self._cost(candidate.cost))
         parts.append(self._legal(candidate.legal))
         parts.append("</article>")
@@ -889,6 +892,58 @@ class _Writer:
         if depth.karst:
             lines.append(_p(c.t("detailed.karst"), "warning"))
         return '<div class="depth">' + "".join(lines) + "</div>"
+
+    def _drought(self, outlook: DroughtOutlook) -> str:
+        """Whether the water lasts through a drought, in the app's own sentences."""
+        c = self.c
+        heading = f"<h4>{_e(c.t('drought.heading'))}</h4>"
+        if outlook.state == "unknown":
+            reason = "" if outlook.reason is None else outlook.reason.value
+            text = c.lookup(f"drought.unknown.{reason}", c.t("report.unknown"))
+            return f'<div class="drought">{heading}{_p(text, "missing", missing="drought")}</div>'
+
+        def right(share: float | None) -> str:
+            return str(c.out_of_ten(share or 0))
+
+        facts = [
+            c.t(
+                "drought.drop",
+                drop=c.number(outlook.drop_m or 0),
+                low=c.number(outlook.drop_low_m or 0),
+                high=c.number(outlook.drop_high_m or 0),
+                right=right(outlook.range_holds),
+            ),
+            c.t("drought.rain.unclear")
+            if outlook.rain is None
+            else c.t(f"drought.rain.{outlook.rain.value}", right=right(outlook.rain_right)),
+            c.t("drought.course.unclear")
+            if outlook.course is None or outlook.course is LevelCourse.UNCLEAR
+            else c.t(f"drought.course.{outlook.course.value}", right=right(outlook.course_right)),
+        ]
+        lead = (
+            c.t("drought.noSafeDepth")
+            if outlook.safe_depth_m is None
+            else c.t(
+                "drought.safeDepth",
+                # Up to the next metre: never shallower than what was tested.
+                depth=c.number(math.ceil(outlook.safe_depth_m)),
+                right=right(outlook.safe_holds),
+            )
+        )
+        basis = c.t(
+            "drought.basis",
+            count=outlook.piezometers,
+            nearest=c.metres(outlook.nearest_m or 0),
+            since=str(outlook.from_year),
+            yearly=c.number(outlook.yearly_m or 0),
+            years=", ".join(str(year) for year in outlook.worst_years),
+        )
+        notes = (basis, c.t("drought.notCounted"), c.t("drought.rainSource"))
+        return (
+            f'<div class="drought">{heading}{_p(lead)}{_ul(facts)}'
+            + "".join(_p(note, "note") for note in notes)
+            + "</div>"
+        )
 
     def _levels(self, source: LevelsSource) -> str:
         c = self.c

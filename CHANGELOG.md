@@ -7,6 +7,22 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.37.0] - 2026-12-25
+
+- The answer for a land, and for any spot tapped in it, says whether its water lasts through a
+  drought: how deep a well must go to stay in the water, and how far the level falls. On 1,919 real
+  control wells kept apart, that depth was enough in 9 of every 10.
+- It also says what the water is: a reserve of years, of the recent rains, or not following the
+  rain. Right in 65 to 80 % of the control wells kept apart; where they do not agree, "not known".
+- And whether the level has been falling for years, as a fact of the past.
+- The section draws, dotted, how low the water would go in a drought, and says how water usually
+  lies in the material found there; the 3D block can show it too. The PDF report says the same.
+- "If the trend continues" was tested on the past: it was wrong by more than assuming that nothing
+  changes. The app now says so beside it.
+- `subphora piezometry check-drought` repeats the test; `piezometry rain-memory` measures again
+  which rain each control well follows.
+- The levels must be imported again (`subphora piezometry import`) and the maps computed again.
+
 ## [0.36.0] - 2026-12-25
 
 - A switch on the map of a farm chooses what its colours show: how deep the water is, whether there

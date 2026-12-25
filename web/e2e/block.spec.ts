@@ -78,6 +78,10 @@ test("the block opens as an estimate, cuts, shows the water scenario and explain
   await dialog(page).getByLabel("En 20 años si sigue la tendencia").check();
   await expect(water).toContainText("No es una predicción");
 
+  // And how low it would be in a drought.
+  await dialog(page).getByLabel("En una sequía fuerte").check();
+  await expect(water).toContainText("peor momento registrado");
+
   // A tap on the block picks a cell and says what it is, how deep and how sure.
   const box = await view.boundingBox();
   if (!box) {
@@ -87,6 +91,7 @@ test("the block opens as an estimate, cuts, shows the water scenario and explain
   const picked = dialog(page).locator("[data-block-picked]");
   await expect(picked).toBeVisible();
   await expect(picked).toContainText("bajo el suelo");
+  await expect(picked).toContainText("En una sequía fuerte: agua a unos");
   await expect(picked).toContainText(/Acierta unas \d de cada 10 veces/);
 
   // Only what is known: the same cell by its unit and the evidence behind it.

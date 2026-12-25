@@ -776,6 +776,25 @@ services:
     knowledge: docs/knowledge/miteco-basins.md
     politeness: {max_concurrent: 2, min_interval_s: 0.5, cache_lifetime_s: 604800}
 
+  # The monthly grids of the same model, by decades (RAR files of 180 to 500 MB): downloaded by
+  # hand, only to measure config/defaults/rain_memory.yaml again.
+  - id: miteco-simpa-monthly
+    name: Monthly recharge, SIMPA 1940-2024 (500 m grids, hand download)
+    publisher: Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO) and CEDEX
+    kind: download
+    coverage: [ES]
+    coverage_excludes: [ES-CN]
+    base_url: https://www.miteco.gob.es/es/agua/temas/evaluacion-de-los-recursos-hidricos/evaluacion-recursos-hidricos-regimen-natural.html
+    licence: "Not stated on the download page; the same model's map services are CC BY 4.0"
+    attribution: "MITECO y CEDEX, evaluación de recursos hídricos (SIMPA)"
+    terms_url: https://www.miteco.gob.es/es/agua/temas/evaluacion-de-los-recursos-hidricos/evaluacion-recursos-hidricos-regimen-natural.html
+    knowledge: docs/knowledge/miteco-basins.md
+    politeness: {max_concurrent: 1, min_interval_s: 2.0, cache_lifetime_s: 604800}
+    sample:
+      description: the page that links the grids (the files are never fetched)
+      expect_content_type: text/html
+      expect_text: "Infiltracion_2020_24.rar"
+
   # ── Basin authorities and regional water agencies (docs/knowledge/water-authorities.md)
   - id: chguadiana-wms
     name: Guadiana basin services, piezometric network and abstraction limits (WMS)

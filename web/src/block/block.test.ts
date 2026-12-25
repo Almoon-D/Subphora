@@ -231,3 +231,29 @@ group("a tap and the drawing's scale", () => {
     ]);
   });
 });
+
+group("the water in a drought", () => {
+  const water: BlockWater = {
+    ...UNKNOWN_WATER,
+    state: "estimated",
+    reason: null,
+    elevation_m: 590,
+    low_m: 585,
+    high_m: 595,
+    drought_drop_m: 4,
+    drought_drop_low_m: 1,
+    drought_drop_high_m: 13,
+  };
+
+  it("lies lower by its fall, with the range of both", () => {
+    expect(waterLevel(column(0, 0, { water }), "drought")).toEqual({ elevation: 586, low: 572, high: 594 });
+  });
+
+  it("is unknown without a fall, or in a map made before it existed", () => {
+    expect(waterLevel(column(0, 0, { water: { ...water, drought_drop_m: null } }), "drought")).toBeNull();
+    expect(waterLevel(column(0, 0, { water: UNKNOWN_WATER }), "drought")).toBeNull();
+    const old: BlockWater = { ...water };
+    delete old.drought_drop_m;
+    expect(waterLevel(column(0, 0, { water: old }), "drought")).toBeNull();
+  });
+});

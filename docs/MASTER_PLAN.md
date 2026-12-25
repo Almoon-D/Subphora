@@ -279,7 +279,15 @@ cost per metre plus fixed costs (`Decimal`, in `config/` with source and date).
 cycle of its level with a bootstrap interval, without the readings its sources mark as
 taken while pumping; too few years is an explicit state. A candidate shows, beside its
 depth, the depth in 10 and 20 years "if the trend continues": a scenario with its range,
-never a forecast and never past 20 years (decision 0049).
+never a forecast and never past 20 years (decision 0049): tested on the past, the trend told the
+future worse than assuming no change (decision 0071).
+
+**Droughts.** Beside the depth, a spot says whether its water lasts (decision 0071): how far it
+falls below its usual level in the worst month since 2004, the depth at which a well stays in the
+water and whether the level has been falling for years, from the piezometers of its body around
+it; and which rain it follows, that of the last months, that of several years or none (decision
+0072). Every figure carries how often it held on piezometers left out; "unknown" says why.
+It never says what a pump would draw down, nor how much water there is.
 
 **Learning (14).** The owner's well results (depth, flow, dry or productive) and field
 observations update the probabilities locally: a Bayesian update of the calibrated prior with
@@ -306,12 +314,13 @@ IGME's inventory and of the former land-reform institute, decision 0068), weight
 labelled "estimate", never a probability: each row carries how often such an estimate was
 right on boreholes left out of it, and one right less than half the time is drawn as not
 clear. It is a sum of weights, no generative AI (§2). A line through a tapped point needs no
-drawing and no detailed map.
+drawing and no detailed map. The water table is drawn with the level of a drought under it, and
+the material at its depth says how water usually lies in it, as usual and not as measured.
 
 The same section, repeated on parallel west-to-east lines across a finished detailed map,
 makes the block of ground under the area (decision 0051): drawn in 3D to turn and cut, each
 column its own section column, nothing interpolated between them, with the water table and
-its trend as a scenario. It opens on the most probable composition, with the interpretation
+its trend as a scenario, or in a drought. It opens on the most probable composition, with the interpretation
 one choice away, each under its label.
 
 ### 4.5 Legal filter (session 09)

@@ -1,8 +1,8 @@
 {
   "label": "interpretation",
-  "area_id": "1610ae8fa4db01e9",
+  "area_id": "dcea3e1bbb651531",
   "crs": "EPSG:25830",
-  "built_at": "2026-12-25T14:13:20.434413Z",
+  "built_at": "2026-12-25T18:04:52.112526Z",
   "bounds": [
     446849.2813349949,
     4324195.091109874,
@@ -109,7 +109,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.892396320924292,
+        "drought_drop_low_m": 1.4677188962772876,
+        "drought_drop_high_m": 16.634147491142592
       }
     },
     {
@@ -196,7 +199,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.889608587371476,
+        "drought_drop_low_m": 1.4668825762114428,
+        "drought_drop_high_m": 16.624669197063017
       }
     },
     {
@@ -283,7 +289,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.88672377477932,
+        "drought_drop_low_m": 1.4660171324337958,
+        "drought_drop_high_m": 16.614860834249686
       }
     },
     {
@@ -370,7 +379,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.883749169352173,
+        "drought_drop_low_m": 1.465124750805652,
+        "drought_drop_high_m": 16.60474717579739
       }
     },
     {
@@ -457,7 +469,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.884065095163844,
+        "drought_drop_low_m": 1.465219528549153,
+        "drought_drop_high_m": 16.605821323557066
       }
     },
     {
@@ -544,7 +559,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.880994849378095,
+        "drought_drop_low_m": 1.4642984548134286,
+        "drought_drop_high_m": 16.595382487885523
       }
     },
     {
@@ -631,7 +649,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8778630591724585,
+        "drought_drop_low_m": 1.4633589177517374,
+        "drought_drop_high_m": 16.58473440118636
       }
     },
     {
@@ -718,7 +739,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8746802572658074,
+        "drought_drop_low_m": 1.4624040771797422,
+        "drought_drop_high_m": 16.573912874703744
       }
     },
     {
@@ -805,7 +829,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.875008326566344,
+        "drought_drop_low_m": 1.462502497969903,
+        "drought_drop_high_m": 16.575028310325568
       }
     },
     {
@@ -892,7 +919,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.871819058445004,
+        "drought_drop_low_m": 1.4615457175335012,
+        "drought_drop_high_m": 16.56418479871301
       }
     },
     {
@@ -979,7 +1009,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8686153416553575,
+        "drought_drop_low_m": 1.4605846024966072,
+        "drought_drop_high_m": 16.553292161628214
       }
     },
     {
@@ -1066,7 +1099,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.865410200615598,
+        "drought_drop_low_m": 1.4596230601846794,
+        "drought_drop_high_m": 16.542394682093033
       }
     },
     {
@@ -1153,7 +1189,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.865945485148354,
+        "drought_drop_low_m": 1.4597836455445063,
+        "drought_drop_high_m": 16.544214649504404
       }
     },
     {
@@ -1240,7 +1279,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.862838548237002,
+        "drought_drop_low_m": 1.4588515644711004,
+        "drought_drop_high_m": 16.533651064005806
       }
     },
     {
@@ -1327,7 +1369,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.859771419180882,
+        "drought_drop_low_m": 1.4579314257542646,
+        "drought_drop_high_m": 16.523222825215
       }
     },
     {
@@ -1414,7 +1459,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.856758134329053,
+        "drought_drop_low_m": 1.4570274402987158,
+        "drought_drop_high_m": 16.51297765671878
       }
     },
     {
@@ -1501,7 +1549,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.857704175675353,
+        "drought_drop_low_m": 1.457311252702606,
+        "drought_drop_high_m": 16.5161941972962
       }
     },
     {
@@ -1588,7 +1639,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8548960425292265,
+        "drought_drop_low_m": 1.456468812758768,
+        "drought_drop_high_m": 16.50664654459937
       }
     },
     {
@@ -1675,7 +1729,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.852182080872789,
+        "drought_drop_low_m": 1.4556546242618367,
+        "drought_drop_high_m": 16.497419074967482
       }
     },
     {
@@ -1762,7 +1819,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.849575320260363,
+        "drought_drop_low_m": 1.4548725960781088,
+        "drought_drop_high_m": 16.488556088885232
       }
     },
     {
@@ -1849,7 +1909,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.888232688098977,
+        "drought_drop_low_m": 1.466469806429693,
+        "drought_drop_high_m": 16.619991139536523
       }
     },
     {
@@ -1936,7 +1999,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.885377718351477,
+        "drought_drop_low_m": 1.4656133155054432,
+        "drought_drop_high_m": 16.61028424239502
       }
     },
     {
@@ -2023,7 +2089,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.88242494765503,
+        "drought_drop_low_m": 1.464727484296509,
+        "drought_drop_high_m": 16.600244822027104
       }
     },
     {
@@ -2110,7 +2179,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.882771933386292,
+        "drought_drop_low_m": 1.4648315800158875,
+        "drought_drop_high_m": 16.60142457351339
       }
     },
     {
@@ -2197,7 +2269,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.879706363277712,
+        "drought_drop_low_m": 1.4639119089833135,
+        "drought_drop_high_m": 16.59100163514422
       }
     },
     {
@@ -2284,7 +2359,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.876570204790194,
+        "drought_drop_low_m": 1.4629710614370581,
+        "drought_drop_high_m": 16.58033869628666
       }
     },
     {
@@ -2371,7 +2449,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.873373674962027,
+        "drought_drop_low_m": 1.462012102488608,
+        "drought_drop_high_m": 16.56947049487089
       }
     },
     {
@@ -2458,7 +2539,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.873696888373881,
+        "drought_drop_low_m": 1.4621090665121643,
+        "drought_drop_high_m": 16.570569420471195
       }
     },
     {
@@ -2545,7 +2629,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.870475373140662,
+        "drought_drop_low_m": 1.4611426119421986,
+        "drought_drop_high_m": 16.55961626867825
       }
     },
     {
@@ -2632,7 +2719,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.867229709434942,
+        "drought_drop_low_m": 1.4601689128304824,
+        "drought_drop_high_m": 16.548581012078802
       }
     },
     {
@@ -2719,7 +2809,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.863972904045292,
+        "drought_drop_low_m": 1.4591918712135876,
+        "drought_drop_high_m": 16.537507873753995
       }
     },
     {
@@ -2806,7 +2899,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.864469143859644,
+        "drought_drop_low_m": 1.459340743157893,
+        "drought_drop_high_m": 16.53919508912279
       }
     },
     {
@@ -2893,7 +2989,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.861293147736773,
+        "drought_drop_low_m": 1.458387944321032,
+        "drought_drop_high_m": 16.528396702305027
       }
     },
     {
@@ -2980,7 +3079,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.858147998462007,
+        "drought_drop_low_m": 1.4574443995386022,
+        "drought_drop_high_m": 16.517703194770824
       }
     },
     {
@@ -3067,7 +3169,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.855048121392717,
+        "drought_drop_low_m": 1.456514436417815,
+        "drought_drop_high_m": 16.507163612735237
       }
     },
     {
@@ -3154,7 +3259,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.855928379353786,
+        "drought_drop_low_m": 1.4567785138061358,
+        "drought_drop_high_m": 16.510156489802874
       }
     },
     {
@@ -3241,7 +3349,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.85302054840794,
+        "drought_drop_low_m": 1.455906164522382,
+        "drought_drop_high_m": 16.500269864586997
       }
     },
     {
@@ -3328,7 +3439,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.850200313169429,
+        "drought_drop_low_m": 1.4550600939508287,
+        "drought_drop_high_m": 16.49068106477606
       }
     },
     {
@@ -3415,7 +3529,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8474814981029475,
+        "drought_drop_low_m": 1.4542444494308842,
+        "drought_drop_high_m": 16.48143709355002
       }
     },
     {
@@ -3502,7 +3619,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.848938772404447,
+        "drought_drop_low_m": 1.454681631721334,
+        "drought_drop_high_m": 16.48639182617512
       }
     },
     {
@@ -3589,7 +3709,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.883875420109495,
+        "drought_drop_low_m": 1.4651626260328485,
+        "drought_drop_high_m": 16.605176428372285
       }
     },
     {
@@ -3676,7 +3799,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.880953521797524,
+        "drought_drop_low_m": 1.4642860565392573,
+        "drought_drop_high_m": 16.59524197411158
       }
     },
     {
@@ -3763,7 +3889,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.881344162100785,
+        "drought_drop_low_m": 1.4644032486302354,
+        "drought_drop_high_m": 16.596570151142668
       }
     },
     {
@@ -3850,7 +3979,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.878292504078526,
+        "drought_drop_low_m": 1.4634877512235576,
+        "drought_drop_high_m": 16.586194513866985
       }
     },
     {
@@ -3937,7 +4069,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.875161328153333,
+        "drought_drop_low_m": 1.462548398446,
+        "drought_drop_high_m": 16.575548515721334
       }
     },
     {
@@ -4024,7 +4159,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.871960482720971,
+        "drought_drop_low_m": 1.4615881448162913,
+        "drought_drop_high_m": 16.564665641251302
       }
     },
     {
@@ -4111,7 +4249,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.872290926479056,
+        "drought_drop_low_m": 1.4616872779437167,
+        "drought_drop_high_m": 16.565789150028788
       }
     },
     {
@@ -4198,7 +4339,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.869046362777415,
+        "drought_drop_low_m": 1.4607139088332246,
+        "drought_drop_high_m": 16.554757633443213
       }
     },
     {
@@ -4285,7 +4429,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.865767811222979,
+        "drought_drop_low_m": 1.4597303433668938,
+        "drought_drop_high_m": 16.54361055815813
       }
     },
     {
@@ -4372,7 +4519,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.862468181769122,
+        "drought_drop_low_m": 1.4587404545307365,
+        "drought_drop_high_m": 16.532391818015014
       }
     },
     {
@@ -4459,7 +4609,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8629359863149295,
+        "drought_drop_low_m": 1.4588807958944787,
+        "drought_drop_high_m": 16.53398235347076
       }
     },
     {
@@ -4546,7 +4699,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.859698970203384,
+        "drought_drop_low_m": 1.4579096910610152,
+        "drought_drop_high_m": 16.522976498691506
       }
     },
     {
@@ -4633,7 +4789,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.856483380386251,
+        "drought_drop_low_m": 1.4569450141158753,
+        "drought_drop_high_m": 16.512043493313254
       }
     },
     {
@@ -4720,7 +4879,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.853303950059946,
+        "drought_drop_low_m": 1.4559911850179836,
+        "drought_drop_high_m": 16.501233430203815
       }
     },
     {
@@ -4807,7 +4969,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.854126506250998,
+        "drought_drop_low_m": 1.4562379518752995,
+        "drought_drop_high_m": 16.504030121253393
       }
     },
     {
@@ -4894,7 +5059,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.851124664323825,
+        "drought_drop_low_m": 1.4553373992971474,
+        "drought_drop_high_m": 16.493823858701003
       }
     },
     {
@@ -4981,7 +5149,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.848203113823902,
+        "drought_drop_low_m": 1.4544609341471706,
+        "drought_drop_high_m": 16.483890587001266
       }
     },
     {
@@ -5068,7 +5239,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.84537642504988,
+        "drought_drop_low_m": 1.4536129275149638,
+        "drought_drop_high_m": 16.47427984516959
       }
     },
     {
@@ -5155,7 +5329,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8467592983006575,
+        "drought_drop_low_m": 1.4540277894901972,
+        "drought_drop_high_m": 16.478981614222235
       }
     },
     {
@@ -5242,7 +5419,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.844216749561009,
+        "drought_drop_low_m": 1.4532650248683028,
+        "drought_drop_high_m": 16.47033694850743
       }
     },
     {
@@ -5329,7 +5509,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8793217810684935,
+        "drought_drop_low_m": 1.463796534320548,
+        "drought_drop_high_m": 16.589694055632876
       }
     },
     {
@@ -5416,7 +5599,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.879768958289754,
+        "drought_drop_low_m": 1.463930687486926,
+        "drought_drop_high_m": 16.591214458185163
       }
     },
     {
@@ -5503,7 +5689,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.876740494582921,
+        "drought_drop_low_m": 1.4630221483748762,
+        "drought_drop_high_m": 16.58091768158193
       }
     },
     {
@@ -5590,7 +5779,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.873623742860358,
+        "drought_drop_low_m": 1.4620871228581074,
+        "drought_drop_high_m": 16.570320725725217
       }
     },
     {
@@ -5677,7 +5869,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.870428136652039,
+        "drought_drop_low_m": 1.4611284409956118,
+        "drought_drop_high_m": 16.559455664616934
       }
     },
     {
@@ -5764,7 +5959,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.87077834865735,
+        "drought_drop_low_m": 1.461233504597205,
+        "drought_drop_high_m": 16.56064638543499
       }
     },
     {
@@ -5851,7 +6049,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.867520191051542,
+        "drought_drop_low_m": 1.4602560573154626,
+        "drought_drop_high_m": 16.549568649575242
       }
     },
     {
@@ -5938,7 +6139,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.864218131085439,
+        "drought_drop_low_m": 1.4592654393256315,
+        "drought_drop_high_m": 16.53834164569049
       }
     },
     {
@@ -6025,7 +6229,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.860884904453198,
+        "drought_drop_low_m": 1.4582654713359593,
+        "drought_drop_high_m": 16.527008675140873
       }
     },
     {
@@ -6112,7 +6319,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.861335544425845,
+        "drought_drop_low_m": 1.4584006633277535,
+        "drought_drop_high_m": 16.52854085104787
       }
     },
     {
@@ -6199,7 +6409,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.858046052548604,
+        "drought_drop_low_m": 1.4574138157645813,
+        "drought_drop_high_m": 16.517356578665254
       }
     },
     {
@@ -6286,7 +6499,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.854768165863803,
+        "drought_drop_low_m": 1.4564304497591407,
+        "drought_drop_high_m": 16.50621176393693
       }
     },
     {
@@ -6373,7 +6589,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.851516838343771,
+        "drought_drop_low_m": 1.455455051503131,
+        "drought_drop_high_m": 16.49515725036882
       }
     },
     {
@@ -6460,7 +6679,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.852290581416278,
+        "drought_drop_low_m": 1.4556871744248834,
+        "drought_drop_high_m": 16.497787976815346
       }
     },
     {
@@ -6547,7 +6769,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.849201095724156,
+        "drought_drop_low_m": 1.4547603287172466,
+        "drought_drop_high_m": 16.487283725462127
       }
     },
     {
@@ -6634,7 +6859,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.846183891410389,
+        "drought_drop_low_m": 1.4538551674231166,
+        "drought_drop_high_m": 16.477025230795324
       }
     },
     {
@@ -6721,7 +6949,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.843254222532104,
+        "drought_drop_low_m": 1.452976266759631,
+        "drought_drop_high_m": 16.467064356609153
       }
     },
     {
@@ -6808,7 +7039,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.844568404303712,
+        "drought_drop_low_m": 1.4533705212911137,
+        "drought_drop_high_m": 16.471532574632622
       }
     },
     {
@@ -6895,7 +7129,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.841913691401233,
+        "drought_drop_low_m": 1.45257410742037,
+        "drought_drop_high_m": 16.462506550764193
       }
     },
     {
@@ -6982,7 +7219,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.839388254034687,
+        "drought_drop_low_m": 1.451816476210406,
+        "drought_drop_high_m": 16.453920063717934
       }
     },
     {
@@ -7069,7 +7309,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.878033437370009,
+        "drought_drop_low_m": 1.4634100312110025,
+        "drought_drop_high_m": 16.58531368705803
       }
     },
     {
@@ -7156,7 +7399,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.875037457743764,
+        "drought_drop_low_m": 1.462511237323129,
+        "drought_drop_high_m": 16.575127356328796
       }
     },
     {
@@ -7243,7 +7489,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.871944618854546,
+        "drought_drop_low_m": 1.4615833856563638,
+        "drought_drop_high_m": 16.564611704105456
       }
     },
     {
@@ -7330,7 +7579,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.868763900708102,
+        "drought_drop_low_m": 1.4606291702124305,
+        "drought_drop_high_m": 16.553797262407546
       }
     },
     {
@@ -7417,7 +7669,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.869146829235493,
+        "drought_drop_low_m": 1.460744048770648,
+        "drought_drop_high_m": 16.555099219400677
       }
     },
     {
@@ -7504,7 +7759,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8658847346745855,
+        "drought_drop_low_m": 1.4597654204023756,
+        "drought_drop_high_m": 16.54400809789359
       }
     },
     {
@@ -7591,7 +7849,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8625688117669315,
+        "drought_drop_low_m": 1.4587706435300793,
+        "drought_drop_high_m": 16.532733960007565
       }
     },
     {
@@ -7678,7 +7939,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.859211547943675,
+        "drought_drop_low_m": 1.4577634643831023,
+        "drought_drop_high_m": 16.521319263008493
       }
     },
     {
@@ -7765,7 +8029,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.859656918170435,
+        "drought_drop_low_m": 1.4578970754511305,
+        "drought_drop_high_m": 16.52283352177948
       }
     },
     {
@@ -7852,7 +8119,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.856323954106264,
+        "drought_drop_low_m": 1.4568971862318791,
+        "drought_drop_high_m": 16.511501443961297
       }
     },
     {
@@ -7939,7 +8209,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.85299243874112,
+        "drought_drop_low_m": 1.455897731622336,
+        "drought_drop_high_m": 16.50017429171981
       }
     },
     {
@@ -8026,7 +8299,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.849677455612282,
+        "drought_drop_low_m": 1.4549032366836845,
+        "drought_drop_high_m": 16.48890334908176
       }
     },
     {
@@ -8113,7 +8389,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.850412074049408,
+        "drought_drop_low_m": 1.4551236222148223,
+        "drought_drop_high_m": 16.491401051767987
       }
     },
     {
@@ -8200,7 +8479,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.847241980827003,
+        "drought_drop_low_m": 1.454172594248101,
+        "drought_drop_high_m": 16.48062273481181
       }
     },
     {
@@ -8287,7 +8569,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.844135487489028,
+        "drought_drop_low_m": 1.4532406462467085,
+        "drought_drop_high_m": 16.470060657462696
       }
     },
     {
@@ -8374,7 +8659,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.841108457427314,
+        "drought_drop_low_m": 1.452332537228194,
+        "drought_drop_high_m": 16.459768755252867
       }
     },
     {
@@ -8461,7 +8749,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.842360473651061,
+        "drought_drop_low_m": 1.4527081420953183,
+        "drought_drop_high_m": 16.464025610413607
       }
     },
     {
@@ -8548,7 +8839,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.839597557208397,
+        "drought_drop_low_m": 1.4518792671625191,
+        "drought_drop_high_m": 16.45463169450855
       }
     },
     {
@@ -8635,7 +8929,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8369585675069455,
+        "drought_drop_low_m": 1.4510875702520836,
+        "drought_drop_high_m": 16.445659129523616
       }
     },
     {
@@ -8722,7 +9019,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.834457649538814,
+        "drought_drop_low_m": 1.4503372948616442,
+        "drought_drop_high_m": 16.43715600843197
       }
     },
     {
@@ -8809,7 +9109,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.87317045870541,
+        "drought_drop_low_m": 1.4619511376116228,
+        "drought_drop_high_m": 16.568779559598394
       }
     },
     {
@@ -8896,7 +9199,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.870111028349918,
+        "drought_drop_low_m": 1.4610333085049751,
+        "drought_drop_high_m": 16.55837749638972
       }
     },
     {
@@ -8983,7 +9289,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8669548955629205,
+        "drought_drop_low_m": 1.4600864686688761,
+        "drought_drop_high_m": 16.54764664491393
       }
     },
     {
@@ -9070,7 +9379,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.867383859569799,
+        "drought_drop_low_m": 1.4602151578709395,
+        "drought_drop_high_m": 16.549105122537316
       }
     },
     {
@@ -9157,7 +9469,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.864127634276489,
+        "drought_drop_low_m": 1.4592382902829466,
+        "drought_drop_high_m": 16.538033956540062
       }
     },
     {
@@ -9244,7 +9559,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.860807704551384,
+        "drought_drop_low_m": 1.458242311365415,
+        "drought_drop_high_m": 16.526746195474704
       }
     },
     {
@@ -9331,7 +9649,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8574362405147475,
+        "drought_drop_low_m": 1.4572308721544243,
+        "drought_drop_high_m": 16.51528321775014
       }
     },
     {
@@ -9418,7 +9739,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.857888818485771,
+        "drought_drop_low_m": 1.4573666455457313,
+        "drought_drop_high_m": 16.51682198285162
       }
     },
     {
@@ -9505,7 +9829,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8545217938370495,
+        "drought_drop_low_m": 1.4563565381511148,
+        "drought_drop_high_m": 16.50537409904597
       }
     },
     {
@@ -9592,7 +9919,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.851145795867567,
+        "drought_drop_low_m": 1.4553437387602701,
+        "drought_drop_high_m": 16.49389570594973
       }
     },
     {
@@ -9679,7 +10009,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.847775944243284,
+        "drought_drop_low_m": 1.454332783272985,
+        "drought_drop_high_m": 16.482438210427166
       }
     },
     {
@@ -9766,7 +10099,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8484819103269485,
+        "drought_drop_low_m": 1.4545445730980846,
+        "drought_drop_high_m": 16.484838495111624
       }
     },
     {
@@ -9853,7 +10189,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.84523889361621,
+        "drought_drop_low_m": 1.453571668084863,
+        "drought_drop_high_m": 16.473812238295114
       }
     },
     {
@@ -9940,7 +10279,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.842050169511547,
+        "drought_drop_low_m": 1.452615050853464,
+        "drought_drop_high_m": 16.46297057633926
       }
     },
     {
@@ -10027,7 +10369,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.838932125069219,
+        "drought_drop_low_m": 1.4516796375207657,
+        "drought_drop_high_m": 16.452369225235344
       }
     },
     {
@@ -10114,7 +10459,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.840129346233955,
+        "drought_drop_low_m": 1.4520388038701866,
+        "drought_drop_high_m": 16.45643977719545
       }
     },
     {
@@ -10201,7 +10549,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.837262921889768,
+        "drought_drop_low_m": 1.4511788765669305,
+        "drought_drop_high_m": 16.446693934425213
       }
     },
     {
@@ -10288,7 +10639,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.834514194977532,
+        "drought_drop_low_m": 1.4503542584932596,
+        "drought_drop_high_m": 16.43734826292361
       }
     },
     {
@@ -10375,7 +10729,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.831898316402795,
+        "drought_drop_low_m": 1.4495694949208386,
+        "drought_drop_high_m": 16.428454275769504
       }
     },
     {
@@ -10462,7 +10819,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.833793128779844,
+        "drought_drop_low_m": 1.450137938633953,
+        "drought_drop_high_m": 16.43489663785147
       }
     },
     {
@@ -10549,7 +10909,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.868109987327647,
+        "drought_drop_low_m": 1.460432996198294,
+        "drought_drop_high_m": 16.551573956913998
       }
     },
     {
@@ -10636,7 +10999,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.864988144095089,
+        "drought_drop_low_m": 1.4594964432285267,
+        "drought_drop_high_m": 16.5409596899233
       }
     },
     {
@@ -10723,7 +11089,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8654767964733585,
+        "drought_drop_low_m": 1.4596430389420074,
+        "drought_drop_high_m": 16.542621108009417
       }
     },
     {
@@ -10810,7 +11179,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.862236344583218,
+        "drought_drop_low_m": 1.4586709033749654,
+        "drought_drop_high_m": 16.53160357158294
       }
     },
     {
@@ -10897,7 +11269,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.85892241981408,
+        "drought_drop_low_m": 1.457676725944224,
+        "drought_drop_high_m": 16.52033622736787
       }
     },
     {
@@ -10984,7 +11359,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8555468122581065,
+        "drought_drop_low_m": 1.4566640436774319,
+        "drought_drop_high_m": 16.508859161677563
       }
     },
     {
@@ -11071,7 +11449,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8560196136962945,
+        "drought_drop_low_m": 1.4568058841088882,
+        "drought_drop_high_m": 16.5104666865674
       }
     },
     {
@@ -11158,7 +11539,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.852628292342704,
+        "drought_drop_low_m": 1.455788487702811,
+        "drought_drop_high_m": 16.498936193965193
       }
     },
     {
@@ -11245,7 +11629,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.849217383063951,
+        "drought_drop_low_m": 1.4547652149191852,
+        "drought_drop_high_m": 16.487339102417433
       }
     },
     {
@@ -11332,7 +11719,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8458019480173355,
+        "drought_drop_low_m": 1.4537405844052007,
+        "drought_drop_high_m": 16.47572662325894
       }
     },
     {
@@ -11419,7 +11809,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.846490493357818,
+        "drought_drop_low_m": 1.4539471480073454,
+        "drought_drop_high_m": 16.47806767741658
       }
     },
     {
@@ -11506,7 +11899,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.843182854092618,
+        "drought_drop_low_m": 1.4529548562277852,
+        "drought_drop_high_m": 16.4668217039149
       }
     },
     {
@@ -11593,7 +11989,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.839919630696971,
+        "drought_drop_low_m": 1.4519758892090913,
+        "drought_drop_high_m": 16.455726744369702
       }
     },
     {
@@ -11680,7 +12079,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.836717638507826,
+        "drought_drop_low_m": 1.4510152915523478,
+        "drought_drop_high_m": 16.44483997092661
       }
     },
     {
@@ -11767,7 +12169,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.837868299069543,
+        "drought_drop_low_m": 1.4513604897208627,
+        "drought_drop_high_m": 16.448752216836446
       }
     },
     {
@@ -11854,7 +12259,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.83490381555074,
+        "drought_drop_low_m": 1.4504711446652219,
+        "drought_drop_high_m": 16.438672972872514
       }
     },
     {
@@ -11941,7 +12349,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8320499231279985,
+        "drought_drop_low_m": 1.4496149769383995,
+        "drought_drop_high_m": 16.428969738635196
       }
     },
     {
@@ -12028,7 +12439,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8293227257734745,
+        "drought_drop_low_m": 1.4487968177320423,
+        "drought_drop_high_m": 16.419697267629815
       }
     },
     {
@@ -12115,7 +12529,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.831157523273692,
+        "drought_drop_low_m": 1.4493472569821075,
+        "drought_drop_high_m": 16.425935579130552
       }
     },
     {
@@ -12202,7 +12619,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.828782633754927,
+        "drought_drop_low_m": 1.448634790126478,
+        "drought_drop_high_m": 16.417860954766752
       }
     },
     {
@@ -12289,7 +12709,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8628506121446,
+        "drought_drop_low_m": 1.4588551836433798,
+        "drought_drop_high_m": 16.53369208129164
       }
     },
     {
@@ -12376,7 +12799,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8634129071743235,
+        "drought_drop_low_m": 1.459023872152297,
+        "drought_drop_high_m": 16.5356038843927
       }
     },
     {
@@ -12463,7 +12889,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.860198182369934,
+        "drought_drop_low_m": 1.4580594547109802,
+        "drought_drop_high_m": 16.524673820057775
       }
     },
     {
@@ -12550,7 +12979,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.856900376737857,
+        "drought_drop_low_m": 1.4570701130213572,
+        "drought_drop_high_m": 16.513461280908714
       }
     },
     {
@@ -12637,7 +13069,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.853530845120123,
+        "drought_drop_low_m": 1.456059253536037,
+        "drought_drop_high_m": 16.50200487340842
       }
     },
     {
@@ -12724,7 +13159,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.854037378122724,
+        "drought_drop_low_m": 1.4562112134368173,
+        "drought_drop_high_m": 16.50372708561726
       }
     },
     {
@@ -12811,7 +13249,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.850631817502712,
+        "drought_drop_low_m": 1.4551895452508135,
+        "drought_drop_high_m": 16.49214817950922
       }
     },
     {
@@ -12898,7 +13339,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8471959360413335,
+        "drought_drop_low_m": 1.4541587808124,
+        "drought_drop_high_m": 16.480466182540532
       }
     },
     {
@@ -12985,7 +13429,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.84374464659344,
+        "drought_drop_low_m": 1.453123393978032,
+        "drought_drop_high_m": 16.468731798417696
       }
     },
     {
@@ -13072,7 +13519,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.84442772996117,
+        "drought_drop_low_m": 1.453328318988351,
+        "drought_drop_high_m": 16.47105428186798
       }
     },
     {
@@ -13159,7 +13609,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.841064345837733,
+        "drought_drop_low_m": 1.4523193037513198,
+        "drought_drop_high_m": 16.45961877584829
       }
     },
     {
@@ -13246,7 +13699,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.837734997304401,
+        "drought_drop_low_m": 1.4513204991913202,
+        "drought_drop_high_m": 16.448298990834964
       }
     },
     {
@@ -13333,7 +13789,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.834456824799817,
+        "drought_drop_low_m": 1.450337047439945,
+        "drought_drop_high_m": 16.43715320431938
       }
     },
     {
@@ -13420,7 +13879,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.835570032899341,
+        "drought_drop_low_m": 1.4506710098698021,
+        "drought_drop_high_m": 16.440938111857758
       }
     },
     {
@@ -13507,7 +13969,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.832513699546625,
+        "drought_drop_low_m": 1.4497541098639875,
+        "drought_drop_high_m": 16.430546578458525
       }
     },
     {
@@ -13594,7 +14059,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.829559992071575,
+        "drought_drop_low_m": 1.4488679976214724,
+        "drought_drop_high_m": 16.420503973043353
       }
     },
     {
@@ -13681,7 +14149,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.82672589750424,
+        "drought_drop_low_m": 1.4480177692512721,
+        "drought_drop_high_m": 16.410868051514417
       }
     },
     {
@@ -13768,7 +14239,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8285060712126455,
+        "drought_drop_low_m": 1.4485518213637936,
+        "drought_drop_high_m": 16.416920642122996
       }
     },
     {
@@ -13855,7 +14329,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.826016890556512,
+        "drought_drop_low_m": 1.4478050671669536,
+        "drought_drop_high_m": 16.40845742789214
       }
     },
     {
@@ -13942,7 +14419,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.823692168115767,
+        "drought_drop_low_m": 1.44710765043473,
+        "drought_drop_high_m": 16.400553371593606
       }
     },
     {
@@ -14029,7 +14509,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.861179409474114,
+        "drought_drop_low_m": 1.4583538228422341,
+        "drought_drop_high_m": 16.528009992211988
       }
     },
     {
@@ -14116,7 +14599,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8580003707331505,
+        "drought_drop_low_m": 1.457400111219945,
+        "drought_drop_high_m": 16.517201260492712
       }
     },
     {
@@ -14203,7 +14689,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.854728850654651,
+        "drought_drop_low_m": 1.4564186551963954,
+        "drought_drop_high_m": 16.506078092225813
       }
     },
     {
@@ -14290,7 +14779,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.851375722020981,
+        "drought_drop_low_m": 1.4554127166062942,
+        "drought_drop_high_m": 16.494677454871333
       }
     },
     {
@@ -14377,7 +14869,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8519299413851344,
+        "drought_drop_low_m": 1.4555789824155403,
+        "drought_drop_high_m": 16.496561800709458
       }
     },
     {
@@ -14464,7 +14959,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.848520432354512,
+        "drought_drop_low_m": 1.4545561297063536,
+        "drought_drop_high_m": 16.48496947000534
       }
     },
     {
@@ -14551,7 +15049,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.845069825072538,
+        "drought_drop_low_m": 1.4535209475217614,
+        "drought_drop_high_m": 16.47323740524663
       }
     },
     {
@@ -14638,7 +15139,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.841592795123477,
+        "drought_drop_low_m": 1.452477838537043,
+        "drought_drop_high_m": 16.461415503419822
       }
     },
     {
@@ -14725,7 +15229,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.842283063655368,
+        "drought_drop_low_m": 1.4526849190966105,
+        "drought_drop_high_m": 16.463762416428253
       }
     },
     {
@@ -14812,7 +15319,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.838873340638556,
+        "drought_drop_low_m": 1.4516620021915667,
+        "drought_drop_high_m": 16.45216935817109
       }
     },
     {
@@ -14899,7 +15409,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8354868434435945,
+        "drought_drop_low_m": 1.4506460530330783,
+        "drought_drop_high_m": 16.44065526770822
       }
     },
     {
@@ -14986,7 +15499,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.832140928869618,
+        "drought_drop_low_m": 1.4496422786608856,
+        "drought_drop_high_m": 16.429279158156703
       }
     },
     {
@@ -15073,7 +15589,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.833226665794025,
+        "drought_drop_low_m": 1.4499679997382076,
+        "drought_drop_high_m": 16.432970663699685
       }
     },
     {
@@ -15160,7 +15679,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.830085448601885,
+        "drought_drop_low_m": 1.4490256345805654,
+        "drought_drop_high_m": 16.422290525246407
       }
     },
     {
@@ -15247,7 +15769,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.827038066379864,
+        "drought_drop_low_m": 1.4481114199139593,
+        "drought_drop_high_m": 16.41192942569154
       }
     },
     {
@@ -15334,7 +15859,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.824102302840786,
+        "drought_drop_low_m": 1.4472306908522359,
+        "drought_drop_high_m": 16.401947829658674
       }
     },
     {
@@ -15421,7 +15949,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.825834092586053,
+        "drought_drop_low_m": 1.4477502277758159,
+        "drought_drop_high_m": 16.407835914792578
       }
     },
     {
@@ -15508,7 +16039,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.823233875348212,
+        "drought_drop_low_m": 1.4469701626044635,
+        "drought_drop_high_m": 16.39899517618392
       }
     },
     {
@@ -15595,7 +16129,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.820793566388756,
+        "drought_drop_low_m": 1.4462380699166266,
+        "drought_drop_high_m": 16.39069812572177
       }
     },
     {
@@ -15682,7 +16219,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.818528263093122,
+        "drought_drop_low_m": 1.4455584789279365,
+        "drought_drop_high_m": 16.382996094516614
       }
     },
     {
@@ -15769,7 +16309,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.855630078316171,
+        "drought_drop_low_m": 1.4566890234948513,
+        "drought_drop_high_m": 16.50914226627498
       }
     },
     {
@@ -15856,7 +16399,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.852395016518275,
+        "drought_drop_low_m": 1.4557185049554826,
+        "drought_drop_high_m": 16.498143056162135
       }
     },
     {
@@ -15943,7 +16489,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.849068673477775,
+        "drought_drop_low_m": 1.4547206020433323,
+        "drought_drop_high_m": 16.486833489824434
       }
     },
     {
@@ -16030,7 +16579,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.849684936841102,
+        "drought_drop_low_m": 1.4549054810523308,
+        "drought_drop_high_m": 16.48892878525975
       }
     },
     {
@@ -16117,7 +16669,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.846281943699853,
+        "drought_drop_low_m": 1.4538845831099558,
+        "drought_drop_high_m": 16.4773586085795
       }
     },
     {
@@ -16204,7 +16759,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.842827102015745,
+        "drought_drop_low_m": 1.4528481306047234,
+        "drought_drop_high_m": 16.465612146853534
       }
     },
     {
@@ -16291,7 +16849,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8393347678010485,
+        "drought_drop_low_m": 1.4518004303403145,
+        "drought_drop_high_m": 16.453738210523564
       }
     },
     {
@@ -16378,7 +16939,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.840045512951242,
+        "drought_drop_low_m": 1.4520136538853727,
+        "drought_drop_high_m": 16.456154744034222
       }
     },
     {
@@ -16465,7 +17029,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.836599329601637,
+        "drought_drop_low_m": 1.4509797988804911,
+        "drought_drop_high_m": 16.444437720645567
       }
     },
     {
@@ -16552,7 +17119,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.833165213241537,
+        "drought_drop_low_m": 1.4499495639724609,
+        "drought_drop_high_m": 16.432761725021223
       }
     },
     {
@@ -16639,7 +17209,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.829760625184494,
+        "drought_drop_low_m": 1.4489281875553481,
+        "drought_drop_high_m": 16.42118612562728
       }
     },
     {
@@ -16726,7 +17299,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.830829734408213,
+        "drought_drop_low_m": 1.4492489203224639,
+        "drought_drop_high_m": 16.424821096987923
       }
     },
     {
@@ -16813,7 +17389,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.827611340034366,
+        "drought_drop_low_m": 1.4482834020103097,
+        "drought_drop_high_m": 16.413878556116845
       }
     },
     {
@@ -16900,7 +17479,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.824477212115427,
+        "drought_drop_low_m": 1.4473431636346281,
+        "drought_drop_high_m": 16.403222521192454
       }
     },
     {
@@ -16987,7 +17569,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.821445829738777,
+        "drought_drop_low_m": 1.446433748921633,
+        "drought_drop_high_m": 16.392915821111842
       }
     },
     {
@@ -17074,7 +17659,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.823136369192109,
+        "drought_drop_low_m": 1.4469409107576325,
+        "drought_drop_high_m": 16.39866365525317
       }
     },
     {
@@ -17161,7 +17749,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.820429176278154,
+        "drought_drop_low_m": 1.4461287528834461,
+        "drought_drop_high_m": 16.389459199345723
       }
     },
     {
@@ -17248,7 +17839,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.817876276038389,
+        "drought_drop_low_m": 1.4453628828115166,
+        "drought_drop_high_m": 16.38077933853052
       }
     },
     {
@@ -17335,7 +17929,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.815494039290644,
+        "drought_drop_low_m": 1.444648211787193,
+        "drought_drop_high_m": 16.37267973358819
       }
     },
     {
@@ -17422,7 +18019,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.818019300112499,
+        "drought_drop_low_m": 1.4454057900337496,
+        "drought_drop_high_m": 16.381265620382496
       }
     },
     {
@@ -17509,7 +18109,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.849885987108835,
+        "drought_drop_low_m": 1.4549657961326505,
+        "drought_drop_high_m": 16.48961235617004
       }
     },
     {
@@ -17596,7 +18199,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.846596820199733,
+        "drought_drop_low_m": 1.4539790460599198,
+        "drought_drop_high_m": 16.47842918867909
       }
     },
     {
@@ -17683,7 +18289,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.847289847588173,
+        "drought_drop_low_m": 1.4541869542764518,
+        "drought_drop_high_m": 16.48078548179979
       }
     },
     {
@@ -17770,7 +18379,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.843903949841953,
+        "drought_drop_low_m": 1.4531711849525857,
+        "drought_drop_high_m": 16.46927342946264
       }
     },
     {
@@ -17857,7 +18469,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.840455548141884,
+        "drought_drop_low_m": 1.4521366644425653,
+        "drought_drop_high_m": 16.457548863682405
       }
     },
     {
@@ -17944,7 +18559,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8369586039239385,
+        "drought_drop_low_m": 1.4510875811771815,
+        "drought_drop_high_m": 16.44565925334139
       }
     },
     {
@@ -18031,7 +18649,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.837703713774232,
+        "drought_drop_low_m": 1.4513111141322697,
+        "drought_drop_high_m": 16.448192626832387
       }
     },
     {
@@ -18118,7 +18739,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.834231359869659,
+        "drought_drop_low_m": 1.4502694079608978,
+        "drought_drop_high_m": 16.436386623556842
       }
     },
     {
@@ -18205,7 +18829,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.83075964984236,
+        "drought_drop_low_m": 1.449227894952708,
+        "drought_drop_high_m": 16.424582809464024
       }
     },
     {
@@ -18292,7 +18919,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.827306037146169,
+        "drought_drop_low_m": 1.4481918111438505,
+        "drought_drop_high_m": 16.412840526296975
       }
     },
     {
@@ -18379,7 +19009,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.828370203227799,
+        "drought_drop_low_m": 1.4485110609683396,
+        "drought_drop_high_m": 16.416458690974515
       }
     },
     {
@@ -18466,7 +19099,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8250830508819185,
+        "drought_drop_low_m": 1.4475249152645755,
+        "drought_drop_high_m": 16.40528237299852
       }
     },
     {
@@ -18553,7 +19189,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8218698810954415,
+        "drought_drop_low_m": 1.4465609643286323,
+        "drought_drop_high_m": 16.3943575957245
       }
     },
     {
@@ -18640,7 +19279,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.81874975412554,
+        "drought_drop_low_m": 1.445624926237662,
+        "drought_drop_high_m": 16.383749164026835
       }
     },
     {
@@ -18727,7 +19369,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.820407106184461,
+        "drought_drop_low_m": 1.446122131855338,
+        "drought_drop_high_m": 16.389384161027166
       }
     },
     {
@@ -18814,7 +19459,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.817597841112218,
+        "drought_drop_low_m": 1.4452793523336653,
+        "drought_drop_high_m": 16.379832659781542
       }
     },
     {
@@ -18901,7 +19549,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.81493617929908,
+        "drought_drop_low_m": 1.444480853789724,
+        "drought_drop_high_m": 16.370783009616872
       }
     },
     {
@@ -18988,7 +19639,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.812439707223849,
+        "drought_drop_low_m": 1.4437319121671546,
+        "drought_drop_high_m": 16.362295004561084
       }
     },
     {
@@ -19075,7 +19729,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.814922982900002,
+        "drought_drop_low_m": 1.4444768948700006,
+        "drought_drop_high_m": 16.37073814186001
       }
     },
     {
@@ -19162,7 +19819,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.812858077194654,
+        "drought_drop_low_m": 1.443857423158396,
+        "drought_drop_high_m": 16.36371746246182
       }
     },
     {
@@ -19249,7 +19909,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.843947210221243,
+        "drought_drop_low_m": 1.4531841630663729,
+        "drought_drop_high_m": 16.469420514752226
       }
     },
     {
@@ -19336,7 +19999,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.844732048507341,
+        "drought_drop_low_m": 1.4534196145522023,
+        "drought_drop_high_m": 16.472088964924957
       }
     },
     {
@@ -19423,7 +20089,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.841373885843817,
+        "drought_drop_low_m": 1.452412165753145,
+        "drought_drop_high_m": 16.460671211868977
       }
     },
     {
@@ -19510,7 +20179,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.837942721132607,
+        "drought_drop_low_m": 1.451382816339782,
+        "drought_drop_high_m": 16.449005251850863
       }
     },
     {
@@ -19597,7 +20269,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.834452054889853,
+        "drought_drop_low_m": 1.4503356164669559,
+        "drought_drop_high_m": 16.4371369866255
       }
     },
     {
@@ -19684,7 +20359,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.835245964615059,
+        "drought_drop_low_m": 1.4505737893845179,
+        "drought_drop_high_m": 16.439836279691203
       }
     },
     {
@@ -19771,7 +20449,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.831758075765285,
+        "drought_drop_low_m": 1.4495274227295856,
+        "drought_drop_high_m": 16.42797745760197
       }
     },
     {
@@ -19858,7 +20539,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.828259230380409,
+        "drought_drop_low_m": 1.4484777691141226,
+        "drought_drop_high_m": 16.416081383293392
       }
     },
     {
@@ -19945,7 +20629,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.824766763736811,
+        "drought_drop_low_m": 1.4474300291210433,
+        "drought_drop_high_m": 16.404206996705156
       }
     },
     {
@@ -20032,7 +20719,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.825838481801236,
+        "drought_drop_low_m": 1.4477515445403708,
+        "drought_drop_high_m": 16.407850838124205
       }
     },
     {
@@ -20119,7 +20809,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.82249166341238,
+        "drought_drop_low_m": 1.446747499023714,
+        "drought_drop_high_m": 16.39647165560209
       }
     },
     {
@@ -20206,7 +20899,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.819207903366228,
+        "drought_drop_low_m": 1.4457623710098682,
+        "drought_drop_high_m": 16.385306871445174
       }
     },
     {
@@ -20293,7 +20989,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.816006718554051,
+        "drought_drop_low_m": 1.4448020155662151,
+        "drought_drop_high_m": 16.37442284308377
       }
     },
     {
@@ -20380,7 +21079,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.81763989946881,
+        "drought_drop_low_m": 1.445291969840643,
+        "drought_drop_high_m": 16.379975658193956
       }
     },
     {
@@ -20467,7 +21169,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.814734331846073,
+        "drought_drop_low_m": 1.4444202995538218,
+        "drought_drop_high_m": 16.370096728276646
       }
     },
     {
@@ -20554,7 +21259,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.811968615677254,
+        "drought_drop_low_m": 1.4435905847031762,
+        "drought_drop_high_m": 16.360693293302663
       }
     },
     {
@@ -20641,7 +21349,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.809361472258728,
+        "drought_drop_low_m": 1.4428084416776183,
+        "drought_drop_high_m": 16.351829005679676
       }
     },
     {
@@ -20728,7 +21439,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.811807347638386,
+        "drought_drop_low_m": 1.4435422042915156,
+        "drought_drop_high_m": 16.36014498197051
       }
     },
     {
@@ -20815,7 +21529,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.809626909096041,
+        "drought_drop_low_m": 1.4428880727288123,
+        "drought_drop_high_m": 16.352731490926537
       }
     },
     {
@@ -20902,7 +21619,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8076521879239,
+        "drought_drop_low_m": 1.4422956563771698,
+        "drought_drop_high_m": 16.346017438941256
       }
     },
     {
@@ -20989,7 +21709,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.841998842924345,
+        "drought_drop_low_m": 1.4525996528773033,
+        "drought_drop_high_m": 16.462796065942772
       }
     },
     {
@@ -21076,7 +21799,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.838679064744654,
+        "drought_drop_low_m": 1.4516037194233962,
+        "drought_drop_high_m": 16.451508820131824
       }
     },
     {
@@ -21163,7 +21889,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.835275999596636,
+        "drought_drop_low_m": 1.4505827998789906,
+        "drought_drop_high_m": 16.439938398628563
       }
     },
     {
@@ -21250,7 +21979,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.831802630450887,
+        "drought_drop_low_m": 1.449540789135266,
+        "drought_drop_high_m": 16.428128943533014
       }
     },
     {
@@ -21337,7 +22069,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.832660272841357,
+        "drought_drop_low_m": 1.4497980818524072,
+        "drought_drop_high_m": 16.431044927660615
       }
     },
     {
@@ -21424,7 +22159,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.829167762942963,
+        "drought_drop_low_m": 1.448750328882889,
+        "drought_drop_high_m": 16.419170394006073
       }
     },
     {
@@ -21511,7 +22249,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8256526057534685,
+        "drought_drop_low_m": 1.4476957817260405,
+        "drought_drop_high_m": 16.40721885956179
       }
     },
     {
@@ -21598,7 +22339,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.822131912591713,
+        "drought_drop_low_m": 1.446639573777514,
+        "drought_drop_high_m": 16.395248502811825
       }
     },
     {
@@ -21685,7 +22429,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8232244495661725,
+        "drought_drop_low_m": 1.4469673348698517,
+        "drought_drop_high_m": 16.398963128524986
       }
     },
     {
@@ -21772,7 +22519,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.819827679121608,
+        "drought_drop_low_m": 1.4459483037364824,
+        "drought_drop_high_m": 16.387414109013466
       }
     },
     {
@@ -21859,7 +22609,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.81648248853329,
+        "drought_drop_low_m": 1.444944746559987,
+        "drought_drop_high_m": 16.376040461013186
       }
     },
     {
@@ -21946,7 +22699,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.813208719445047,
+        "drought_drop_low_m": 1.4439626158335142,
+        "drought_drop_high_m": 16.36490964611316
       }
     },
     {
@@ -22033,7 +22789,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.814827710579355,
+        "drought_drop_low_m": 1.4444483131738064,
+        "drought_drop_high_m": 16.370414215969806
       }
     },
     {
@@ -22120,7 +22879,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.811832485126705,
+        "drought_drop_low_m": 1.4435497455380115,
+        "drought_drop_high_m": 16.360230449430798
       }
     },
     {
@@ -22207,7 +22969,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.808968328660376,
+        "drought_drop_low_m": 1.4426904985981128,
+        "drought_drop_high_m": 16.35049231744528
       }
     },
     {
@@ -22294,7 +23059,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.806254994489684,
+        "drought_drop_low_m": 1.4418764983469052,
+        "drought_drop_high_m": 16.341266981264926
       }
     },
     {
@@ -22381,7 +23149,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.80866893547429,
+        "drought_drop_low_m": 1.4426006806422869,
+        "drought_drop_high_m": 16.349474380612584
       }
     },
     {
@@ -22468,7 +23239,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.806375047946555,
+        "drought_drop_low_m": 1.4419125143839666,
+        "drought_drop_high_m": 16.341675163018287
       }
     },
     {
@@ -22555,7 +23329,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.804283465718076,
+        "drought_drop_low_m": 1.4412850397154229,
+        "drought_drop_high_m": 16.33456378344146
       }
     },
     {
@@ -22642,7 +23419,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.802409966808252,
+        "drought_drop_low_m": 1.4407229900424756,
+        "drought_drop_high_m": 16.328193887148057
       }
     },
     {
@@ -22729,7 +23509,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.835806713272744,
+        "drought_drop_low_m": 1.450742013981823,
+        "drought_drop_high_m": 16.441742825127328
       }
     },
     {
@@ -22816,7 +23599,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.832442623496865,
+        "drought_drop_low_m": 1.4497327870490595,
+        "drought_drop_high_m": 16.43030491988934
       }
     },
     {
@@ -22903,7 +23689,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.828997642526582,
+        "drought_drop_low_m": 1.4486992927579747,
+        "drought_drop_high_m": 16.41859198459038
       }
     },
     {
@@ -22990,7 +23779,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.82993440050196,
+        "drought_drop_low_m": 1.448980320150588,
+        "drought_drop_high_m": 16.421776961706666
       }
     },
     {
@@ -23077,7 +23869,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.826448393944996,
+        "drought_drop_low_m": 1.4479345181834986,
+        "drought_drop_high_m": 16.409924539412984
       }
     },
     {
@@ -23164,7 +23959,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.822928043755818,
+        "drought_drop_low_m": 1.4468784131267454,
+        "drought_drop_high_m": 16.39795534876978
       }
     },
     {
@@ -23251,7 +24049,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8193901383292435,
+        "drought_drop_low_m": 1.445817041498773,
+        "drought_drop_high_m": 16.385926470319426
       }
     },
     {
@@ -23338,7 +24139,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.820517487498883,
+        "drought_drop_low_m": 1.4461552462496647,
+        "drought_drop_high_m": 16.3897594574962
       }
     },
     {
@@ -23425,7 +24229,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8170810409111455,
+        "drought_drop_low_m": 1.4451243122733437,
+        "drought_drop_high_m": 16.378075539097896
       }
     },
     {
@@ -23512,7 +24319,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.813684236184464,
+        "drought_drop_low_m": 1.4441052708553392,
+        "drought_drop_high_m": 16.366526403027176
       }
     },
     {
@@ -23599,7 +24409,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.810347103754623,
+        "drought_drop_low_m": 1.4431041311263868,
+        "drought_drop_high_m": 16.355180152765715
       }
     },
     {
@@ -23686,7 +24499,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.811962850409656,
+        "drought_drop_low_m": 1.4435888551228968,
+        "drought_drop_high_m": 16.36067369139283
       }
     },
     {
@@ -23773,7 +24589,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.808885480410314,
+        "drought_drop_low_m": 1.4426656441230943,
+        "drought_drop_high_m": 16.35021063339507
       }
     },
     {
@@ -23860,7 +24679,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.805929418216224,
+        "drought_drop_low_m": 1.4417788254648671,
+        "drought_drop_high_m": 16.340160021935162
       }
     },
     {
@@ -23947,7 +24769,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.803115326419827,
+        "drought_drop_low_m": 1.440934597925948,
+        "drought_drop_high_m": 16.33059210982741
       }
     },
     {
@@ -24034,7 +24859,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.805503753032528,
+        "drought_drop_low_m": 1.4416511259097582,
+        "drought_drop_high_m": 16.338712760310592
       }
     },
     {
@@ -24121,7 +24949,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.80309940621778,
+        "drought_drop_low_m": 1.440929821865334,
+        "drought_drop_high_m": 16.330537981140452
       }
     },
     {
@@ -24208,7 +25039,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.800892638101845,
+        "drought_drop_low_m": 1.4402677914305535,
+        "drought_drop_high_m": 16.323034969546274
       }
     },
     {
@@ -24295,7 +25129,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.798900833131031,
+        "drought_drop_low_m": 1.4396702499393095,
+        "drought_drop_high_m": 16.316262832645506
       }
     },
     {
@@ -24382,7 +25219,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.802272478160548,
+        "drought_drop_low_m": 1.4406817434481642,
+        "drought_drop_high_m": 16.327726425745862
       }
     },
     {
@@ -24469,7 +25309,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.829429728981937,
+        "drought_drop_low_m": 1.448828918694581,
+        "drought_drop_high_m": 16.420061078538588
       }
     },
     {
@@ -24556,7 +25399,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.826024244916426,
+        "drought_drop_low_m": 1.4478072734749279,
+        "drought_drop_high_m": 16.40848243271585
       }
     },
     {
@@ -24643,7 +25489,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.827055907925348,
+        "drought_drop_low_m": 1.4481167723776043,
+        "drought_drop_high_m": 16.411990086946183
       }
     },
     {
@@ -24730,7 +25579,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.823587673443428,
+        "drought_drop_low_m": 1.4470763020330284,
+        "drought_drop_high_m": 16.400198089707654
       }
     },
     {
@@ -24817,7 +25669,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.820073473925311,
+        "drought_drop_low_m": 1.4460220421775933,
+        "drought_drop_high_m": 16.388249811346057
       }
     },
     {
@@ -24904,7 +25759,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8165296846728545,
+        "drought_drop_low_m": 1.4449589054018563,
+        "drought_drop_high_m": 16.376200927887705
       }
     },
     {
@@ -24991,7 +25849,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.817706515451559,
+        "drought_drop_low_m": 1.4453119546354676,
+        "drought_drop_high_m": 16.3802021525353
       }
     },
     {
@@ -25078,7 +25939,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.814241162714946,
+        "drought_drop_low_m": 1.444272348814484,
+        "drought_drop_high_m": 16.368419953230816
       }
     },
     {
@@ -25165,7 +26029,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.810803155190344,
+        "drought_drop_low_m": 1.4432409465571032,
+        "drought_drop_high_m": 16.356730727647168
       }
     },
     {
@@ -25252,7 +26119,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.807412575459495,
+        "drought_drop_low_m": 1.4422237726378486,
+        "drought_drop_high_m": 16.345202756562283
       }
     },
     {
@@ -25339,7 +26209,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8090369727977444,
+        "drought_drop_low_m": 1.4427110918393233,
+        "drought_drop_high_m": 16.350725707512332
       }
     },
     {
@@ -25426,7 +26299,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.805885817514777,
+        "drought_drop_low_m": 1.441765745254433,
+        "drought_drop_high_m": 16.34001177955024
       }
     },
     {
@@ -25513,7 +26389,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8028453013621055,
+        "drought_drop_low_m": 1.4408535904086317,
+        "drought_drop_high_m": 16.32967402463116
       }
     },
     {
@@ -25600,7 +26479,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.7999368564506275,
+        "drought_drop_low_m": 1.4399810569351883,
+        "drought_drop_high_m": 16.319785311932133
       }
     },
     {
@@ -25687,7 +26569,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.802307204397427,
+        "drought_drop_low_m": 1.440692161319228,
+        "drought_drop_high_m": 16.32784449495125
       }
     },
     {
@@ -25774,7 +26659,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.799796359097066,
+        "drought_drop_low_m": 1.4399389077291196,
+        "drought_drop_high_m": 16.319307620930022
       }
     },
     {
@@ -25861,7 +26749,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.797477028416463,
+        "drought_drop_low_m": 1.4392431085249389,
+        "drought_drop_high_m": 16.311421896615972
       }
     },
     {
@@ -25948,7 +26839,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.795368137101764,
+        "drought_drop_low_m": 1.438610441130529,
+        "drought_drop_high_m": 16.304251666145994
       }
     },
     {
@@ -26035,7 +26929,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.798718841111811,
+        "drought_drop_low_m": 1.4396156523335433,
+        "drought_drop_high_m": 16.31564405978016
       }
     },
     {
@@ -26122,7 +27019,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.797130457292421,
+        "drought_drop_low_m": 1.4391391371877262,
+        "drought_drop_high_m": 16.31024355479423
       }
     },
     {
@@ -26209,7 +27109,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.822869467352697,
+        "drought_drop_low_m": 1.446860840205809,
+        "drought_drop_high_m": 16.397756188999168
       }
     },
     {
@@ -26296,7 +27199,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.824012193451847,
+        "drought_drop_low_m": 1.447203658035554,
+        "drought_drop_high_m": 16.40164145773628
       }
     },
     {
@@ -26383,7 +27289,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.820573081408821,
+        "drought_drop_low_m": 1.446171924422646,
+        "drought_drop_high_m": 16.38994847678999
       }
     },
     {
@@ -26470,7 +27379,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.817076532326895,
+        "drought_drop_low_m": 1.4451229596980684,
+        "drought_drop_high_m": 16.378060209911443
       }
     },
     {
@@ -26557,7 +27469,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.813538428669195,
+        "drought_drop_low_m": 1.4440615286007583,
+        "drought_drop_high_m": 16.36603065747526
       }
     },
     {
@@ -26644,7 +27559,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8147800337269535,
+        "drought_drop_low_m": 1.444434010118086,
+        "drought_drop_high_m": 16.37025211467164
       }
     },
     {
@@ -26731,7 +27649,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8112969654425175,
+        "drought_drop_low_m": 1.4433890896327553,
+        "drought_drop_high_m": 16.358409682504558
       }
     },
     {
@@ -26818,7 +27739,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.807828691197897,
+        "drought_drop_low_m": 1.442348607359369,
+        "drought_drop_high_m": 16.34661755007285
       }
     },
     {
@@ -26905,7 +27829,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.804395211749593,
+        "drought_drop_low_m": 1.441318563524878,
+        "drought_drop_high_m": 16.334943719948615
       }
     },
     {
@@ -26992,7 +27919,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.806041078492134,
+        "drought_drop_low_m": 1.44181232354764,
+        "drought_drop_high_m": 16.340539666873255
       }
     },
     {
@@ -27079,7 +28009,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8028253048141325,
+        "drought_drop_low_m": 1.4408475914442398,
+        "drought_drop_high_m": 16.32960603636805
       }
     },
     {
@@ -27166,7 +28099,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.799708682795724,
+        "drought_drop_low_m": 1.4399126048387172,
+        "drought_drop_high_m": 16.31900952150546
       }
     },
     {
@@ -27253,7 +28189,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.796713260879569,
+        "drought_drop_low_m": 1.4390139782638707,
+        "drought_drop_high_m": 16.308825086990534
       }
     },
     {
@@ -27340,7 +28279,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.799074028943556,
+        "drought_drop_low_m": 1.4397222086830668,
+        "drought_drop_high_m": 16.31685169840809
       }
     },
     {
@@ -27427,7 +28369,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.796461665365844,
+        "drought_drop_low_m": 1.4389384996097532,
+        "drought_drop_high_m": 16.30796966224387
       }
     },
     {
@@ -27514,7 +28459,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.794033419169086,
+        "drought_drop_low_m": 1.4382100257507258,
+        "drought_drop_high_m": 16.299713625174892
       }
     },
     {
@@ -27601,7 +28549,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.791809658092661,
+        "drought_drop_low_m": 1.4375428974277982,
+        "drought_drop_high_m": 16.292152837515047
       }
     },
     {
@@ -27688,7 +28639,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.79514252111588,
+        "drought_drop_low_m": 1.438542756334764,
+        "drought_drop_high_m": 16.30348457179399
       }
     },
     {
@@ -27775,7 +28729,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.793437622632082,
+        "drought_drop_low_m": 1.4380312867896246,
+        "drought_drop_high_m": 16.297687916949076
       }
     },
     {
@@ -27862,7 +28819,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.791985388155188,
+        "drought_drop_low_m": 1.4375956164465564,
+        "drought_drop_high_m": 16.29275031972764
       }
     },
     {
@@ -27949,7 +28909,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.820790527738434,
+        "drought_drop_low_m": 1.44623715832153,
+        "drought_drop_high_m": 16.390687794310676
       }
     },
     {
@@ -28036,7 +28999,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.817391912478747,
+        "drought_drop_low_m": 1.4452175737436241,
+        "drought_drop_high_m": 16.37913250242774
       }
     },
     {
@@ -28123,7 +29089,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.813924604441681,
+        "drought_drop_low_m": 1.4441773813325043,
+        "drought_drop_high_m": 16.367343655101713
       }
     },
     {
@@ -28210,7 +29179,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.810403925153935,
+        "drought_drop_low_m": 1.4431211775461803,
+        "drought_drop_high_m": 16.35537334552338
       }
     },
     {
@@ -28297,7 +29269,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.811726167191279,
+        "drought_drop_low_m": 1.4435178501573835,
+        "drought_drop_high_m": 16.359868968450346
       }
     },
     {
@@ -28384,7 +29359,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.808236917752067,
+        "drought_drop_low_m": 1.44247107532562,
+        "drought_drop_high_m": 16.348005520357027
       }
     },
     {
@@ -28471,7 +29449,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.804749761183486,
+        "drought_drop_low_m": 1.4414249283550458,
+        "drought_drop_high_m": 16.336149188023853
       }
     },
     {
@@ -28558,7 +29539,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.801284488293704,
+        "drought_drop_low_m": 1.4403853464881111,
+        "drought_drop_high_m": 16.324367260198592
       }
     },
     {
@@ -28645,7 +29629,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.802965529486512,
+        "drought_drop_low_m": 1.4408896588459534,
+        "drought_drop_high_m": 16.33008280025414
       }
     },
     {
@@ -28732,7 +29719,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.799695058794007,
+        "drought_drop_low_m": 1.439908517638202,
+        "drought_drop_high_m": 16.318963199899624
       }
     },
     {
@@ -28819,7 +29809,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.796511537121972,
+        "drought_drop_low_m": 1.4389534611365917,
+        "drought_drop_high_m": 16.308139226214706
       }
     },
     {
@@ -28906,7 +29899,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.793437466788178,
+        "drought_drop_low_m": 1.4380312400364532,
+        "drought_drop_high_m": 16.297687387079804
       }
     },
     {
@@ -28993,7 +29989,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.79579824803986,
+        "drought_drop_low_m": 1.438739474411958,
+        "drought_drop_high_m": 16.305714043335524
       }
     },
     {
@@ -29080,7 +30079,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.793090394299876,
+        "drought_drop_low_m": 1.4379271182899627,
+        "drought_drop_high_m": 16.296507340619577
       }
     },
     {
@@ -29167,7 +30169,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.7905579601739845,
+        "drought_drop_low_m": 1.4371673880521953,
+        "drought_drop_high_m": 16.287897064591547
       }
     },
     {
@@ -29254,7 +30259,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.788222629749046,
+        "drought_drop_low_m": 1.4364667889247138,
+        "drought_drop_high_m": 16.279956941146757
       }
     },
     {
@@ -29341,7 +30349,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.7915416883545845,
+        "drought_drop_low_m": 1.4374625065063753,
+        "drought_drop_high_m": 16.291241740405585
       }
     },
     {
@@ -29428,7 +30439,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.789720603641646,
+        "drought_drop_low_m": 1.4369161810924937,
+        "drought_drop_high_m": 16.285050052381596
       }
     },
     {
@@ -29515,7 +30529,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.788150209144465,
+        "drought_drop_low_m": 1.4364450627433396,
+        "drought_drop_high_m": 16.27971071109118
       }
     },
     {
@@ -29602,7 +30619,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.7868465529749065,
+        "drought_drop_low_m": 1.4360539658924718,
+        "drought_drop_high_m": 16.27527828011468
       }
     },
     {
@@ -29689,7 +30709,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.814031309895372,
+        "drought_drop_low_m": 1.4442093929686117,
+        "drought_drop_high_m": 16.367706453644267
       }
     },
     {
@@ -29776,7 +30799,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.810604864354654,
+        "drought_drop_low_m": 1.4431814593063963,
+        "drought_drop_high_m": 16.356056538805824
       }
     },
     {
@@ -29863,7 +30889,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.80711344954833,
+        "drought_drop_low_m": 1.442134034864499,
+        "drought_drop_high_m": 16.34418572846432
       }
     },
     {
@@ -29950,7 +30979,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.808532710059207,
+        "drought_drop_low_m": 1.442559813017762,
+        "drought_drop_high_m": 16.3490112142013
       }
     },
     {
@@ -30037,7 +31069,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.805049079885139,
+        "drought_drop_low_m": 1.4415147239655417,
+        "drought_drop_high_m": 16.337166871609472
       }
     },
     {
@@ -30124,7 +31159,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.801554793532377,
+        "drought_drop_low_m": 1.440466438059713,
+        "drought_drop_high_m": 16.32528629801008
       }
     },
     {
@@ -30211,7 +31249,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.798069312437101,
+        "drought_drop_low_m": 1.4394207937311303,
+        "drought_drop_high_m": 16.313435662286143
       }
     },
     {
@@ -30298,7 +31339,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.799800073145965,
+        "drought_drop_low_m": 1.4399400219437894,
+        "drought_drop_high_m": 16.319320248696283
       }
     },
     {
@@ -30385,7 +31429,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.79648551507888,
+        "drought_drop_low_m": 1.4389456545236639,
+        "drought_drop_high_m": 16.30805075126819
       }
     },
     {
@@ -30472,7 +31519,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.7932451036120645,
+        "drought_drop_low_m": 1.4379735310836192,
+        "drought_drop_high_m": 16.29703335228102
       }
     },
     {
@@ -30559,7 +31609,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.790101627684393,
+        "drought_drop_low_m": 1.437030488305318,
+        "drought_drop_high_m": 16.286345534126937
       }
     },
     {
@@ -30646,7 +31699,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.7924731233064986,
+        "drought_drop_low_m": 1.4377419369919495,
+        "drought_drop_high_m": 16.294408619242095
       }
     },
     {
@@ -30733,7 +31789,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.789676862165237,
+        "drought_drop_low_m": 1.436903058649571,
+        "drought_drop_high_m": 16.284901331361805
       }
     },
     {
@@ -30820,7 +31879,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.78704608303109,
+        "drought_drop_low_m": 1.4361138249093268,
+        "drought_drop_high_m": 16.275956682305704
       }
     },
     {
@@ -30907,7 +31969,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.784603633525888,
+        "drought_drop_low_m": 1.4353810900577664,
+        "drought_drop_high_m": 16.26765235398802
       }
     },
     {
@@ -30994,7 +32059,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.787913977121607,
+        "drought_drop_low_m": 1.4363741931364822,
+        "drought_drop_high_m": 16.278907522213466
       }
     },
     {
@@ -31081,7 +32149,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.785978103122313,
+        "drought_drop_low_m": 1.435793430936694,
+        "drought_drop_high_m": 16.272325550615864
       }
     },
     {
@@ -31168,7 +32239,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.784289294975472,
+        "drought_drop_low_m": 1.4352867884926415,
+        "drought_drop_high_m": 16.266583602916604
       }
     },
     {
@@ -31255,7 +32329,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.782865604799028,
+        "drought_drop_low_m": 1.4348596814397083,
+        "drought_drop_high_m": 16.261743056316693
       }
     },
     {
@@ -31342,7 +32419,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.78730893723113,
+        "drought_drop_low_m": 1.436192681169339,
+        "drought_drop_high_m": 16.276850386585842
       }
     },
     {
@@ -31429,7 +32509,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.807104308526987,
+        "drought_drop_low_m": 1.442131292558096,
+        "drought_drop_high_m": 16.344154648991754
       }
     },
     {
@@ -31516,7 +32599,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.8036540370841685,
+        "drought_drop_low_m": 1.4410962111252505,
+        "drought_drop_high_m": 16.332423726086173
       }
     },
     {
@@ -31603,7 +32689,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.805187169406382,
+        "drought_drop_low_m": 1.4415561508219146,
+        "drought_drop_high_m": 16.3376363759817
       }
     },
     {
@@ -31690,7 +32779,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.801721148600392,
+        "drought_drop_low_m": 1.4405163445801177,
+        "drought_drop_high_m": 16.325851905241333
       }
     },
     {
@@ -31777,7 +32869,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.798231771790379,
+        "drought_drop_low_m": 1.4394695315371135,
+        "drought_drop_high_m": 16.313988024087287
       }
     },
     {
@@ -31864,7 +32959,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.794738062737447,
+        "drought_drop_low_m": 1.438421418821234,
+        "drought_drop_high_m": 16.30210941330732
       }
     },
     {
@@ -31951,7 +33049,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.796533874999585,
+        "drought_drop_low_m": 1.4389601624998754,
+        "drought_drop_high_m": 16.308215174998587
       }
     },
     {
@@ -32038,7 +33139,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.79318645040088,
+        "drought_drop_low_m": 1.4379559351202638,
+        "drought_drop_high_m": 16.29683393136299
       }
     },
     {
@@ -32125,7 +33229,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.789899893738473,
+        "drought_drop_low_m": 1.4369699681215418,
+        "drought_drop_high_m": 16.285659638710808
       }
     },
     {
@@ -32212,7 +33319,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.786697113078474,
+        "drought_drop_low_m": 1.4360091339235421,
+        "drought_drop_high_m": 16.27477018446681
       }
     },
     {
@@ -32299,7 +33409,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.789091128531954,
+        "drought_drop_low_m": 1.4367273385595862,
+        "drought_drop_high_m": 16.282909837008642
       }
     },
     {
@@ -32386,7 +33499,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.786214581483531,
+        "drought_drop_low_m": 1.4358643744450592,
+        "drought_drop_high_m": 16.273129577044003
       }
     },
     {
@@ -32473,7 +33589,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908124,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.783492426160086,
+        "drought_drop_low_m": 1.4350477278480256,
+        "drought_drop_high_m": 16.26387424894429
       }
     },
     {
@@ -32560,7 +33679,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.780948499085057,
+        "drought_drop_low_m": 1.4342845497255172,
+        "drought_drop_high_m": 16.255224896889196
       }
     },
     {
@@ -32647,7 +33769,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.784256370338493,
+        "drought_drop_low_m": 1.435276911101548,
+        "drought_drop_high_m": 16.266471659150877
       }
     },
     {
@@ -32734,7 +33859,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.782208279420951,
+        "drought_drop_low_m": 1.4346624838262854,
+        "drought_drop_high_m": 16.259508150031234
       }
     },
     {
@@ -32821,7 +33949,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.780401942636796,
+        "drought_drop_low_m": 1.4341205827910386,
+        "drought_drop_high_m": 16.253366604965105
       }
     },
     {
@@ -32908,7 +34039,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.778857333848112,
+        "drought_drop_low_m": 1.4336572001544337,
+        "drought_drop_high_m": 16.24811493508358
       }
     },
     {
@@ -32995,7 +34129,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.783302013360177,
+        "drought_drop_low_m": 1.4349906040080531,
+        "drought_drop_high_m": 16.2632268454246
       }
     },
     {
@@ -33082,7 +34219,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.7823729617377575,
+        "drought_drop_low_m": 1.4347118885213272,
+        "drought_drop_high_m": 16.260068069908375
       }
     },
     {
@@ -33169,7 +34309,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.800012516643732,
+        "drought_drop_low_m": 1.4400037549931195,
+        "drought_drop_high_m": 16.32004255658869
       }
     },
     {
@@ -33256,7 +34399,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.801676805473881,
+        "drought_drop_low_m": 1.4405030416421643,
+        "drought_drop_high_m": 16.325701138611194
       }
     },
     {
@@ -33343,7 +34489,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.798240501146903,
+        "drought_drop_low_m": 1.439472150344071,
+        "drought_drop_high_m": 16.31401770389947
       }
     },
     {
@@ -33430,7 +34579,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.7947682800085385,
+        "drought_drop_low_m": 1.4384304840025615,
+        "drought_drop_high_m": 16.302212152029032
       }
     },
     {
@@ -33517,7 +34669,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.791278632877976,
+        "drought_drop_low_m": 1.4373835898633927,
+        "drought_drop_high_m": 16.29034735178512
       }
     },
     {
@@ -33604,7 +34759,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.793155558584306,
+        "drought_drop_low_m": 1.4379466675752919,
+        "drought_drop_high_m": 16.29672889918664
       }
     },
     {
@@ -33691,7 +34849,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.789787014356183,
+        "drought_drop_low_m": 1.436936104306855,
+        "drought_drop_high_m": 16.285275848811022
       }
     },
     {
@@ -33778,7 +34939,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.7864657109962945,
+        "drought_drop_low_m": 1.4359397132988883,
+        "drought_drop_high_m": 16.273983417387402
       }
     },
     {
@@ -33865,7 +35029,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.783214512374427,
+        "drought_drop_low_m": 1.4349643537123282,
+        "drought_drop_high_m": 16.262929342073054
       }
     },
     {
@@ -33952,7 +35119,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.785643936601524,
+        "drought_drop_low_m": 1.4356931809804572,
+        "drought_drop_high_m": 16.27118938444518
       }
     },
     {
@@ -34039,7 +35209,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.7826962255704535,
+        "drought_drop_low_m": 1.434808867671136,
+        "drought_drop_high_m": 16.26116716693954
       }
     },
     {
@@ -34126,7 +35299,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.779890774128945,
+        "drought_drop_low_m": 1.4339672322386834,
+        "drought_drop_high_m": 16.25162863203841
       }
     },
     {
@@ -34213,7 +35389,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.777252216520367,
+        "drought_drop_low_m": 1.43317566495611,
+        "drought_drop_high_m": 16.242657536169247
       }
     },
     {
@@ -34300,7 +35479,10 @@
         "slope_m_per_year": -0.4004456903031686,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.780565091554913,
+        "drought_drop_low_m": 1.4341695274664739,
+        "drought_drop_high_m": 16.253921311286703
       }
     },
     {
@@ -34387,7 +35569,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784752,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.778408613059782,
+        "drought_drop_low_m": 1.4335225839179346,
+        "drought_drop_high_m": 16.24658928440326
       }
     },
     {
@@ -34474,7 +35659,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.40013798466908135,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.776486891872684,
+        "drought_drop_low_m": 1.4329460675618053,
+        "drought_drop_high_m": 16.240055432367125
       }
     },
     {
@@ -34561,7 +35749,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.774821699947568,
+        "drought_drop_low_m": 1.4324465099842703,
+        "drought_drop_high_m": 16.23439377982173
       }
     },
     {
@@ -34648,7 +35839,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.7792685081165,
+        "drought_drop_low_m": 1.43378055243495,
+        "drought_drop_high_m": 16.2495129275961
       }
     },
     {
@@ -34735,7 +35929,10 @@
         "slope_m_per_year": -0.40044569030316857,
         "slope_low": -0.4007634354784753,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.778220837066299,
+        "drought_drop_low_m": 1.4334662511198897,
+        "drought_drop_high_m": 16.245950846025416
       }
     },
     {
@@ -34822,7 +36019,10 @@
         "slope_m_per_year": -0.4004456903031685,
         "slope_low": -0.40076343547847526,
         "slope_high": -0.4001379846690813,
-        "trend_reason": null
+        "trend_reason": null,
+        "drought_drop_m": 4.777477076049746,
+        "drought_drop_low_m": 1.4332431228149238,
+        "drought_drop_high_m": 16.243422058569138
       }
     }
   ],
@@ -35388,7 +36588,7 @@
       "service_id": "soilgrids-wcs",
       "publisher": "ISRIC World Soil Information",
       "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-      "retrieved_at": "2026-12-25T14:13:17.479315Z",
+      "retrieved_at": "2026-12-25T18:04:49.073624Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": 250.0,
@@ -35404,7 +36604,7 @@
       "service_id": "ign-mdt-wcs",
       "publisher": "Instituto Geográfico Nacional (IGN)",
       "attribution": "MDT CC-BY 4.0 scne.es",
-      "retrieved_at": "2026-12-25T14:13:17.447811Z",
+      "retrieved_at": "2026-12-25T18:04:48.962250Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": 5.0,
@@ -35416,7 +36616,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T14:13:20.112912Z",
+      "retrieved_at": "2026-12-25T18:04:51.670126Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -35428,7 +36628,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T14:13:20.110595Z",
+      "retrieved_at": "2026-12-25T18:04:51.668713Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -35440,7 +36640,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T14:13:20.111362Z",
+      "retrieved_at": "2026-12-25T18:04:51.671297Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -35452,7 +36652,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T14:13:20.115956Z",
+      "retrieved_at": "2026-12-25T18:04:51.669501Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -35464,7 +36664,7 @@
       "service_id": "miteco-gw-status",
       "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
       "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-      "retrieved_at": "2026-12-25T14:13:20.115309Z",
+      "retrieved_at": "2026-12-25T18:04:51.672920Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -35476,7 +36676,7 @@
       "service_id": "igme-boreholes",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T14:13:20.122164Z",
+      "retrieved_at": "2026-12-25T18:04:51.677079Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -35488,7 +36688,7 @@
       "service_id": "igme-iryda",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T14:13:18.201936Z",
+      "retrieved_at": "2026-12-25T18:04:49.598489Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,

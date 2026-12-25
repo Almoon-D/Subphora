@@ -29,6 +29,7 @@ import { legendText, percent } from "../map/national.ts";
 import { isBlocked } from "../legal/legal.ts";
 import { LegalStatusView } from "../legal/LegalPanel.tsx";
 import { Depth } from "./Depth.tsx";
+import { Drought } from "./Drought.tsx";
 import { PastWaterSection } from "./PastWater.tsx";
 import { Scenario } from "./Scenario.tsx";
 import { FixedScale } from "./Views.tsx";
@@ -212,6 +213,7 @@ function CandidateItem({
       </p>
       <LegalStatusView status={legal} />
       <Depth depth={candidate.depth} />
+      {candidate.drought && <Drought outlook={candidate.drought} />}
       <Scenario scenario={candidate.scenario} />
       {candidate.cost && <Cost cost={candidate.cost} />}
       <details>

@@ -65,6 +65,11 @@ class BlockWater(DomainModel):
     slope_low: float | None = None
     slope_high: float | None = None
     trend_reason: ScenarioUnknown | None = None
+    # Metres it would fall below that elevation in a drought, with its range (decision
+    # 0071); None where the piezometers around cannot tell.
+    drought_drop_m: float | None = Field(default=None, ge=0)
+    drought_drop_low_m: float | None = Field(default=None, ge=0)
+    drought_drop_high_m: float | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -80,6 +85,12 @@ class BlockWater(DomainModel):
             raise ValueError("an estimated water table has a trend or says why not")
         if self.state == "unknown" and (slopes[0] is not None or self.trend_reason is not None):
             raise ValueError("an unknown water table has no trend")
+        drops = (self.drought_drop_low_m, self.drought_drop_m, self.drought_drop_high_m)
+        given = [d for d in drops if d is not None]
+        if len(given) not in {0, len(drops)} or sorted(given) != given:
+            raise ValueError("a drought's fall has its range")
+        if given and self.state == "unknown":
+            raise ValueError("an unknown water table has no drought")
         return self
 
 

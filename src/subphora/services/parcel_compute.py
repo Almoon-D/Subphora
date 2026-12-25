@@ -38,6 +38,7 @@ from subphora.config.materials import MaterialsSettings
 from subphora.config.model import Criterion, ModelSettings
 from subphora.config.national import NationalSettings, VegetationDataset
 from subphora.config.parcel import CandidateSettings, ParcelSettings
+from subphora.config.rain_memory import RainMemorySettings
 from subphora.config.section import LithologyDataset
 from subphora.config.soil import SoilSettings
 from subphora.config.views import DrawnLayer, ViewsSettings
@@ -113,6 +114,7 @@ from subphora.model import (
     select_candidates,
     tied_cells,
 )
+from subphora.model.drought import drought_outlook
 from subphora.model.soil_profile import cell_values, profile_at_cell, water_grid
 from subphora.model.trend import depth_scenario
 from subphora.model.views import area_chance, depth_range
@@ -210,6 +212,7 @@ class ParcelJobSpec:
     national: NationalSettings
     model: ModelSettings
     piezometry: PiezometrySettings
+    rain_memory: RainMemorySettings
     drilling: DrillingSettings
     legal: LegalTexts
     metres_per_scale_unit: float
@@ -884,6 +887,15 @@ def _candidates(
                     spec.piezometers,
                     spec.piezometry.water_table,
                     spec.piezometry.trend,
+                ),
+                drought=drought_outlook(
+                    x,
+                    y,
+                    None if body is None else body.cls,
+                    depth,
+                    spec.piezometers,
+                    spec.piezometry.drought,
+                    spec.rain_memory,
                 ),
                 spot=spot_at(
                     comparison,

@@ -16,6 +16,8 @@ from pydantic import AwareDatetime, Field, model_validator
 from subphora.domain import DomainModel
 from subphora.domain.comparison import AreaComparison, SpotComparison
 from subphora.domain.depth import DepthEstimate, DrillingCost
+from subphora.domain.drought import NOT_COMPUTED as DROUGHT_NOT_COMPUTED
+from subphora.domain.drought import DroughtOutlook
 from subphora.domain.legal import LegalStatus
 from subphora.domain.old_boreholes import OldBoreholes
 from subphora.domain.parcels import LocalPoint
@@ -69,6 +71,9 @@ class Candidate(DomainModel):
     # The depth "if the trend continues", context beside the depth (decision 0049); an
     # analysis made before trends says so.
     scenario: DepthScenario = NOT_COMPUTED
+    # Whether the water there lasts through a drought (decision 0071); an analysis made before
+    # it says so.
+    drought: DroughtOutlook = DROUGHT_NOT_COMPUTED
     # The spot against the rest of the area (decision 0060); None in an analysis made
     # before spots were compared.
     spot: SpotComparison | None = None

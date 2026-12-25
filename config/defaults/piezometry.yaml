@@ -111,6 +111,46 @@ trend:
   seed: 21
   horizons_years: [10, 20]
 
+# Whether the water lasts through a drought (decision 0071). A piezometer's record: its months
+# since `from_year` (the dry spells of 2005-08, 2012, 2017 and 2022-24), over `min_years` or
+# more and at least `min_months`; how far the lowest fell below its usual level, and the
+# highest minus the lowest month of an ordinary hydrological year (from month `year_starts`,
+# with `year_months` months or more, in `min_full_years` years or more). A month further than
+# `odd.deviations` times the usual scatter from the median of the `odd.months` around it is no
+# level of the ground's water: left out.
+drought:
+  from_year: 2004
+  min_years: 12
+  min_months: 60
+  year_starts: 10
+  year_months: 4
+  min_full_years: 8
+  odd: {months: 13, deviations: 8, least_m: 0.05}
+  # At a spot: the nearest piezometers of its groundwater body with a record, by the inverse of
+  # their distance (those nearer than `least_distance_m` as at it), averaging logarithms of at
+  # least `least_m`; fewer than `min_piezometers` give no answer.
+  max_distance_m: 10000
+  min_piezometers: 2
+  max_piezometers: 10
+  least_distance_m: 500
+  least_m: 0.3
+  # What is usual in Spain where the water is `depth_m` deep (medians of the records); it
+  # grows with the depth to the power `power`, and weighs as a piezometer `distance_m` away.
+  usual: {drop_m: 2.9, yearly_m: 1.8, depth_m: 20, least_depth_m: 1, power: 0.33, distance_m: 5000}
+  # The fall is between `low` and `high` times its estimate; a well stays in the water below the
+  # deep end of the depth's range plus `safe_drops` times the fall.
+  range: {low: 0.3, high: 3.4}
+  safe_drops: 1.5
+  # Of the years the piezometers around had their lowest month in, the commonest named.
+  worst_years: 3
+  # The level has been falling for years where at least `falling_from` of the piezometers around
+  # (by weight) have a trend that falls, and has not where less than `not_falling_below` do.
+  course: {falling_from: 0.75, not_falling_below: 0.25}
+  # Measured on the piezometers of the whole country, each estimated from the others more than
+  # `same_place_m` away: `subphora piezometry check-drought`.
+  same_place_m: 100
+  check: {piezometers: 2231, range_holds: 0.80, safe_holds: 0.90, falling_right: 0.83, not_falling_right: 0.84}
+
 # The water table at a spot: inverse-distance weighting (this power) of the nearest
 # `max_piezometers` piezometers of the spot's groundwater body within `max_distance_m`;
 # "unknown" beyond. The figures below were chosen on the imported piezometers, each one

@@ -19,6 +19,7 @@ from pydantic import AwareDatetime, Field, model_validator
 from subphora.domain import DomainModel
 from subphora.domain.composition import Composition, LogStretch
 from subphora.domain.depth import DepthUnknown, LevelsSource, WaterTable
+from subphora.domain.drought import DroughtOutlook
 from subphora.domain.parcels import Position
 from subphora.domain.potential import ConfidenceLabel, InputSource
 
@@ -160,6 +161,8 @@ class WaterTablePoint(DomainModel):
     state: Literal["estimated", "unknown"]
     reason: DepthUnknown | None = None
     water_table: WaterTable | None = None
+    # How far that water would fall in a drought (decision 0071); None where it is unknown.
+    drought: DroughtOutlook | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
@@ -167,6 +170,8 @@ class WaterTablePoint(DomainModel):
             raise ValueError("an estimated water table has its figures")
         if (self.state == "unknown") != (self.reason is not None):
             raise ValueError("an unknown water table says why")
+        if self.drought is not None and self.water_table is None:
+            raise ValueError("an unknown water table has no drought outlook")
         return self
 
 

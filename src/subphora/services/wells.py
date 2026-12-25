@@ -59,6 +59,7 @@ from subphora.domain.wells import (
 from subphora.geo.grid import GridWindow, transform_xy
 from subphora.geo.render import overlay_image, transparent_png
 from subphora.model.depth import PiezometerPoint, depth_at
+from subphora.model.drought import drought_outlook
 from subphora.model.evaluate import Category
 from subphora.model.learning import KnownWell, update_at, update_grid
 from subphora.model.validation import Labelled, probabilities, validate_domain
@@ -282,7 +283,7 @@ class WellsService:
         public = (
             []
             if levels is None
-            else piezometer_points(levels, grid.window.crs, (x, y, x, y), table)
+            else piezometer_points(levels, grid.window.crs, (x, y, x, y), piezometry)
         )
         own, points, left_out = self._own_levels(grid, records, now)
         ground = grid.ground(cell)
@@ -292,9 +293,19 @@ class WellsService:
         sources = None if levels is None else levels.source_map()
         site = (x, y, ground, body)
         old = _old_wells(root, area_id)
+        depth = depth_at(
+            *site, public, table, karst, sources, old=old, old_settings=piezometry.old_wells
+        )
         return DepthWithWells(
-            public=depth_at(
-                *site, public, table, karst, sources, old=old, old_settings=piezometry.old_wells
+            public=depth,
+            drought=drought_outlook(
+                x,
+                y,
+                None if body is None else body[0],
+                depth,
+                public,
+                piezometry.drought,
+                self._settings.rain_memory,
             ),
             with_wells=depth_at(
                 *site, [*public, *points], table, karst, sources, own, old, piezometry.old_wells

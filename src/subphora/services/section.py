@@ -58,6 +58,7 @@ from subphora.geo.grid import (
 )
 from subphora.geo.raster import FloatGrid, Resampling, burn
 from subphora.model import PiezometerPoint, depth_at
+from subphora.model.drought import drought_outlook
 from subphora.model.section import (
     BeddingPoint,
     BoreholePoint,
@@ -273,11 +274,10 @@ class SectionService:
             )
             raise SectionError(failure, exc.detail) from exc
         levels = await asyncio.to_thread(read_piezometry, self._levels_path)
-        table = settings.piezometry.water_table
         piezometers = (
             []
             if levels is None
-            else await asyncio.to_thread(piezometer_points, levels, crs, box, table)
+            else await asyncio.to_thread(piezometer_points, levels, crs, box, settings.piezometry)
         )
         return await asyncio.to_thread(
             self._compute,
@@ -345,11 +345,10 @@ class SectionService:
             failure = BlockFailure.UPSTREAM_TIMEOUT if exc.timeout else BlockFailure.UPSTREAM_ERROR
             raise BlockError(failure, exc.detail) from exc
         levels = await asyncio.to_thread(read_piezometry, self._levels_path)
-        table = settings.piezometry.water_table
         piezometers = (
             []
             if levels is None
-            else await asyncio.to_thread(piezometer_points, levels, crs, box, table)
+            else await asyncio.to_thread(piezometer_points, levels, crs, box, settings.piezometry)
         )
         plan = _BlockPlan(area_id, box, columns_x, rows_y, spacing_x, spacing_y, rings, soil)
         return await asyncio.to_thread(
@@ -526,6 +525,15 @@ class SectionService:
         table = depth.water_table
         if table is None:
             return BlockWater(state="unknown", reason=depth.reason), set()
+        drought = drought_outlook(
+            x,
+            y,
+            None if body is None else body.cls,
+            depth,
+            piezometers,
+            settings.piezometry.drought,
+            settings.rain_memory,
+        )
         scenario = depth_scenario(
             x, y, depth, piezometers, settings.piezometry.water_table, settings.piezometry.trend
         )
@@ -540,6 +548,9 @@ class SectionService:
                 slope_low=scenario.slope_low,
                 slope_high=scenario.slope_high,
                 trend_reason=scenario.reason,
+                drought_drop_m=drought.drop_m,
+                drought_drop_low_m=drought.drop_low_m,
+                drought_drop_high_m=drought.drop_high_m,
             ),
             {s.service_id for s in depth.sources},
         )
@@ -925,7 +936,18 @@ class SectionService:
             used.update(s.service_id for s in depth.sources)
             points.append(
                 WaterTablePoint(
-                    distance_m=distance, state="estimated", water_table=depth.water_table
+                    distance_m=distance,
+                    state="estimated",
+                    water_table=depth.water_table,
+                    drought=drought_outlook(
+                        x,
+                        y,
+                        None if body is None else body.cls,
+                        depth,
+                        piezometers,
+                        settings.piezometry.drought,
+                        settings.rain_memory,
+                    ),
                 )
             )
         return points, used

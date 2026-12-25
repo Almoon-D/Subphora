@@ -110,13 +110,21 @@ export function withinReach(section: CrossSection, line: [[number, number], [num
   return last === null ? null : [line[0], last];
 }
 
+export interface WaterBelow {
+  depth: number;
+  low: number;
+  high: number;
+  /** Its depth in a drought; null where that is not known. */
+  drought: number | null;
+}
+
 /** The water table's depth below the ground of a column with its range, from the nearest
  * estimated point within `within` metres along the line; null without one. */
 export function waterBelow(
   section: CrossSection,
   column: SectionColumn,
   within: number,
-): { depth: number; low: number; high: number } | null {
+): WaterBelow | null {
   const ground = column.ground_m;
   const point = nearest(
     section.water_table.filter((p) => p.water_table !== null),
@@ -127,7 +135,9 @@ export function waterBelow(
     return null;
   }
   const below = (elevation: number) => Math.max(0, ground - elevation);
-  return { depth: below(table.elevation_m), low: below(table.high_m), high: below(table.low_m) };
+  const drop = point?.item.drought?.drop_m ?? null;
+  const depth = below(table.elevation_m);
+  return { depth, low: below(table.high_m), high: below(table.low_m), drought: drop === null ? null : depth + drop };
 }
 
 /** The runs of consecutive estimated water-table points (a gap where it is unknown). */
@@ -146,6 +156,14 @@ export function waterTableStretches(points: readonly WaterTablePoint[]): WaterTa
     stretches.push(current);
   }
   return stretches;
+}
+
+/** The runs of consecutive points whose level in a drought is known, as distances and
+ * elevations, no deeper than `bottom` (the drawing's). */
+export function droughtStretches(points: readonly WaterTablePoint[], bottom: number): [number, number][][] {
+  return waterTableStretches(points.map((p) => (p.drought?.drop_m == null ? { ...p, state: "unknown" as const } : p))).map((stretch) =>
+    stretch.map((p) => [p.distance_m, Math.max(bottom, (p.water_table?.elevation_m ?? 0) - (p.drought?.drop_m ?? 0))]),
+  );
 }
 
 export type Picked =

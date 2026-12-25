@@ -163,7 +163,9 @@ con su margen (o "desconocida" y por qué) y un rango de coste de perforación. 
 están en `config/defaults/drilling.yaml`; pon el presupuesto de tu pocero en
 `config/owner.yaml` para sustituirlos. Donde no hay ningún piezómetro cerca, la profundidad
 sale de pozos antiguos del inventario del IGME (casi todos medidos en los años 70) y la app lo
-dice. `uv run subphora piezometry check` y `check-old-wells` miden cuánto se acercan a niveles
+dice. Junto a la profundidad dice si el agua aguanta una sequía: cuánto bajaría, qué profundidad
+de pozo sigue en el agua y si depende de la lluvia reciente o es una reserva de años.
+`uv run subphora piezometry check`, `check-old-wells` y `check-drought` miden cuánto se acercan a niveles
 reales; `composition check`, cuánto acierta lo que hay debajo; y `comparison check`, si el terreno
 que la app pone primero dio más agua en sondeos antiguos (hoy no está demostrado).
 

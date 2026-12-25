@@ -842,6 +842,37 @@ export interface DepthWithWells {
   left_out: Partial<Record<LevelLeftOut, number>>;
   /** The minutes with the pump stopped before a reading counts as at rest (settings). */
   min_stopped_minutes: number;
+  /** Whether the public depth's water lasts through a drought. */
+  drought?: DroughtOutlook;
+}
+
+export type LevelCourse = "falling" | "not_falling" | "unclear";
+export type RainMemory = "recent" | "years" | "not_rain";
+
+/** Whether the water at a spot lasts through a drought, from the piezometers around it
+ * (decisions 0071 and 0072); every share is how often it held on piezometers left out. */
+export interface DroughtOutlook {
+  state: "estimated" | "unknown";
+  reason: "not_computed" | "no_body" | "no_record_nearby" | null;
+  /** Metres below its usual level in the worst month since from_year, with its range. */
+  drop_m: number | null;
+  drop_low_m: number | null;
+  drop_high_m: number | null;
+  range_holds: number | null;
+  /** Metres between the highest and the lowest month of an ordinary year. */
+  yearly_m: number | null;
+  /** A well this deep stays in the water; null where the depth cannot tell. */
+  safe_depth_m: number | null;
+  safe_holds: number | null;
+  course: LevelCourse | null;
+  course_right: number | null;
+  /** The rain the level follows; null where the piezometers around do not agree. */
+  rain: RainMemory | null;
+  rain_right: number | null;
+  from_year: number | null;
+  piezometers: number;
+  nearest_m: number | null;
+  worst_years: number[];
 }
 
 export interface LevelsSource {
@@ -960,6 +991,8 @@ export interface Candidate {
   cost: DrillingCost | null;
   /** The depth "if the trend continues": context beside the depth, never a forecast. */
   scenario: DepthScenario;
+  /** Absent on a map made before it existed. */
+  drought?: DroughtOutlook;
   /** Absent on a map made before spots were compared. */
   spot?: SpotComparison | null;
 }
@@ -1435,6 +1468,10 @@ export interface BlockWater {
   slope_low: number | null;
   slope_high: number | null;
   trend_reason: ScenarioUnknown | null;
+  /** Metres it would fall in a drought, with the range; null where it cannot be told. */
+  drought_drop_m?: number | null;
+  drought_drop_low_m?: number | null;
+  drought_drop_high_m?: number | null;
 }
 
 /** One column of the block; units[k] and confidence[k] are the row from k × row_m to
@@ -1614,6 +1651,7 @@ export interface WaterTablePoint {
   state: "estimated" | "unknown";
   reason: DepthUnknown | null;
   water_table: WaterTable | null;
+  drought?: DroughtOutlook | null;
 }
 
 export interface SectionCell {

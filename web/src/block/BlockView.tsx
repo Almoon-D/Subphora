@@ -12,7 +12,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 
 import type { SubsurfaceBlock } from "../api.ts";
 import { UNKNOWN_COLOUR, WATER_COLOUR, cellColour, elevationRange, isSolid, outlineAtGround, visibleCells, waterLevel } from "./block.ts";
-import type { Cell, ColourBy, Cut } from "./block.ts";
+import type { Cell, ColourBy, Cut, When } from "./block.ts";
 import { groupColour } from "../section/composition.ts";
 
 export interface BlockViewProps {
@@ -20,8 +20,8 @@ export interface BlockViewProps {
   cut: Cut;
   colourBy: ColourBy;
   exaggeration: number;
-  /** 0: the water table now; otherwise the horizon of its scenario. */
-  years: number;
+  /** Which water table is drawn. */
+  when: When;
   showWater: boolean;
   showBoreholes: boolean;
   onPick: (cell: Cell | null) => void;
@@ -81,7 +81,7 @@ function boxes(cells: Cell[], colour: (cell: Cell) => string, material: THREE.Ma
 }
 
 function build(stage: Stage, props: BlockViewProps): number {
-  const { block, cut, colourBy, exaggeration, years, showWater, showBoreholes } = props;
+  const { block, cut, colourBy, exaggeration, when, showWater, showBoreholes } = props;
   dispose(stage.content);
   const at = placer(block, exaggeration);
   const [, south, , north] = block.bounds;
@@ -106,7 +106,7 @@ function build(stage: Stage, props: BlockViewProps): number {
       (c) => c.row <= cut.north && c.column <= cut.east && c.ground_m !== null && (!cut.insideOnly || c.inside),
     );
     const levels = columns.flatMap((c) => {
-      const level = waterLevel(c, years);
+      const level = waterLevel(c, when);
       return level === null ? [] : [{ c, level }];
     });
     const plate = new THREE.InstancedMesh(
@@ -265,14 +265,14 @@ export default function BlockView(props: BlockViewProps) {
     }
   }, [block, exaggeration]);
 
-  const { cut, colourBy, years, showWater, showBoreholes } = props;
+  const { cut, colourBy, when, showWater, showBoreholes } = props;
   useEffect(() => {
     const current = stage.current;
     if (current && host.current) {
-      const count = build(current, { ...latest.current, block, cut, colourBy, exaggeration, years, showWater, showBoreholes });
+      const count = build(current, { ...latest.current, block, cut, colourBy, exaggeration, when, showWater, showBoreholes });
       host.current.dataset.blockCells = String(count);
     }
-  }, [block, cut, colourBy, exaggeration, years, showWater, showBoreholes]);
+  }, [block, cut, colourBy, exaggeration, when, showWater, showBoreholes]);
 
   return <div ref={host} className="block-canvas" data-block-view="drawn" />;
 }

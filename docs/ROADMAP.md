@@ -79,6 +79,9 @@ materials.
   lengthen the line, tap the drawing; and "Ver el subsuelo en 3D" once the detailed map is done. An
   emulated iPhone passed on 2026-12-24. Queued by version 0.31.0.
 
+- VERIFY-LIVE(drought-phone): on the owner's iPhone, "¿Aguanta la sequía?" reads well in the
+  answer and at a tapped spot, and the dotted level is told apart in the section. Queued by 0.37.0.
+
 - VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts
   and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
   cut, scenario). Queued by 22.
@@ -189,6 +192,8 @@ materials.
 
 <!-- Out-of-scope findings: one line each, with the session that found it. -->
 
+- The rain each piezometer follows was measured with levels and recharge up to September 2024:
+  measure it again when MITECO publishes more months (`subphora piezometry rain-memory`). (0072)
 - IGME's old electrical soundings (its SIGEOF service): 11,849 positions are public, the
   measurements only on request (sigeof@igme.es). Ask before the owner pays for new ones. (0068)
 - The order of the grounds is still not proven (0069): the owner's wells, or more pumping tests
@@ -363,6 +368,21 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — Whether the water lasts (2026-12-25, version 0.37.0)
+
+- The owner asked to see the nature of the water: moving or still, of the rain or permanent.
+  Turned into what can be measured: does it last through a drought, and which rain feeds it.
+- Landed (decision 0071): how far the water falls in a drought, the depth that stays in the water
+  and whether the level has been falling, in the answer, the tapped spot, the section, the 3D block
+  and the report. Landed (0072): the rain the level follows.
+- Measured on piezometers left out: the range of the fall holds in 80 % of 2,231, the safe depth
+  in 90 %; learned up to 2019, in 92 % through the drought of 2020-24.
+- Measured and left out: the kind of rock and a learned model (no gain); the trend as a forecast
+  (worse than no change), which the scenario now says.
+- Moving or still cannot be told from public data: the section says what is usual in the material.
+- The levels must be imported again and the maps computed again.
+- VERIFY-LIVE: drought-phone.
 
 ### Owner request — Colours that mean the same on every farm (2026-12-25, version 0.36.0)
 

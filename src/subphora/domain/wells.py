@@ -26,6 +26,8 @@ from pydantic import AwareDatetime, Field, field_validator, model_validator
 
 from subphora.domain import DomainModel
 from subphora.domain.depth import DepthEstimate
+from subphora.domain.drought import NOT_COMPUTED as DROUGHT_NOT_COMPUTED
+from subphora.domain.drought import DroughtOutlook
 from subphora.domain.validation import DomainValidation, LabelDesign
 
 _UNIT = Field(ge=0, le=1)
@@ -318,6 +320,8 @@ class DepthWithWells(DomainModel):
     public: DepthEstimate
     with_wells: DepthEstimate
     left_out: dict[LevelLeftOut, int]
+    # Whether the public depth's water lasts through a drought (decision 0071).
+    drought: DroughtOutlook = DROUGHT_NOT_COMPUTED
     # The settings' minutes with the pump stopped before a reading counts as at rest.
     min_stopped_minutes: int = Field(ge=0)
 

@@ -13,7 +13,7 @@ import { SoilProfileView } from "../parcel/SoilProfileView.tsx";
 import { hasWebGl2 } from "../parcel/soil.ts";
 import { CompositionLegend, Foundation, groupName } from "../section/Composition.tsx";
 import { outOfTen } from "../section/composition.ts";
-import type { Cell, ColourBy, Cut } from "./block.ts";
+import type { Cell, ColourBy, Cut, When } from "./block.ts";
 import { COLOURINGS, CONFIDENCE_COLOURS, UNKNOWN_COLOUR, WATER_COLOUR, defaultExaggeration, describe, fullCut, legend, waterCount, waterLevel } from "./block.ts";
 
 const BlockView = lazy(() => import("./BlockView.tsx"));
@@ -39,7 +39,7 @@ function Probable({ block, cell, from, to }: { block: SubsurfaceBlock; cell: Cel
   );
 }
 
-function Picked({ block, cell, years, colourBy }: { block: SubsurfaceBlock; cell: Cell | null; years: number; colourBy: ColourBy }) {
+function Picked({ block, cell, when, colourBy }: { block: SubsurfaceBlock; cell: Cell | null; when: When; colourBy: ColourBy }) {
   if (cell === null) {
     return <p className="note">{t("block.tapHint")}</p>;
   }
@@ -47,7 +47,7 @@ function Picked({ block, cell, years, colourBy }: { block: SubsurfaceBlock; cell
   if (found === null) {
     return null;
   }
-  const water = waterLevel(found.column, years);
+  const water = waterLevel(found.column, when);
   const ground = found.column.ground_m;
   return (
     <div className="block-picked" data-block-picked={colourBy === "composition" ? "composition" : found.kind}>
@@ -80,18 +80,18 @@ function Picked({ block, cell, years, colourBy }: { block: SubsurfaceBlock; cell
       </p>}
       {ground !== null && water !== null ? (
         <p>
-          {t(years === 0 ? "block.waterNow" : "block.waterScenario", {
+          {t(when === 0 ? "block.waterNow" : when === "drought" ? "block.waterDrought" : "block.waterScenario", {
             depth: metres(Math.max(0, ground - water.elevation)),
             low: metres(Math.max(0, ground - water.high)),
             high: metres(Math.max(0, ground - water.low)),
-            years,
+            years: when,
           })}
         </p>
       ) : (
         <p className="note">
           {found.column.water.state === "unknown"
             ? lookup(`detailed.depthUnknown.${found.column.water.reason ?? ""}`, t("block.waterUnknown"))
-            : t("block.noTrend")}
+            : t(when === "drought" ? "block.noDrought" : "block.noTrend")}
         </p>
       )}
     </div>
@@ -145,15 +145,15 @@ function Controls(props: {
   onColourBy: (by: ColourBy) => void;
   exaggeration: number;
   onExaggeration: (value: number) => void;
-  years: number;
-  onYears: (value: number) => void;
+  when: When;
+  onWhen: (value: When) => void;
   showWater: boolean;
   onShowWater: (value: boolean) => void;
   showBoreholes: boolean;
   onShowBoreholes: (value: boolean) => void;
 }) {
   const { block, cut, onCut } = props;
-  const count = waterCount(block, cut, props.years);
+  const count = waterCount(block, cut, props.when);
   return (
     <div className="block-controls">
       <label>
@@ -233,23 +233,23 @@ function Controls(props: {
           />
           {t("block.showWater")}
         </label>
-        {[0, ...block.horizons_years].map((years) => (
-          <label key={years}>
+        {([0, "drought", ...block.horizons_years] as const).map((when) => (
+          <label key={when}>
             <input
               type="radio"
               name="block-years"
-              checked={props.years === years}
+              checked={props.when === when}
               disabled={!props.showWater}
               onChange={() => {
-                props.onYears(years);
+                props.onWhen(when);
               }}
             />
-            {years === 0 ? t("block.now") : t("block.inYears", { years })}
+            {when === 0 ? t("block.now") : when === "drought" ? t("block.inDrought") : t("block.inYears", { years: when })}
           </label>
         ))}
         <p className="note" data-block-water={count.drawn}>
-          {props.years === 0
-            ? t("block.waterCount", { drawn: count.drawn, columns: count.columns })
+          {props.when === 0 || props.when === "drought"
+            ? t(props.when === 0 ? "block.waterCount" : "block.droughtNote", { drawn: count.drawn, columns: count.columns })
             : t("block.scenarioNote", {
                 drawn: count.drawn,
                 columns: count.columns,
@@ -288,7 +288,7 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
   const [cut, setCut] = useState<Cut>(() => fullCut(block));
   const [colourBy, setColourBy] = useState<ColourBy>("composition");
   const [exaggeration, setExaggeration] = useState(() => defaultExaggeration(block));
-  const [years, setYears] = useState(0);
+  const [when, setWhen] = useState<When>(0);
   const [showWater, setShowWater] = useState(true);
   const [showBoreholes, setShowBoreholes] = useState(true);
   const [picked, setPicked] = useState<Cell | null>(null);
@@ -304,7 +304,7 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
               cut={cut}
               colourBy={colourBy}
               exaggeration={exaggeration}
-              years={years}
+              when={when}
               showWater={showWater}
               showBoreholes={showBoreholes}
               onPick={setPicked}
@@ -318,7 +318,7 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
         <p className="block-hint">{t("block.gesture")}</p>
       </div>
       <div className="block-side">
-        <Picked block={block} cell={picked} years={years} colourBy={colourBy} />
+        <Picked block={block} cell={picked} when={when} colourBy={colourBy} />
         <Controls
           block={block}
           cut={cut}
@@ -327,8 +327,8 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
           onColourBy={setColourBy}
           exaggeration={exaggeration}
           onExaggeration={setExaggeration}
-          years={years}
-          onYears={setYears}
+          when={when}
+          onWhen={setWhen}
           showWater={showWater}
           onShowWater={setShowWater}
           showBoreholes={showBoreholes}

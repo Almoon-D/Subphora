@@ -196,6 +196,85 @@ class TrendSettings(Section):
 BasinSettings = Annotated[ChjBasin | GuadianaBasin, Field(discriminator="format")]
 
 
+class OddMonths(Section):
+    months: PositiveInt
+    deviations: PositiveFloat
+    least_m: PositiveFloat
+
+
+class UsualDrought(Section):
+    """What a piezometer's fall and yearly swing usually are where the water is ``depth_m``
+    deep; both grow with the depth to the power ``power``."""
+
+    drop_m: PositiveFloat
+    yearly_m: PositiveFloat
+    depth_m: PositiveFloat
+    least_depth_m: PositiveFloat
+    power: float = Field(ge=0)
+    # It weighs as a piezometer at this distance.
+    distance_m: PositiveFloat
+
+
+class DroughtRange(Section):
+    low: float = Field(gt=0, le=1)
+    high: float = Field(ge=1)
+
+
+class CourseSettings(Section):
+    falling_from: float = Field(gt=0, le=1)
+    not_falling_below: float = Field(ge=0, lt=1)
+
+    @model_validator(mode="after")
+    def _apart(self) -> Self:
+        if self.not_falling_below >= self.falling_from:
+            raise ValueError("drought.course: not_falling_below < falling_from")
+        return self
+
+
+class DroughtCheck(Section):
+    """How often each figure held on the piezometers left out, as ``subphora piezometry
+    check-drought`` measures it."""
+
+    piezometers: PositiveInt
+    range_holds: float = Field(ge=0, le=1)
+    safe_holds: float = Field(ge=0, le=1)
+    falling_right: float = Field(ge=0, le=1)
+    not_falling_right: float = Field(ge=0, le=1)
+
+
+class DroughtSettings(Section):
+    """How far the water falls in a drought, at a piezometer and at a spot (decision 0071)."""
+
+    from_year: PositiveInt
+    min_years: PositiveFloat
+    min_months: PositiveInt
+    # The month (1-12) the hydrological year starts, the months a year needs to count in the
+    # yearly swing, and the years that swing needs.
+    year_starts: int = Field(ge=1, le=12)
+    year_months: PositiveInt
+    min_full_years: PositiveInt
+    odd: OddMonths
+    max_distance_m: PositiveFloat
+    min_piezometers: PositiveInt
+    max_piezometers: PositiveInt
+    least_distance_m: PositiveFloat
+    same_place_m: PositiveFloat
+    least_m: PositiveFloat
+    usual: UsualDrought
+    range: DroughtRange
+    safe_drops: float = Field(ge=0)
+    # The most years of the lowest months that are named with an outlook.
+    worst_years: PositiveInt
+    course: CourseSettings
+    check: DroughtCheck
+
+    @model_validator(mode="after")
+    def _enough(self) -> Self:
+        if self.min_piezometers > self.max_piezometers:
+            raise ValueError("drought: min_piezometers <= max_piezometers")
+        return self
+
+
 class PiezometrySettings(Section):
     service: str = Field(min_length=1)
     # Relative to the repository root unless absolute.
@@ -212,6 +291,7 @@ class PiezometrySettings(Section):
     basins: list[BasinSettings]
     summary: LevelSummary
     trend: TrendSettings
+    drought: DroughtSettings
     water_table: WaterTableSettings
     old_wells: OldWellsSettings
     karst_labels: list[str]

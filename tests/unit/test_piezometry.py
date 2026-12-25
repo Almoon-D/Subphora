@@ -185,14 +185,14 @@ def test_piezometers_are_projected_and_kept_only_near_the_area() -> None:
         dataset,
         "EPSG:25830",
         (439_000, 4_473_000, 441_000, 4_476_000),
-        load_settings().piezometry.water_table,
+        load_settings().piezometry,
     )
     assert point.body == "B"
     assert point.x == pytest.approx(440_250, abs=500)
 
 
 def test_a_piezometer_brings_the_relief_of_its_body_even_from_beyond_the_area() -> None:
-    """Three piezometers of its body, some 8 to 10 km away and so not used themselves, rise
+    """Three piezometers of its body, some 12 to 14 km away and so not used themselves, rise
     0.5 m per metre of ground; one of another body, falling, does not count."""
 
     def at(key: str, east: float, ground: float, level: float, body: str = "B") -> Piezometer:
@@ -216,15 +216,15 @@ def test_a_piezometer_brings_the_relief_of_its_body_even_from_beyond_the_area() 
         left_out=0,
         piezometers=(
             at("1", 0, 650, 600),
-            at("2", 0.10, 750, 650),
-            at("3", 0.11, 850, 700),
-            at("4", 0.12, 950, 750),
-            at("5", 0.12, 950, 0, "C"),
+            at("2", 0.14, 750, 650),
+            at("3", 0.15, 850, 700),
+            at("4", 0.16, 950, 750),
+            at("5", 0.16, 950, 0, "C"),
         ),
     )
-    table = load_settings().piezometry.water_table
+    settings = load_settings().piezometry
     (point,) = piezometer_points(
-        dataset, "EPSG:25830", (439_000, 4_473_000, 441_000, 4_476_000), table
+        dataset, "EPSG:25830", (439_000, 4_473_000, 441_000, 4_476_000), settings
     )
     assert (point.ground_m, point.body) == (650, "B")
     assert point.relief == pytest.approx(0.5, abs=0.01)

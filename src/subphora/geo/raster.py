@@ -8,9 +8,11 @@ never by hand. Every grid is float, NaN where it has no value.
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass
 from itertools import pairwise
+from pathlib import Path
 from typing import Any
 
 import numpy as np
+import rasterio
 from affine import Affine
 from numpy.typing import NDArray
 from rasterio.enums import Resampling
@@ -259,3 +261,22 @@ __all__ = [
     "warp_into",
     "write_geotiff",
 ]
+
+
+def sample_file(path: Path, points: Sequence[tuple[float, float]]) -> NDArray[np.float64]:
+    """The first band's value at each point (in the file's own coordinates), NaN outside it or
+    where it has none; raises RasterReadError."""
+    try:
+        with rasterio.open(path) as dataset:
+            data = np.asarray(dataset.read(1), dtype=np.float64)
+            transform, nodata = dataset.transform, dataset.nodata
+    except RasterioIOError as exc:
+        raise RasterReadError(f"{path.name} is not a readable raster: {exc}") from exc
+    columns, rows = ~transform @ np.array(points, dtype=np.float64).reshape(-1, 2).T
+    column, row = np.floor(columns).astype(np.int64), np.floor(rows).astype(np.int64)
+    inside = (row >= 0) & (row < data.shape[0]) & (column >= 0) & (column < data.shape[1])
+    values = np.full(len(points), np.nan)
+    values[inside] = data[row[inside], column[inside]]
+    if nodata is not None:
+        values[values == nodata] = np.nan
+    return values

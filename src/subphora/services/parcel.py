@@ -182,6 +182,7 @@ class ParcelMapService:
                 settings.legal.model_dump_json(),
                 settings.national.datasets.model_dump_json(),
                 settings.piezometry.model_dump_json(),
+                settings.rain_memory.model_dump_json(),
                 settings.drilling.model_dump_json(),
                 settings.soil.model_dump_json(),
                 settings.comparison.model_dump_json(),
@@ -423,11 +424,11 @@ class ParcelMapService:
             self._context(plan),
         )
         levels = await asyncio.to_thread(read_piezometry, self._levels_path)
-        table = self._settings.piezometry.water_table
+        piezometry = self._settings.piezometry
         piezometers = (
             []
             if levels is None
-            else await asyncio.to_thread(piezometer_points, levels, crs, area_bounds, table)
+            else await asyncio.to_thread(piezometer_points, levels, crs, area_bounds, piezometry)
         )
         (old_wells, _), institute = await asyncio.gather(
             self._old_wells.near(points[0], area_bounds, crs),
@@ -485,6 +486,7 @@ class ParcelMapService:
             national=self._settings.national,
             model=self._settings.model,
             piezometry=self._settings.piezometry,
+            rain_memory=self._settings.rain_memory,
             drilling=self._settings.drilling,
             legal=self._settings.legal.texts,
             metres_per_scale_unit=self._settings.regional.rule.metres_per_scale_unit,

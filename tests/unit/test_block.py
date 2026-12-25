@@ -44,10 +44,15 @@ def _water(**figures: Any) -> dict[str, Any]:
     return {"state": "estimated", "elevation_m": 600.0, "low_m": 598.0, "high_m": 602.0} | figures
 
 
+def _fall(low: float, middle: float, high: float) -> dict[str, float]:
+    return {"drought_drop_low_m": low, "drought_drop_m": middle, "drought_drop_high_m": high}
+
+
 def test_a_water_table_has_its_figures_and_a_trend_or_its_reason() -> None:
     BlockWater.model_validate(_water(trend_reason="not_enough_years"))
     BlockWater.model_validate(_water(slope_m_per_year=-0.5, slope_low=-0.7, slope_high=-0.3))
     BlockWater.model_validate({"state": "unknown", "reason": "not_imported"})
+    BlockWater.model_validate(_water(trend_reason="not_enough_years", **_fall(1, 3, 9)))
     for wrong in (
         _water(),  # neither a trend nor why not
         _water(slope_m_per_year=-0.5, trend_reason="not_enough_years"),
@@ -55,6 +60,10 @@ def test_a_water_table_has_its_figures_and_a_trend_or_its_reason() -> None:
         {"state": "estimated", "trend_reason": "not_enough_years"},
         {"state": "unknown"},
         {"state": "unknown", "reason": "not_imported", "slope_m_per_year": 1.0},
+        # A drought's fall comes whole, in order, and only under a known level.
+        _water(trend_reason="not_enough_years", drought_drop_m=3),
+        _water(trend_reason="not_enough_years", **_fall(3, 1, 9)),
+        {"state": "unknown", "reason": "not_imported"} | _fall(1, 3, 9),
     ):
         with pytest.raises(ValidationError):
             BlockWater.model_validate(wrong)
@@ -239,6 +248,8 @@ async def test_the_water_table_and_its_trend_come_from_the_imported_levels(
         w.slope_low is not None and w.slope_high is not None and w.slope_low < 0 for w in trended
     )
     assert trended[0].slope_m_per_year == pytest.approx(-0.5, abs=0.1)
+    # And how far it would fall in a drought.
+    assert all(w.drought_drop_m is not None and w.drought_drop_m > 0 for w in estimated)
     assert [s.service_id for s in block.levels] == ["miteco-piezometry-db"]
     assert SectionGap.NO_WATER_TABLE not in block.gaps
 

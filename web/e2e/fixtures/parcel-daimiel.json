@@ -1,12 +1,12 @@
 {
   "job": {
-    "id": "1610ae8fa4db01e9",
+    "id": "dcea3e1bbb651531",
     "state": "done",
     "failure": null,
     "detail": null,
     "poll_after_s": 2.0,
     "analysis": {
-      "id": "1610ae8fa4db01e9",
+      "id": "dcea3e1bbb651531",
       "label": "39.067500, -3.611500",
       "crs": "EPSG:25830",
       "cell_m": 5.0,
@@ -17,7 +17,7 @@
         39.06976702473398
       ],
       "area_m2": 196034.2802734375,
-      "built_at": "2026-12-25T14:13:18.206571Z",
+      "built_at": "2026-12-25T18:04:49.604746Z",
       "layers": [
         "water_depth_m",
         "water_chance",
@@ -82,7 +82,7 @@
               "service_id": "igme-rest",
               "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
               "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-              "retrieved_at": "2026-12-25T14:13:17.365660Z",
+              "retrieved_at": "2026-12-25T18:04:48.933088Z",
               "detail": {
                 "scale_denominator": 200000,
                 "cell_m": null,
@@ -101,7 +101,7 @@
               "service_id": "igme-rest",
               "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
               "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-              "retrieved_at": "2026-12-25T14:13:17.367944Z",
+              "retrieved_at": "2026-12-25T18:04:48.934585Z",
               "detail": {
                 "scale_denominator": 50000,
                 "cell_m": null,
@@ -120,7 +120,7 @@
               "service_id": "igme-rest",
               "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
               "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-              "retrieved_at": "2026-12-25T14:13:17.367499Z",
+              "retrieved_at": "2026-12-25T18:04:48.935820Z",
               "detail": {
                 "scale_denominator": 50000,
                 "cell_m": null,
@@ -139,7 +139,7 @@
               "service_id": "ign-mdt-wcs",
               "publisher": "Instituto Geográfico Nacional (IGN)",
               "attribution": "MDT CC-BY 4.0 scne.es",
-              "retrieved_at": "2026-12-25T14:13:17.397113Z",
+              "retrieved_at": "2026-12-25T18:04:48.962250Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": 5.0,
@@ -158,7 +158,7 @@
               "service_id": "ign-mdt-wcs",
               "publisher": "Instituto Geográfico Nacional (IGN)",
               "attribution": "MDT CC-BY 4.0 scne.es",
-              "retrieved_at": "2026-12-25T14:13:17.397113Z",
+              "retrieved_at": "2026-12-25T18:04:48.962250Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": 5.0,
@@ -177,7 +177,7 @@
               "service_id": "ign-mdt-wcs",
               "publisher": "Instituto Geográfico Nacional (IGN)",
               "attribution": "MDT CC-BY 4.0 scne.es",
-              "retrieved_at": "2026-12-25T14:13:17.397113Z",
+              "retrieved_at": "2026-12-25T18:04:48.962250Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": 5.0,
@@ -196,7 +196,7 @@
               "service_id": "soilgrids-wcs",
               "publisher": "ISRIC World Soil Information",
               "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-              "retrieved_at": "2026-12-25T14:13:17.452485Z",
+              "retrieved_at": "2026-12-25T18:04:49.042101Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": 250.0,
@@ -215,7 +215,7 @@
               "service_id": "miteco-gw-status",
               "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
               "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-              "retrieved_at": "2026-12-25T14:13:17.366789Z",
+              "retrieved_at": "2026-12-25T18:04:48.933674Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": null,
@@ -234,7 +234,7 @@
               "service_id": "igme-rest",
               "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
               "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-              "retrieved_at": "2026-12-25T14:13:17.366229Z",
+              "retrieved_at": "2026-12-25T18:04:48.934174Z",
               "detail": {
                 "scale_denominator": null,
                 "cell_m": null,
@@ -283,7 +283,7 @@
               "water_points"
             ],
             "labels_source": "IGME water-point inventory: wells and boreholes with a recorded yield (productive); it records no dry wells.",
-            "validated_at": "2026-12-25T14:13:13.857487Z",
+            "validated_at": "2026-12-25T18:04:38.081676Z",
             "trials": [
               {
                 "criterion": "vegetation",
@@ -395,7 +395,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.365660Z",
+                  "retrieved_at": "2026-12-25T18:04:48.933088Z",
                   "detail": {
                     "scale_denominator": 200000,
                     "cell_m": null,
@@ -422,7 +422,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.367944Z",
+                  "retrieved_at": "2026-12-25T18:04:48.934585Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -449,7 +449,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.367499Z",
+                  "retrieved_at": "2026-12-25T18:04:48.935820Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -476,7 +476,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -503,7 +503,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -530,7 +530,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -557,7 +557,7 @@
                   "service_id": "soilgrids-wcs",
                   "publisher": "ISRIC World Soil Information",
                   "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-                  "retrieved_at": "2026-12-25T14:13:17.452485Z",
+                  "retrieved_at": "2026-12-25T18:04:49.042101Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 250.0,
@@ -584,7 +584,7 @@
                   "service_id": "miteco-gw-status",
                   "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
                   "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-                  "retrieved_at": "2026-12-25T14:13:17.366789Z",
+                  "retrieved_at": "2026-12-25T18:04:48.933674Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -611,7 +611,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.366229Z",
+                  "retrieved_at": "2026-12-25T18:04:48.934174Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -659,7 +659,7 @@
                 "water_points"
               ],
               "labels_source": "IGME water-point inventory: wells and boreholes with a recorded yield (productive); it records no dry wells.",
-              "validated_at": "2026-12-25T14:13:13.857487Z",
+              "validated_at": "2026-12-25T18:04:38.081676Z",
               "trials": [
                 {
                   "criterion": "vegetation",
@@ -706,7 +706,7 @@
           "legal": {
             "state": "probably_not_allowed",
             "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-            "assessed_at": "2026-12-25T14:13:19.775839Z",
+            "assessed_at": "2026-12-25T18:04:51.306081Z",
             "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
             "reason": null,
             "region": "ES-CM",
@@ -978,6 +978,27 @@
               }
             ]
           },
+          "drought": {
+            "state": "estimated",
+            "reason": null,
+            "drop_m": 4.835061743525401,
+            "drop_low_m": 1.4505185230576203,
+            "drop_high_m": 16.43920992798636,
+            "range_holds": 0.8,
+            "yearly_m": 2.038894049096398,
+            "safe_depth_m": 101.46535514545258,
+            "safe_holds": 0.9,
+            "course": "unclear",
+            "course_right": null,
+            "rain": "years",
+            "rain_right": 0.65,
+            "from_year": 2004,
+            "piezometers": 2,
+            "nearest_m": 1291.6781367592685,
+            "worst_years": [
+              2012
+            ]
+          },
           "spot": {
             "zone": 1,
             "zones": 4,
@@ -1052,7 +1073,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.365660Z",
+                  "retrieved_at": "2026-12-25T18:04:48.933088Z",
                   "detail": {
                     "scale_denominator": 200000,
                     "cell_m": null,
@@ -1079,7 +1100,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.367944Z",
+                  "retrieved_at": "2026-12-25T18:04:48.934585Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -1106,7 +1127,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.367499Z",
+                  "retrieved_at": "2026-12-25T18:04:48.935820Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -1133,7 +1154,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -1160,7 +1181,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -1187,7 +1208,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -1214,7 +1235,7 @@
                   "service_id": "soilgrids-wcs",
                   "publisher": "ISRIC World Soil Information",
                   "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-                  "retrieved_at": "2026-12-25T14:13:17.452485Z",
+                  "retrieved_at": "2026-12-25T18:04:49.042101Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 250.0,
@@ -1241,7 +1262,7 @@
                   "service_id": "miteco-gw-status",
                   "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
                   "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-                  "retrieved_at": "2026-12-25T14:13:17.366789Z",
+                  "retrieved_at": "2026-12-25T18:04:48.933674Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -1268,7 +1289,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.366229Z",
+                  "retrieved_at": "2026-12-25T18:04:48.934174Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -1316,7 +1337,7 @@
                 "water_points"
               ],
               "labels_source": "IGME water-point inventory: wells and boreholes with a recorded yield (productive); it records no dry wells.",
-              "validated_at": "2026-12-25T14:13:13.857487Z",
+              "validated_at": "2026-12-25T18:04:38.081676Z",
               "trials": [
                 {
                   "criterion": "vegetation",
@@ -1363,7 +1384,7 @@
           "legal": {
             "state": "probably_not_allowed",
             "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-            "assessed_at": "2026-12-25T14:13:19.775432Z",
+            "assessed_at": "2026-12-25T18:04:51.304488Z",
             "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
             "reason": null,
             "region": "ES-CM",
@@ -1635,6 +1656,27 @@
               }
             ]
           },
+          "drought": {
+            "state": "estimated",
+            "reason": null,
+            "drop_m": 4.852182314677609,
+            "drop_low_m": 1.4556546944032827,
+            "drop_high_m": 16.497419869903872,
+            "range_holds": 0.8,
+            "yearly_m": 2.047082127752301,
+            "safe_depth_m": 107.69628751342874,
+            "safe_holds": 0.9,
+            "course": "unclear",
+            "course_right": null,
+            "rain": "years",
+            "rain_right": 0.65,
+            "from_year": 2004,
+            "piezometers": 2,
+            "nearest_m": 1361.648028998441,
+            "worst_years": [
+              2012
+            ]
+          },
           "spot": {
             "zone": 1,
             "zones": 4,
@@ -1709,7 +1751,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.365660Z",
+                  "retrieved_at": "2026-12-25T18:04:48.933088Z",
                   "detail": {
                     "scale_denominator": 200000,
                     "cell_m": null,
@@ -1736,7 +1778,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.367944Z",
+                  "retrieved_at": "2026-12-25T18:04:48.934585Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -1763,7 +1805,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.367499Z",
+                  "retrieved_at": "2026-12-25T18:04:48.935820Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -1790,7 +1832,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -1817,7 +1859,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -1844,7 +1886,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -1871,7 +1913,7 @@
                   "service_id": "soilgrids-wcs",
                   "publisher": "ISRIC World Soil Information",
                   "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-                  "retrieved_at": "2026-12-25T14:13:17.452485Z",
+                  "retrieved_at": "2026-12-25T18:04:49.042101Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 250.0,
@@ -1898,7 +1940,7 @@
                   "service_id": "miteco-gw-status",
                   "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
                   "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-                  "retrieved_at": "2026-12-25T14:13:17.366789Z",
+                  "retrieved_at": "2026-12-25T18:04:48.933674Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -1925,7 +1967,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.366229Z",
+                  "retrieved_at": "2026-12-25T18:04:48.934174Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -1973,7 +2015,7 @@
                 "water_points"
               ],
               "labels_source": "IGME water-point inventory: wells and boreholes with a recorded yield (productive); it records no dry wells.",
-              "validated_at": "2026-12-25T14:13:13.857487Z",
+              "validated_at": "2026-12-25T18:04:38.081676Z",
               "trials": [
                 {
                   "criterion": "vegetation",
@@ -2020,7 +2062,7 @@
           "legal": {
             "state": "probably_not_allowed",
             "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-            "assessed_at": "2026-12-25T14:13:19.777279Z",
+            "assessed_at": "2026-12-25T18:04:51.304922Z",
             "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
             "reason": null,
             "region": "ES-CM",
@@ -2292,6 +2334,27 @@
               }
             ]
           },
+          "drought": {
+            "state": "estimated",
+            "reason": null,
+            "drop_m": 4.842936656288098,
+            "drop_low_m": 1.4528809968864296,
+            "drop_high_m": 16.465984631379534,
+            "range_holds": 0.8,
+            "yearly_m": 2.0427163784757205,
+            "safe_depth_m": 104.30307875963327,
+            "safe_holds": 0.9,
+            "course": "unclear",
+            "course_right": null,
+            "rain": "years",
+            "rain_right": 0.65,
+            "from_year": 2004,
+            "piezometers": 2,
+            "nearest_m": 1319.058749183721,
+            "worst_years": [
+              2012
+            ]
+          },
           "spot": {
             "zone": 1,
             "zones": 4,
@@ -2366,7 +2429,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.365660Z",
+                  "retrieved_at": "2026-12-25T18:04:48.933088Z",
                   "detail": {
                     "scale_denominator": 200000,
                     "cell_m": null,
@@ -2393,7 +2456,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.367944Z",
+                  "retrieved_at": "2026-12-25T18:04:48.934585Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -2420,7 +2483,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.367499Z",
+                  "retrieved_at": "2026-12-25T18:04:48.935820Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -2447,7 +2510,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -2474,7 +2537,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -2501,7 +2564,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -2528,7 +2591,7 @@
                   "service_id": "soilgrids-wcs",
                   "publisher": "ISRIC World Soil Information",
                   "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-                  "retrieved_at": "2026-12-25T14:13:17.452485Z",
+                  "retrieved_at": "2026-12-25T18:04:49.042101Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 250.0,
@@ -2555,7 +2618,7 @@
                   "service_id": "miteco-gw-status",
                   "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
                   "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-                  "retrieved_at": "2026-12-25T14:13:17.366789Z",
+                  "retrieved_at": "2026-12-25T18:04:48.933674Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -2582,7 +2645,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.366229Z",
+                  "retrieved_at": "2026-12-25T18:04:48.934174Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -2630,7 +2693,7 @@
                 "water_points"
               ],
               "labels_source": "IGME water-point inventory: wells and boreholes with a recorded yield (productive); it records no dry wells.",
-              "validated_at": "2026-12-25T14:13:13.857487Z",
+              "validated_at": "2026-12-25T18:04:38.081676Z",
               "trials": [
                 {
                   "criterion": "vegetation",
@@ -2677,7 +2740,7 @@
           "legal": {
             "state": "probably_not_allowed",
             "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-            "assessed_at": "2026-12-25T14:13:19.773066Z",
+            "assessed_at": "2026-12-25T18:04:51.307006Z",
             "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
             "reason": null,
             "region": "ES-CM",
@@ -2949,6 +3012,27 @@
               }
             ]
           },
+          "drought": {
+            "state": "estimated",
+            "reason": null,
+            "drop_m": 4.824756210789318,
+            "drop_low_m": 1.4474268632367955,
+            "drop_high_m": 16.40417111668368,
+            "range_holds": 0.8,
+            "yearly_m": 2.033888222659643,
+            "safe_depth_m": 97.73990937356507,
+            "safe_holds": 0.9,
+            "course": "unclear",
+            "course_right": null,
+            "rain": "years",
+            "rain_right": 0.65,
+            "from_year": 2004,
+            "piezometers": 2,
+            "nearest_m": 1248.3921636053137,
+            "worst_years": [
+              2012
+            ]
+          },
           "spot": {
             "zone": 1,
             "zones": 4,
@@ -3023,7 +3107,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.365660Z",
+                  "retrieved_at": "2026-12-25T18:04:48.933088Z",
                   "detail": {
                     "scale_denominator": 200000,
                     "cell_m": null,
@@ -3050,7 +3134,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.367944Z",
+                  "retrieved_at": "2026-12-25T18:04:48.934585Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -3077,7 +3161,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.367499Z",
+                  "retrieved_at": "2026-12-25T18:04:48.935820Z",
                   "detail": {
                     "scale_denominator": 50000,
                     "cell_m": null,
@@ -3104,7 +3188,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -3131,7 +3215,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -3158,7 +3242,7 @@
                   "service_id": "ign-mdt-wcs",
                   "publisher": "Instituto Geográfico Nacional (IGN)",
                   "attribution": "MDT CC-BY 4.0 scne.es",
-                  "retrieved_at": "2026-12-25T14:13:17.397113Z",
+                  "retrieved_at": "2026-12-25T18:04:48.962250Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 5.0,
@@ -3185,7 +3269,7 @@
                   "service_id": "soilgrids-wcs",
                   "publisher": "ISRIC World Soil Information",
                   "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-                  "retrieved_at": "2026-12-25T14:13:17.452485Z",
+                  "retrieved_at": "2026-12-25T18:04:49.042101Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": 250.0,
@@ -3212,7 +3296,7 @@
                   "service_id": "miteco-gw-status",
                   "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
                   "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-                  "retrieved_at": "2026-12-25T14:13:17.366789Z",
+                  "retrieved_at": "2026-12-25T18:04:48.933674Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -3239,7 +3323,7 @@
                   "service_id": "igme-rest",
                   "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
                   "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-                  "retrieved_at": "2026-12-25T14:13:17.366229Z",
+                  "retrieved_at": "2026-12-25T18:04:48.934174Z",
                   "detail": {
                     "scale_denominator": null,
                     "cell_m": null,
@@ -3287,7 +3371,7 @@
                 "water_points"
               ],
               "labels_source": "IGME water-point inventory: wells and boreholes with a recorded yield (productive); it records no dry wells.",
-              "validated_at": "2026-12-25T14:13:13.857487Z",
+              "validated_at": "2026-12-25T18:04:38.081676Z",
               "trials": [
                 {
                   "criterion": "vegetation",
@@ -3334,7 +3418,7 @@
           "legal": {
             "state": "probably_not_allowed",
             "source": "The rules of config/legal/es/ read at their official sources (docs/knowledge/legal-groundwater.md), evaluated with MITECO's groundwater bodies, status and at-risk declarations at this point.",
-            "assessed_at": "2026-12-25T14:13:19.773707Z",
+            "assessed_at": "2026-12-25T18:04:51.306425Z",
             "disclaimer": "Guidance, not legal advice: the competent water authority and the municipality decide whether and how a well may be drilled.",
             "reason": null,
             "region": "ES-CM",
@@ -3606,6 +3690,27 @@
               }
             ]
           },
+          "drought": {
+            "state": "estimated",
+            "reason": null,
+            "drop_m": 4.811802884499034,
+            "drop_low_m": 1.4435408653497102,
+            "drop_high_m": 16.360129807296715,
+            "range_holds": 0.8,
+            "yearly_m": 2.027851142563296,
+            "safe_depth_m": 93.45811774882752,
+            "safe_holds": 0.9,
+            "course": "unclear",
+            "course_right": null,
+            "rain": "years",
+            "rain_right": 0.65,
+            "from_year": 2004,
+            "piezometers": 2,
+            "nearest_m": 1213.2802124446612,
+            "worst_years": [
+              2012
+            ]
+          },
           "spot": {
             "zone": 1,
             "zones": 4,
@@ -3707,7 +3812,7 @@
             "service_id": "igme-rest",
             "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
             "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-            "retrieved_at": "2026-12-25T14:13:17.465501Z",
+            "retrieved_at": "2026-12-25T18:04:49.052273Z",
             "detail": {
               "scale_denominator": 50000,
               "cell_m": null,
@@ -3726,7 +3831,7 @@
             "service_id": "ign-mdt-wcs",
             "publisher": "Instituto Geográfico Nacional (IGN)",
             "attribution": "MDT CC-BY 4.0 scne.es",
-            "retrieved_at": "2026-12-25T14:13:17.397113Z",
+            "retrieved_at": "2026-12-25T18:04:48.962250Z",
             "detail": {
               "scale_denominator": null,
               "cell_m": 5.0,
@@ -3742,7 +3847,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-25T14:13:17.365660Z",
+          "retrieved_at": "2026-12-25T18:04:48.933088Z",
           "detail": {
             "scale_denominator": 200000,
             "cell_m": null,
@@ -3754,7 +3859,7 @@
           "service_id": "ign-mdt-wcs",
           "publisher": "Instituto Geográfico Nacional (IGN)",
           "attribution": "MDT CC-BY 4.0 scne.es",
-          "retrieved_at": "2026-12-25T14:13:17.397113Z",
+          "retrieved_at": "2026-12-25T18:04:48.962250Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 5.0,
@@ -3766,7 +3871,7 @@
           "service_id": "soilgrids-wcs",
           "publisher": "ISRIC World Soil Information",
           "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-          "retrieved_at": "2026-12-25T14:13:17.452485Z",
+          "retrieved_at": "2026-12-25T18:04:49.042101Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 250.0,
@@ -3778,7 +3883,7 @@
           "service_id": "miteco-gw-status",
           "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
           "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-          "retrieved_at": "2026-12-25T14:13:17.366789Z",
+          "retrieved_at": "2026-12-25T18:04:48.933674Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": null,
@@ -3790,7 +3895,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-25T14:13:17.366229Z",
+          "retrieved_at": "2026-12-25T18:04:48.934174Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": null,
@@ -3802,7 +3907,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-25T14:13:17.367944Z",
+          "retrieved_at": "2026-12-25T18:04:48.934585Z",
           "detail": {
             "scale_denominator": 50000,
             "cell_m": null,
@@ -3814,7 +3919,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-25T14:13:17.367499Z",
+          "retrieved_at": "2026-12-25T18:04:48.935820Z",
           "detail": {
             "scale_denominator": 50000,
             "cell_m": null,
@@ -3826,7 +3931,7 @@
           "service_id": "soilgrids-wcs",
           "publisher": "ISRIC World Soil Information",
           "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-          "retrieved_at": "2026-12-25T14:13:17.479315Z",
+          "retrieved_at": "2026-12-25T18:04:49.073624Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 250.0,
@@ -3838,7 +3943,7 @@
           "service_id": "jrc-gsw",
           "publisher": "European Commission, Joint Research Centre",
           "attribution": "EC JRC/Google, Global Surface Water (Pekel et al. 2016), CC BY 4.0",
-          "retrieved_at": "2026-12-25T14:13:18.174268Z",
+          "retrieved_at": "2026-12-25T18:04:49.576979Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 30.0,
@@ -3850,7 +3955,7 @@
           "service_id": "ign-ngbe-wfs",
           "publisher": "Instituto Geográfico Nacional (IGN)",
           "attribution": "NGBE CC-BY 4.0 ign.es",
-          "retrieved_at": "2026-12-25T14:13:18.162365Z",
+          "retrieved_at": "2026-12-25T18:04:49.556183Z",
           "detail": {
             "scale_denominator": 25000,
             "cell_m": null,
@@ -3862,7 +3967,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-25T14:13:17.465501Z",
+          "retrieved_at": "2026-12-25T18:04:49.052273Z",
           "detail": {
             "scale_denominator": 50000,
             "cell_m": null,
@@ -4175,7 +4280,7 @@
           "service_id": "soilgrids-wcs",
           "publisher": "ISRIC World Soil Information",
           "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-          "retrieved_at": "2026-12-25T14:13:17.479315Z",
+          "retrieved_at": "2026-12-25T18:04:49.073624Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 250.0,
@@ -4193,7 +4298,7 @@
           "service_id": "igme-iryda",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-25T14:13:18.201936Z"
+          "retrieved_at": "2026-12-25T18:04:49.598489Z"
         },
         "boreholes": [
           {
@@ -4302,7 +4407,7 @@
     {
       "id": "water-depth",
       "variable": "water_depth_m",
-      "image": "/api/parcel/1610ae8fa4db01e9/layers/water-depth",
+      "image": "/api/parcel/dcea3e1bbb651531/layers/water-depth",
       "opacity": 0.85,
       "visible": true,
       "unit": "depth",
@@ -4543,7 +4648,7 @@
     {
       "id": "water-chance",
       "variable": "water_chance",
-      "image": "/api/parcel/1610ae8fa4db01e9/layers/water-chance",
+      "image": "/api/parcel/dcea3e1bbb651531/layers/water-chance",
       "opacity": 0.85,
       "visible": false,
       "unit": "chance",
@@ -4820,7 +4925,7 @@
     {
       "id": "farm-comparison",
       "variable": "spot_rating",
-      "image": "/api/parcel/1610ae8fa4db01e9/layers/farm-comparison",
+      "image": "/api/parcel/dcea3e1bbb651531/layers/farm-comparison",
       "opacity": 0.8,
       "visible": false,
       "unit": "zone",
@@ -5436,7 +5541,7 @@
     {
       "id": "potential-index",
       "variable": "index",
-      "image": "/api/parcel/1610ae8fa4db01e9/layers/potential-index",
+      "image": "/api/parcel/dcea3e1bbb651531/layers/potential-index",
       "opacity": 0.65,
       "visible": false,
       "unit": "index",
@@ -5472,7 +5577,7 @@
     {
       "id": "potential-confidence",
       "variable": "confidence",
-      "image": "/api/parcel/1610ae8fa4db01e9/layers/potential-confidence",
+      "image": "/api/parcel/dcea3e1bbb651531/layers/potential-confidence",
       "opacity": 0.7,
       "visible": false,
       "unit": "confidence",
@@ -5498,7 +5603,7 @@
     {
       "id": "model-skill",
       "variable": "skill",
-      "image": "/api/parcel/1610ae8fa4db01e9/layers/model-skill",
+      "image": "/api/parcel/dcea3e1bbb651531/layers/model-skill",
       "opacity": 0.6,
       "visible": false,
       "unit": "skill",
@@ -5529,7 +5634,7 @@
     {
       "id": "terrain-slope",
       "variable": "slope_deg",
-      "image": "/api/parcel/1610ae8fa4db01e9/layers/terrain-slope",
+      "image": "/api/parcel/dcea3e1bbb651531/layers/terrain-slope",
       "opacity": 0.7,
       "visible": false,
       "unit": "deg",
@@ -5570,7 +5675,7 @@
     {
       "id": "terrain-drainage",
       "variable": "drainage_distance_m",
-      "image": "/api/parcel/1610ae8fa4db01e9/layers/terrain-drainage",
+      "image": "/api/parcel/dcea3e1bbb651531/layers/terrain-drainage",
       "opacity": 0.7,
       "visible": false,
       "unit": "m",
@@ -5606,7 +5711,7 @@
     {
       "id": "terrain-wetness",
       "variable": "twi",
-      "image": "/api/parcel/1610ae8fa4db01e9/layers/terrain-wetness",
+      "image": "/api/parcel/dcea3e1bbb651531/layers/terrain-wetness",
       "opacity": 0.7,
       "visible": false,
       "unit": "twi",
@@ -5642,7 +5747,7 @@
     {
       "id": "soil-water",
       "variable": "soil_water_mm",
-      "image": "/api/parcel/1610ae8fa4db01e9/layers/soil-water",
+      "image": "/api/parcel/dcea3e1bbb651531/layers/soil-water",
       "opacity": 0.7,
       "visible": false,
       "unit": "mm",
@@ -5683,7 +5788,7 @@
     {
       "id": "potential-wells",
       "variable": "index",
-      "image": "/api/parcel/1610ae8fa4db01e9/layers/potential-wells?wells=e2e02b61584b06a6",
+      "image": "/api/parcel/dcea3e1bbb651531/layers/potential-wells?wells=e2e02b61584b06a6",
       "opacity": 0.65,
       "visible": false,
       "unit": "index",
@@ -5718,7 +5823,7 @@
     }
   ],
   "relief": {
-    "tiles": "/api/parcel/1610ae8fa4db01e9/elevation/{z}/{x}/{y}.png",
+    "tiles": "/api/parcel/dcea3e1bbb651531/elevation/{z}/{x}/{y}.png",
     "encoding": "terrarium",
     "tile_size": 256,
     "min_zoom": 8,
@@ -5735,7 +5840,7 @@
     "layer_id": "past-water",
     "state": "drawn",
     "detail": null,
-    "url": "/api/parcel/1610ae8fa4db01e9/past-water",
+    "url": "/api/parcel/dcea3e1bbb651531/past-water",
     "tap_radius_px": 12
   }
 }

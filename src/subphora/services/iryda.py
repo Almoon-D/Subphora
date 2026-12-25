@@ -19,7 +19,8 @@ from itertools import pairwise
 from typing import Any
 
 from subphora.config import Settings
-from subphora.domain.old_boreholes import OldBorehole, OldBoreholes, PumpingTest
+from subphora.config.composition import OutcomeSettings
+from subphora.domain.old_boreholes import OldBorehole, OldBoreholes, Outcome, PumpingTest
 from subphora.geo.grid import Bounds, buffered
 from subphora.geo.raster import Geometry
 from subphora.model.section import BoreholePoint, inside_rings
@@ -229,6 +230,27 @@ def best_test(sheet: Sheet, depth_m: float) -> PumpingTest | None:
     return PumpingTest(flow_l_s=best.flow_l_s, drawdown_m=best.drawdown_m, year=best.year)
 
 
+def outcome(sheet: Sheet, depth_m: float, settings: OutcomeSettings) -> Outcome:
+    """Whether the borehole found water, as far as its sheet tells."""
+    remark = (sheet.remark or "").upper()
+
+    def says(patterns: Sequence[re.Pattern[str]]) -> bool:
+        return any(p.search(remark) for p in patterns)
+
+    if says(settings.failed) and not says(settings.not_failed):
+        return Outcome.NOT_FOUND
+    test = best_test(sheet, depth_m)
+    flows = [] if test is None else [test.flow_l_s]
+    if not flows:
+        written = (m for p in settings.flow for m in p.finditer(remark))
+        flows = [float(m[1].replace(",", ".")) for m in written]
+    if flows:
+        return Outcome.FOUND if max(flows) >= settings.min_flow_l_s else Outcome.NOT_FOUND
+    if says(settings.flowing) or (sheet.cased and sheet.level_m is not None):
+        return Outcome.FOUND
+    return Outcome.UNCLEAR if sheet.cased or sheet.pumped else Outcome.NOT_FOUND
+
+
 def land_gap(x: float, y: float, land: Sequence[Geometry]) -> float:
     """The distance from a point to the polygons, 0 inside one. A farm's parcels can lie
     apart, so its box holds ground that is far from all of them."""
@@ -264,6 +286,7 @@ def old_boreholes(iryda: IrydaRead, land: Sequence[Geometry], settings: Settings
                 year=borehole.year,
                 remark=sheet.remark,
                 test=best_test(sheet, point.depth_m),
+                outcome=outcome(sheet, point.depth_m, settings.composition.iryda.outcome),
             )
         )
     count = settings.composition.iryda.listed
@@ -286,4 +309,5 @@ __all__ = [
     "joined",
     "land_gap",
     "old_boreholes",
+    "outcome",
 ]

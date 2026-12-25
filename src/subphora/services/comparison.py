@@ -12,7 +12,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from subphora.config.comparison import ComparisonSettings
+from subphora.config.comparison import ComparisonSettings, GroundTested
 from subphora.config.materials import MaterialsSettings
 from subphora.config.section import LithologyDataset
 from subphora.domain.comparison import (
@@ -27,6 +27,7 @@ from subphora.domain.comparison import (
     Zone,
 )
 from subphora.domain.potential import InputSource, Variable
+from subphora.domain.views import AreaChance, Chance
 from subphora.geo.grid import GridWindow, transform_xy
 from subphora.geo.raster import FloatGrid
 from subphora.model.comparison import Comparison, ZoneCells, compare_spots, smoothed, zone_shades
@@ -55,6 +56,8 @@ class ComparedArea:
     grids: dict[Variable, FloatGrid]
     # The geological map's units, a category each (``GROUND_UNIT``'s codes).
     units: list[Category]
+    # How easily each unit gives water (materials.yaml), in the units' order.
+    classes: list[float | None]
 
 
 def unit_grid(
@@ -113,6 +116,7 @@ def compare_area(
             Variable.GROUND_UNIT: codes,
         },
         units=units,
+        classes=classes,
     )
 
 
@@ -147,6 +151,16 @@ def _zone(
     )
 
 
+def _test(result: GroundTested) -> GroundTest:
+    return GroundTest(
+        pairs=result.pairs,
+        within_m=result.within_m,
+        right=result.right,
+        low=result.low,
+        high=result.high,
+    )
+
+
 def _ground(
     inputs: ComparisonInputs,
     found: Comparison,
@@ -178,18 +192,10 @@ def _ground(
         state = GroundState.ALIKE
     else:
         state = GroundState.UNKNOWN
-    tested = settings.ground.tested
     return GroundComparison(
         state=state,
-        tested=GroundTest(
-            pairs=tested.pairs,
-            within_m=tested.within_m,
-            right=tested.right,
-            low=tested.low,
-            high=tested.high,
-        )
-        if found.ground_differs
-        else None,
+        tested=_test(settings.ground.tested) if found.ground_differs else None,
+        found=_test(settings.ground.found) if found.ground_differs else None,
         units=tuple(sorted(listed, key=lambda u: -u.area_m2)),
         source=inputs.ground_source,
     )
@@ -223,10 +229,10 @@ def spot_at(
     )
 
 
-def compared_at(
-    root: Path, manifest: RegionManifest, answer: AreaComparison, lon: float, lat: float
-) -> SpotComparison | None:
-    """The comparison at a point of a finished map; None outside its grid. Blocks."""
+def _cell_values(
+    root: Path, manifest: RegionManifest, lon: float, lat: float
+) -> dict[Variable, float] | None:
+    """The values kept at a point of a finished map; None outside its grid. Blocks."""
     window = GridWindow(
         crs=manifest.crs,
         cell_m=manifest.cell_m,
@@ -236,9 +242,29 @@ def compared_at(
         height=manifest.height,
     )
     cell = window.cell_of(*transform_xy(lon, lat, _LON_LAT, manifest.crs))
-    if cell is None:
+    return None if cell is None else read_cell(root, manifest, *cell)
+
+
+def chance_at(
+    root: Path, manifest: RegionManifest, answer: AreaChance, lon: float, lat: float
+) -> Chance | None:
+    """The chance of water told at a point of a finished map (decision 0070); None where the
+    ground is not told, and outside the grid. Blocks."""
+    values = _cell_values(root, manifest, lon, lat)
+    share = math.nan if values is None else values[Variable.WATER_CHANCE]
+    if math.isnan(share):
         return None
-    values = read_cell(root, manifest, *cell)
+    # The grid keeps the share of the cell's kind of ground, in less precision.
+    return min((part.chance for part in answer.parts), key=lambda c: abs(c.share - share))
+
+
+def compared_at(
+    root: Path, manifest: RegionManifest, answer: AreaComparison, lon: float, lat: float
+) -> SpotComparison | None:
+    """The comparison at a point of a finished map; None outside its grid. Blocks."""
+    values = _cell_values(root, manifest, lon, lat)
+    if values is None:
+        return None
     code = values[Variable.GROUND_UNIT]
     units = manifest.categories[Variable.GROUND_UNIT]
     return spot_at(

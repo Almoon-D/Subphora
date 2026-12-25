@@ -36,10 +36,11 @@ from subphora.config.depth import DrillingSettings, PiezometrySettings
 from subphora.config.legal import Texts as LegalTexts
 from subphora.config.materials import MaterialsSettings
 from subphora.config.model import Criterion, ModelSettings
-from subphora.config.national import NationalSettings, TileLayer, VegetationDataset
+from subphora.config.national import NationalSettings, VegetationDataset
 from subphora.config.parcel import CandidateSettings, ParcelSettings
 from subphora.config.section import LithologyDataset
 from subphora.config.soil import SoilSettings
+from subphora.config.views import DrawnLayer, ViewsSettings
 from subphora.domain.comparison import AreaComparison
 from subphora.domain.depth import LevelsSource
 from subphora.domain.layers import LayerDetail
@@ -71,6 +72,7 @@ from subphora.domain.potential import (
 )
 from subphora.domain.soil import SoilProfile
 from subphora.domain.validation import MEASURED, NO_BODY, DomainValidation
+from subphora.domain.views import KnownWater
 from subphora.geo.grid import (
     GridWindow,
     geometry_bounds,
@@ -94,6 +96,7 @@ from subphora.geo.terrain import derive
 from subphora.geo.vegetation import anomaly
 from subphora.model import (
     Category,
+    DepthGrid,
     Evaluation,
     InputGrids,
     PiezometerPoint,
@@ -112,6 +115,7 @@ from subphora.model import (
 )
 from subphora.model.soil_profile import cell_values, profile_at_cell, water_grid
 from subphora.model.trend import depth_scenario
+from subphora.model.views import area_chance, depth_range
 from subphora.services.comparison import ComparisonInputs, compare_area, drawn_shades, spot_at
 from subphora.services.national_compute import (
     body_grid,
@@ -222,12 +226,16 @@ class ParcelJobSpec:
     old_wells: OldWellLevels | None
     # The nearest of IRYDA's boreholes, as facts for the page (decision 0068).
     old_boreholes: OldBoreholes
+    # The places around where water was seen, or not found (decision 0070).
+    known_water: KnownWater
     soil: SoilSettings
     # The comparison of the area's spots, the materials it reads in the geological map's
     # texts, and that map.
     comparison: ComparisonSettings
     materials: MaterialsSettings
     lithology: LithologyDataset
+    # The views on one scale for every area.
+    views: ViewsSettings
     # Per context dataset not read (SOIL_PROFILE, SURFACE_WATER, PAST_WATER, LITHOLOGY): why.
     context_failures: dict[str, str]
 
@@ -494,6 +502,20 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     )
     grids.update(compared.grids)
     categories[Variable.GROUND_UNIT] = compared.units
+    chances, chance = area_chance(
+        grids[Variable.GROUNDWATER_BODY],
+        compared.grids[Variable.GROUND_UNIT],
+        compared.classes,
+        inside,
+        window.cell_m**2,
+        spec.views.chance,
+    )
+    if chance is not None:
+        grids[Variable.WATER_CHANCE] = chances
+    water = _depths(spec, window, grids, body_categories)
+    depths = None if water is None else depth_range(water, inside, spec.views.depth)
+    if water is not None and depths is not None:
+        grids[Variable.WATER_DEPTH_M] = np.where(inside, water.depth, np.nan).astype(np.float32)
     datasets = read_datasets(spec)
     sources = {
         c.id: spec.sources[datasets[c.variable]]
@@ -535,11 +557,19 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     write_outline(spec.root, spec.area_id, spec.area)
     _write_past_water(spec)
     write_old_wells(spec.root, spec.area_id, spec.old_wells)
-    if spec.levels is not None or spec.old_wells is not None:
-        _write_depth(spec, window, grids, body_categories)
+    if water is not None:
+        # For the export pack, with its range.
+        write_depth(
+            spec.root,
+            spec.area_id,
+            window.crs,
+            window.transform,
+            {"depth_m": water.depth, "low_m": water.low, "high_m": water.high},
+        )
     # A layer of an input not read here (the vegetation, where no domain admitted it) is
     # not drawn.
-    drawable: tuple[TileLayer | ZoneLayer, ...] = (
+    drawable: tuple[DrawnLayer, ...] = (
+        *spec.views.layers,
         spec.comparison.layer,
         *(spec.national.tiles.layer(layer_id) for layer_id in spec.parcel.layers),
         *spec.soil.layers,
@@ -593,6 +623,9 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
         context=_context(spec, grids),
         soil=None if stack is None else _centre_profile(spec, stack, window, inside),
         old_boreholes=spec.old_boreholes,
+        depth_range=depths,
+        chance=chance,
+        known_water=spec.known_water,
     )
     write_analysis(spec.root, analysis)
     return analysis
@@ -708,17 +741,19 @@ def _centre_profile(
     )
 
 
-def _write_depth(
+def _depths(
     spec: ParcelJobSpec,
     window: GridWindow,
     grids: dict[Variable, FloatGrid],
     body_categories: list[Category],
-) -> None:
-    """The depth grid of the area, for the export pack."""
+) -> DepthGrid | None:
+    """The depth to the water at each cell of the area; None without any level to use."""
+    if spec.levels is None and spec.old_wells is None:
+        return None
     columns = window.west + (np.arange(window.width) + 0.5) * window.cell_m
     rows = window.north - (np.arange(window.height) + 0.5) * window.cell_m
     xs, ys = np.meshgrid(columns, rows)
-    grid = depth_grid(
+    return depth_grid(
         xs,
         ys,
         grids[Variable.ELEVATION_M],
@@ -728,13 +763,6 @@ def _write_depth(
         spec.piezometry.water_table,
         spec.old_wells,
         spec.piezometry.old_wells,
-    )
-    write_depth(
-        spec.root,
-        spec.area_id,
-        window.crs,
-        window.transform,
-        {"depth_m": grid.depth, "low_m": grid.low, "high_m": grid.high},
     )
 
 
@@ -746,7 +774,7 @@ def _write_images(
     spec: ParcelJobSpec,
     window: GridWindow,
     grids: dict[Variable, FloatGrid],
-    layers: Sequence[TileLayer | ZoneLayer],
+    layers: Sequence[DrawnLayer],
     comparison: AreaComparison,
 ) -> tuple[float, float, float, float]:
     corners = _lon_lat_box(window)

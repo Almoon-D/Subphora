@@ -6,6 +6,7 @@ Whether the logs' service is catalogued and every material has a group is checke
 the other sections by ``Settings``.
 """
 
+from re import Pattern
 from typing import Self
 
 from pydantic import Field, PositiveFloat, PositiveInt, model_validator
@@ -31,6 +32,21 @@ class LogsDataset(Section):
     budget_s: PositiveFloat
     # Statuses by which the service says it holds no log for a well.
     empty_statuses: list[int]
+
+
+class OutcomeSettings(Section):
+    """How an old borehole's sheet is read as having found water or not (decision 0070). The
+    words are regular expressions searched in the drillers' remark, in capitals."""
+
+    # A pumping test, or a flow written in the remark, below this found too little.
+    min_flow_l_s: PositiveFloat
+    # The drillers call it a failure, unless a phrase of ``not_failed`` is there.
+    failed: list[Pattern[str]] = Field(min_length=1)
+    not_failed: list[Pattern[str]]
+    # A flow in l/s: the first group that matched is the figure.
+    flow: list[Pattern[str]]
+    # The water rose to the surface by itself.
+    flowing: list[Pattern[str]]
 
 
 class IrydaDataset(Section):
@@ -63,6 +79,7 @@ class IrydaDataset(Section):
     # pumping test or a remark before the others.
     asked: PositiveInt
     listed: PositiveInt
+    outcome: OutcomeSettings
 
 
 class RockGroup(Section):

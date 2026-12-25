@@ -12,6 +12,7 @@ import type { NextStep, Spot } from "../map/next.ts";
 import { OldBoreholesSection } from "../parcel/OldBoreholes.tsx";
 import { AreaData, Candidates } from "../parcel/ParcelPanel.tsx";
 import { analysisOf, type ParcelView } from "../parcel/parcel.ts";
+import { KnownPlaceView } from "../parcel/Views.tsx";
 import { ZonesSection } from "../parcel/Zones.tsx";
 import { landSummary, landTitle } from "../search/areas.ts";
 import { Icon } from "../ui/Icon.tsx";
@@ -176,6 +177,7 @@ export function LandView(props: Props) {
   const panels: Record<Tab, ReactNode> = {
     where: (
       <>
+        {tap.state === "done" && tap.known && <KnownPlaceView place={tap.known} />}
         <Offer next={next} busy={busy} onOffer={onOffer} />
         {running && <Waiting queued={state === "queued"} />}
         {!running && !analysis && <Start view={view} onStart={onStart} />}

@@ -20,8 +20,10 @@ from subphora.sources.boundaries import BoundaryParseError
 _SHEET = "Datos técnicos del sondeo"
 _LAYERS = "Litologías"
 _TESTS = "Ensayos de bombeo"
+_CASING = "Entubaciones"
 _REMARK = "Observaciones:"
 _REST = "Nivel del agua:"
+_LEVEL = "Nivel de agua:"
 _STATIC = "Nivel estático:"
 _TEST_DATE = "Fecha ensayo:"
 # Columns of a test's table: its number, minutes pumped, l/s, metres to the water at the end.
@@ -51,6 +53,12 @@ class Sheet:
     # As written, None when nothing was noted.
     remark: str | None
     tests: tuple[PumpingTest, ...]
+    # Whether it was lined with a tube, and whether the sheet has a pumping test, usable or
+    # not.
+    cased: bool = False
+    pumped: bool = False
+    # Metres down to the water when it was drilled; None where the sheet gives none.
+    level_m: float | None = None
 
 
 def _number(text: str) -> float | None:
@@ -74,6 +82,7 @@ class _Reader(HTMLParser):
         self.layers: list[list[str]] = []
         self.tests: list[PumpingTest] = []
         self.remark = ""
+        self.level = ""
         self._text: list[str] | None = None
         self._term = ""
         self._row: list[str] = []
@@ -107,6 +116,8 @@ class _Reader(HTMLParser):
             self._pair(text)
         elif self.headings and self.headings[-1] == _SHEET and self._term == _REMARK:
             self.remark = text
+        elif self.headings and self.headings[-1] == _SHEET and self._term == _LEVEL:
+            self.level = text
 
     def _pair(self, value: str) -> None:
         if self._term == _STATIC:
@@ -146,6 +157,10 @@ def parse_sheet(content: bytes) -> Sheet:
         layers=tuple(sorted(layers, key=lambda r: (r.top_m, r.bottom_m))),
         remark=_BROKEN_WORD.sub("", reader.remark) or None,
         tests=tuple(reader.tests),
+        cased=_CASING in reader.headings,
+        pumped=_TESTS in reader.headings,
+        # 0 is the archive's blank.
+        level_m=_number(reader.level) or None,
     )
 
 

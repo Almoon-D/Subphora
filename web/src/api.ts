@@ -868,6 +868,15 @@ export interface DrillingCost {
   priced_on: string;
 }
 
+/** How often the better ground did better, between boreholes near each other. */
+export interface GroundTested {
+  pairs: number;
+  within_m: number;
+  right: number;
+  low: number;
+  high: number;
+}
+
 /** A spot of the area worth a closer look, with everything that explains its score. */
 /** What the geological map says of an area's ground, compared with itself. */
 export interface GroundComparison {
@@ -875,7 +884,10 @@ export interface GroundComparison {
   /** How the order of the grounds did on old pumping tests: in how many pairs of boreholes
    * near each other the better ground gave more water. Null where the ground orders nothing,
    * absent on a map made before it was tested. */
-  tested?: { pairs: number; within_m: number; right: number; low: number; high: number } | null;
+  tested?: GroundTested | null;
+  /** The same for finding water at all: where only one of the pair found it, how often it
+   * was the one on the better ground. */
+  found?: GroundTested | null;
   /** Why the map was not read. */
   detail: string | null;
   units: {
@@ -1039,6 +1051,55 @@ export interface AreaAnalysis {
   soil?: SoilProfile | null;
   /** Absent on a map made before they were read. */
   old_boreholes?: OldBoreholes | null;
+  /** What the views on one scale for every area hold here: null where nothing is known,
+   * absent on a map made before them. */
+  depth_range?: DepthRange | null;
+  chance?: AreaChance | null;
+  known_water?: KnownWater | null;
+}
+
+/** The depth to the water over the area. */
+export interface DepthRange {
+  low_m: number;
+  high_m: number;
+  /** Half the range of the estimate at a cell, the middle one. */
+  margin_m: number;
+  known_share: number;
+}
+
+/** Of the old State boreholes on a kind of ground, the share that found water. */
+export interface Chance {
+  /** Over a groundwater body on ground that gives water easily, over one on any other
+   * ground, or outside every body. */
+  kind: "easy" | "other" | "outside";
+  share: number;
+  low: number;
+  high: number;
+  boreholes: number;
+}
+
+export interface AreaChance {
+  parts: { chance: Chance; area_m2: number }[];
+  unknown_m2: number;
+}
+
+/** A place where someone has seen whether there is water below. */
+export interface KnownPlace {
+  kind: "piezometer" | "old_well" | "borehole";
+  longitude: number;
+  latitude: number;
+  distance_m: number;
+  position_m: number;
+  water: boolean;
+  year: number | null;
+  level_m: number | null;
+  flow_l_s: number | null;
+  depth_m: number | null;
+}
+
+export interface KnownWater {
+  within_m: number;
+  places: KnownPlace[];
 }
 
 /** An old public borehole near the land and what the archive says of it. */
@@ -1050,6 +1111,8 @@ export interface OldBorehole {
   year: number | null;
   /** The drillers' words. */
   remark: string | null;
+  /** What it found, as its sheet tells it; absent on a map made before it was read. */
+  outcome?: "found" | "not_found" | "unclear";
   test: { flow_l_s: number; drawdown_m: number; year: number | null } | null;
 }
 
@@ -1148,6 +1211,12 @@ export interface ParcelJob {
 }
 
 /** A layer of the detailed map: one image over the area (a relative route). */
+/** A value of a scale that is the same for every area, and its colour. */
+export interface ScaleStop {
+  at: number;
+  colour: string;
+}
+
 export interface ParcelLayer {
   id: string;
   variable: string;
@@ -1156,6 +1225,8 @@ export interface ParcelLayer {
   visible: boolean;
   unit: string;
   legend: LegendClass[];
+  /** Of a layer on one scale for every area: the values to write under it. */
+  stops?: ScaleStop[];
 }
 
 /** The 3D view of a finished detailed map: Terrarium elevation tiles of its window, how
@@ -1223,6 +1294,8 @@ export interface ParcelExplanation {
   depth: DepthWithWells | null;
   /** Absent on a map made before spots were compared. */
   spot?: SpotComparison | null;
+  /** How often boreholes on ground like the point's found water; null where not told. */
+  chance?: Chance | null;
 }
 
 export type ParcelExplainResult = { ok: true; explanation: ParcelExplanation } | { ok: false; failure: ParcelFailure };

@@ -235,9 +235,17 @@ above its lowest part, where the water lies deeper. It is an order with its reas
 far each was tested, never a score. Where neither differs there are no zones, and the app
 says so and which ground measurement would tell (decision 0060). The map gives each ground its
 colour, shaded by height without a jump, and a thin line between zones (decision 0067). The
-order of the grounds comes with how it did on old pumping tests, which do not prove it (`subphora
-comparison check`, decision 0069). Beside the zones, the nearest old public boreholes are listed
+order of the grounds comes with how it did on old boreholes: it tells which of two near each
+other found water, and does not prove which gave more (`subphora comparison check`, decisions 0069
+and 0070). Beside the zones, the nearest old public boreholes are listed
 with what they gave, as facts of their places and never as an estimate for the farm (0068).
+
+**Views of an area.** The zones' colours mean something only inside their farm, so they are the
+third of three views (decision 0070). The first two keep one scale for every farm, with the part
+this one holds marked on it: the depth to the water in metres, and the chance of water, which is
+how many of 100 old State boreholes on ground of the same kind found it, with its interval. That
+share is a count of past boreholes, not the index turned into a probability. Over any view, dots
+mark the places around where water was seen or a borehole failed; each speaks of its own place.
 
 **Candidates.** The top cells of a parcel, by zone and then by score, among those above a
 minimum confidence, separated by a minimum distance (both in `config/`), saying when the first

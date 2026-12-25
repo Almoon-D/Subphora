@@ -1,7 +1,7 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
 # Offline packs (MASTER_PLAN §4.7, decision 0037): before going to a site, the browser
 # stores what the map needs there with no coverage: the base-map tiles around the area, our
-# comparison, potential and confidence layers (national tiles and detailed-map images), the
+# views (decision 0070), potential and confidence layers (national tiles and detailed-map images), the
 # area's geometry and its candidate spots. Only layers whose service's terms allow storing
 # them (sources.yaml → offline: allowed) can be listed; every other map layer stays out
 # and the pack says so.
@@ -23,7 +23,7 @@ base_maps:
 # Our layers stored (those the detailed map draws; of the national map, the ones that are
 # also its tile layers), with the estimated size of one national tile and of one
 # detailed-map image.
-layers: [farm-comparison, potential-index, potential-confidence]
+layers: [water-depth, water-chance, farm-comparison, potential-index, potential-confidence]
 national_tile_bytes: 8000
 parcel_image_bytes: 400000
 

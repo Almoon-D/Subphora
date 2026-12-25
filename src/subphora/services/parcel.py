@@ -59,10 +59,11 @@ from subphora.geo.grid import (
 from subphora.geo.raster import Geometry
 from subphora.geo.render import elevation_tile, transparent_png
 from subphora.geo.tiles import tile_exists
-from subphora.services.comparison import compared_at
+from subphora.services.comparison import chance_at, compared_at
 from subphora.services.fetching import Fetched
 from subphora.services.inputs import Features, InputFailure, InputFetcher
 from subphora.services.iryda import IrydaReader, old_boreholes
+from subphora.services.known_water import known_water
 from subphora.services.legal import LegalService
 from subphora.services.national_map import estimate_at
 from subphora.services.old_wells import OldWellReader, old_well_fields
@@ -184,6 +185,8 @@ class ParcelMapService:
                 settings.drilling.model_dump_json(),
                 settings.soil.model_dump_json(),
                 settings.comparison.model_dump_json(),
+                settings.views.model_dump_json(),
+                settings.composition.iryda.model_dump_json(),
                 settings.materials.model_dump_json(),
                 settings.section.lithology.model_dump_json(),
             )
@@ -491,10 +494,14 @@ class ParcelMapService:
             levels=None if levels is None else levels.source_map(),
             old_wells=old_wells,
             old_boreholes=old_boreholes(institute, plan.area, self._settings),
+            known_water=known_water(
+                piezometers, old_wells, institute, plan.area, crs, self._settings
+            ),
             soil=self._settings.soil,
             comparison=self._settings.comparison,
             materials=self._settings.materials,
             lithology=self._settings.section.lithology,
+            views=self._settings.views,
             context_failures=failures,
             inputs=ParcelInputs(
                 permeability=permeability[0],
@@ -646,6 +653,11 @@ class ParcelMapService:
                 compared_at, self._root, manifest, analysis.comparison, lon, lat
             )
         )
+        chance = (
+            None
+            if analysis.chance is None
+            else await asyncio.to_thread(chance_at, self._root, manifest, analysis.chance, lon, lat)
+        )
         return ParcelExplanation(
             longitude=lon,
             latitude=lat,
@@ -654,6 +666,7 @@ class ParcelMapService:
             built_at=analysis.built_at,
             estimate=estimate,
             spot=spot,
+            chance=chance,
         )
 
     async def soil(self, area_id: str, lon: float, lat: float) -> SoilProfile:
@@ -708,7 +721,9 @@ class ParcelMapService:
 
     async def image(self, area_id: str, layer_id: str) -> bytes:
         """A layer's image; a transparent pixel when the layer has no value in the area."""
-        own = {layer.id for layer in (self._settings.comparison.layer, *self._settings.soil.layers)}
+        settings = self._settings
+        own = {settings.comparison.layer.id}
+        own |= {layer.id for layer in (*settings.views.layers, *settings.soil.layers)}
         if layer_id not in self._parcel.layers and layer_id not in own:
             raise ParcelError(ParcelFailure.UNKNOWN_LAYER, f"no layer {layer_id!r}")
         await self._done(area_id)

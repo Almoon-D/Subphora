@@ -30,7 +30,13 @@ def _service(data: dict[str, Any], service_id: str) -> dict[str, Any]:
 def test_a_pack_carries_storable_layers_and_names_every_other_with_its_reason() -> None:
     packs = map_config(load_settings()).packs
     assert [base.id for base in packs.base_maps] == ["pnoa"]
-    assert packs.layers == ("farm-comparison", "potential-index", "potential-confidence")
+    assert packs.layers == (
+        "water-depth",
+        "water-chance",
+        "farm-comparison",
+        "potential-index",
+        "potential-confidence",
+    )
     excluded = {layer.id: layer for layer in packs.excluded}
     # Catastro forbids tiled requests and massive downloads: never in a pack.
     assert excluded["cadastre"].reason == "forbidden"

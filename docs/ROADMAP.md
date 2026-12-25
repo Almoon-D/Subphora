@@ -63,6 +63,10 @@ materials.
   old boreholes listed near it (0.35.0) are ones the neighbours know.
   Queued by 0.30.0; needs the owner's farm.
 
+- VERIFY-LIVE(views-phone): on the owner's iPhone, outdoors: the switch over the map, the three
+  views told apart without help, and a tap on a pink dot. An emulated iPhone passed on 2026-12-25.
+  Queued by 0.36.0.
+
 - VERIFY-LIVE(old-wells-phone): on the owner's iPhone, a place with no piezometer near gives a
   depth "de pozos antiguos" that agrees with what neighbours say of their wells. Queued by
   0.33.0.
@@ -123,7 +127,8 @@ materials.
   from the cloud session; find the CHG's OGC endpoints (MITECO's national services cover
   the bodies meanwhile). Queued by 01; unblocked by a browser look at the CHG geoportal.
 - VERIFY-LIVE(dry-wells): a public record of dry or failed boreholes (IGME BDAguas, basin
-  registers). Until one exists, validation is presence-background and no domain is
+  registers) for the national index. IRYDA's sheets hold about 400 (decision 0070), enough for a share
+  per kind of ground and not for one per domain. Until one exists, validation is presence-background and no domain is
   calibrated into a probability (decision 0030). Queued by 07; IGME. The owner's dry wells
   now grade the index apart (decision 0040), but are far too few to calibrate it.
 - VERIFY-LIVE(piezometer-body-codes): that `MAS_CONTROL` in the national piezometry database
@@ -358,6 +363,19 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — Colours that mean the same on every farm (2026-12-25, version 0.36.0)
+
+- The owner asked for a switch between depth and chance of water, one scale for every farm beside
+  each farm's own, and a colour apart for water that is certain.
+- Landed (decision 0070): the switch and its scales on the map; the chance as a counted share of old
+  boreholes; dots for known water and failed boreholes; outcomes read from IRYDA's sheets.
+- Measured: a chance taken from the nearest boreholes looks good (AUC 0.75) and is mostly the same
+  drilling campaign (0.57 from other years), so it was left out. The order of the grounds does tell
+  where water was found (80 % of 89 pairs).
+- Checked live on land with shallow water and on a public square near Villena, at 209 to 303 m: on
+  the shared scale they look nothing alike; on their own scales both look mostly dark blue.
+- Follow-ups: the depth and chance maps in the PDF report. VERIFY-LIVE: views-phone new.
 
 ### Owner request — Old boreholes and their pumping tests (2026-12-25, version 0.35.0)
 

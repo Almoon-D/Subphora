@@ -57,13 +57,13 @@ class GroundUnit(DomainModel):
 
 
 class GroundTest(DomainModel):
-    """How far the order of the grounds was tested: old pumping tests of boreholes near each
-    other, on grounds as different as those the comparison tells apart."""
+    """How far the order of the grounds was tested on old boreholes near each other, on
+    grounds as different as those the comparison tells apart."""
 
     pairs: int = Field(gt=0)
     within_m: float = Field(gt=0)
-    # The share of pairs where the better ground gave more water, and its interval: one that
-    # holds 0.5 does not tell the order from chance.
+    # The share of pairs that agree with the order, and its interval: one that holds 0.5 does
+    # not tell the order from chance.
     right: float = Field(ge=0, le=1)
     low: float = Field(ge=0, le=1)
     high: float = Field(ge=0, le=1)
@@ -78,7 +78,10 @@ class GroundTest(DomainModel):
 class GroundComparison(DomainModel):
     state: GroundState
     # None where the ground orders nothing, and in an analysis made before the test.
+    # By how much water the pumping tests gave.
     tested: GroundTest | None = None
+    # By which of the two found water, the other not (decision 0070).
+    found: GroundTest | None = None
     # Why the map was not read.
     detail: str | None = None
     units: tuple[GroundUnit, ...] = ()
@@ -89,7 +92,7 @@ class GroundComparison(DomainModel):
         unavailable = self.state is GroundState.UNAVAILABLE
         if unavailable != (self.source is None) or unavailable != (self.detail is not None):
             raise ValueError("the ground has its source, or says why it was not read")
-        if self.tested is not None and self.state is not GroundState.DIFFERS:
+        if (self.tested or self.found) is not None and self.state is not GroundState.DIFFERS:
             raise ValueError("only an order of the grounds is tested")
         if unavailable and self.units:
             raise ValueError("a map not read has no units")

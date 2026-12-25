@@ -1,0 +1,65 @@
+# Copyright (c) 2026 Almoon-D. All rights reserved.
+# The two views of an area drawn on one scale for every area, so that a colour means the same
+# on any farm (decision 0070): how deep the water is, and how often boreholes on such ground
+# found it. The third, comparison.yaml, compares an area's spots with each other, on a scale
+# of its own. Blue is the better end of both.
+
+# 1. The depth to the water (piezometry.yaml), in metres. The stops are the places where the
+#    colour is the one given; between two of them it changes in `steps` even steps.
+depth:
+  layer:
+    id: water-depth
+    variable: water_depth_m
+    visible: true
+    opacity: 0.85
+    unit: depth
+    steps: 8
+    stops:
+      - {at: 0, colour: "#081d58"}
+      - {at: 10, colour: "#225ea8"}
+      - {at: 20, colour: "#1d91c0"}
+      - {at: 40, colour: "#41b6c4"}
+      - {at: 80, colour: "#c7e9b4"}
+      - {at: 150, colour: "#ffffd9"}
+  # The area's depths and their margin are told between these percentiles of its cells, so
+  # that one odd cell sets nothing.
+  percentiles: [2, 98]
+
+# 2. The chance of water: of the boreholes the State drilled on ground of the same kind, the
+#    share that found it. From 0 to 1, whatever the area holds: farms differ little in it,
+#    and a scale stretched to the shares below would hide that.
+chance:
+  layer:
+    id: water-chance
+    variable: water_chance
+    visible: true
+    opacity: 0.85
+    unit: chance
+    steps: 12
+    stops:
+      - {at: 0, colour: "#ffffd9"}
+      - {at: 0.25, colour: "#c7e9b4"}
+      - {at: 0.5, colour: "#41b6c4"}
+      - {at: 0.75, colour: "#225ea8"}
+      - {at: 1, colour: "#081d58"}
+  # Ground of this water_class (materials.yaml) or more counts as ground that gives water
+  # easily: gravel, sand, limestone, conglomerate.
+  easy_class: 0.7
+  # The output of `subphora comparison check`: over a groundwater body of the basin plans on
+  # such ground, over one on any other, and outside every body.
+  shares:
+    easy: {share: 0.86, low: 0.80, high: 0.91, boreholes: 778}
+    other: {share: 0.77, low: 0.71, high: 0.82, boreholes: 1076}
+    outside: {share: 0.62, low: 0.50, high: 0.73, boreholes: 87}
+
+# 3. The places where someone has seen what is below, drawn over any view in colours no scale
+#    has: water measured or pumped there, or a borehole that did not find it. They say it of
+#    their own place, never of the ground around it, and how far off that place may be.
+known:
+  within_m: 5000
+  position_m:
+    piezometer: 50
+    # Positions of the inventory are some tens of metres off.
+    old_well: 100
+    # IRYDA's lie 100-300 m from the same borehole's place in the inventory.
+    borehole: 300

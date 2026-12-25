@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // What the switched-on layers hold at the tapped point, each with its source and date.
 import type {
+  KnownPlace,
   AreaComparison,
   ExplainResult,
   FeatureInfo,
@@ -37,6 +38,9 @@ export type Tap =
       rainfall?: { station: StationRainfall; layer: RainfallLayer } | null;
       /** The place named for water the tap fell on, with where it came from. */
       pastWater?: { place: PastWaterPoint; source: PastWater } | null;
+      /** The place where water was seen, or looked for in vain, the tap fell on: told by the
+       * land's page, not here. */
+      known?: KnownPlace | null;
     };
 
 function Value({ value }: { value: string }) {
@@ -174,6 +178,13 @@ export function InfoPanel({
   zones: LegendClass[];
 }) {
   if (tap.state === "idle" || tap.state === "nothing") {
+    return null;
+  }
+  if (
+    tap.state === "done" &&
+    !(tap.parcel ?? tap.pastWater ?? tap.soil ?? tap.national ?? tap.rainfall) &&
+    tap.results.length === 0
+  ) {
     return null;
   }
   return (

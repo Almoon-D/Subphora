@@ -40,13 +40,63 @@ class LevelSummary(Section):
     high_quantile: float = Field(gt=0.5, lt=1)
 
 
+class ReliefSettings(Section):
+    radius_m: PositiveFloat
+    usual: float = Field(ge=0, le=1)
+    usual_weight: PositiveFloat
+    onset_m: PositiveFloat
+    least_pair_m: PositiveFloat
+
+
+class RangeSettings(Section):
+    disagreement: float = Field(ge=0)
+    base_m: float = Field(ge=0)
+    growth_m_per_km: float = Field(ge=0)
+    depth_share: float = Field(ge=0, lt=1)
+
+
 class WaterTableSettings(Section):
     max_distance_m: PositiveFloat
     max_piezometers: PositiveInt
     power: PositiveFloat
-    disagreement: float = Field(ge=0)
+    relief: ReliefSettings
+    range: RangeSettings
+
+
+class OldWellsRange(Section):
     base_m: float = Field(ge=0)
+    disagreement: float = Field(ge=0)
+    depth_share: float = Field(ge=0, lt=1)
     growth_m_per_km: float = Field(ge=0)
+
+
+class OldWellsCheck(Section):
+    piezometers: PositiveInt
+    seed: int
+    same_well_m: PositiveFloat
+
+
+class OldWellsSettings(Section):
+    service: str = Field(min_length=1)
+    # The inventory's id fields are those of the borehole logs (composition.yaml).
+    path: str = Field(min_length=1)
+    exclude_kinds: tuple[str, ...]
+    ask: PositiveInt
+    budget_s: PositiveFloat
+    recent_years: PositiveFloat
+    max_distance_m: PositiveFloat
+    min_wells: PositiveInt
+    max_wells: PositiveInt
+    least_distance_m: PositiveFloat
+    relief: float = Field(ge=0, le=1)
+    range: OldWellsRange
+    check: OldWellsCheck
+
+    @model_validator(mode="after")
+    def _enough(self) -> Self:
+        if not self.min_wells <= self.max_wells <= self.ask:
+            raise ValueError("old_wells: min_wells <= max_wells <= ask")
+        return self
 
 
 class ChjColumns(Section):
@@ -163,6 +213,7 @@ class PiezometrySettings(Section):
     summary: LevelSummary
     trend: TrendSettings
     water_table: WaterTableSettings
+    old_wells: OldWellsSettings
     karst_labels: list[str]
 
     def input_path(self, root: Path) -> Path:

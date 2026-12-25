@@ -61,6 +61,10 @@ materials.
 - VERIFY-LIVE(farm-zones): on one of the owner's farms, zone 1 is believable to whoever knows
   the land, and any well there agrees. Queued by 0.30.0; needs the owner's farm.
 
+- VERIFY-LIVE(old-wells-phone): on the owner's iPhone, a place with no piezometer near gives a
+  depth "de pozos antiguos" that agrees with what neighbours say of their wells. Queued by
+  0.33.0.
+
 - VERIFY-LIVE(redesign-phone): on the owner's iPhone, without help: find the land, tap it, read
   where to start, and drag the sheet with a finger (the installed app too, with its notch). An
   emulated iPhone with live data passed on 2026-12-24. Queued by 0.32.0.
@@ -247,8 +251,14 @@ materials.
 - The estimated composition ignores the measured dips (level with the ground, layers of a
   tilted series are missed) and the owner's own wells: a log column in the well registry
   would be its best evidence. (0.31.0)
-- IGME's `/epos/api/groundwaterlevel/{id}` gives dated water levels per inventory borehole:
-  more points for the depth to water, to check like decision 0053. (0.31.0)
+- Old wells and a far piezometer together (beyond 1.25 km) looked 10-20 % better on 95 cases:
+  worth measuring on all of them. (0.33.0)
+- Within a farm whose nearest piezometer is far, the depth follows the land less than the 0.93 m
+  per m measured inside a body (0060): one rule for both would be cleaner. (0.33.0)
+- Outside every groundwater body the depth stays unknown although old wells may be near: there
+  is no piezometer there to check them against. (0.33.0)
+- More logs would improve the composition more than any formula tried: the sample asked 3,420
+  of the inventory's boreholes; one asking them all takes some hours. (0.33.0)
 - The section's answer is about 280 KB per kilometre of line (every cell spelled out); a
   compact encoding would help phones on mobile data. (08)
 - IGME's IRYDA boreholes hold a water level and transmissivity per borehole: the section
@@ -349,6 +359,22 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — More precise estimates (2026-12-25, version 0.33.0)
+
+- Landed: the depth follows the land between piezometers and its range grows with the depth
+  (decision 0063); old wells of IGME's inventory give it where no piezometer is near, in the
+  map, the taps, sections, blocks and the report (0064); the composition counts what the
+  region's logs crossed (0065).
+- Measured on what was left out: piezometers, median error 5.0 to 4.4 m, range 19 to 16 m, 81 %
+  held; old wells on 417 piezometers, 5.2-5.6 m, 79-82 % held; composition with no log near, 49
+  to 54 % right, overall 69 to 70 %.
+- Live (cloud): sections near Villarrobledo, Aranda de Duero, Trujillo and Sos in 2-15 s, and the
+  detailed map of a point near Aranda in 20 s, its depth from 8 wells read in 1973-1980.
+- Limits: the figures inside one farm still change little; the zones (0060) order its spots.
+- Deferred: old wells mixed with far piezometers, one rule for the slope inside a farm, more
+  logs, depth outside the groundwater bodies (Follow-ups).
+- VERIFY-LIVE: old-wells-phone (the owner's iPhone).
 
 ### Owner request — A new screen (2026-12-25, version 0.32.0)
 

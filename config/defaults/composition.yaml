@@ -37,103 +37,749 @@ groups:
 water_from: {usual: 0.7, variable: 0.4}
 # The share of a row a log must describe to count there.
 min_row_cover: 0.5
-# The weight of a borehole falls as exp(-distance / distance_m); the map weighs as much as a
-# log at distance_m x ln(1 / prior_weight). surface_share of the map's part is the surface
-# material carried down, the rest is `table`. Chosen on the held-out boreholes: weights of
-# 0.1-1 and distances of 500-4,000 m were tried, and depth below the ground beat elevation.
-kernel: {prior_weight: 0.3, distance_m: 1500, surface_share: 0.3}
+# The weight of a borehole falls as exp(-distance / distance_m); the map and the region
+# together weigh as much as a log at distance_m x ln(1 / prior_weight). surface_share of
+# their part is the surface material carried down; the rest is what the logs of the region
+# crossed (`regions`: a square weighs exp(-distance / region_distance_m) per row) over
+# Spain's `table`, which counts as table_rows rows at the place. Chosen on the held-out
+# boreholes: weights of 0.1-1, distances of 500-4,000 m, regions of 25-100 km and tables of
+# 3-30 rows were tried; depth below the ground beat elevation.
+kernel:
+  prior_weight: 0.3
+  distance_m: 1500
+  surface_share: 0.3
+  region_distance_m: 40000
+  table_rows: 10
 # A row whose estimate is right less often than this is shown as "not clear".
 min_right: 0.5
 # The depth bands of `table` (where each starts, metres below the ground).
 bands_m: [0, 10, 30, 60, 100]
-# From here to `check`: the output of `subphora composition check`, measured on 2026-12-24
+# From here to `check`: the output of `subphora composition check`, measured on 2026-12-25
 # on every logged borehole its sample found (3,420 asked). Paste a new run whole.
 # Per material at the surface ("unnamed": the map's text names none) and depth band, the
 # share of each group (in the order of `groups`) in the logs. Few logs lie on gypsum,
 # schist, granite or volcanic rock: there it is mostly the surface material carried down.
 table:
   coarse:
-    - [0.644, 0.138, 0.023, 0, 0.079, 0.086, 0.021, 0.004, 0.006]
-    - [0.475, 0.151, 0.038, 0, 0.189, 0.1, 0.031, 0.008, 0.008]
-    - [0.353, 0.164, 0.058, 0, 0.242, 0.113, 0.056, 0.004, 0.011]
-    - [0.32, 0.203, 0.072, 0, 0.242, 0.113, 0.034, 0, 0.015]
-    - [0.338, 0.237, 0.085, 0, 0.233, 0.052, 0.034, 0, 0.02]
+  - [0.644, 0.138, 0.023, 0.0, 0.079, 0.086, 0.021, 0.004, 0.006]
+  - [0.475, 0.151, 0.038, 0.0, 0.189, 0.1, 0.031, 0.008, 0.008]
+  - [0.353, 0.164, 0.058, 0.0, 0.242, 0.113, 0.056, 0.004, 0.011]
+  - [0.32, 0.203, 0.072, 0.0, 0.242, 0.113, 0.034, 0.0, 0.015]
+  - [0.338, 0.237, 0.085, 0.0, 0.233, 0.052, 0.034, 0.0, 0.02]
   fine:
-    - [0.566, 0.224, 0.019, 0, 0.093, 0.08, 0.019, 0, 0]
-    - [0.531, 0.177, 0.02, 0, 0.153, 0.1, 0.02, 0, 0]
-    - [0.363, 0.165, 0.024, 0, 0.325, 0.098, 0.024, 0, 0]
-    - [0.16, 0.153, 0.005, 0, 0.608, 0.063, 0.01, 0, 0]
-    - [0.04, 0.257, 0, 0, 0.573, 0.131, 0, 0, 0]
+  - [0.566, 0.224, 0.019, 0.0, 0.093, 0.08, 0.019, 0.0, 0.0]
+  - [0.531, 0.177, 0.02, 0.0, 0.153, 0.1, 0.02, 0.0, 0.0]
+  - [0.363, 0.165, 0.024, 0.0, 0.325, 0.098, 0.024, 0.0, 0.0]
+  - [0.16, 0.153, 0.005, 0.0, 0.608, 0.063, 0.01, 0.0, 0.0]
+  - [0.04, 0.257, 0.0, 0.0, 0.573, 0.131, 0.0, 0.0, 0.0]
   marl:
-    - [0.421, 0.03, 0.303, 0, 0.185, 0.061, 0, 0, 0]
-    - [0.255, 0.045, 0.3, 0, 0.268, 0.091, 0.041, 0, 0]
-    - [0.105, 0.073, 0.318, 0, 0.311, 0.14, 0.053, 0, 0]
-    - [0.115, 0.058, 0.358, 0, 0.45, 0.019, 0, 0, 0]
-    - [0.087, 0.067, 0.239, 0, 0.562, 0.044, 0, 0, 0]
+  - [0.421, 0.03, 0.303, 0.0, 0.185, 0.061, 0.0, 0.0, 0.0]
+  - [0.255, 0.045, 0.3, 0.0, 0.268, 0.091, 0.041, 0.0, 0.0]
+  - [0.105, 0.073, 0.318, 0.0, 0.311, 0.14, 0.053, 0.0, 0.0]
+  - [0.115, 0.058, 0.358, 0.0, 0.45, 0.019, 0.0, 0.0, 0.0]
+  - [0.087, 0.067, 0.239, 0.0, 0.562, 0.044, 0.0, 0.0, 0.0]
   gypsum:
-    - [0, 0, 0, 1, 0, 0, 0, 0, 0]
-    - [0, 0, 0, 0.833, 0.167, 0, 0, 0, 0]
-    - [0, 0, 0, 0.625, 0.375, 0, 0, 0, 0]
-    - [0, 0, 0, 0.556, 0.444, 0, 0, 0, 0]
-    - [0, 0, 0, 0.556, 0.444, 0, 0, 0, 0]
+  - [0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+  - [0.0, 0.0, 0.0, 0.833, 0.167, 0.0, 0.0, 0.0, 0.0]
+  - [0.0, 0.0, 0.0, 0.625, 0.375, 0.0, 0.0, 0.0, 0.0]
+  - [0.0, 0.0, 0.0, 0.556, 0.444, 0.0, 0.0, 0.0, 0.0]
+  - [0.0, 0.0, 0.0, 0.556, 0.444, 0.0, 0.0, 0.0, 0.0]
   carbonate:
-    - [0.138, 0.054, 0.101, 0, 0.6, 0.076, 0.022, 0.01, 0]
-    - [0.075, 0.038, 0.111, 0, 0.661, 0.07, 0.036, 0.01, 0]
-    - [0.057, 0.039, 0.137, 0, 0.641, 0.095, 0.03, 0, 0.002]
-    - [0.04, 0.033, 0.114, 0.012, 0.682, 0.102, 0.012, 0, 0.004]
-    - [0.03, 0.014, 0.081, 0, 0.776, 0.073, 0.026, 0, 0]
+  - [0.138, 0.054, 0.101, 0.0, 0.6, 0.076, 0.022, 0.01, 0.0]
+  - [0.075, 0.038, 0.111, 0.0, 0.661, 0.07, 0.036, 0.01, 0.0]
+  - [0.057, 0.039, 0.137, 0.0, 0.641, 0.095, 0.03, 0.0, 0.002]
+  - [0.04, 0.033, 0.114, 0.012, 0.682, 0.102, 0.012, 0.0, 0.004]
+  - [0.03, 0.014, 0.081, 0.0, 0.776, 0.073, 0.026, 0.0, 0.0]
   sandstone:
-    - [0.196, 0.013, 0.16, 0, 0.204, 0.354, 0.062, 0, 0.01]
-    - [0.197, 0.015, 0.202, 0, 0.197, 0.319, 0.065, 0, 0.005]
-    - [0.212, 0.045, 0.27, 0, 0.171, 0.22, 0.076, 0, 0.007]
-    - [0.208, 0.09, 0.344, 0, 0.191, 0.115, 0.052, 0, 0]
-    - [0.128, 0.1, 0.289, 0.001, 0.389, 0.063, 0.03, 0, 0]
+  - [0.196, 0.013, 0.16, 0.0, 0.204, 0.354, 0.062, 0.0, 0.01]
+  - [0.197, 0.015, 0.202, 0.0, 0.197, 0.319, 0.065, 0.0, 0.005]
+  - [0.212, 0.045, 0.27, 0.0, 0.171, 0.22, 0.076, 0.0, 0.007]
+  - [0.208, 0.09, 0.344, 0.0, 0.191, 0.115, 0.052, 0.0, 0.0]
+  - [0.128, 0.1, 0.289, 0.001, 0.389, 0.063, 0.03, 0.0, 0.0]
   schist:
-    - [0, 0, 0, 0, 0.308, 0, 0.615, 0.077, 0]
-    - [0, 0, 0, 0, 0.381, 0, 0.524, 0.095, 0]
-    - [0, 0, 0, 0, 0.5, 0, 0.438, 0.062, 0]
-    - [0, 0, 0, 0, 0.643, 0, 0.357, 0, 0]
-    - [0, 0, 0, 0, 0.704, 0, 0.296, 0, 0]
+  - [0.0, 0.0, 0.0, 0.0, 0.308, 0.0, 0.615, 0.077, 0.0]
+  - [0.0, 0.0, 0.0, 0.0, 0.381, 0.0, 0.524, 0.095, 0.0]
+  - [0.0, 0.0, 0.0, 0.0, 0.5, 0.0, 0.438, 0.062, 0.0]
+  - [0.0, 0.0, 0.0, 0.0, 0.643, 0.0, 0.357, 0.0, 0.0]
+  - [0.0, 0.0, 0.0, 0.0, 0.704, 0.0, 0.296, 0.0, 0.0]
   granite:
-    - [0, 0, 0, 0, 0, 0, 0, 1, 0]
-    - [0, 0, 0, 0, 0, 0, 0, 1, 0]
-    - [0, 0, 0, 0, 0, 0, 0, 1, 0]
-    - [0, 0, 0, 0, 0, 0, 0, 1, 0]
-    - [0, 0, 0, 0, 0, 0, 0, 1, 0]
+  - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+  - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+  - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+  - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]
+  - [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0]
   volcanic:
-    - [0.072, 0.08, 0, 0, 0.448, 0, 0.2, 0, 0.2]
-    - [0, 0.093, 0, 0, 0.581, 0, 0.209, 0, 0.116]
-    - [0, 0.067, 0, 0, 0.667, 0, 0.156, 0, 0.111]
-    - [0, 0.12, 0, 0, 0.64, 0, 0.04, 0, 0.2]
-    - [0, 0, 0, 0, 0.464, 0, 0, 0, 0.536]
+  - [0.072, 0.08, 0.0, 0.0, 0.448, 0.0, 0.2, 0.0, 0.2]
+  - [0.0, 0.093, 0.0, 0.0, 0.581, 0.0, 0.209, 0.0, 0.116]
+  - [0.0, 0.067, 0.0, 0.0, 0.667, 0.0, 0.156, 0.0, 0.111]
+  - [0.0, 0.12, 0.0, 0.0, 0.64, 0.0, 0.04, 0.0, 0.2]
+  - [0.0, 0.0, 0.0, 0.0, 0.464, 0.0, 0.0, 0.0, 0.536]
   unnamed:
-    - [0.216, 0.126, 0.032, 0, 0.36, 0.183, 0.01, 0.03, 0.043]
-    - [0.295, 0.035, 0.032, 0, 0.383, 0.138, 0.005, 0.058, 0.054]
-    - [0.142, 0.122, 0.095, 0, 0.541, 0.091, 0.006, 0.001, 0.002]
-    - [0.04, 0.116, 0.273, 0.032, 0.513, 0.016, 0.007, 0.001, 0.002]
-    - [0.067, 0.016, 0.305, 0, 0.59, 0.013, 0.006, 0.001, 0.001]
+  - [0.216, 0.126, 0.032, 0.0, 0.36, 0.183, 0.01, 0.03, 0.043]
+  - [0.295, 0.035, 0.032, 0.0, 0.383, 0.138, 0.005, 0.058, 0.054]
+  - [0.142, 0.122, 0.095, 0.0, 0.541, 0.091, 0.006, 0.001, 0.002]
+  - [0.04, 0.116, 0.273, 0.032, 0.513, 0.016, 0.007, 0.001, 0.002]
+  - [0.067, 0.016, 0.305, 0.0, 0.59, 0.013, 0.006, 0.001, 0.001]
+# Per square of block_m with logs, whatever lay at the surface: where they are on average (in
+# the CRS of the first national grid) and the rows that crossed each group per depth band.
+regions:
+- east_m: 2787500.0
+  north_m: 1747400.0
+  crossed:
+    coarse: [7.0, 17.0, 17.0, 4.0, 0.0]
+- east_m: 2769100.0
+  north_m: 2285600.0
+  crossed:
+    coarse: [0.4, 0.0, 0.0, 0.0, 0.0]
+    granite: [0.6, 2.0, 1.0, 0.0, 0.0]
+- east_m: 2803600.0
+  north_m: 1746600.0
+  crossed:
+    marl: [0.0, 0.0, 0.0, 0.0, 1.0]
+- east_m: 2812900.0
+  north_m: 1759500.0
+  crossed:
+    coarse: [7.0, 12.0, 4.0, 0.0, 0.0]
+    fine: [1.0, 2.0, 1.0, 0.0, 0.0]
+- east_m: 2833700.0
+  north_m: 1818300.0
+  crossed:
+    carbonate: [4.0, 6.0, 9.0, 3.0, 0.0]
+    granite: [10.0, 15.0, 5.0, 0.0, 0.0]
+- east_m: 2848900.0
+  north_m: 1916100.0
+  crossed:
+    sandstone: [1.0, 1.0, 0.0, 0.0, 0.0]
+- east_m: 2881600.0
+  north_m: 1618300.0
+  crossed:
+    sandstone: [1.0, 2.0, 1.0, 0.0, 0.0]
+- east_m: 2878000.0
+  north_m: 1678800.0
+  crossed:
+    coarse: [3.0, 5.0, 6.0, 1.0, 0.0]
+    carbonate: [1.0, 2.0, 0.0, 0.0, 0.0]
+    sandstone: [3.0, 4.0, 0.0, 0.0, 0.0]
+- east_m: 2861300.0
+  north_m: 1752900.0
+  crossed:
+    sandstone: [0.0, 1.0, 8.0, 0.0, 6.0]
+- east_m: 2855100.0
+  north_m: 1809400.0
+  crossed:
+    coarse: [0.8, 0.0, 0.0, 0.0, 0.0]
+    fine: [2.0, 2.0, 0.0, 0.0, 0.0]
+    carbonate: [18.2, 35.0, 44.0, 27.0, 19.1]
+    schist: [7.0, 13.0, 13.0, 1.0, 0.0]
+    volcanic: [0.0, 0.0, 0.0, 0.0, 15.9]
+- east_m: 2861700.0
+  north_m: 1917900.0
+  crossed:
+    coarse: [6.0, 2.0, 0.0, 0.0, 0.0]
+- east_m: 2931300.0
+  north_m: 1598500.0
+  crossed:
+    coarse: [12.0, 26.0, 29.0, 3.0, 0.0]
+    sandstone: [2.0, 4.0, 5.0, 1.0, 0.0]
+- east_m: 2915600.0
+  north_m: 1665300.0
+  crossed:
+    carbonate: [2.0, 4.0, 5.0, 1.0, 0.0]
+    sandstone: [2.0, 8.0, 12.0, 8.0, 10.0]
+- east_m: 2912400.0
+  north_m: 1744500.0
+  crossed:
+    coarse: [9.0, 4.0, 0.0, 0.0, 0.0]
+- east_m: 2935100.0
+  north_m: 1794000.0
+  crossed:
+    carbonate: [5.3, 8.9, 9.6, 7.2, 6.0]
+    schist: [0.7, 3.1, 3.0, 0.0, 0.0]
+    volcanic: [0.0, 0.0, 0.4, 0.8, 0.0]
+- east_m: 2964800.0
+  north_m: 1620900.0
+  crossed:
+    coarse: [2.0, 1.0, 3.0, 1.0, 0.0]
+- east_m: 2977200.0
+  north_m: 1732600.0
+  crossed:
+    coarse: [11.8, 6.0, 1.0, 0.0, 0.0]
+    fine: [0.0, 0.0, 0.0, 1.0, 11.0]
+    marl: [2.2, 3.0, 3.0, 3.0, 0.0]
+    carbonate: [1.0, 0.0, 0.0, 0.0, 0.0]
+    sandstone: [1.0, 0.0, 0.0, 0.0, 0.0]
+- east_m: 3024800.0
+  north_m: 1634800.0
+  crossed:
+    coarse: [0.7, 0.0, 0.9, 0.0, 0.0]
+    fine: [1.2, 0.0, 1.1, 0.0, 0.0]
+    marl: [0.1, 1.0, 0.0, 0.0, 0.0]
+- east_m: 3003100.0
+  north_m: 1700600.0
+  crossed:
+    carbonate: [2.0, 4.0, 4.0, 4.0, 0.0]
+- east_m: 3047700.0
+  north_m: 1772400.0
+  crossed:
+    coarse: [8.0, 2.0, 0.0, 0.0, 0.0]
+- east_m: 3037100.0
+  north_m: 1817900.0
+  crossed:
+    coarse: [0.2, 0.0, 0.0, 0.0, 0.0]
+    fine: [0.2, 0.0, 0.0, 0.0, 0.0]
+    granite: [0.5, 2.0, 0.0, 0.0, 0.0]
+- east_m: 3022200.0
+  north_m: 2144300.0
+  crossed:
+    coarse: [0.0, 2.0, 1.0, 1.0, 0.0]
+- east_m: 3037500.0
+  north_m: 2183000.0
+  crossed:
+    coarse: [1.0, 1.0, 9.0, 9.0, 6.0]
+- east_m: 3047600.0
+  north_m: 2217000.0
+  crossed:
+    coarse: [0.0, 1.0, 4.0, 6.0, 2.0]
+- east_m: 3043100.0
+  north_m: 2292500.0
+  crossed:
+    coarse: [0.0, 5.0, 5.0, 9.0, 3.0]
+- east_m: 3045200.0
+  north_m: 2305300.0
+  crossed:
+    coarse: [0.0, 0.0, 1.0, 2.0, 1.0]
+- east_m: 3049000.0
+  north_m: 2386100.0
+  crossed:
+    coarse: [2.0, 3.5, 6.8, 8.0, 31.0]
+    fine: [0.0, 0.5, 0.7, 0.0, 0.0]
+    carbonate: [0.0, 0.0, 0.5, 0.0, 0.0]
+    sandstone: [1.0, 2.0, 3.0, 4.0, 3.0]
+- east_m: 3074500.0
+  north_m: 1641900.0
+  crossed:
+    coarse: [0.8, 0.0, 0.0, 0.0, 0.0]
+    carbonate: [5.2, 13.8, 18.0, 19.0, 34.7]
+    schist: [0.0, 0.2, 0.0, 0.0, 3.3]
+- east_m: 3065900.0
+  north_m: 1657700.0
+  crossed:
+    coarse: [11.5, 20.5, 5.0, 0.0, 0.0]
+    carbonate: [4.0, 7.5, 34.0, 38.0, 27.0]
+    schist: [1.5, 4.0, 5.0, 1.0, 0.0]
+- east_m: 3089100.0
+  north_m: 1711600.0
+  crossed:
+    marl: [0.0, 0.0, 0.0, 0.3, 0.0]
+    carbonate: [7.0, 13.0, 13.0, 6.7, 0.0]
+    sandstone: [0.0, 1.0, 0.0, 0.0, 0.0]
+- east_m: 3097500.0
+  north_m: 1776000.0
+  crossed:
+    coarse: [1.0, 0.2, 0.0, 0.0, 0.0]
+    sandstone: [2.0, 2.0, 2.0, 0.0, 0.0]
+    schist: [0.0, 1.8, 3.0, 0.0, 0.0]
+- east_m: 3090300.0
+  north_m: 1841000.0
+  crossed:
+    coarse: [0.5, 0.0, 0.0, 0.0, 0.0]
+    sandstone: [2.0, 4.0, 2.0, 0.0, 0.0]
+    schist: [2.5, 6.0, 13.0, 13.0, 8.0]
+- east_m: 3098500.0
+  north_m: 1879700.0
+  crossed:
+    coarse: [2.0, 2.6, 2.0, 0.9, 0.0]
+    fine: [1.9, 4.7, 6.0, 3.9, 0.0]
+    marl: [1.1, 2.7, 1.9, 0.1, 0.0]
+    carbonate: [0.0, 0.0, 0.9, 0.5, 0.0]
+    sandstone: [0.0, 0.0, 0.2, 0.0, 0.0]
+    schist: [0.0, 0.0, 0.0, 0.2, 0.0]
+    volcanic: [0.0, 0.0, 0.0, 0.3, 0.0]
+- east_m: 3087500.0
+  north_m: 1991900.0
+  crossed:
+    coarse: [0.2, 0.1, 1.0, 0.0, 0.0]
+    fine: [0.4, 0.1, 1.1, 0.0, 0.0]
+    marl: [0.4, 1.9, 0.9, 0.0, 0.0]
+- east_m: 3085400.0
+  north_m: 2125600.0
+  crossed:
+    coarse: [0.0, 9.0, 5.0, 3.0, 1.0]
+- east_m: 3097800.0
+  north_m: 2164500.0
+  crossed:
+    coarse: [0.0, 0.0, 0.0, 2.0, 1.0]
+- east_m: 3096600.0
+  north_m: 2301100.0
+  crossed:
+    coarse: [0.0, 0.0, 0.0, 0.0, 2.0]
+- east_m: 3052500.0
+  north_m: 2386800.0
+  crossed:
+    coarse: [0.0, 0.0, 0.0, 0.0, 7.0]
+    fine: [0.0, 0.0, 0.0, 0.0, 6.1]
+    marl: [3.0, 6.0, 9.0, 12.0, 20.2]
+    carbonate: [0.0, 0.0, 0.0, 0.0, 16.6]
+    sandstone: [0.0, 0.0, 0.0, 0.0, 2.1]
+- east_m: 3058400.0
+  north_m: 2401600.0
+  crossed:
+    carbonate: [1.0, 2.0, 3.0, 0.0, 0.0]
+- east_m: 3140100.0
+  north_m: 1626300.0
+  crossed:
+    coarse: [2.0, 0.5, 0.0, 0.0, 0.0]
+    carbonate: [0.0, 1.5, 3.0, 4.0, 5.0]
+- east_m: 3107000.0
+  north_m: 1668900.0
+  crossed:
+    coarse: [0.1, 1.5, 1.3, 0.0, 0.0]
+    fine: [0.0, 0.2, 0.6, 1.5, 0.0]
+    marl: [0.0, 0.5, 1.9, 1.5, 0.0]
+    carbonate: [0.0, 0.4, 0.1, 0.0, 0.0]
+    sandstone: [0.8, 0.4, 0.1, 0.0, 0.0]
+- east_m: 3114900.0
+  north_m: 1716000.0
+  crossed:
+    coarse: [2.0, 0.0, 0.0, 0.0, 0.0]
+    carbonate: [2.0, 4.0, 6.0, 9.0, 34.0]
+- east_m: 3140900.0
+  north_m: 1766400.0
+  crossed:
+    coarse: [0.6, 2.0, 2.2, 0.0, 0.0]
+    fine: [0.4, 0.0, 0.8, 0.0, 0.0]
+    marl: [1.0, 2.0, 6.3, 7.0, 20.0]
+    sandstone: [4.0, 8.0, 2.7, 0.0, 0.0]
+- east_m: 3141500.0
+  north_m: 2036900.0
+  crossed:
+    coarse: [1.0, 2.0, 2.0, 3.0, 10.0]
+    fine: [1.0, 2.0, 2.0, 2.0, 10.0]
+- east_m: 3127600.0
+  north_m: 2149000.0
+  crossed:
+    carbonate: [1.0, 19.0, 0.0, 0.0, 0.0]
+- east_m: 3102200.0
+  north_m: 2180100.0
+  crossed:
+    coarse: [0.0, 0.0, 2.0, 1.0, 0.0]
+- east_m: 3140800.0
+  north_m: 2369500.0
+  crossed:
+    coarse: [2.0, 2.1, 0.0, 0.0, 0.0]
+    carbonate: [0.0, 1.9, 6.0, 4.0, 10.0]
+- east_m: 3186100.0
+  north_m: 1618600.0
+  crossed:
+    coarse: [5.8, 11.7, 19.2, 25.6, 68.3]
+    fine: [1.3, 2.7, 3.2, 3.2, 8.7]
+    marl: [0.5, 1.0, 1.5, 3.0, 32.1]
+    carbonate: [0.0, 0.0, 0.0, 0.0, 20.8]
+    sandstone: [2.3, 4.7, 6.2, 7.2, 3.3]
+    schist: [0.0, 0.0, 0.0, 0.0, 11.2]
+    volcanic: [1.0, 2.0, 3.0, 4.0, 10.6]
+- east_m: 3165000.0
+  north_m: 1670100.0
+  crossed:
+    coarse: [2.0, 4.0, 5.5, 2.9, 2.0]
+    fine: [0.0, 0.0, 0.6, 3.1, 0.0]
+    sandstone: [2.0, 4.0, 6.0, 6.0, 0.0]
+- east_m: 3170000.0
+  north_m: 1769700.0
+  crossed:
+    coarse: [0.5, 1.0, 1.5, 2.0, 9.5]
+    fine: [0.5, 1.0, 1.5, 2.0, 6.5]
+    marl: [8.0, 17.6, 23.2, 18.6, 34.0]
+    gypsum: [0.0, 0.0, 0.0, 3.0, 0.0]
+    carbonate: [3.5, 6.9, 13.0, 18.4, 54.0]
+    sandstone: [4.0, 8.0, 12.0, 5.0, 0.0]
+    volcanic: [0.5, 0.5, 0.8, 0.0, 0.0]
+- east_m: 3195400.0
+  north_m: 1911300.0
+  crossed:
+    coarse: [0.0, 0.0, 0.0, 1.2, 0.0]
+    fine: [1.0, 0.0, 0.0, 0.0, 0.0]
+    marl: [0.0, 0.0, 1.4, 3.0, 0.0]
+    carbonate: [5.0, 12.0, 6.6, 1.8, 0.0]
+- east_m: 3186700.0
+  north_m: 1966800.0
+  crossed:
+    coarse: [1.3, 1.2, 0.0, 0.0, 0.0]
+    fine: [0.3, 1.0, 1.0, 0.0, 0.0]
+    carbonate: [0.5, 0.0, 0.0, 0.0, 0.0]
+    sandstone: [0.0, 1.8, 0.0, 0.0, 0.0]
+- east_m: 3174900.0
+  north_m: 2042600.0
+  crossed:
+    coarse: [7.5, 13.7, 19.0, 19.9, 79.7]
+    fine: [5.1, 10.6, 18.5, 24.3, 71.6]
+    marl: [0.0, 0.0, 0.0, 1.8, 3.0]
+    gypsum: [0.0, 0.0, 0.0, 0.9, 0.0]
+    carbonate: [0.4, 1.6, 0.1, 0.1, 3.5]
+    sandstone: [0.0, 0.0, 0.3, 1.0, 0.2]
+- east_m: 3178800.0
+  north_m: 2051000.0
+  crossed:
+    coarse: [2.2, 0.2, 0.6, 2.3, 0.1]
+    fine: [0.8, 5.8, 7.4, 5.7, 20.9]
+- east_m: 3174700.0
+  north_m: 2212500.0
+  crossed:
+    coarse: [0.0, 0.0, 0.0, 0.0, 1.0]
+- east_m: 3193100.0
+  north_m: 2340900.0
+  crossed:
+    coarse: [3.0, 0.0, 0.0, 0.0, 0.0]
+    carbonate: [2.0, 11.0, 18.0, 14.0, 5.0]
+- east_m: 3185900.0
+  north_m: 2356600.0
+  crossed:
+    coarse: [9.0, 4.0, 0.0, 0.0, 0.0]
+- east_m: 3232100.0
+  north_m: 1643400.0
+  crossed:
+    coarse: [1.0, 2.0, 3.0, 1.6, 0.0]
+    fine: [0.0, 2.3, 3.2, 2.4, 6.6]
+    marl: [0.0, 0.0, 2.8, 10.9, 5.3]
+    carbonate: [1.5, 1.7, 0.0, 0.0, 1.9]
+    sandstone: [1.5, 1.0, 0.0, 1.1, 8.2]
+- east_m: 3209000.0
+  north_m: 1709200.0
+  crossed:
+    coarse: [0.0, 0.0, 4.5, 5.5, 0.0]
+    fine: [5.0, 10.0, 9.5, 2.5, 0.0]
+    sandstone: [1.0, 1.0, 0.0, 0.0, 0.0]
+- east_m: 3215900.0
+  north_m: 1897200.0
+  crossed:
+    coarse: [2.1, 2.9, 0.5, 0.0, 0.0]
+    fine: [3.4, 5.6, 1.5, 0.0, 0.0]
+    carbonate: [2.5, 5.5, 0.0, 0.0, 0.0]
+- east_m: 3234500.0
+  north_m: 1901000.0
+  crossed:
+    carbonate: [0.0, 0.0, 1.0, 0.0, 0.0]
+- east_m: 3227600.0
+  north_m: 2135600.0
+  crossed:
+    sandstone: [0.0, 0.0, 0.0, 1.0, 0.0]
+- east_m: 3242400.0
+  north_m: 2292700.0
+  crossed:
+    carbonate: [0.0, 0.0, 0.0, 0.0, 2.0]
+- east_m: 3231700.0
+  north_m: 2345400.0
+  crossed:
+    carbonate: [0.0, 0.0, 3.0, 4.0, 2.0]
+- east_m: 3202100.0
+  north_m: 2359700.0
+  crossed:
+    fine: [1.0, 0.1, 0.0, 0.0, 0.0]
+    carbonate: [3.0, 13.9, 22.0, 32.0, 59.0]
+- east_m: 3284900.0
+  north_m: 1678200.0
+  crossed:
+    carbonate: [1.0, 2.0, 2.0, 0.0, 6.0]
+- east_m: 3281800.0
+  north_m: 1704400.0
+  crossed:
+    coarse: [1.0, 0.0, 0.0, 0.0, 0.0]
+- east_m: 3291900.0
+  north_m: 1793100.0
+  crossed:
+    carbonate: [0.0, 0.0, 4.0, 9.0, 23.0]
+- east_m: 3287500.0
+  north_m: 1846400.0
+  crossed:
+    carbonate: [0.0, 0.0, 7.0, 9.0, 0.0]
+    sandstone: [0.0, 0.0, 1.0, 0.0, 0.0]
+- east_m: 3294000.0
+  north_m: 1893300.0
+  crossed:
+    coarse: [0.0, 0.0, 0.0, 0.0, 0.2]
+    fine: [3.0, 6.0, 9.0, 10.7, 26.3]
+    marl: [0.0, 0.0, 0.0, 0.0, 0.2]
+    carbonate: [0.0, 0.0, 0.0, 0.1, 15.2]
+    sandstone: [0.0, 0.0, 0.0, 1.2, 3.0]
+- east_m: 3294000.0
+  north_m: 1953900.0
+  crossed:
+    coarse: [0.3, 0.0, 0.0, 0.0, 0.0]
+    fine: [0.3, 0.0, 0.0, 0.0, 0.1]
+    marl: [0.0, 0.0, 0.0, 0.0, 1.6]
+    carbonate: [0.3, 2.0, 3.0, 1.0, 4.3]
+- east_m: 3278100.0
+  north_m: 2012900.0
+  crossed:
+    carbonate: [0.0, 0.0, 3.0, 4.0, 4.0]
+- east_m: 3309100.0
+  north_m: 1681000.0
+  crossed:
+    carbonate: [0.0, 0.5, 3.0, 0.0, 0.0]
+    sandstone: [1.0, 1.5, 0.0, 0.0, 0.0]
+- east_m: 3340200.0
+  north_m: 1727700.0
+  crossed:
+    coarse: [0.4, 1.8, 0.5, 0.0, 0.0]
+    fine: [4.6, 4.2, 0.5, 0.0, 0.0]
+- east_m: 3326700.0
+  north_m: 1787900.0
+  crossed:
+    coarse: [0.0, 0.0, 3.0, 1.0, 0.0]
+    carbonate: [1.0, 1.0, 0.0, 4.0, 39.0]
+- east_m: 3301500.0
+  north_m: 1827400.0
+  crossed:
+    carbonate: [1.0, 2.0, 3.0, 4.0, 11.0]
+- east_m: 3330300.0
+  north_m: 1941200.0
+  crossed:
+    fine: [0.6, 0.0, 0.0, 2.3, 0.0]
+    marl: [0.0, 0.0, 1.3, 0.3, 0.0]
+    carbonate: [3.4, 8.0, 10.7, 6.6, 3.0]
+    sandstone: [0.0, 0.0, 0.0, 3.8, 9.0]
+- east_m: 3326100.0
+  north_m: 2091200.0
+  crossed:
+    coarse: [2.4, 10.2, 3.0, 4.0, 17.8]
+    fine: [0.6, 0.0, 0.0, 0.0, 0.5]
+    marl: [2.0, 4.8, 9.5, 15.4, 38.0]
+    gypsum: [0.0, 0.0, 0.0, 0.0, 0.3]
+    carbonate: [1.0, 5.0, 5.5, 4.6, 34.4]
+- east_m: 3338000.0
+  north_m: 2258800.0
+  crossed:
+    coarse: [0.8, 0.0, 0.0, 0.0, 0.0]
+    marl: [0.2, 2.0, 3.0, 1.3, 0.0]
+    carbonate: [0.0, 1.0, 3.0, 6.7, 4.0]
+- east_m: 3340800.0
+  north_m: 2306700.0
+  crossed:
+    carbonate: [1.0, 4.0, 3.0, 3.0, 1.0]
+- east_m: 3370300.0
+  north_m: 1793700.0
+  crossed:
+    coarse: [1.4, 2.8, 4.1, 4.3, 1.8]
+    fine: [1.3, 2.5, 1.9, 2.3, 3.3]
+    gypsum: [0.0, 0.0, 0.0, 0.0, 0.0]
+    sandstone: [0.3, 0.7, 1.0, 1.3, 1.8]
+- east_m: 3371100.0
+  north_m: 1800300.0
+  crossed:
+    coarse: [0.5, 1.0, 1.5, 0.3, 0.0]
+    fine: [0.5, 1.0, 1.5, 3.7, 7.0]
+    marl: [0.0, 0.0, 0.0, 0.0, 1.9]
+    carbonate: [1.1, 4.0, 6.0, 8.0, 38.1]
+    sandstone: [0.9, 0.0, 0.0, 0.0, 0.0]
+- east_m: 3396400.0
+  north_m: 1889900.0
+  crossed:
+    coarse: [0.0, 0.0, 0.5, 4.0, 1.5]
+    fine: [0.0, 0.0, 3.5, 5.0, 5.0]
+    marl: [0.0, 0.0, 0.0, 0.0, 1.0]
+    carbonate: [3.0, 6.0, 5.0, 6.0, 28.5]
+    sandstone: [0.0, 0.0, 0.0, 2.0, 2.0]
+- east_m: 3396000.0
+  north_m: 1962100.0
+  crossed:
+    carbonate: [1.0, 2.0, 3.0, 4.0, 5.0]
+- east_m: 3363900.0
+  north_m: 2011500.0
+  crossed:
+    coarse: [2.0, 5.0, 0.7, 0.0, 0.0]
+    fine: [0.0, 0.0, 2.3, 4.0, 1.0]
+- east_m: 3381600.0
+  north_m: 2099000.0
+  crossed:
+    coarse: [2.0, 2.0, 2.0, 0.0, 0.0]
+- east_m: 3372200.0
+  north_m: 2117700.0
+  crossed:
+    coarse: [0.2, 2.0, 0.0, 0.0, 0.0]
+    marl: [0.0, 0.0, 1.4, 1.0, 0.0]
+    carbonate: [0.8, 2.0, 1.6, 0.0, 0.0]
+- east_m: 3351500.0
+  north_m: 2212700.0
+  crossed:
+    coarse: [2.0, 1.0, 0.0, 0.0, 0.0]
+- east_m: 3370700.0
+  north_m: 2320500.0
+  crossed:
+    coarse: [0.0, 2.0, 0.0, 0.0, 0.0]
+- east_m: 3405300.0
+  north_m: 1883200.0
+  crossed:
+    coarse: [0.3, 0.7, 1.0, 1.3, 3.5]
+    fine: [0.3, 0.7, 1.0, 1.3, 3.5]
+    carbonate: [0.0, 1.0, 1.0, 3.0, 11.5]
+    sandstone: [0.3, 0.7, 1.0, 1.3, 3.5]
+- east_m: 3447700.0
+  north_m: 1917100.0
+  crossed:
+    coarse: [1.5, 1.2, 2.0, 0.0, 0.0]
+    fine: [0.5, 1.2, 2.0, 0.5, 0.0]
+    carbonate: [1.0, 2.0, 3.0, 4.0, 11.0]
+    sandstone: [0.0, 1.5, 0.0, 0.5, 0.0]
+- east_m: 3449200.0
+  north_m: 2009200.0
+  crossed:
+    coarse: [0.5, 0.5, 0.0, 0.0, 0.0]
+    fine: [0.0, 0.0, 0.0, 0.0, 0.3]
+    marl: [2.5, 4.5, 6.0, 8.0, 12.5]
+    carbonate: [1.0, 2.0, 3.0, 4.0, 26.9]
+    sandstone: [0.0, 0.0, 0.0, 0.0, 0.3]
+- east_m: 3459600.0
+  north_m: 1796200.0
+  crossed:
+    coarse: [1.0, 0.0, 0.0, 0.0, 0.3]
+    fine: [0.0, 0.0, 0.7, 0.0, 0.5]
+    marl: [3.0, 6.2, 12.6, 12.5, 33.4]
+    carbonate: [6.0, 11.8, 13.8, 23.5, 62.8]
+- east_m: 3451400.0
+  north_m: 1915900.0
+  crossed:
+    sandstone: [0.0, 0.0, 0.0, 0.0, 10.0]
+- east_m: 3487000.0
+  north_m: 2004300.0
+  crossed:
+    coarse: [0.0, 0.0, 0.0, 2.2, 0.0]
+    fine: [0.0, 0.1, 0.0, 2.2, 3.3]
+    marl: [2.0, 4.1, 7.0, 7.0, 5.6]
+    carbonate: [4.0, 7.9, 10.9, 14.0, 71.0]
+    sandstone: [0.0, 0.0, 0.5, 1.2, 0.0]
+    schist: [3.0, 5.9, 8.5, 5.5, 20.0]
+- east_m: 3485100.0
+  north_m: 2096100.0
+  crossed:
+    fine: [0.8, 0.0, 0.0, 0.0, 0.0]
+    carbonate: [0.2, 0.0, 0.0, 0.0, 0.0]
+- east_m: 3504800.0
+  north_m: 1999700.0
+  crossed:
+    coarse: [1.0, 1.5, 0.0, 0.0, 0.0]
+    fine: [0.0, 0.2, 1.5, 2.0, 10.0]
+    sandstone: [0.0, 0.2, 1.5, 2.0, 10.0]
+- east_m: 3532400.0
+  north_m: 2058800.0
+  crossed:
+    coarse: [2.0, 3.0, 0.0, 0.0, 0.0]
+    sandstone: [2.0, 4.0, 2.0, 0.0, 0.0]
+- east_m: 3514200.0
+  north_m: 2162900.0
+  crossed:
+    coarse: [1.0, 1.7, 0.0, 0.0, 0.0]
+    carbonate: [0.0, 1.3, 3.0, 5.3, 17.6]
+    sandstone: [0.0, 1.0, 3.0, 2.7, 6.4]
+- east_m: 3569700.0
+  north_m: 1799900.0
+  crossed:
+    carbonate: [0.0, 0.0, 0.0, 2.0, 2.0]
+- east_m: 3583000.0
+  north_m: 1809400.0
+  crossed:
+    fine: [1.0, 0.0, 1.4, 6.0, 0.0]
+    marl: [1.0, 2.0, 5.8, 5.4, 8.0]
+    carbonate: [2.0, 10.0, 14.8, 14.6, 16.0]
+    sandstone: [0.0, 0.0, 2.0, 0.0, 0.0]
+- east_m: 3560100.0
+  north_m: 2042000.0
+  crossed:
+    coarse: [2.0, 2.0, 1.1, 3.0, 0.0]
+    sandstone: [3.0, 5.0, 11.9, 14.0, 10.0]
+- east_m: 3582200.0
+  north_m: 2055200.0
+  crossed:
+    coarse: [1.0, 2.0, 1.0, 0.0, 0.0]
+    carbonate: [0.0, 0.0, 0.0, 4.0, 2.0]
+    sandstone: [1.0, 2.0, 3.0, 4.0, 6.0]
+- east_m: 3623200.0
+  north_m: 2052400.0
+  crossed:
+    coarse: [1.0, 0.0, 0.0, 1.0, 0.0]
+    carbonate: [1.8, 2.0, 3.0, 2.0, 0.0]
+    sandstone: [1.2, 2.0, 3.0, 0.0, 0.0]
+- east_m: 3694500.0
+  north_m: 1846700.0
+  crossed:
+    carbonate: [1.0, 2.0, 3.0, 4.0, 9.0]
+- east_m: 3688300.0
+  north_m: 1863700.0
+  crossed:
+    coarse: [3.0, 3.0, 0.0, 0.0, 0.0]
+    carbonate: [0.0, 0.0, 2.0, 9.8, 4.0]
+    sandstone: [3.0, 6.0, 9.0, 3.2, 0.0]
+- east_m: 3667700.0
+  north_m: 2077200.0
+  crossed:
+    coarse: [4.0, 2.0, 0.0, 0.0, 0.0]
+    schist: [3.0, 6.0, 2.0, 0.0, 0.0]
+- east_m: 3696200.0
+  north_m: 2147200.0
+  crossed:
+    coarse: [0.0, 0.9, 0.6, 1.0, 0.0]
+    fine: [1.0, 1.1, 2.4, 0.0, 0.0]
+- east_m: 3699800.0
+  north_m: 2151000.0
+  crossed:
+    fine: [0.3, 0.1, 0.0, 0.0, 0.0]
+    volcanic: [0.7, 1.9, 0.0, 0.0, 0.0]
+- east_m: 3738800.0
+  north_m: 1866900.0
+  crossed:
+    coarse: [1.0, 0.0, 0.0, 0.0, 0.0]
+    marl: [1.0, 2.0, 3.0, 0.0, 0.0]
+    carbonate: [1.0, 0.0, 0.0, 0.0, 0.0]
+- east_m: 3716900.0
+  north_m: 2091900.0
+  crossed:
+    coarse: [10.0, 7.0, 2.0, 0.0, 0.0]
+- east_m: 3727800.0
+  north_m: 2124400.0
+  crossed:
+    coarse: [4.0, 0.0, 2.0, 0.0, 0.0]
+- east_m: 3793800.0
+  north_m: 1899300.0
+  crossed:
+    carbonate: [1.0, 2.0, 0.0, 0.0, 0.0]
+- east_m: 3796500.0
+  north_m: 1901700.0
+  crossed:
+    carbonate: [4.0, 8.0, 12.0, 15.0, 4.0]
+- east_m: 3750300.0
+  north_m: 2154600.0
+  crossed:
+    coarse: [0.5, 1.1, 0.0, 0.0, 0.0]
+    carbonate: [0.5, 1.9, 3.0, 1.0, 0.0]
+- east_m: 3802300.0
+  north_m: 1899600.0
+  crossed:
+    coarse: [1.0, 2.0, 2.1, 0.0, 0.0]
+    carbonate: [0.0, 0.0, 0.9, 3.0, 0.0]
+- east_m: 3802700.0
+  north_m: 1903200.0
+  crossed:
+    carbonate: [0.0, 0.0, 2.0, 1.0, 2.0]
 # By the share of the evidence the first group has: how often a borehole left out had
 # crossed it, and on how many rows. The first list is for rows a near log reaches, the
 # second for the map alone.
 reliability:
-  - {from_share: 0, right: 0.4, rows: 189}
-  - {from_share: 0.4, right: 0.57, rows: 567}
-  - {from_share: 0.5, right: 0.66, rows: 774}
-  - {from_share: 0.6, right: 0.69, rows: 634}
-  - {from_share: 0.7, right: 0.77, rows: 543}
-  - {from_share: 0.8, right: 0.81, rows: 512}
-  - {from_share: 0.9, right: 0.95, rows: 565}
+- {from_share: 0.0, right: 0.4, rows: 178}
+- {from_share: 0.4, right: 0.58, rows: 525}
+- {from_share: 0.5, right: 0.61, rows: 741}
+- {from_share: 0.6, right: 0.7, rows: 664}
+- {from_share: 0.7, right: 0.79, rows: 580}
+- {from_share: 0.8, right: 0.82, rows: 562}
+- {from_share: 0.9, right: 0.96, rows: 534}
 map_reliability:
-  - {from_share: 0, right: 0.38, rows: 961}
-  - {from_share: 0.4, right: 0.39, rows: 1017}
-  - {from_share: 0.5, right: 0.43, rows: 806}
-  - {from_share: 0.6, right: 0.6, rows: 623}
-  - {from_share: 0.7, right: 0.68, rows: 715}
-  - {from_share: 0.8, right: 0.64, rows: 310}
-  - {from_share: 0.9, right: 0.61, rows: 66}
+- {from_share: 0.0, right: 0.33, rows: 1068}
+- {from_share: 0.4, right: 0.49, rows: 1530}
+- {from_share: 0.5, right: 0.65, rows: 744}
+- {from_share: 0.6, right: 0.67, rows: 589}
+- {from_share: 0.7, right: 0.75, rows: 308}
+- {from_share: 0.8, right: 0.86, rows: 259}
 # The same over all rows (map_right: with no log near; surface_right: the surface material
 # carried down; commonest_right: always the commonest group).
-check: {wells: 612, rows: 4498, right: 0.69, map_right: 0.49, surface_right: 0.43, commonest_right: 0.45}
+check: {wells: 612, rows: 4498, right: 0.7, map_right: 0.54, surface_right: 0.43, commonest_right: 0.45}
 # How the figures above are measured (model/composition_check.py): Spain in squares of
 # block_m, one cluster of up to cluster_wells boreholes within cluster_radius_m in each,
 # until `wells` are asked for (6,000: more than there are, so every square). Squares are

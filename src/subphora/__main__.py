@@ -6,12 +6,16 @@ import asyncio
 import json
 import logging
 import math
+import statistics
 from collections.abc import Sequence
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 from subphora import __version__
 from subphora.config import Settings, load_settings
 from subphora.sources import CatalogueClient, CheckStatus, check_catalogue, format_table
+
+if TYPE_CHECKING:
+    from subphora.model.depth import HeldOut
 
 EXIT_FAILED_CHECK = 1
 EXIT_USAGE = 2
@@ -112,6 +116,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="how often the water is deeper under the higher of two near piezometers, and by "
         "how much: what comparing the spots of a farm rests on",
     )
+    old_wells = piezometry_sub.add_parser(
+        "check-old-wells",
+        help="estimate a sample of the imported piezometers from the inventory's old wells "
+        "around them: how near those come where there is no piezometer",
+    )
+    old_wells.add_argument(
+        "--piezometers", type=int, metavar="N", help="piezometers to pick, not the configured"
+    )
     composition = sub.add_parser(
         "composition", help="the most probable composition of the ground, from borehole logs"
     )
@@ -162,6 +174,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _piezometry_trend(settings, args.code)
     if args.command == "piezometry" and args.piezometry_command == "check":
         return _piezometry_check(settings)
+    if args.command == "piezometry" and args.piezometry_command == "check-old-wells":
+        return _old_wells_check(settings, args.piezometers)
     if args.command == "piezometry" and args.piezometry_command == "relief":
         return _piezometry_relief(settings)
     if args.command == "piezometry":
@@ -513,11 +527,20 @@ def _piezometry_import(settings: Settings, file: str | None) -> int:
     return 0
 
 
-def _piezometry_check(settings: Settings) -> int:
-    import statistics
+def _print_held_out(name: str, checks: Sequence[HeldOut]) -> None:
+    held = sum(c.inside for c in checks) / len(checks)
+    print(
+        f"  {name}: {len(checks)} checked, the range held the level {held:.0%} of the time; "
+        f"median error {statistics.median(c.error_m for c in checks):.1f} m, "
+        f"median half-range {statistics.median(c.half_width_m for c in checks):.1f} m"
+    )
 
+
+def _old_wells_check(settings: Settings, piezometers: int | None) -> int:
     from subphora.config import REPO_ROOT
-    from subphora.services.piezometry import held_out_levels
+    from subphora.services.old_wells import OldWellsCheck, OldWellsCheckService
+    from subphora.services.piezometry import held_out_bands
+    from subphora.store import FileCache
     from subphora.store.piezometry import read_piezometry
 
     try:
@@ -528,8 +551,42 @@ def _piezometry_check(settings: Settings) -> int:
     if dataset is None:
         print("FAILED: no levels imported yet: run `subphora piezometry import`")
         return EXIT_FAILED_CHECK
-    bands = held_out_levels(dataset, settings)
-    everything = [check for _, checks in bands for check in checks]
+
+    async def run() -> OldWellsCheck:
+        async with CatalogueClient(settings.sources, __version__) as client:
+            cache = FileCache(settings.store.cache_path(REPO_ROOT))
+            service = OldWellsCheckService(client, settings, cache)
+            asked = piezometers or settings.piezometry.old_wells.check.piezometers
+            return await service.check(dataset, asked, print)
+
+    result = asyncio.run(run())
+    if result.failed:
+        print(f"{result.failed} piezometers got no answer; run it again to read them")
+    if not result.checks:
+        print("FAILED: no piezometer of the sample has enough old wells around it")
+        return EXIT_FAILED_CHECK
+    print(f"{len(result.checks)} of {result.picked} piezometers estimated from old wells alone")
+    bands = held_out_bands(result.checks, settings)
+    for name, checks in (("all", result.checks), *bands):
+        if checks:
+            _print_held_out(name, checks)
+    return 0
+
+
+def _piezometry_check(settings: Settings) -> int:
+    from subphora.config import REPO_ROOT
+    from subphora.services.piezometry import held_out_bands, held_out_levels
+    from subphora.store.piezometry import read_piezometry
+
+    try:
+        dataset = read_piezometry(settings.piezometry.output_path(REPO_ROOT))
+    except ValueError as exc:
+        print(f"FAILED: {exc}")
+        return EXIT_FAILED_CHECK
+    if dataset is None:
+        print("FAILED: no levels imported yet: run `subphora piezometry import`")
+        return EXIT_FAILED_CHECK
+    everything = held_out_levels(dataset, settings)
     if not everything:
         print("FAILED: no piezometer has another of its body near enough to be checked")
         return EXIT_FAILED_CHECK
@@ -537,15 +594,10 @@ def _piezometry_check(settings: Settings) -> int:
         f"{len(everything)} of {len(dataset.piezometers)} piezometers estimated from their "
         "neighbours alone"
     )
-    for name, checks in (("all", everything), *bands):
+    for name, checks in (("all", everything), *held_out_bands(everything, settings)):
         if not checks:
             continue
-        held = sum(c.inside for c in checks) / len(checks)
-        print(
-            f"  {name}: {len(checks)} checked, the range held the level {held:.0%} of the time; "
-            f"median error {statistics.median(c.error_m for c in checks):.1f} m, "
-            f"median half-range {statistics.median(c.half_width_m for c in checks):.1f} m"
-        )
+        _print_held_out(name, checks)
     return 0
 
 

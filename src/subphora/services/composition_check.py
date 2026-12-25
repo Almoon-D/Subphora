@@ -34,6 +34,8 @@ from subphora.store.file_cache import Clock, utc_now
 
 _LON_LAT = "EPSG:4326"
 _SHARE_DECIMALS = 3
+# Places to the nearest hundred metres.
+_PLACE_DIGITS = -2
 # Squares asked at once; the services' own limits hold inside.
 _AT_ONCE = 4
 
@@ -228,6 +230,16 @@ def as_config(result: Check, settings: Settings) -> str:
             key: [[round(share, _SHARE_DECIMALS) for share in band] for band in bands]
             for key, bands in result.table.items()
         },
+        "regions": [
+            {
+                "east_m": round(region.east_m, _PLACE_DIGITS),
+                "north_m": round(region.north_m, _PLACE_DIGITS),
+                "crossed": {
+                    group: [round(row, 1) for row in rows] for group, rows in region.crossed.items()
+                },
+            }
+            for region in result.regions
+        ],
         "reliability": _reliability(result.by_share, least),
         "map_reliability": _reliability(result.map_by_share, least),
         "check": {

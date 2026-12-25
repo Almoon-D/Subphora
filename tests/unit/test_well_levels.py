@@ -406,6 +406,7 @@ async def test_a_level_enters_only_inside_its_own_area_and_body_and_stands_witho
         "karst": stale["public"]["karst"],
         "sources": [],
         "own_levels": [],
+        "old_wells": None,
     }
     # A well outside the detailed map's grid, and readings too old for a level, do not enter.
     assert stale["with_wells"]["reason"] == "not_imported"

@@ -142,7 +142,10 @@ Catalogue ids: `igme-magna-wms`, `igme-geode-wms`, `igme-permeability-wms`,
   - Of 3,420 boreholes at least 10 m deep asked over all Spain, 612 had a log with depths:
     about one in six, very unevenly (many in Alcalá, Valladolid, Requena or Burgos, few in
     Galicia). About 0.3 s each; read at three at a time.
-  - `/groundwaterlevel/{id}`: dated levels (`fechaPz`, `nivelpzM`…). Seen, not used yet.
+  - `/groundwaterlevel/{id}`: `result` lists the readings: `fechaPz` (date), `nivelpzM` (metres
+    below the ground; negative where the water rises above it) and `durbombeo` (how long it had
+    been pumped; null in about 93 %). An empty list: no reading. Of 360 points of the inventory
+    asked, 63 % had one; most are of the 1970s (median year 1977). `(GET, 2026-12-25)`
   - Terms: IGME's general licence (2022): free reuse, also commercial, citing the source.
 - IRYDA boreholes (`BasesDatos/IGME_SondeosIRYDA`): `NIVEL_AGUA`, `F_NIVEL`, `TRANSMISIV`,
   `PROFUNDIDA`, `Z`, `NATUR_SOND`, `MET_PERFOR`, `url_inform` (scanned report): historical

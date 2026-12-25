@@ -11,6 +11,7 @@ import asyncio
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 
@@ -22,13 +23,14 @@ from subphora.domain.composition import (
     CompositionGroup,
     LogStretch,
 )
-from subphora.geo.grid import Bounds
+from subphora.geo.grid import Bounds, transform_xy
 from subphora.model.composition import (
     LoggedWell,
     LogLayer,
     estimate,
     groups_in,
     log_rows,
+    regional_table,
     right_share,
     water_of,
 )
@@ -56,12 +58,16 @@ class Logs:
         return len(self.layers) == self.asked
 
 
-def _gap(point: BoreholePoint, box: Bounds) -> float:
-    """The distance from a borehole to the box, 0 inside it."""
+def box_gap(x: float, y: float, box: Bounds) -> float:
+    """The distance from a point to the box, 0 inside it."""
     west, south, east, north = box
-    return math.hypot(
-        max(west - point.x, 0.0, point.x - east), max(south - point.y, 0.0, point.y - north)
-    )
+    return math.hypot(max(west - x, 0.0, x - east), max(south - y, 0.0, y - north))
+
+
+def well_id(sheet: Any, octant: Any, point: Any) -> str | None:
+    """A water point's id in the inventory; None when it lacks a part of it."""
+    parts = ["" if p is None else str(p).strip() for p in (sheet, octant, point)]
+    return "-".join(parts) if all(p.isalnum() for p in parts) else None
 
 
 class LogReader:
@@ -93,7 +99,7 @@ class LogReader:
             for p in points
             if p.id is not None
             and p.depth_m >= dataset.min_depth_m
-            and (gap := _gap(p, box)) <= dataset.max_distance_m
+            and (gap := box_gap(p.x, p.y, box)) <= dataset.max_distance_m
         )
         ids = list(dict.fromkeys(i for _, i in reachable))[: dataset.max_wells]
         logs = Logs(asked=len(ids), layers={})
@@ -113,7 +119,8 @@ class LogReader:
 
 
 class Composer:
-    """Estimates columns from the logs read, all in one projected CRS."""
+    """Estimates columns from the logs read, all in one projected CRS, around ``centre``:
+    what the region's logs cross is read once there."""
 
     def __init__(
         self,
@@ -122,8 +129,12 @@ class Composer:
         logs: Logs,
         row_m: float,
         rows: int,
+        crs: str,
+        centre: tuple[float, float],
     ) -> None:
         self._settings = settings
+        place = transform_xy(*centre, crs, settings.national.grids[0].crs)
+        self._table = regional_table(*place, settings.composition)
         self._row_m = row_m
         self._rows = rows
         self._asked = logs.asked
@@ -154,6 +165,7 @@ class Composer:
             self._row_m,
             self._rows,
             composition,
+            self._table,
         )
         order = np.argsort(-found.shares, axis=1, kind="stable")
         rows = np.arange(self._rows)
@@ -202,4 +214,4 @@ def stretches(records: Sequence[LogRecord], settings: Settings) -> tuple[LogStre
     )
 
 
-__all__ = ["Composer", "LogReader", "Logs", "stretches"]
+__all__ = ["Composer", "LogReader", "Logs", "box_gap", "stretches", "well_id"]

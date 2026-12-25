@@ -33,6 +33,8 @@ function WaterFacts({ depth, cost }: { depth: DepthEstimate; cost: Candidate["co
   }
   const low = depth.low_m ?? depth.depth_m;
   const high = depth.high_m ?? depth.depth_m;
+  // Levels of long ago: said with the figure, not only in the details.
+  const old = depth.old_wells;
   return (
     <div className="water-facts">
       <WellGauge depth={depth.depth_m} low={low} high={high} />
@@ -41,6 +43,11 @@ function WaterFacts({ depth, cost }: { depth: DepthEstimate; cost: Candidate["co
           <dt>{t("spot.depth")}</dt>
           <dd>{t("spot.depthValue", { depth: metres(depth.depth_m) })}</dd>
           <dd className="note">{t("spot.depthRange", { low: metres(low), high: metres(high) })}</dd>
+          {old && (
+            <dd className="note old-wells">
+              {t("spot.oldWells", { count: old.wells, first: String(old.first_year), last: String(old.last_year) })}
+            </dd>
+          )}
         </div>
         {cost && (
           <div>

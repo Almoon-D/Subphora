@@ -7,6 +7,19 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.33.0] - 2026-12-25
+
+- The depth to water comes nearer to the real one: between piezometers it now follows the land
+  as the levels around do. On 3,001 piezometers left out, the usual miss goes from 5.0 to 4.4 m.
+- Its range fits the depth: narrower where the water is shallow (about 6 m each way instead of
+  11), wider where it is deep, and it still holds the real level 8 times in 10.
+- Where there is no piezometer within 5 km, the depth comes from old wells of the IGME's
+  inventory instead of being unknown. The app says how many, how near and how old they are.
+- The "Debajo" tab also counts what the boreholes of the region crossed: where none is near, it
+  is right 54 % of the time instead of 49 %.
+- `subphora piezometry check-old-wells` measures how near old wells come to real levels.
+- Maps already computed must be computed again to get the new figures.
+
 ## [0.32.0] - 2026-12-25
 
 - A new screen: the map fills it, with one search box above and one sheet below that always

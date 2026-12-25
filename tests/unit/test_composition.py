@@ -16,7 +16,7 @@ from pydantic import ValidationError
 
 from subphora.__main__ import main
 from subphora.config import Settings, load_settings
-from subphora.config.composition import CompositionSettings
+from subphora.config.composition import CompositionSettings, Region
 from subphora.config.section import SectionSettings
 from subphora.domain.composition import Composition, CompositionColumn, LogStretch
 from subphora.model.composition import (
@@ -25,11 +25,12 @@ from subphora.model.composition import (
     estimate,
     groups_in,
     log_rows,
+    regional_table,
     right_share,
     usual_rows,
     water_of,
 )
-from subphora.model.composition_check import SampleWell, check, usual_table
+from subphora.model.composition_check import SampleWell, check, regions_of, usual_table
 from subphora.services.composition import LogReader
 from subphora.services.composition_check import CompositionCheckService, as_config
 from subphora.services.section import borehole_points
@@ -198,6 +199,42 @@ def test_the_nearer_of_two_logs_weighs_more(composition: CompositionSettings) ->
     assert shares[_index(composition, "fine")] > shares[_index(composition, "carbonate")] > 0
 
 
+def test_the_logs_of_the_region_move_the_table_and_the_nearer_ones_more(
+    composition: CompositionSettings,
+) -> None:
+    marl, granite = _index(composition, "marl"), _index(composition, "granite")
+    bands = len(composition.bands_m)
+    distance = composition.kernel.region_distance_m
+    region = Region(east_m=0, north_m=0, crossed={"marl": [1000.0] + [0.0] * (bands - 1)})
+    here = regional_table(0, 0, composition, [region])
+    there = regional_table(distance, 0, composition, [region])
+    far = regional_table(100 * distance, 0, composition, [region])
+    # Whatever lies at the surface, and only in the depths those logs crossed.
+    assert here["granite"][0][marl] > 0.9
+    assert here["granite"][1] == pytest.approx(composition.table["granite"][1])
+    # At region_distance_m its 1,000 rows count for 1,000 / e, beside Spain's table_rows.
+    weight = 1000 / math.e
+    assert there["granite"][0][marl] == pytest.approx(
+        weight / (weight + composition.kernel.table_rows)
+    )
+    assert there["granite"][0][granite] == pytest.approx(1 - there["granite"][0][marl])
+    # Far from every region, and with none, the table is Spain's.
+    for table in (far, regional_table(0, 0, composition, [])):
+        for key, shares in composition.table.items():
+            for band, usual in zip(table[key], shares, strict=True):
+                assert band == pytest.approx(usual, abs=0.01)
+
+
+def test_a_place_with_no_log_near_takes_the_region_s_ground(
+    composition: CompositionSettings,
+) -> None:
+    fine = _index(composition, "fine")
+    region = Region(east_m=0, north_m=0, crossed={"fine": [500.0] * len(composition.bands_m)})
+    table = regional_table(0, 0, composition, [region])
+    alone = estimate(0, 0, (_index(composition, "coarse"),), [], ROW_M, 3, composition, table)
+    assert (alone.shares.argmax(axis=1) == fine).all()
+
+
 def test_a_share_s_measured_frequency_depends_on_having_logs(
     composition: CompositionSettings,
 ) -> None:
@@ -264,6 +301,19 @@ def test_the_usual_table_carries_the_surface_down_where_no_log_speaks(
     assert all(sum(band) == pytest.approx(1) for bands in table.values() for band in bands)
 
 
+def test_each_square_says_what_its_logs_crossed_and_where(
+    composition: CompositionSettings,
+) -> None:
+    nothing = SampleWell(_well(composition, -10, None), ())
+    first, second, *rest = regions_of([*_sample(composition), nothing], ROW_M, composition)
+    assert len(rest) == 14  # the square whose only log says nothing is none
+    assert (first.east_m, first.north_m) == (pytest.approx(1450), 0)
+    # Four boreholes: 0-10 m of gravel, then 10-20 m (the second band) of clay.
+    assert first.crossed["coarse"][:3] == [4, 0, 0]
+    assert first.crossed["fine"][:3] == [0, 4, 0]
+    assert set(second.crossed) == {"carbonate"}
+
+
 def test_an_empty_sample_is_refused(composition: CompositionSettings) -> None:
     empty = SampleWell(_well(composition, 0, None), ())
     with pytest.raises(ValueError, match="no borehole"):
@@ -277,6 +327,7 @@ def test_the_printed_figures_are_the_configuration_s(
     figures = yaml.safe_load(text)
     changed = CompositionSettings.model_validate(composition.model_dump() | figures)
     assert changed.check.wells == 64
+    assert len(changed.regions) == 16
     for bands in (changed.reliability, changed.map_reliability):
         assert bands[0].from_share == 0
         assert all(b.rows >= composition.calibration.min_band_rows for b in bands)
@@ -292,6 +343,9 @@ def test_the_printed_figures_are_the_configuration_s(
         {"water_from": {"usual": 0.3, "variable": 0.4}},
         {"table": {}},
         {"reliability": [{"from_share": 0.4, "right": 0.5, "rows": 10}]},
+        {"regions": [{"east_m": 0, "north_m": 0, "crossed": {"lava": [1, 1, 1, 1, 1]}}]},
+        {"regions": [{"east_m": 0, "north_m": 0, "crossed": {"fine": [1, 1]}}]},
+        {"regions": [{"east_m": 0, "north_m": 0, "crossed": {"fine": [1, 1, 1, 1, -1]}}]},
         {"map_reliability": [{"from_share": f, "right": 0.5, "rows": 9} for f in (0, 0.5, 0.4)]},
     ],
 )
@@ -575,6 +629,12 @@ def test_the_command_prints_the_figures_to_paste(
     if logs:
         assert "the most probable material was there" in printed
         figures = printed.split("composition.yaml:\n", 1)[1]
-        assert set(yaml.safe_load(figures)) == {"table", "reliability", "map_reliability", "check"}
+        assert set(yaml.safe_load(figures)) == {
+            "table",
+            "regions",
+            "reliability",
+            "map_reliability",
+            "check",
+        }
     else:
         assert "FAILED" in printed

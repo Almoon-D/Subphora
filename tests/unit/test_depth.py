@@ -14,7 +14,7 @@ from subphora.config import load_settings
 from subphora.config.depth import CostRange, DrillingSettings
 from subphora.domain.depth import DepthEstimate, DepthUnknown, DrillingCost, LevelsSource
 from subphora.model import PiezometerPoint, depth_at, drilling_cost, water_table
-from subphora.model.depth import held_out
+from subphora.model.depth import held_out, relief_near
 
 SETTINGS = load_settings()
 TABLE = SETTINGS.piezometry.water_table
@@ -31,7 +31,14 @@ SOURCE = LevelsSource(
 BODY = ("ES040MSBT000030607", "Sierra de Altomira")
 
 
-def piezometer(x: float, level: float, body: str = BODY[0], spread: float = 1.0) -> PiezometerPoint:
+def piezometer(
+    x: float,
+    level: float,
+    body: str = BODY[0],
+    spread: float = 1.0,
+    ground: float | None = None,
+    relief: float = 0.0,
+) -> PiezometerPoint:
     return PiezometerPoint(
         x=x,
         y=0.0,
@@ -39,6 +46,8 @@ def piezometer(x: float, level: float, body: str = BODY[0], spread: float = 1.0)
         level_m=level,
         low_m=level - spread,
         high_m=level + spread,
+        ground_m=ground,
+        relief=relief,
         sources=(SOURCE.service_id,),
     )
 
@@ -57,22 +66,28 @@ def depth(
 
 
 def test_the_water_table_weighs_the_nearer_piezometer_more() -> None:
-    table = water_table(0, 0, *BODY, [piezometer(-1000, 600), piezometer(3000, 680)], TABLE)
+    table = water_table(0, 0, 700, *BODY, [piezometer(-1000, 600), piezometer(3000, 680)], TABLE)
     assert table is not None
     # Inverse squared distance: weights 1/1e6 and 1/9e6.
     assert table.elevation_m == pytest.approx((600 * 9 + 680) / 10)
     assert table.piezometers == 2
     assert table.nearest_m == 1000
-    # Seasonal half-range 1 m, the piezometers' disagreement (weights 0.9 and 0.1 of levels
-    # 80 m apart: a standard deviation of 24 m), and the allowance at 1 km.
+    # Seasonal half-range 1 m, part of the piezometers' disagreement (weights 0.9 and 0.1 of
+    # levels 80 m apart: a standard deviation of 24 m), and the allowance at 1 km for water
+    # 700 - 608 m deep.
+    allowed = TABLE.range
     assert table.high_m - table.elevation_m == pytest.approx(
-        1 + TABLE.disagreement * 24 + TABLE.base_m + TABLE.growth_m_per_km * 1
+        1
+        + allowed.disagreement * 24
+        + allowed.base_m
+        + allowed.growth_m_per_km * 1
+        + allowed.depth_share * 92
     )
 
 
 def test_uncertainty_grows_with_distance_and_ends_in_unknown() -> None:
-    near = water_table(0, 0, *BODY, [piezometer(500, 600)], TABLE)
-    far = water_table(0, 0, *BODY, [piezometer(4500, 600)], TABLE)
+    near = water_table(0, 0, 700, *BODY, [piezometer(500, 600)], TABLE)
+    far = water_table(0, 0, 700, *BODY, [piezometer(4500, 600)], TABLE)
     assert near is not None
     assert far is not None
     assert far.high_m - far.low_m > near.high_m - near.low_m
@@ -93,7 +108,7 @@ def test_a_piezometer_of_another_body_is_never_used_however_near() -> None:
 
 
 def test_a_piezometer_at_the_spot_gives_its_own_level() -> None:
-    table = water_table(0, 0, *BODY, [piezometer(0.5, 640), piezometer(800, 600)], TABLE)
+    table = water_table(0, 0, 700, *BODY, [piezometer(0.5, 640), piezometer(800, 600)], TABLE)
     assert table is not None
     assert (table.elevation_m, table.piezometers) == (640, 1)
 
@@ -102,7 +117,8 @@ def test_depth_is_ground_minus_water_table_with_its_range() -> None:
     result = depth([piezometer(1000, 600)])
     assert result.state == "estimated"
     assert result.depth_m == pytest.approx(100)
-    half = 1 + TABLE.base_m + TABLE.growth_m_per_km
+    allowed = TABLE.range
+    half = 1 + allowed.base_m + allowed.growth_m_per_km + allowed.depth_share * 100
     assert result.low_m == pytest.approx(100 - half)
     assert result.high_m == pytest.approx(100 + half)
     assert result.ground_m == 700
@@ -119,28 +135,78 @@ def test_a_water_table_above_ground_reads_as_zero_depth() -> None:
 
 def test_two_piezometers_at_the_spot_that_disagree_widen_the_range_in_any_order() -> None:
     points = [piezometer(0.2, 600), piezometer(-0.4, 640), piezometer(700, 610)]
-    table = water_table(0, 0, *BODY, points, TABLE)
+    table = water_table(0, 0, 700, *BODY, points, TABLE)
     assert table is not None
     assert (table.elevation_m, table.piezometers) == (pytest.approx(620), 2)
-    assert table.high_m - table.elevation_m == pytest.approx(1 + TABLE.disagreement * 20)
-    turned = water_table(0, 0, *BODY, points[::-1], TABLE)
+    # At the spot itself their disagreement counts whole, so the range reaches both.
+    assert table.high_m - table.elevation_m == pytest.approx(1 + 20)
+    turned = water_table(0, 0, 700, *BODY, points[::-1], TABLE)
     assert turned is not None
     assert (turned.elevation_m, turned.low_m) == pytest.approx((table.elevation_m, table.low_m))
 
 
+def test_a_level_is_carried_with_the_land_from_afar_and_flat_from_beside() -> None:
+    """The spot stands 100 m above both piezometers, whose levels rise 0.8 m per metre."""
+
+    def rise(distance: float, ground: float | None = 600.0) -> float:
+        points = [piezometer(distance, 590, ground=ground, relief=0.8)]
+        table = water_table(0, 0, 700, *BODY, points, TABLE)
+        assert table is not None
+        return table.elevation_m - 590
+
+    assert rise(10) < 1
+    onset = TABLE.relief.onset_m
+    assert rise(onset) == pytest.approx(80 * (1 - math.exp(-1)))
+    assert rise(TABLE.max_distance_m) > rise(onset)
+    # Without its ground height the level is carried as it is.
+    assert rise(onset, ground=None) == 0
+
+
+def test_the_relief_is_measured_on_the_piezometers_around() -> None:
+    relief = TABLE.relief
+    hills = [
+        piezometer(1000.0 * i, 500 + 0.4 * height, ground=height)
+        for i, height in enumerate((600, 660, 620, 700))
+    ]
+    assert relief_near(0, 0, hills, relief) == pytest.approx(0.4, abs=0.01)
+    # On level ground, alone, or without ground heights it says nothing: the usual one.
+    plain = [piezometer(1000.0 * i, 500 + i, ground=600) for i in range(4)]
+    for silent in (plain, hills[:1], [], [piezometer(0, 1), piezometer(900, 9)]):
+        assert relief_near(0, 0, silent, relief) == pytest.approx(relief.usual)
+    # Levels that fall as the ground rises, or rise faster than it, are held to 0 and 1.
+    falling = [piezometer(1000.0 * i, 500 - 50 * i, ground=600 + 50 * i) for i in range(4)]
+    steep = [piezometer(1000.0 * i, 500 + 100 * i, ground=600 + 50 * i) for i in range(4)]
+    assert relief_near(0, 0, falling, relief) == 0
+    assert relief_near(0, 0, steep, relief) == 1
+    # One beyond the radius does not count.
+    away = piezometer(relief.radius_m + 1, 0, ground=2000)
+    assert relief_near(0, 0, [*hills, away], relief) == relief_near(0, 0, hills, relief)
+
+
+def test_deeper_water_has_a_wider_range() -> None:
+    shallow = depth([piezometer(1000, 690)])
+    deep = depth([piezometer(1000, 600)])
+    assert shallow.high_m is not None
+    assert deep.high_m is not None
+    assert deep.high_m - 100 == pytest.approx(shallow.high_m - 10 + 90 * TABLE.range.depth_share)
+
+
 def test_each_piezometer_is_checked_against_its_neighbours_alone() -> None:
-    twin = piezometer(1000.5, 900)  # at the second one's place: held out with it
+    twin = piezometer(1000.5, 900, ground=610)  # at the second one's place: held out with it
     checks = held_out(
         [
-            piezometer(0, 600),
-            piezometer(1000, 602),
+            piezometer(0, 600, ground=610),
+            piezometer(1000, 602, ground=610),
             twin,
-            piezometer(50_000, 500),  # no neighbour within reach: not estimated
-            piezometer(10, 100, body="ES040MSBT000030611"),  # alone in its body
+            piezometer(50_000, 500, ground=610),  # no neighbour within reach: not estimated
+            piezometer(10, 100, body="ES040MSBT000030611", ground=610),  # alone in its body
+            # Of two alone in another body, the one without its ground height is not estimated.
+            piezometer(0, 300, body="ES040MSBT000030612", ground=310),
+            piezometer(1000, 300, body="ES040MSBT000030612"),
         ],
         TABLE,
     )
-    assert len(checks) == 3
+    assert len(checks) == 4
     # The second one, from the first alone: 2 m off, within the range.
     assert [c for c in checks if c.error_m == pytest.approx(2) and c.inside]
     # Its twin says 900 m where the first says 600: outside.
@@ -256,8 +322,8 @@ def test_the_depth_grid_is_the_depth_at_every_cell() -> None:
 
     other = ("ES040MSBT000030608", "Otra")
     points = [
-        piezometer(-1000, 600, spread=2.0),
-        piezometer(3000, 680),
+        piezometer(-1000, 600, spread=2.0, ground=640, relief=0.6),
+        piezometer(3000, 680, ground=720, relief=0.9),
         piezometer(250, 640, body=other[0]),
         # Exactly at the maximum distance from the cell at x = -2000 (kept, as depth_at keeps it).
         piezometer(-2000 - TABLE.max_distance_m, 610),

@@ -124,6 +124,8 @@ class Settings(Section):
             services.append(basin.service)
         if len(set(services)) != len(services):
             raise ValueError("piezometry: each source of levels is imported once")
+        old = self.piezometry.old_wells
+        self._catalogued("piezometry.old_wells.service", old.service, "rest")
         return self
 
     @model_validator(mode="after")
@@ -372,6 +374,8 @@ class Settings(Section):
                 )
         if parcel.water_points_radius_m < self.model.confidence.evidence_none_beyond_m:
             raise ValueError("parcel.water_points_radius_m is below evidence_none_beyond_m")
+        if parcel.water_points_radius_m < self.piezometry.old_wells.max_distance_m:
+            raise ValueError("parcel.water_points_radius_m is below old_wells.max_distance_m")
         if self.national.datasets.vegetation.neighbourhood_m > parcel.buffer_m:
             raise ValueError(
                 "parcel.buffer_m must hold the vegetation anomaly's neighbourhood_m "

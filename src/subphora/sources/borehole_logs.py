@@ -1,11 +1,14 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""IGME's borehole logs, one well per request (docs/knowledge/igme.md): the answer is a
-JSON object whose ``result`` lists the layers, one row per material, with ``top`` and
-``bottom`` in metres below the ground, or null where the inventory only names the unit."""
+"""IGME's borehole logs and dated water levels, one well per request
+(docs/knowledge/igme.md): the answer is a JSON object whose ``result`` lists the layers, one
+row per material, with ``top`` and ``bottom`` in metres below the ground, or null where the
+inventory only names the unit; or the readings, with their date, the metres below the ground
+to the water and, for one taken after pumping, for how long."""
 
 import json
 import math
 from dataclasses import dataclass
+from datetime import date
 from typing import Any
 
 from subphora.sources.boundaries import BoundaryParseError
@@ -25,22 +28,24 @@ def _number(value: Any) -> float | None:
     return float(value)
 
 
+def _rows(content: bytes) -> list[dict[str, Any]]:
+    try:
+        rows = json.loads(content)["result"]
+    except (ValueError, KeyError, TypeError) as exc:
+        raise BoundaryParseError("the borehole's answer is not the expected JSON") from exc
+    if not isinstance(rows, list) or not all(isinstance(row, dict) for row in rows):
+        raise BoundaryParseError("the borehole's answer has no list of objects")
+    return rows
+
+
 def parse_log(content: bytes) -> tuple[LogRecord, ...]:
     """The layers that have depths, from the top down, each once; none when the body is
     empty (the service holds no log). A layer with no top starts at the ground; one whose
     depths make no sense is left out."""
     if not content:
         return ()
-    try:
-        rows = json.loads(content)["result"]
-    except (ValueError, KeyError, TypeError) as exc:
-        raise BoundaryParseError("the borehole log is not the expected JSON") from exc
-    if not isinstance(rows, list):
-        raise BoundaryParseError("the borehole log has no list of layers")
     found: dict[LogRecord, None] = {}
-    for row in rows:
-        if not isinstance(row, dict):
-            raise BoundaryParseError("a layer of the borehole log is not an object")
+    for row in _rows(content):
         top, bottom = _number(row.get("top")) or 0.0, _number(row.get("bottom"))
         if bottom is None or top < 0 or bottom <= top:
             continue
@@ -50,4 +55,23 @@ def parse_log(content: bytes) -> tuple[LogRecord, ...]:
     return tuple(sorted(found, key=lambda r: (r.top_m, r.bottom_m)))
 
 
-__all__ = ["LogRecord", "parse_log"]
+def parse_levels(content: bytes) -> tuple[tuple[date, float], ...]:
+    """The dated depths to the water (metres below the ground), oldest first; none when the
+    body is empty. A reading with no date or depth, above the ground, or taken after pumping
+    is left out."""
+    if not content:
+        return ()
+    found = []
+    for row in _rows(content):
+        depth = _number(row.get("nivelpzM"))
+        if depth is None or depth < 0 or row.get("durbombeo") is not None:
+            continue
+        try:
+            day = date.fromisoformat(str(row.get("fechaPz"))[:10])
+        except ValueError:
+            continue
+        found.append((day, depth))
+    return tuple(sorted(found))
+
+
+__all__ = ["LogRecord", "parse_levels", "parse_log"]

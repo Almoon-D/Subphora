@@ -157,7 +157,10 @@ dejas en `data/piezometry/basins/` las hojas del Júcar
 entonces cada punto candidato del mapa detallado muestra la profundidad estimada del agua
 con su margen (o "desconocida" y por qué) y un rango de coste de perforación. Los precios
 están en `config/defaults/drilling.yaml`; pon el presupuesto de tu pocero en
-`config/owner.yaml` para sustituirlos.
+`config/owner.yaml` para sustituirlos. Donde no hay ningún piezómetro cerca, la profundidad
+sale de pozos antiguos del inventario del IGME (casi todos medidos en los años 70) y la app lo
+dice. `uv run subphora piezometry check` y `check-old-wells` miden cuánto se acercan a niveles
+reales.
 
 **Informe y paquete profesional.** Con el mapa detallado de un área calculado, el panel
 ofrece "Descargar el informe (PDF)" y "Descargar el paquete (ZIP)": el PDF es para un

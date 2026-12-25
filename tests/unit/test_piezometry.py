@@ -182,10 +182,52 @@ def test_piezometers_are_projected_and_kept_only_near_the_area() -> None:
         piezometers=(near, far),
     )
     (point,) = piezometer_points(
-        dataset, "EPSG:25830", (439_000, 4_473_000, 441_000, 4_476_000), 5000
+        dataset,
+        "EPSG:25830",
+        (439_000, 4_473_000, 441_000, 4_476_000),
+        load_settings().piezometry.water_table,
     )
     assert point.body == "B"
     assert point.x == pytest.approx(440_250, abs=500)
+
+
+def test_a_piezometer_brings_the_relief_of_its_body_even_from_beyond_the_area() -> None:
+    """Three piezometers of its body, some 8 to 10 km away and so not used themselves, rise
+    0.5 m per metre of ground; one of another body, falling, does not count."""
+
+    def at(key: str, east: float, ground: float, level: float, body: str = "B") -> Piezometer:
+        first = _point()
+        return first.model_copy(
+            update={
+                "id": key,
+                "body": body,
+                "longitude": first.longitude + east,
+                "ground_m": ground,
+                "level_m": level,
+                "level_low_m": level,
+                "level_high_m": level,
+            }
+        )
+
+    dataset = PiezometryDataset(
+        sources=(SOURCE,),
+        piezometers_read=5,
+        levels_read=25,
+        left_out=0,
+        piezometers=(
+            at("1", 0, 650, 600),
+            at("2", 0.10, 750, 650),
+            at("3", 0.11, 850, 700),
+            at("4", 0.12, 950, 750),
+            at("5", 0.12, 950, 0, "C"),
+        ),
+    )
+    table = load_settings().piezometry.water_table
+    (point,) = piezometer_points(
+        dataset, "EPSG:25830", (439_000, 4_473_000, 441_000, 4_476_000), table
+    )
+    assert (point.ground_m, point.body) == (650, "B")
+    assert point.relief == pytest.approx(0.5, abs=0.01)
 
 
 def test_a_missing_or_wrong_file_is_refused(tmp_path: Path) -> None:
@@ -596,7 +638,7 @@ def test_the_check_command_says_how_often_the_range_holds_the_level(
 
     def near(key: str, east: float, level: float, longitude: float | None = None) -> Piezometer:
         moved = (first.longitude if longitude is None else longitude) + east
-        change = {"id": key, "code": key, "longitude": moved, "level_m": level}
+        change = {"id": key, "code": key, "longitude": moved, "ground_m": 610, "level_m": level}
         return first.model_copy(
             update={**change, "level_low_m": level - 1, "level_high_m": level + 1}
         )
@@ -611,12 +653,15 @@ def test_the_check_command_says_how_often_the_range_holds_the_level(
         near("a", 0, 600),
         near("b", 0.005, 602),
         near("c", 0, 100, canary),
-        near("d", 0.005, 300, canary),
+        near("d", 0.005, 600, canary),
     )
     assert main(["piezometry", "check"]) == 0
     printed = capsys.readouterr().out
     assert "4 of 4 piezometers estimated from their neighbours alone" in printed
     assert "all: 4 checked, the range held the level 50% of the time" in printed
+    assert "nearest 0-1250 m: 4 checked" in printed
+    # c is estimated from d and d from c: a depth of 10 m, and one of 510.
+    assert "water 100 m deep or more: 1 checked, the range held the level 0%" in printed
     settings.piezometry.output_path(tmp_path).write_text("{}")
     assert main(["piezometry", "check"]) == 1
     assert "import` again" in capsys.readouterr().out

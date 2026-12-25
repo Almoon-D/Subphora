@@ -50,6 +50,19 @@ class Kernel(Section):
     prior_weight: PositiveFloat
     distance_m: PositiveFloat
     surface_share: float = _UNIT
+    # A square of ``regions`` weighs exp(-distance / region_distance_m), and Spain's table
+    # as much as ``table_rows`` rows of a log at the place.
+    region_distance_m: PositiveFloat
+    table_rows: PositiveFloat
+
+
+class Region(Section):
+    """What the sample's logs crossed in one square: where they lie on average (in the CRS
+    of the first national grid) and, per group they crossed, the rows in each depth band."""
+
+    east_m: float
+    north_m: float
+    crossed: dict[str, list[float]] = Field(min_length=1)
 
 
 class Reliability(Section):
@@ -103,6 +116,7 @@ class CompositionSettings(Section):
     bands_m: list[float] = Field(min_length=1)
     # surface group (or "unnamed") -> per band -> the share of each group, in groups' order.
     table: dict[str, list[list[float]]]
+    regions: list[Region]
     # Where at least one log reaches the row, and where only the map speaks.
     reliability: list[Reliability] = Field(min_length=1)
     map_reliability: list[Reliability] = Field(min_length=1)
@@ -125,6 +139,11 @@ class CompositionSettings(Section):
                 raise ValueError(f"table.{surface}: a share per band and group")
             if any(min(b) < 0 or abs(sum(b) - 1) > _TOLERANCE for b in bands):
                 raise ValueError(f"table.{surface}: the shares of a band add up to 1")
+        for region in self.regions:
+            if set(region.crossed) - set(ids):
+                raise ValueError("regions: every group crossed is one of groups")
+            if any(len(r) != len(self.bands_m) or min(r) < 0 for r in region.crossed.values()):
+                raise ValueError("regions: rows, none negative, per group and depth band")
         for bands_of in (self.reliability, self.map_reliability):
             starts = [r.from_share for r in bands_of]
             if starts[0] != 0 or sorted(set(starts)) != starts:

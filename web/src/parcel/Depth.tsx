@@ -10,8 +10,9 @@ const metres = (value: number) => formatNumber(value, 0);
 
 export function Depth({ depth }: { depth: DepthEstimate }) {
   const { water_table: table, sources } = depth;
+  const old = depth.old_wells ?? null;
   const own = depth.own_levels;
-  if (depth.state === "unknown" || table === null || (sources.length === 0 && own.length === 0) || depth.depth_m === null) {
+  if (depth.state === "unknown" || table === null || (sources.length === 0 && own.length === 0 && old === null) || depth.depth_m === null) {
     return (
       <>
         <p className="note depth" data-depth="unknown" data-reason={depth.reason ?? ""}>
@@ -32,15 +33,30 @@ export function Depth({ depth }: { depth: DepthEstimate }) {
       </p>
       {depth.karst && <p className="warning karst">{t("detailed.karst")}</p>}
       <p className="note">
-        {t("detailed.depthDetail", {
-          ground: metres(depth.ground_m ?? 0),
-          table: metres(table.elevation_m),
-          count: table.piezometers - own.length,
-          body: table.body_label || table.body,
-          nearest: `${formatNumber(table.nearest_m / 1000, 1)} km`,
-        })}
+        {old === null
+          ? t("detailed.depthDetail", {
+              ground: metres(depth.ground_m ?? 0),
+              table: metres(table.elevation_m),
+              count: table.piezometers - own.length,
+              body: table.body_label || table.body,
+              nearest: `${formatNumber(table.nearest_m / 1000, 1)} km`,
+            })
+          : t("detailed.depthOldWells", {
+              count: old.wells,
+              first: String(old.first_year),
+              last: String(old.last_year),
+              nearest: `${formatNumber(old.nearest_m / 1000, 1)} km`,
+            })}
       </p>
       <ul className="note sources">
+        {old !== null && (
+          <li data-old-wells={old.wells}>
+            {t("detailed.depthOldWellsSource", {
+              date: formatDate(old.provenance.retrieved_at),
+              attribution: old.provenance.attribution,
+            })}
+          </li>
+        )}
         {sources.map((source) => (
           <li key={source.service_id} data-levels-source={source.service_id}>
             {t("detailed.depthSource", {

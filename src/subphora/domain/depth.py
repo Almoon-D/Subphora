@@ -19,6 +19,7 @@ from typing import Literal, Self
 from pydantic import AwareDatetime, Field, model_validator
 
 from subphora.domain import DomainModel
+from subphora.domain.provenance import Provenance
 
 
 class DepthUnknown(StrEnum):
@@ -85,15 +86,34 @@ class OwnLevel(DomainModel):
         return self
 
 
+class OldWellsUsed(DomainModel):
+    """The old wells a depth rests on where no piezometer is near enough: how many, how
+    near, the years of their last readings, and where they were read."""
+
+    wells: int = Field(ge=1)
+    nearest_m: float = Field(ge=0)
+    first_year: int
+    last_year: int
+    provenance: Provenance
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if self.last_year < self.first_year:
+            raise ValueError("the levels' years are in order")
+        return self
+
+
 class WaterTable(DomainModel):
-    """The interpolated water-table elevation (m above sea level) and its range."""
+    """The interpolated water-table elevation (m above sea level) and its range.
+    ``piezometers`` is 0 where it comes from old wells alone; ``nearest_m`` is then the
+    nearest one's distance."""
 
     elevation_m: float
     low_m: float
     high_m: float
     body: str = Field(min_length=1)
     body_label: str = Field(min_length=1)
-    piezometers: int = Field(ge=1)
+    piezometers: int = Field(ge=0)
     nearest_m: float = Field(ge=0)
 
     @model_validator(mode="after")
@@ -118,14 +138,18 @@ class DepthEstimate(DomainModel):
     sources: tuple[LevelsSource, ...] = ()
     # The owner's wells used as private levels, nearest first.
     own_levels: tuple[OwnLevel, ...] = ()
+    # The inventory's old wells, where no piezometer is near enough: never with either.
+    old_wells: OldWellsUsed | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:
+        if self.old_wells is not None and (self.sources or self.own_levels):
+            raise ValueError("a depth comes from piezometers or from old wells, not both")
         figures = (self.water_table, self.depth_m, self.low_m, self.high_m)
         if self.state == "estimated":
             if (
                 self.reason is not None
-                or not (self.sources or self.own_levels)
+                or not (self.sources or self.own_levels or self.old_wells)
                 or self.ground_m is None
                 or self.water_table is None
                 or self.depth_m is None
@@ -140,6 +164,7 @@ class DepthEstimate(DomainModel):
             or any(f is not None for f in figures)
             or self.sources
             or self.own_levels
+            or self.old_wells
         ):
             raise ValueError("an unknown depth says why and has no figures")
         return self

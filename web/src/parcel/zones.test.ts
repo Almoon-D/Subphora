@@ -4,22 +4,67 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import type { AreaComparison, ParcelAnswer } from "../api.ts";
-import { evidence, mapWords, reason, spotHeight, zoneColour, zoneHeight, zoneLegend } from "./zones.ts";
+import {
+  evidence,
+  groundKeys,
+  mapWords,
+  reason,
+  spotColour,
+  spotHeight,
+  zoneColours,
+  zoneHeight,
+  zoneLegend,
+} from "./zones.ts";
 
 const ANSWER = JSON.parse(
   readFileSync(new URL("../../e2e/fixtures/parcel-daimiel.json", import.meta.url), "utf-8"),
 ) as ParcelAnswer;
 const COMPARISON = ANSWER.job.analysis?.comparison as AreaComparison;
-const LEGEND = zoneLegend(ANSWER.layers);
 const { water, ground } = COMPARISON;
 
 describe("zones", () => {
-  it("takes the ends of the scale for the first zone and the last", () => {
-    expect(zoneColour(1, 2, LEGEND)).toBe(LEGEND.at(-1)?.colour);
-    expect(zoneColour(2, 2, LEGEND)).toBe(LEGEND[0]?.colour);
-    expect(new Set([1, 2, 3, 4, 5].map((rank) => zoneColour(rank, 5, LEGEND))).size).toBe(5);
-    expect(zoneColour(1, 2, [])).toBeNull();
+  // A line, then two grounds of two shades each.
+  const legend = [
+    { min: null, max: 0, colour: "line" },
+    { min: 0, max: 0.5, colour: "low" },
+    { min: 0.5, max: 1, colour: "high" },
+    { min: 1, max: 1.5, colour: "other-low" },
+    { min: 1.5, max: null, colour: "other-high" },
+  ];
+  const lower = {
+    rank: 1,
+    area_m2: 1,
+    ground_group: 1,
+    ground: ["GRAVAS"],
+    above_low_m: 0,
+    above_high_m: 4,
+    ground_relief_m: 10,
+  };
+  const upper = { ...lower, rank: 2, above_low_m: 4, above_high_m: 12 };
+  const flat = { ...lower, rank: 3, ground_group: 2, ground: [], above_low_m: null, above_high_m: null, ground_relief_m: null };
+  const zones = [lower, upper, flat];
+
+  it("gives a zone the shades between its heights, never those of another ground", () => {
+    expect(zoneColours(lower, legend)).toBe("low");
+    expect(zoneColours(upper, legend)).toBe("linear-gradient(to right, low, high)");
+    expect(zoneColours(flat, legend)).toBe("other-high");
+    expect(zoneColours(lower, [])).toBeNull();
     expect(zoneLegend([])).toEqual([]);
+  });
+
+  it("gives a spot the colour it has on the map", () => {
+    const spot = { zone: 2, zones: 3, ground: null, above_m: 4.5 };
+    expect(spotColour(spot, zones, legend)).toBe("low");
+    expect(spotColour({ ...spot, above_m: 11 }, zones, legend)).toBe("high");
+    expect(spotColour({ ...spot, zone: 3, above_m: null }, zones, legend)).toBe("other-high");
+    expect(spotColour({ ...spot, zone: null }, zones, legend)).toBeNull();
+  });
+
+  it("names each ground once in the key, with its rise", () => {
+    expect(groundKeys(zones, legend)).toEqual([
+      { group: 1, name: "Gravas", colours: "linear-gradient(to right, low, high)", relief: 10 },
+      { group: 2, name: null, colours: "other-high", relief: null },
+    ]);
   });
 
   it("says why the first zone comes first", () => {
@@ -34,7 +79,7 @@ describe("zones", () => {
   });
 
   it("gives metres of water only where they were measured", () => {
-    const zone = { rank: 2, area_m2: 1, ground_group: 1, ground: [], above_low_m: 10, above_high_m: 20 };
+    const zone = { rank: 2, area_m2: 1, ground_group: 1, ground: [], above_low_m: 10, above_high_m: 20, ground_relief_m: 20 };
     expect(zoneHeight(zone, { ...water, measured_here: true })).toContain("unos 9 a 19 m más honda");
     expect(zoneHeight(zone, { ...water, measured_here: false })).toBe(
       "Entre 10 y 20 m por encima de lo más bajo de ese terreno.",

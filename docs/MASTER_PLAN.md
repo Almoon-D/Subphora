@@ -233,7 +233,8 @@ detailed map also compares them with each other: up to five zones, the first to 
 first, by the ground of the 1:50,000 geological map (decision 0059) and then by the height
 above its lowest part, where the water lies deeper. It is an order with its reasons and how
 far each was tested, never a score. Where neither differs there are no zones, and the app
-says so and which ground measurement would tell (decision 0060).
+says so and which ground measurement would tell (decision 0060). The map gives each ground its
+colour, shaded by height without a jump, and a thin line between zones (decision 0067).
 
 **Candidates.** The top cells of a parcel, by zone and then by score, among those above a
 minimum confidence, separated by a minimum distance (both in `config/`), saying when the first

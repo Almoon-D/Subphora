@@ -132,10 +132,14 @@ class Zone(DomainModel):
     # tell its spots apart.
     above_low_m: float | None = Field(default=None, ge=0)
     above_high_m: float | None = Field(default=None, ge=0)
+    # The metres its ground rises in all (its few highest cells may lie above); None when flat.
+    ground_relief_m: float | None = Field(default=None, gt=0)
 
     @model_validator(mode="after")
     def _ordered(self) -> Self:
         low, high = self.above_low_m, self.above_high_m
+        if (low is None) != (self.ground_relief_m is None):
+            raise ValueError("a zone has heights exactly when its ground rises")
         if (low is None) != (high is None) or (low is not None and high is not None and low > high):
             raise ValueError("a zone's height range has two ordered ends or none")
         return self

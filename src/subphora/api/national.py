@@ -8,6 +8,7 @@ from datetime import datetime
 from typing import Literal
 
 from subphora.config import Settings
+from subphora.config.comparison import ZoneLayer
 from subphora.config.national import TileLayer
 from subphora.domain import DomainModel
 from subphora.domain.potential import Variable
@@ -55,7 +56,7 @@ class NationalMap(DomainModel):
     attributions: tuple[str, ...]
 
 
-def legend(layer: TileLayer) -> tuple[LegendClass, ...]:
+def legend(layer: TileLayer | ZoneLayer) -> tuple[LegendClass, ...]:
     edges: list[float | None] = [None, *layer.breaks, None]
     return tuple(
         LegendClass(min=edges[i], max=edges[i + 1], colour=colour)

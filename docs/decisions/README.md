@@ -6,12 +6,13 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
+| [0067](0067-a-shade-inside-each-ground.md) | Zones are shaded by height inside each ground, and change colour between grounds | accepted |
 | [0065](0065-the-region-s-logs-in-the-composition.md) | The composition also rests on what the region's logs crossed | accepted |
 | [0064](0064-old-wells-where-no-piezometer-is-near.md) | Old wells give the depth where no piezometer is near | accepted |
 | [0063](0063-the-water-follows-the-land-in-part.md) | Between piezometers the water follows the land in part, and its range fits its depth | accepted |
 | [0062](0062-map-first-screen.md) | One map, one sheet that answers, and a tap that chooses the whole parcel | accepted |
 | [0061](0061-most-probable-composition.md) | The most probable composition: near borehole logs and the map, checked on boreholes held out | accepted; amended by 0065 |
-| [0060](0060-compare-the-spots-of-an-area.md) | Inside a farm, compare its spots with each other and rank zones, or say nothing differs | accepted |
+| [0060](0060-compare-the-spots-of-an-area.md) | Inside a farm, compare its spots with each other and rank zones, or say nothing differs | accepted; drawn as 0067 says |
 | [0059](0059-materials-from-one-table.md) | The materials a geological text names come from one table | accepted |
 | [0058](0058-good-ideas-wait.md) | A good idea without a test waits in `docs/IDEAS.md`; it is not discarded | accepted |
 | [0057](0057-next-step-under-the-map.md) | One bar under the map always says the next step | superseded by 0062 |

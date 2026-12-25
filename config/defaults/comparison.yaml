@@ -51,15 +51,29 @@ water:
   # that a ditch or a bank is not a zone.
   smooth_half_m: 15
 
-# At most this many zones, shared among the groups of ground: one per colour.
+# At most this many zones, shared among the groups of ground: no more than ramps below, for
+# each may be another ground.
 max_zones: 5
 
-# The layer drawn, first and visible: 1 is the first zone to look at, 0 the last.
+# The layer drawn, first and visible (decision 0067). Another colour is another ground: the
+# geological map draws a contact there. Inside a ground the shade follows the height with no
+# jump, because the ground has none. A thin line parts each zone from the next: it is also
+# what tells two grounds apart to an eye that confuses their colours.
 layer:
   id: farm-comparison
   variable: spot_rating
   visible: true
   opacity: 0.8
   unit: zone
-  breaks: [0.2, 0.4, 0.6, 0.8]
-  colours: ["#ffffcc", "#a1dab4", "#41b6c4", "#2c7fb8", "#253494"]
+  # From the lowest part of the ground (the water usually shallower) to the highest, the
+  # best ground first.
+  ramps:
+    - ["#12287a", "#2f6fc4", "#b9dcf7"]
+    - ["#8a3d00", "#e08214", "#fde2b0"]
+    - ["#0b4f3c", "#2f9e7a", "#c3ecd9"]
+    - ["#5b1a63", "#a95bb0", "#ecd0ee"]
+    - ["#2e2e2e", "#6f6f6f", "#dcdcdc"]
+  steps: 24
+  line_colour: "#ffffff"
+  # The line's width, as a share of the area's longer side (one cell at least).
+  line_share: 0.003

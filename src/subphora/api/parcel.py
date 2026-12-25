@@ -7,6 +7,8 @@ since is drawn at once."""
 
 from subphora.api.national import LegendClass, legend
 from subphora.config import Settings
+from subphora.config.comparison import ZoneLayer
+from subphora.config.national import TileLayer
 from subphora.domain import DomainModel
 from subphora.domain.parcel_map import ContextState, ParcelJob
 from subphora.domain.potential import Variable
@@ -78,6 +80,11 @@ def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> Parce
     # One layer is shown at first: the comparison of the area's spots, or the index where
     # nothing tells them apart.
     compared = comparison.variable in job.analysis.layers
+    drawable: tuple[TileLayer | ZoneLayer, ...] = (
+        comparison,
+        *(tiles.layer(layer_id) for layer_id in settings.parcel.layers),
+        *settings.soil.layers,
+    )
     layers = [
         ParcelLayer(
             id=layer.id,
@@ -88,11 +95,7 @@ def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> Parce
             unit=layer.unit,
             legend=legend(layer),
         )
-        for layer in (
-            comparison,
-            *(tiles.layer(layer_id) for layer_id in settings.parcel.layers),
-            *settings.soil.layers,
-        )
+        for layer in drawable
         # Only the layers this area's map drew (not the vegetation where it was not read).
         if layer.variable in job.analysis.layers
     ]

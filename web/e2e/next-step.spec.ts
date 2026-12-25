@@ -96,8 +96,8 @@ test("from a town to its parcels, one tap, and where to start drilling", async (
   const answer = land(page).locator(".answer");
   await expect(answer.getByText("Empieza por la zona 1")).toBeInViewport({ ratio: 1 });
   await expect(answer.getByText("Su terreno suele dar mejor el agua: Areniscas")).toBeInViewport();
-  await expect(answer).toContainText("Último");
-  await expect(answer).toContainText("Primero");
+  await expect(answer).toContainText("Más oscuro: terreno más bajo");
+  await expect(answer).toContainText("Otro color: otro tipo de terreno");
   // Its first spot: how deep, for how much, whether it is allowed, and the walk to it.
   const first = answer.getByRole("region", { name: /El primer sitio que mirar/ });
   await expect(first).toContainText(/Agua a unos\s*\d+ m/);

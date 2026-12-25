@@ -237,7 +237,9 @@ says so and which ground measurement would tell (decision 0060).
 
 **Candidates.** The top cells of a parcel, by zone and then by score, among those above a
 minimum confidence, separated by a minimum distance (both in `config/`), saying when the first
-ones tie, each with its zone, score, confidence, estimated depth and legal status.
+ones tie, each with its zone, score, confidence, estimated depth and legal status. For their
+order alone, an input a cell lacks counts at the worst its lookup gives, so a missing input
+never moves a spot up and moves it down by its share of the weight at most (decision 0066).
 
 **Validation and calibration (07).** Against public water points (productive where yield is
 recorded; dry where a source says so) with spatial block cross-validation: AUC with a

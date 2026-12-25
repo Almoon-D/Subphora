@@ -37,10 +37,11 @@ from subphora.geo.grid import GridWindow
 from subphora.geo.raster import distance_to_points, line_density, nearest_value
 from subphora.geo.render import overlay_image
 from subphora.model import (
+    Category,
     InputGrids,
     Quality,
     area_means,
-    complete_cells,
+    cautious_index,
     confidence_of,
     evaluate,
     explain_cell,
@@ -113,35 +114,6 @@ def test_equal_indices_go_to_the_middle_of_their_zone_not_its_edge() -> None:
     assert select_candidates(index, confidence, inside, 10, 1, 0.4, 0) == [(1, 2)]
 
 
-def test_a_cell_missing_an_input_the_area_has_is_never_a_candidate() -> None:
-    inside = np.ones((3, 3), dtype=bool)
-    permeability = np.full((3, 3), 0.55)
-    permeability[0, 0] = np.nan  # its weight renormalises over the rest: a higher index
-    rare = np.full((3, 3), np.nan)
-    rare[2, 2] = 0.9  # present in one cell of nine: not required elsewhere
-    complete = complete_cells({"permeability": permeability, "rare": rare}, inside, 0.5)
-    assert not complete[0, 0]
-    assert complete[1, 1]
-    assert complete[2, 2]
-    index = np.full((3, 3), 0.6)
-    index[0, 0] = 0.9
-    confidence = np.full((3, 3), 0.6)
-    assert select_candidates(index, confidence, inside, 10, 1, 0.4, 0, complete=complete) != [
-        (0, 0)
-    ]
-    # An empty area requires nothing.
-    assert complete_cells({"permeability": permeability}, np.zeros((3, 3), dtype=bool), 0.5).all()
-
-
-def test_the_cells_tied_with_the_best_are_counted() -> None:
-    index = np.array([[0.700, 0.695, 0.68], [0.9, np.nan, 0.692]])
-    confidence = np.array([[0.5, 0.5, 0.5], [0.1, 0.5, 0.5]])
-    everywhere = np.ones(index.shape, dtype=bool)
-    # 0.9 lacks confidence, so 0.7 is the best; 0.68 is more than a hundredth below it.
-    assert tied_cells(index, confidence, everywhere, 0.4, 0.01) == 3
-    assert tied_cells(index, confidence, everywhere, 0.99, 0.01) == 0
-
-
 def _grids(values: dict[Variable, Any], shape: tuple[int, int]) -> InputGrids:
     return InputGrids(
         values={
@@ -149,6 +121,123 @@ def _grids(values: dict[Variable, Any], shape: tuple[int, int]) -> InputGrids:
         },
         categories={},
     )
+
+
+# A flat valley floor with the best of everything but no dip measured, beside worse ground
+# that has one: made-up values.
+_VALLEY = {
+    Variable.SLOPE_DEG: 1.0,
+    Variable.TWI: 12.0,
+    Variable.LINEAMENT_DENSITY: 5.0,
+}
+_HILL = {
+    Variable.SLOPE_DEG: 7.0,
+    Variable.TWI: 7.0,
+    Variable.LINEAMENT_DENSITY: 1.5,
+}
+_ALL = dict.fromkeys(("slope", "wetness", "lineaments", "bedding_dip"), Quality(1.0, 1.0))
+
+
+def _valley_and_hill(measured: int) -> tuple[Any, Any]:
+    """Ten cells in a row, the first five in the valley and the rest on the hill; the dip,
+    the best there is, measured in the last ``measured`` of them. The evaluation and its
+    cautious index."""
+    shape = (1, 10)
+    values: dict[Variable, Any] = {
+        v: np.array([[_VALLEY[v]] * 5 + [_HILL[v]] * 5]) for v in _VALLEY
+    }
+    values[Variable.BEDDING_DIP_DEG] = np.array([[np.nan] * (10 - measured) + [5.0] * measured])
+    evaluation = evaluate(MODEL, _grids(values, shape), _ALL, np.full(shape, 100.0))
+    return evaluation, cautious_index(MODEL, evaluation)
+
+
+@pytest.mark.parametrize("measured", [0, 3, 4, 5])
+def test_a_minor_input_missing_rules_no_place_out_however_much_of_the_area_has_it(
+    measured: int,
+) -> None:
+    # The share of the area with a dip used to decide: at half of it, the whole valley was
+    # refused and the hill won (decision 0066).
+    evaluation, cautious = _valley_and_hill(measured)
+    inside = np.ones((1, 10), dtype=bool)
+    chosen = select_candidates(cautious, evaluation.confidence, inside, 10, 5, 0.0, 0)
+    assert {column for _, column in chosen} == {0, 1, 2, 3, 4}
+    # The published index is not touched.
+    assert evaluation.index[0, 0] == pytest.approx(1.0)
+
+
+def test_a_missing_input_never_moves_a_spot_up_and_moves_it_down_by_its_weight() -> None:
+    shape = (1, 3)
+    # The same ground three times: the best dip, the worst one, and none measured.
+    values: dict[Variable, Any] = dict(_HILL)
+    values[Variable.BEDDING_DIP_DEG] = [5.0, 80.0, np.nan]
+    evaluation = evaluate(MODEL, _grids(values, shape), _ALL, np.full(shape, 100.0))
+    cautious = cautious_index(MODEL, evaluation)
+    # Without a dip the index rises above the one with the worst dip; the order does not.
+    assert evaluation.index[0, 2] > evaluation.index[0, 1]
+    assert cautious[0, 2] == pytest.approx(evaluation.index[0, 1])
+    assert cautious[0, :2].tolist() == evaluation.index[0, :2].tolist()
+    weights = {c.id: c.weight for c in MODEL.criteria}
+    most = weights["bedding_dip"] / sum(weights[k] for k in _ALL)
+    assert 0 < evaluation.index[0, 2] - cautious[0, 2] <= most
+
+
+def test_a_missing_major_input_still_costs_a_spot_its_place() -> None:
+    # Decision 0046's case: a cell without its (middling) permeability scores the highest.
+    shape = (1, 3)
+    permeability = Variable.PERMEABILITY_CLASS
+    quality = _ALL | {"permeability": Quality(1.0, 1.0)}
+    grids = InputGrids(
+        values={
+            **_grids(_VALLEY, shape).values,
+            permeability: np.array([[np.nan, 0.0, 0.0]]),
+        },
+        categories={permeability: [Category("MEDIA", "Media")]},
+    )
+    evaluation = evaluate(MODEL, grids, quality, np.full(shape, 100.0))
+    assert evaluation.index[0, 0] > evaluation.index[0, 1]
+    cautious = cautious_index(MODEL, evaluation)
+    chosen = select_candidates(
+        cautious, evaluation.confidence, np.ones(shape, dtype=bool), 10, 3, 0.0, 0
+    )
+    assert chosen[-1] == (0, 0)
+
+
+def test_an_input_admitted_by_validation_is_missed_only_where_it_is_admitted() -> None:
+    shape = (1, 3)
+    values: dict[Variable, Any] = dict(_HILL)
+    values[Variable.VEGETATION_ANOMALY] = [0.3, np.nan, np.nan]
+    admitted = {"vegetation": np.array([[True, True, False]])}
+    quality = _ALL | {"vegetation": Quality(1.0, 1.0)}
+    evaluation = evaluate(
+        MODEL, _grids(values, shape), quality, np.full(shape, 100.0), None, admitted
+    )
+    cautious = cautious_index(MODEL, evaluation, admitted)
+    assert cautious[0, 1] < evaluation.index[0, 1]
+    assert cautious[0, 2] == evaluation.index[0, 2]
+
+
+def test_a_cell_without_an_index_has_no_cautious_one() -> None:
+    shape = (1, 2)
+    values = {Variable.SLOPE_DEG: [1.0, np.nan]}
+    evaluation = evaluate(MODEL, _grids(values, shape), _ALL, np.full(shape, 100.0))
+    cautious = cautious_index(MODEL, evaluation)
+    assert cautious[0, 0] == evaluation.index[0, 0]
+    assert np.isnan(cautious[0, 1])
+
+
+def test_the_cells_tied_with_the_first_candidate_are_found() -> None:
+    order = np.array([[0.700, 0.695, 0.68], [0.9, np.nan, 0.692]])
+    confidence = np.array([[0.5, 0.5, 0.5], [0.1, 0.5, 0.5]])
+    everywhere = np.ones(order.shape, dtype=bool)
+    # 0.9 lacks confidence; 0.68 is more than a hundredth below the first.
+    tied = tied_cells([order], confidence, everywhere, 0.4, 0.01, (0, 0))
+    assert tied.tolist() == [[True, True, False], [False, False, True]]
+    # A cell the page shows with another index is no tie, however alike in the order.
+    shown = np.where(order == 0.695, 0.74, order)
+    tied = tied_cells([order, shown], confidence, everywhere, 0.4, 0.01, (0, 0))
+    assert tied.tolist() == [[True, False, False], [False, False, True]]
+    # The first has no value: nothing ties with it.
+    assert not tied_cells([order], confidence, everywhere, 0.4, 0.01, (1, 1)).any()
 
 
 def test_the_area_means_add_up_like_a_cell() -> None:

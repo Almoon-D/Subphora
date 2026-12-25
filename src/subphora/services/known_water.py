@@ -1,8 +1,9 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
 """The places around an area where someone has seen whether there is water below (decision
 0070): piezometers, the inventory's old wells with a dated level, and the State's old
-boreholes whose sheet tells what they found. Everything was already read for the depth to
-water and the old boreholes; nothing is asked again here.
+boreholes whose sheet tells what they found; and the wells with a water right (decision 0073),
+of which nobody tells what was seen. Everything was already read by others; nothing is asked
+again here.
 """
 
 from collections.abc import Sequence
@@ -10,6 +11,7 @@ from collections.abc import Sequence
 from subphora.config import Settings
 from subphora.domain.old_boreholes import Outcome
 from subphora.domain.old_wells import OldWellLevels
+from subphora.domain.registered_wells import RegisteredWell
 from subphora.domain.views import KnownKind, KnownPlace, KnownWater
 from subphora.geo.grid import transform_xy
 from subphora.geo.raster import Geometry
@@ -23,6 +25,7 @@ def known_water(
     piezometers: Sequence[PiezometerPoint],
     old_wells: OldWellLevels | None,
     iryda: IrydaRead,
+    registered: Sequence[RegisteredWell],
     land: Sequence[Geometry],
     crs: str,
     settings: Settings,
@@ -47,6 +50,17 @@ def known_water(
                     }
                 )
             )
+
+    for right in registered:
+        x, y = transform_xy(right.longitude, right.latitude, _LON_LAT, crs)
+        add(
+            KnownKind.REGISTERED,
+            x,
+            y,
+            known.position_m.registered,
+            water=None,
+            depth_m=right.depth_m,
+        )
 
     for p in piezometers:
         add(

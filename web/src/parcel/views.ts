@@ -59,10 +59,18 @@ export function heldText(unit: string, held: { low: number; high: number }): str
 }
 
 /** The places as GeoJSON points; a dry one is drawn in its own way. */
+/** Which of the marks a place takes: water seen, looked for in vain, or only a right to it. */
+export function knownMark(place: KnownPlace): "wet" | "dry" | "right" {
+  if (place.water === null) {
+    return "right";
+  }
+  return place.water ? "wet" : "dry";
+}
+
 export function knownFeatures(known: KnownWater): FeatureCollection {
   const features: Feature[] = known.places.map((place) => ({
     type: "Feature",
-    properties: { water: place.water },
+    properties: { mark: knownMark(place) },
     geometry: { type: "Point", coordinates: [place.longitude, place.latitude] },
   }));
   return { type: "FeatureCollection", features };

@@ -30,6 +30,7 @@ from subphora.domain.legal import LegalState
 from subphora.domain.old_boreholes import OldBorehole, OldBoreholes, PumpingTest
 from subphora.domain.parcel_map import AreaAnalysis
 from subphora.domain.provenance import Provenance
+from subphora.domain.registered_wells import DepthAround, RegisteredWell, RegisteredWells
 from subphora.domain.validation import NO_BODY
 from subphora.model.validation import not_validated
 from subphora.report.catalogue import Catalogue, CatalogueError
@@ -389,6 +390,50 @@ def test_the_report_says_what_the_order_of_the_grounds_proved_and_what_not() -> 
     # More water: not proven. Water at all: it was the better ground's.
     assert "no está demostrado: en 329 parejas" in by_ground
     assert "Para encontrar agua sí funciona" in by_ground
+
+
+def registered_section(found: RegisteredWells | None) -> str:
+    writer = _Writer.__new__(_Writer)
+    writer.c = catalogue()
+    writer.analysis = AreaAnalysis.model_construct(registered_wells=found)
+    return writer.registered_wells()
+
+
+def test_the_report_says_how_deep_the_wells_with_a_right_go_and_what_is_missing() -> None:
+    assert registered_section(None) == ""
+    source = Provenance(
+        service_id="chguadiana-wfs",
+        publisher="CHG",
+        attribution="CH Guadiana",
+        retrieved_at=datetime(2026, 12, 25, tzinfo=UTC),
+    )
+    well = RegisteredWell(
+        longitude=-3.6, latitude=39, distance_m=1200, depth_m=80, volume_m3=12_500
+    )
+    bare = well.model_copy(update={"distance_m": 1300, "depth_m": None, "volume_m3": None})
+    found = RegisteredWells(
+        searched_m=3000,
+        published=True,
+        complete=True,
+        count=692,
+        depth=DepthAround(wells=20, low_m=50, central_m=78, high_m=101, holds=0.8),
+        wells=(well, bare),
+        provenance=(source,),
+    )
+    text = registered_section(found)
+    assert "a menos de 3 km: 692" in text
+    assert "entre 50 y 101 m; lo normal, 78 m" in text
+    assert "8 de cada 10 veces" in text
+    assert "12.500 m³" in text
+    assert "CH Guadiana. Consultado el 25/12/2026" in text
+    assert "no damos una cifra" in registered_section(found.model_copy(update={"depth": None}))
+    empty = {"count": 0, "wells": (), "depth": None}
+    assert "ninguno a menos de 3 km" in registered_section(found.model_copy(update=empty))
+    silent = registered_section(found.model_copy(update=empty | {"complete": False}))
+    assert "no ha contestado" in silent
+    assert "ninguno a menos" not in silent
+    unpublished = registered_section(found.model_copy(update=empty | {"published": False}))
+    assert "no hay un registro público" in unpublished
 
 
 def boreholes_section(found: OldBoreholes | None) -> str:

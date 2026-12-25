@@ -49,6 +49,35 @@ Hosts catalogued from this file: `geoguadiana.chguadiana.es`, `www.chguadiana.es
 
 `(GetCapabilities and page fetches listed above, 2026-11-24)`
 
+## Registers of wells with a water right
+
+Asked for by the owner's idea of finding neighbouring pumps (decision 0073). All read from the
+cloud on 2026-12-25, without a key.
+
+- **CH Guadiana**, WFS `https://geoguadiana.chguadiana.es/geoserver/usos/ows`, type
+  `usos:captaciones`: 69,259 records, about 64,700 distinct wells in force (`situacion`
+  "Resuelto", `origen agua` "Sub."; `estado` can say "Con Resolución denegatoria de
+  Explotación"). They are in Ciudad Real, Toledo, Cuenca, Córdoba and Albacete: none in
+  Badajoz, Cáceres or Huelva. Depth in 78 %. CORS `*`. Its capabilities state no licence.
+- **CH Duero**, WFS `https://mirame.chduero.es/geoserver/mirame/ows`, type
+  `mirame:Extracciones_Aguas_Subterraneas`: 67,181 records, about 53,800 in force (`situacion`
+  "Con concesión/con derecho", `subtipo` "Pozo" or "Sondeo"). Depth in 95 %. CORS `*`;
+  AccessConstraints and Fees NONE. Its `nombre` can hold a file number: it is not asked for.
+- Both take `propertyName` with the fields wanted (also names with spaces and hyphens), page
+  with `startIndex` and `sortBy`, and write 0 for a blank. A well with several uses repeats.
+- Positions: on the aerial photo, half of the wells looked at stand within 2 to 12 m of a hut,
+  pump or tank. Only 14 % have a point of IGME's inventory within 250 m: they are other wells.
+- Depth of a well from its neighbours (one well per 5 km square left out with all within 100 m;
+  the 20 nearest within 3 km): median error 16.5 m in the Guadiana (40 m with the basin's
+  median) and 24.9 m in the Duero (50 m); the 5-95 % range held 81 and 79 %.
+- Not found for Tajo, Júcar, Ebro (403 or 404), Segura, Guadalquivir (unreachable from the
+  cloud) or the Andalusian Mediterranean basins. The Balearic census (38,367 points) is
+  provisional and of private rights: not used.
+- **BOE notices** of groundwater concessions carry UTM coordinates and the yearly volume, in all
+  basins of the State (November 2024: 237 candidates, Duero 71, Guadiana 61, Júcar 40, Ebro 24,
+  Guadalquivir 21). API `https://www.boe.es/datosabiertos/api/boe/sumario/AAAAMMDD`. They
+  name the applicant, which could never be stored. Not used.
+
 ## National level series
 
 - MITECO's download page for the quantitative monitoring network

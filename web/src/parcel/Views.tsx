@@ -5,7 +5,7 @@ import { useLayoutEffect, useRef } from "react";
 
 import type { AreaAnalysis, AreaChance, Chance, DepthRange, KnownPlace, KnownWater, ParcelLayer } from "../api.ts";
 import { formatAreaShort, formatNumber, lookup, t } from "../i18n/index.ts";
-import { alongScale, heldRange, heldText, knownDistance, knownFacts, stopText, viewsOf } from "./views.ts";
+import { alongScale, heldRange, heldText, knownDistance, knownFacts, knownMark, stopText, viewsOf } from "./views.ts";
 
 const percent = (share: number) => `${String(share * 100)}%`;
 
@@ -168,14 +168,15 @@ export function ScaleMeaning({ layer, analysis }: { layer: ParcelLayer; analysis
   );
 }
 
-/** The marks over any view: where water was seen, or looked for and not found. */
+/** The marks over any view: where water was seen, or looked for and not found, or a right to it. */
 export function KnownWaterKey({ known }: { known: KnownWater }) {
   const km = formatNumber(known.within_m / 1000);
   const wet = known.places.filter((place) => place.water);
-  const dry = known.places.length - wet.length;
+  const dry = known.places.filter((place) => place.water === false).length;
+  const rights = known.places.length - wet.length - dry;
   const [nearest] = wet;
   return (
-    <section className="known-water" data-known-water={wet.length} data-known-dry={dry}>
+    <section className="known-water" data-known-water={wet.length} data-known-dry={dry} data-known-rights={rights}>
       <h3>{t("known.heading")}</h3>
       {nearest ? (
         <p className="note">
@@ -189,6 +190,12 @@ export function KnownWaterKey({ known }: { known: KnownWater }) {
         <p className="note">
           <span className="known-mark dry" aria-hidden="true" />
           {t("known.dry", { count: dry })}
+        </p>
+      )}
+      {rights > 0 && (
+        <p className="note">
+          <span className="known-mark right" aria-hidden="true" />
+          {t("known.right", { count: rights })}
         </p>
       )}
       {known.places.length > 0 && <p className="note">{t("known.limits")}</p>}
@@ -206,8 +213,8 @@ export function KnownPlaceView({ place }: { place: KnownPlace }) {
   return (
     <section ref={card} className="known-place" data-known-place={place.kind} aria-live="polite">
       <h3>
-        <span className={place.water ? "known-mark" : "known-mark dry"} aria-hidden="true" />
-        {t(place.water ? "known.wetPlace" : "known.dryPlace")}
+        <span className={`known-mark ${knownMark(place)}`} aria-hidden="true" />
+        {t(`known.${knownMark(place)}Place`)}
       </h3>
       <p>
         {lookup(`known.kind.${place.kind}`, place.kind)}, {knownDistance(place)}.

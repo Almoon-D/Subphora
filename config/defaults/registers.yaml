@@ -1,0 +1,53 @@
+# Copyright (c) 2026 Almoon-D. All rights reserved.
+# The wells with a water right that the basin authorities publish (decision 0073): which are
+# near an area, and how deep the wells around it go. Two registers are public
+# (docs/knowledge/water-authorities.md); elsewhere the page says that there is none to read.
+
+# Wells within this distance of the land count; the page lists the nearest `listed`, and the
+# map draws the nearest `drawn` (round Daimiel there are some 700, too many to read).
+searched_m: 3000
+listed: 5
+drawn: 200
+# How deep the wells around go: the middle and the low and high share of the `nearest` wells
+# whose depth is known and believable (min_m to max_m), with at least min_wells of them.
+# Measured by leaving out one well per 5 km square and everything within 100 m of it, about 2,750
+# answered of 3,697 (2026-12-25): the range held it 8 times in 10, and the middle was 1.4 to
+# 1.5 times off in the median case. 10 to 30 wells within 2 to 3 km were tried.
+depth:
+  nearest: 20
+  min_wells: 5
+  min_m: 5
+  max_m: 1000
+  low: 0.05
+  high: 0.95
+  holds: 0.8
+# `extent` is where the register has wells, in degrees (west, south, east, north): it is not
+# asked elsewhere. A well counts when each field of `require` holds one of its values and none
+# of `exclude` does. Only the fields named here are asked for: never a file number or a name.
+# volume_field is what the right allows a year.
+registers:
+  - id: guadiana
+    service: chguadiana-wfs
+    type_name: usos:captaciones
+    # Its wells are in Ciudad Real, Toledo, Cuenca, Albacete and Córdoba: none downstream.
+    extent: [-5.65, 38.23, -2.17, 40.15]
+    crs: EPSG:25830
+    geometry_field: geom
+    sort_field: objectid
+    page_size: 5000
+    depth_field: profundidad_m
+    volume_field: volumen_uso-captacion_m3
+    require: {situacion: [Resuelto], origen agua: [Sub.]}
+    exclude: {estado: [Con Resolución denegatoria de Explotación]}
+  - id: duero
+    service: chduero-wfs
+    type_name: mirame:Extracciones_Aguas_Subterraneas
+    extent: [-7.67, 40.23, -1.83, 43.1]
+    crs: EPSG:25830
+    geometry_field: geometry
+    sort_field: id
+    page_size: 5000
+    depth_field: profundidad
+    volume_field: vol_anual
+    require: {situacion: [Con concesión/con derecho], subtipo: [Pozo, Sondeo]}
+    exclude: {}

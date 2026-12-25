@@ -71,6 +71,7 @@ from subphora.domain.potential import (
     MissingReason,
     Variable,
 )
+from subphora.domain.registered_wells import RegisteredWells
 from subphora.domain.soil import SoilProfile
 from subphora.domain.validation import MEASURED, NO_BODY, DomainValidation
 from subphora.domain.views import KnownWater
@@ -229,6 +230,8 @@ class ParcelJobSpec:
     old_wells: OldWellLevels | None
     # The nearest of IRYDA's boreholes, as facts for the page (decision 0068).
     old_boreholes: OldBoreholes
+    # The wells with a water right around it, as facts too (decision 0073).
+    registered_wells: RegisteredWells
     # The places around where water was seen, or not found (decision 0070).
     known_water: KnownWater
     soil: SoilSettings
@@ -626,6 +629,7 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
         context=_context(spec, grids),
         soil=None if stack is None else _centre_profile(spec, stack, window, inside),
         old_boreholes=spec.old_boreholes,
+        registered_wells=spec.registered_wells,
         depth_range=depths,
         chance=chance,
         known_water=spec.known_water,

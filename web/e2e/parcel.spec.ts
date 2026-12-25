@@ -154,6 +154,13 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   const old = panel(page).locator(".old-boreholes");
   await expect(old.locator('[data-old-borehole="iryda-1202"]')).toContainText("dio 15,5 litros por segundo");
   await expect(old).toContainText("en tu terreno puede ser muy distinto");
+  // The wells with a right around: how many, how deep, and that they promise nothing here.
+  await panel(page).getByText("Pozos con permiso alrededor").click();
+  const registered = panel(page).locator(".registered-wells");
+  await expect(registered).toContainText("a menos de 3 km: 8");
+  await expect(registered).toContainText("8 de cada 10 veces");
+  await expect(registered).toContainText("40 m de hondo · hasta 9.000 m³ al año");
+  await expect(registered).toContainText("ni que en tu terreno la haya");
   // Each candidate has its depth to water and its drilling cost, and the area its validation.
   await expect(candidates.first().locator(".depth")).toHaveAttribute("data-depth", "estimated");
   await expect(candidates.first()).toContainText("Profundidad del agua: unos");
@@ -229,7 +236,7 @@ test("the places where water is known lie over any view, and a tap tells what wa
   const done = JSON.parse(DAIMIEL) as ParcelAnswer;
   const analysis = done.job.analysis;
   const known = analysis?.known_water;
-  const [wet] = known?.places ?? [];
+  const wet = known?.places.find((place) => place.water);
   if (!known || !wet) {
     throw new Error("the fixture has no known place");
   }
@@ -239,14 +246,17 @@ test("the places where water is known lie over any view, and a tap tells what wa
   known.places = [
     { ...wet, ...middle },
     { ...wet, water: false, distance_m: 900, longitude: west, level_m: null, flow_l_s: null },
+    { ...wet, kind: "registered", water: null, distance_m: 950, longitude: east, level_m: null, flow_l_s: null },
   ];
   await mockApi(page, () => ({ status: 200, body: JSON.stringify(done) }), {});
   await openWith(page, [POINT]);
   await askWhere(page);
-  await expect(map(page)).toHaveAttribute("data-known-water", "2");
+  await expect(map(page)).toHaveAttribute("data-known-water", "3");
   const key = page.locator(".known-water");
   await expect(key).toHaveAttribute("data-known-water", "1");
   await expect(key).toHaveAttribute("data-known-dry", "1");
+  await expect(key).toHaveAttribute("data-known-rights", "1");
+  await expect(key).toContainText("nadie dice cuánta queda");
   await expect(key).toContainText("el más cercano, dentro de la finca");
   await expect(key).toContainText("Cada punto habla solo de su sitio");
   await tapMap(page);

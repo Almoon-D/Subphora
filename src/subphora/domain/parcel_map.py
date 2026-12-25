@@ -28,6 +28,7 @@ from subphora.domain.potential import (
     PotentialEstimate,
     Variable,
 )
+from subphora.domain.registered_wells import RegisteredWells
 from subphora.domain.soil import SoilProfile
 from subphora.domain.trend import NOT_COMPUTED, DepthScenario
 from subphora.domain.validation import DomainValidation
@@ -218,6 +219,8 @@ class AreaAnalysis(DomainModel):
     soil: SoilProfile | None = None
     # The nearest old public boreholes and what they gave; None in an analysis made before.
     old_boreholes: OldBoreholes | None = None
+    # The wells with a water right around the area; None in an analysis made before.
+    registered_wells: RegisteredWells | None = None
     # What the views on one scale for every area hold here (decision 0070): None where no cell
     # has a depth, where no ground is told, and in an analysis made before them.
     depth_range: DepthRange | None = None

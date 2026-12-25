@@ -6,14 +6,17 @@ import { formatNumber, t } from "../i18n/index.ts";
 /** Nearer than this, in metres, it is at the land's edge: "0,0 km" would say nothing. */
 const BESIDE_M = 100;
 
+/** How far from the land something is, in words. */
+export function awayText(distanceM: number): string {
+  return distanceM < BESIDE_M
+    ? t("oldBoreholes.beside")
+    : t("oldBoreholes.away", { km: formatNumber(distanceM / 1000, 1) });
+}
+
 export function boreholeTitle(borehole: OldBorehole): string {
-  const where =
-    borehole.distance_m < BESIDE_M
-      ? t("oldBoreholes.beside")
-      : t("oldBoreholes.away", { km: formatNumber(borehole.distance_m / 1000, 1) });
   const facts = [
     borehole.place,
-    where,
+    awayText(borehole.distance_m),
     t("oldBoreholes.depth", { depth: formatNumber(borehole.depth_m) }),
     borehole.year === null ? null : String(borehole.year),
   ];

@@ -10,6 +10,7 @@ import { LegalPanel, useLegal } from "../legal/LegalPanel.tsx";
 import { InfoPanel, type Tap } from "../map/InfoPanel.tsx";
 import type { NextStep, Spot } from "../map/next.ts";
 import { OldBoreholesSection } from "../parcel/OldBoreholes.tsx";
+import { RegisteredWellsSection } from "../parcel/RegisteredWells.tsx";
 import { AreaData, Candidates } from "../parcel/ParcelPanel.tsx";
 import { analysisOf, type ParcelView } from "../parcel/parcel.ts";
 import { KnownPlaceView } from "../parcel/Views.tsx";
@@ -220,6 +221,12 @@ export function LandView(props: Props) {
                   : t("land.noCandidates")}</summary>
               <Candidates analysis={analysis} legend={zones} onGo={onGo} />
             </details>
+            {analysis.registered_wells && (
+              <details className="more">
+                <summary>{t("land.registeredWells")}</summary>
+                <RegisteredWellsSection found={analysis.registered_wells} />
+              </details>
+            )}
             {analysis.old_boreholes && (
               <details className="more">
                 <summary>{t("land.oldBoreholes")}</summary>

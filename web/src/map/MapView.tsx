@@ -518,7 +518,7 @@ function showColumn(map: MaplibreMap, features: FeatureCollection | null): void 
 
 /** A numbered marker per candidate spot. */
 /** The places where water was seen (a filled dot) or looked for in vain (a white one with a
- * dark ring). Dots alone: a circle around one would read as water reaching that far. */
+ * dark ring), and the wells with a right to it (a hollow one). Dots alone: a circle around one would read as water reaching that far. */
 function showKnownWater(map: MaplibreMap, known: KnownWater | null): void {
   if (map.getLayer(KNOWN)) {
     map.removeLayer(KNOWN);
@@ -536,8 +536,8 @@ function showKnownWater(map: MaplibreMap, known: KnownWater | null): void {
     source: KNOWN,
     paint: {
       "circle-radius": KNOWN_RADIUS_PX,
-      "circle-color": ["case", ["get", "water"], KNOWN_WATER_COLOUR, "#ffffff"],
-      "circle-stroke-color": ["case", ["get", "water"], "#ffffff", KNOWN_DRY_COLOUR],
+      "circle-color": ["match", ["get", "mark"], "wet", KNOWN_WATER_COLOUR, "#ffffff"],
+      "circle-stroke-color": ["match", ["get", "mark"], "wet", "#ffffff", "right", KNOWN_WATER_COLOUR, KNOWN_DRY_COLOUR],
       "circle-stroke-width": 2,
     },
   });

@@ -1084,11 +1084,36 @@ export interface AreaAnalysis {
   soil?: SoilProfile | null;
   /** Absent on a map made before they were read. */
   old_boreholes?: OldBoreholes | null;
+  /** Absent on a map made before they were read. */
+  registered_wells?: RegisteredWells | null;
   /** What the views on one scale for every area hold here: null where nothing is known,
    * absent on a map made before them. */
   depth_range?: DepthRange | null;
   chance?: AreaChance | null;
   known_water?: KnownWater | null;
+}
+
+/** A well with a water right, from the basin authority's public register. */
+export interface RegisteredWell {
+  longitude: number;
+  latitude: number;
+  distance_m: number;
+  depth_m: number | null;
+  /** What the right allows a year. */
+  volume_m3: number | null;
+}
+
+export interface RegisteredWells {
+  searched_m: number;
+  /** Whether a register that can be read has wells in this part of Spain. */
+  published: boolean;
+  /** False when a register did not answer. */
+  complete: boolean;
+  count: number;
+  /** How deep the nearest go; ``holds`` is how often such a range held a well left out. */
+  depth: { wells: number; low_m: number; central_m: number; high_m: number; holds: number } | null;
+  wells: RegisteredWell[];
+  provenance: Provenance[];
 }
 
 /** The depth to the water over the area. */
@@ -1116,14 +1141,15 @@ export interface AreaChance {
   unknown_m2: number;
 }
 
-/** A place where someone has seen whether there is water below. */
+/** A place where someone has seen whether there is water below, or holds a right to take it. */
 export interface KnownPlace {
-  kind: "piezometer" | "old_well" | "borehole";
+  kind: "piezometer" | "old_well" | "borehole" | "registered";
   longitude: number;
   latitude: number;
   distance_m: number;
   position_m: number;
-  water: boolean;
+  /** null where nobody told: a well known by its right alone. */
+  water: boolean | null;
   year: number | null;
   level_m: number | null;
   flow_l_s: number | null;

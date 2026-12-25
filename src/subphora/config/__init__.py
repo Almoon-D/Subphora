@@ -28,6 +28,7 @@ from subphora.config.packs import PacksSettings
 from subphora.config.parcel import ParcelSettings
 from subphora.config.rain_memory import RainMemorySettings
 from subphora.config.regional import RegionalSettings, qualification_failures
+from subphora.config.registers import RegistersSettings
 from subphora.config.report import ReportSettings
 from subphora.config.search import SearchSettings
 from subphora.config.section import SectionSettings
@@ -64,6 +65,7 @@ __all__ = [
     "PiezometrySettings",
     "RainMemorySettings",
     "RegionalSettings",
+    "RegistersSettings",
     "ReportSettings",
     "SearchSettings",
     "Section",
@@ -114,6 +116,7 @@ class Settings(Section):
     soil: SoilSettings
     farms: FarmsSettings
     composition: CompositionSettings
+    registers: RegistersSettings
 
     @model_validator(mode="after")
     def _validation_and_depth_consistent(self) -> Self:
@@ -155,6 +158,16 @@ class Settings(Section):
         self._catalogued("section.lithology", lithology.service, "rest")
         if lithology.ageing not in self.model.confidence.ageing:
             raise ValueError(f"section.lithology: no ageing profile {lithology.ageing!r}")
+        return self
+
+    @model_validator(mode="after")
+    def _registers_catalogued(self) -> Self:
+        """Each register of wells is a catalogued WFS type offered in the CRS it is asked in."""
+        for register in self.registers.registers:
+            key = f"registers.{register.id}"
+            service = self._catalogued(key, register.service, "wfs", register.type_name)
+            if register.crs not in service.crs:
+                raise ValueError(f"{key}: {service.id} does not list {register.crs}")
         return self
 
     @model_validator(mode="after")

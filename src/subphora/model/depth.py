@@ -4,11 +4,18 @@
 - The water table is interpolated only from piezometers of the spot's own groundwater
   body: inverse-distance weighting of the nearest ones within the maximum distance. A
   piezometer of another body is never used, however near.
-- Its half-range is the piezometers' weighted seasonal half-range, plus how much their
-  levels disagree (their weighted standard deviation), plus an allowance that grows with
-  the distance to the nearest one; past the maximum distance the depth is "unknown".
-- Piezometers at the spot itself are taken alone, all of them with the same weight: two
-  that disagree there (two screens, a wrong code) widen the range, whatever their order.
+- The water table follows the land from afar: each piezometer's level is carried to the
+  spot with the difference in ground height between them, times its ``relief`` (how much
+  the levels around it rise per metre the ground rises, ``relief_near``), times a factor
+  that starts at 0 beside the piezometer, where the table is flat, and nears 1 a few
+  kilometres away (decision 0062). A piezometer without its ground height is carried flat.
+- Its half-range is the piezometers' weighted seasonal half-range, plus a part of how much
+  their carried levels disagree (their weighted standard deviation), plus an allowance that
+  grows with the distance to the nearest one and with the depth to the water; past the
+  maximum distance the depth is "unknown".
+- Piezometers at the spot itself are taken alone, all of them with the same weight, and
+  their disagreement counts whole: two that disagree there (two screens, a wrong code)
+  widen the range, whatever their order.
 - The owner's wells read at rest are points like the piezometers, of their own body, that
   carry the well's id instead of a public source: the estimate lists them apart.
 - Depth = ground elevation (the terrain model) - water table, never below 0; the range
@@ -21,14 +28,14 @@
 
 import math
 from collections.abc import Mapping, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from decimal import ROUND_HALF_UP, Decimal
 
 import numpy as np
 from numpy.typing import NDArray
 from scipy.spatial import cKDTree
 
-from subphora.config.depth import DrillingSettings, WaterTableSettings
+from subphora.config.depth import DrillingSettings, ReliefSettings, WaterTableSettings
 from subphora.domain.depth import (
     DepthEstimate,
     DepthUnknown,
@@ -55,6 +62,10 @@ class PiezometerPoint:
     level_m: float
     low_m: float
     high_m: float
+    # The height of the ground at it; None where its source does not say.
+    ground_m: float | None = None
+    # Metres the levels around it rise per metre the ground rises (``relief_near``).
+    relief: float = 0.0
     # The services of the levels it summarises.
     sources: tuple[str, ...] = ()
     # The owner's well it is, for a private level (no public source).
@@ -85,9 +96,44 @@ def piezometer_weight(distance_m: float, settings: WaterTableSettings) -> float:
     return 1.0 if distance_m < _AT_SPOT_M else 1 / distance_m**settings.power
 
 
+def _onset(distance_m: NDArray[np.float64], settings: ReliefSettings) -> NDArray[np.float64]:
+    """How much of the relief counts at a distance from a piezometer: 0 beside it."""
+    return np.asarray(1 - np.exp(-distance_m / settings.onset_m), dtype=np.float64)
+
+
+def relief_near(
+    x: float,
+    y: float,
+    around: Sequence[PiezometerPoint],
+    settings: ReliefSettings,
+) -> float:
+    """Metres the water table rises per metre the ground rises around (x, y): the line
+    through the differences between each two of ``around`` (one body's piezometers) within
+    ``radius_m``, the nearer pairs weighing more, held to ``usual`` where their relief says
+    little; between 0 (a flat table) and 1 (parallel to the ground)."""
+    near = np.array(
+        [
+            (p.x, p.y, p.ground_m, p.level_m)
+            for p in around
+            if p.ground_m is not None and math.hypot(p.x - x, p.y - y) <= settings.radius_m
+        ],
+        dtype=np.float64,
+    ).reshape(-1, 4)
+    first, second = np.triu_indices(len(near), 1)
+    gaps = near[first] - near[second]
+    weights = 1 / np.maximum(np.hypot(gaps[:, 0], gaps[:, 1]), settings.least_pair_m)
+    rise, higher = gaps[:, 2], gaps[:, 3]
+    held = settings.usual_weight
+    slope = (float((weights * rise * higher).sum()) + held * settings.usual) / (
+        float((weights * rise**2).sum()) + held
+    )
+    return min(1.0, max(0.0, slope))
+
+
 def water_table(
     x: float,
     y: float,
+    ground_m: float,
     body: str,
     body_label: str,
     piezometers: Sequence[PiezometerPoint],
@@ -99,16 +145,27 @@ def water_table(
     if not near:
         return None
     nearest = near[0][0]
-    weights = [piezometer_weight(d, settings) for d, _ in near]
-    total = sum(weights)
-    level = sum(w * p.level_m for w, (_, p) in zip(weights, near, strict=True)) / total
-    spread = (
-        sum(w * (p.high_m - p.low_m) / 2 for w, (_, p) in zip(weights, near, strict=True)) / total
-    )
-    variance = sum(w * (p.level_m - level) ** 2 for w, (_, p) in zip(weights, near, strict=True))
-    half = spread + settings.disagreement * math.sqrt(variance / total)
-    if nearest >= _AT_SPOT_M:
-        half += settings.base_m + settings.growth_m_per_km * nearest / 1000
+    distances = np.array([d for d, _ in near])
+    weights = np.array([piezometer_weight(d, settings) for d, _ in near])
+    weights = weights / weights.sum()
+    rises = np.array([0.0 if p.ground_m is None else ground_m - p.ground_m for _, p in near])
+    reliefs = np.array([p.relief for _, p in near])
+    levels = np.array([p.level_m for _, p in near])
+    levels = levels + _onset(distances, settings.relief) * reliefs * rises
+    level = float((weights * levels).sum())
+    seasonal = float((weights * np.array([(p.high_m - p.low_m) / 2 for _, p in near])).sum())
+    spread = math.sqrt(float((weights * (levels - level) ** 2).sum()))
+    allowance = settings.range
+    if nearest < _AT_SPOT_M:
+        half = seasonal + spread
+    else:
+        half = (
+            seasonal
+            + allowance.disagreement * spread
+            + allowance.base_m
+            + allowance.growth_m_per_km * nearest / 1000
+            + allowance.depth_share * max(0.0, ground_m - level)
+        )
     return WaterTable(
         elevation_m=level,
         low_m=level - half,
@@ -145,7 +202,7 @@ def depth_at(
         return unknown(DepthUnknown.OUTSIDE_BODIES)
     if math.isnan(ground_m):
         return unknown(DepthUnknown.NO_GROUND_ELEVATION)
-    table = water_table(x, y, body[0], body[1], piezometers, settings)
+    table = water_table(x, y, ground_m, body[0], body[1], piezometers, settings)
     if table is None:
         return unknown(DepthUnknown.NO_PIEZOMETER_NEARBY)
     near = nearest_piezometers(x, y, body[0], piezometers, settings)
@@ -215,17 +272,28 @@ def depth_grid(
             weights = np.where(distances < _AT_SPOT_M, 1.0, 1.0 / distances**settings.power)
         weights = np.where(used, weights, 0.0)
         safe = np.where(used, indices, 0)
+        surface = ground[cells].astype(np.float64)
+        # Without its ground height, a piezometer is carried flat: a relief of 0.
+        heights = np.array([p.ground_m or 0.0 for p in points])[safe]
+        reliefs = np.array([0.0 if p.ground_m is None else p.relief for p in points])[safe]
+        away_m = np.where(used, distances, 0.0)
         levels = np.array([p.level_m for p in points])[safe]
+        levels = levels + _onset(away_m, settings.relief) * reliefs * (surface[:, None] - heights)
         halves = np.array([(p.high_m - p.low_m) / 2 for p in points])[safe]
         known = used[:, 0]
         total = np.where(known, weights.sum(axis=1), 1.0)
         level = (weights * levels).sum(axis=1) / total
         variance = (weights * (levels - level[:, None]) ** 2).sum(axis=1) / total
-        half = (weights * halves).sum(axis=1) / total + settings.disagreement * np.sqrt(variance)
-        away = known & ~at_spot
-        nearest = np.where(away, distances[:, 0], 0.0)
-        half += np.where(away, settings.base_m + settings.growth_m_per_km * nearest / 1000, 0.0)
-        surface = ground[cells].astype(np.float64)
+        spread = np.sqrt(variance)
+        allowance = settings.range
+        half = (weights * halves).sum(axis=1) / total + np.where(
+            at_spot,
+            spread,
+            allowance.disagreement * spread
+            + allowance.base_m
+            + allowance.growth_m_per_km * away_m[:, 0] / 1000
+            + allowance.depth_share * np.maximum(0.0, surface - level),
+        )
         rows = np.flatnonzero(cells.ravel())[known]
         for grid, values in (
             (depth, surface - level),
@@ -243,6 +311,8 @@ class HeldOut:
     error_m: float
     half_width_m: float
     nearest_m: float
+    # The estimated depth to the water.
+    depth_m: float
 
     @property
     def inside(self) -> bool:
@@ -252,21 +322,31 @@ class HeldOut:
 def held_out(piezometers: Sequence[PiezometerPoint], settings: WaterTableSettings) -> list[HeldOut]:
     """Each piezometer estimated from the others of its body: what the range is worth where
     nobody has measured. Those at its own place are left out with it, because at a new spot
-    there is none; one with no other within the maximum distance is not estimated."""
+    there is none; one with no other within the maximum distance, or without its ground
+    height, is not estimated. The others' relief is measured without it too."""
     bodies: dict[str, list[PiezometerPoint]] = {}
     for point in piezometers:
         bodies.setdefault(point.body, []).append(point)
     checks = []
     for body, points in bodies.items():
         for point in points:
+            ground = point.ground_m
+            if ground is None:
+                continue
             others = [p for p in points if math.hypot(p.x - point.x, p.y - point.y) >= _AT_SPOT_M]
-            table = water_table(point.x, point.y, body, body, others, settings)
+            near = [
+                replace(p, relief=relief_near(p.x, p.y, others, settings.relief))
+                for _, p in nearest_piezometers(point.x, point.y, body, others, settings)
+            ]
+            table = water_table(point.x, point.y, ground, body, body, near, settings)
             if table is not None:
                 checks.append(
                     HeldOut(
-                        error_m=abs(table.elevation_m - point.level_m),
+                        # As it is shown: water above the ground reads as a depth of 0.
+                        error_m=abs(min(table.elevation_m, ground) - point.level_m),
                         half_width_m=(table.high_m - table.low_m) / 2,
                         nearest_m=table.nearest_m,
+                        depth_m=max(0.0, ground - table.elevation_m),
                     )
                 )
     return checks

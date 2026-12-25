@@ -29,7 +29,8 @@ import math
 import statistics
 import unicodedata
 from collections import defaultdict
-from dataclasses import dataclass, field
+from collections.abc import Sequence
+from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from itertools import combinations
 from pathlib import Path
@@ -37,12 +38,12 @@ from pathlib import Path
 import numpy as np
 
 from subphora.config import Settings
-from subphora.config.depth import LevelSummary, PiezometrySettings
+from subphora.config.depth import LevelSummary, PiezometrySettings, WaterTableSettings
 from subphora.countries.es.crs import utm_crs, utm_zone
 from subphora.domain.depth import LevelsSource
 from subphora.domain.piezometry import Piezometer, PiezometryDataset
 from subphora.geo.grid import transform_xy
-from subphora.model.depth import HeldOut, PiezometerPoint, held_out
+from subphora.model.depth import HeldOut, PiezometerPoint, held_out, relief_near
 from subphora.model.trend import level_trend
 from subphora.services.basin_levels import BasinLevels, read_basin
 from subphora.sources.piezometry import access_file, export_table, sha256_of
@@ -52,6 +53,8 @@ _log = logging.getLogger(__name__)
 _LON_LAT = "EPSG:4326"
 # The check reports its result by this many bands of distance.
 _CHECK_BANDS = 4
+# And by these estimated depths to the water.
+_CHECK_DEPTHS_M = (0.0, 10.0, 30.0, 100.0)
 _DAYS_PER_YEAR = 365.25
 
 
@@ -359,12 +362,9 @@ def _summarised(
     return piezometer, {s: (min(d), max(d)) for s, d in days.items()}
 
 
-def held_out_levels(
-    dataset: PiezometryDataset, settings: Settings
-) -> list[tuple[str, list[HeldOut]]]:
-    """Every imported piezometer estimated from its neighbours alone (``held_out``), by
-    quarters of the maximum distance to the nearest one used. Each body is measured in the
-    UTM zone of its first piezometer."""
+def held_out_levels(dataset: PiezometryDataset, settings: Settings) -> list[HeldOut]:
+    """Every imported piezometer estimated from its neighbours alone (``held_out``). Each
+    body is measured in the UTM zone of its first piezometer."""
     table = settings.piezometry.water_table
     bodies: dict[str, list[Piezometer]] = defaultdict(list)
     for piezometer in dataset.piezometers:
@@ -373,14 +373,32 @@ def held_out_levels(
     for members in bodies.values():
         crs = utm_crs(utm_zone(members[0].longitude))
         checks += held_out([_projected(p, crs) for p in members], table)
-    step = table.max_distance_m / _CHECK_BANDS
-    return [
+    return checks
+
+
+def held_out_bands(
+    checks: Sequence[HeldOut], settings: Settings
+) -> list[tuple[str, list[HeldOut]]]:
+    """The checks by quarters of the maximum distance to the nearest piezometer used, and
+    by the depth estimated: a range that holds on average may still fail for deep water."""
+    step = settings.piezometry.water_table.max_distance_m / _CHECK_BANDS
+    by_distance = [
         (
             f"nearest {band * step:.0f}-{(band + 1) * step:.0f} m",
             [c for c in checks if min(int(c.nearest_m // step), _CHECK_BANDS - 1) == band],
         )
         for band in range(_CHECK_BANDS)
     ]
+    by_depth = [
+        (
+            f"water {low:g} m deep or more"
+            if math.isinf(high)
+            else f"water {low:g}-{high:g} m deep",
+            [c for c in checks if low <= c.depth_m < high],
+        )
+        for low, high in zip(_CHECK_DEPTHS_M, (*_CHECK_DEPTHS_M[1:], math.inf), strict=True)
+    ]
+    return [*by_distance, *by_depth]
 
 
 @dataclass(frozen=True, slots=True)
@@ -443,19 +461,29 @@ def _projected(p: Piezometer, crs: str) -> PiezometerPoint:
         level_m=p.level_m,
         low_m=p.level_low_m,
         high_m=p.level_high_m,
+        ground_m=p.ground_m,
         sources=p.sources,
         trend=p.trend,
     )
 
 
 def piezometer_points(
-    dataset: PiezometryDataset, crs: str, bounds: tuple[float, float, float, float], reach_m: float
+    dataset: PiezometryDataset,
+    crs: str,
+    bounds: tuple[float, float, float, float],
+    settings: WaterTableSettings,
 ) -> list[PiezometerPoint]:
-    """The piezometers within ``reach_m`` of ``bounds`` (in ``crs``), projected there."""
+    """The piezometers near enough to ``bounds`` (in ``crs``) to be used there, projected,
+    each with the relief of its body's levels around it."""
     west, south, east, north = bounds
-    points = (_projected(p, crs) for p in dataset.piezometers)
-    return [
+    reach = settings.max_distance_m
+    points = [_projected(p, crs) for p in dataset.piezometers]
+    near = [
         p
         for p in points
-        if west - reach_m <= p.x <= east + reach_m and south - reach_m <= p.y <= north + reach_m
+        if west - reach <= p.x <= east + reach and south - reach <= p.y <= north + reach
     ]
+    bodies = {
+        body: [p for p in points if p.body == body] for body in dict.fromkeys(p.body for p in near)
+    }
+    return [replace(p, relief=relief_near(p.x, p.y, bodies[p.body], settings.relief)) for p in near]

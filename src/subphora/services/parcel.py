@@ -416,11 +416,11 @@ class ParcelMapService:
             self._context(plan),
         )
         levels = await asyncio.to_thread(read_piezometry, self._levels_path)
-        reach = self._settings.piezometry.water_table.max_distance_m
+        table = self._settings.piezometry.water_table
         piezometers = (
             []
             if levels is None
-            else await asyncio.to_thread(piezometer_points, levels, crs, area_bounds, reach)
+            else await asyncio.to_thread(piezometer_points, levels, crs, area_bounds, table)
         )
         sources = {
             "permeability": inputs.source(

@@ -517,7 +517,7 @@ def _piezometry_check(settings: Settings) -> int:
     import statistics
 
     from subphora.config import REPO_ROOT
-    from subphora.services.piezometry import held_out_levels
+    from subphora.services.piezometry import held_out_bands, held_out_levels
     from subphora.store.piezometry import read_piezometry
 
     try:
@@ -528,8 +528,7 @@ def _piezometry_check(settings: Settings) -> int:
     if dataset is None:
         print("FAILED: no levels imported yet: run `subphora piezometry import`")
         return EXIT_FAILED_CHECK
-    bands = held_out_levels(dataset, settings)
-    everything = [check for _, checks in bands for check in checks]
+    everything = held_out_levels(dataset, settings)
     if not everything:
         print("FAILED: no piezometer has another of its body near enough to be checked")
         return EXIT_FAILED_CHECK
@@ -537,7 +536,7 @@ def _piezometry_check(settings: Settings) -> int:
         f"{len(everything)} of {len(dataset.piezometers)} piezometers estimated from their "
         "neighbours alone"
     )
-    for name, checks in (("all", everything), *bands):
+    for name, checks in (("all", everything), *held_out_bands(everything, settings)):
         if not checks:
             continue
         held = sum(c.inside for c in checks) / len(checks)

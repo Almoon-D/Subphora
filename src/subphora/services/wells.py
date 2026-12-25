@@ -279,7 +279,7 @@ class WellsService:
         public = (
             []
             if levels is None
-            else piezometer_points(levels, grid.window.crs, (x, y, x, y), table.max_distance_m)
+            else piezometer_points(levels, grid.window.crs, (x, y, x, y), table)
         )
         own, points, left_out = self._own_levels(grid, records, now)
         ground = grid.ground(cell)
@@ -362,6 +362,8 @@ class WellsService:
                     level_m=level.level_m,
                     low_m=level.low_m,
                     high_m=level.high_m,
+                    ground_m=ground,
+                    relief=self._settings.piezometry.water_table.relief.usual,
                     well_id=well.id,
                 )
             )

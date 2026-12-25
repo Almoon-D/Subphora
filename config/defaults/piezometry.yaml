@@ -113,18 +113,27 @@ trend:
 
 # The water table at a spot: inverse-distance weighting (this power) of the nearest
 # `max_piezometers` piezometers of the spot's groundwater body within `max_distance_m`;
-# "unknown" beyond. Its half-range adds up: the piezometers' weighted seasonal half-range,
-# `disagreement` times the weighted standard deviation of their levels, and, away from a
-# piezometer, `base_m` plus `growth_m_per_km` for each kilometre to the nearest one.
-# These three were set so the range holds the level of about 8 in 10 piezometers left out
-# of their own estimate: `subphora piezometry check` measures it again (decision 0053).
+# "unknown" beyond. The figures below were chosen on the imported piezometers, each one
+# estimated from the others alone: `subphora piezometry check` measures them again
+# (decisions 0053 and 0062).
 water_table:
   max_distance_m: 5000
   max_piezometers: 6
   power: 2
-  disagreement: 1.0
-  base_m: 3.0
-  growth_m_per_km: 7.0
+  # The water table rises with the land, less than the land does. How much, in metres per
+  # metre, is measured around each piezometer on its body's piezometers within `radius_m`
+  # (pairs nearer than `least_pair_m` weigh as at that distance) and held to `usual` with
+  # the weight `usual_weight` where they stand on nearly level ground. A level is carried
+  # to a spot with that share of the difference in height, which counts little beside the
+  # piezometer and 63 % at `onset_m` (between piezometers under 1 km apart the table is
+  # nearly flat: `subphora piezometry relief`).
+  relief: {radius_m: 20000, usual: 0.7, usual_weight: 0.3, onset_m: 2000, least_pair_m: 100}
+  # The half-range adds up: the piezometers' weighted seasonal half-range, `disagreement`
+  # times the weighted standard deviation of their levels, and, away from a piezometer,
+  # `base_m`, `growth_m_per_km` for each kilometre to the nearest one, and `depth_share`
+  # of the depth to the water. Set so that it holds the level of about 8 in 10
+  # piezometers, whether the water is shallow or deep.
+  range: {disagreement: 0.5, base_m: 0.5, growth_m_per_km: 2.3, depth_share: 0.3}
 
 # Permeability-map labels (DCO) that start with these are carbonate rock: possible karst,
 # where a water table between piezometers is unreliable (flagged, not hidden).

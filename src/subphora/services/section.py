@@ -273,11 +273,11 @@ class SectionService:
             )
             raise SectionError(failure, exc.detail) from exc
         levels = await asyncio.to_thread(read_piezometry, self._levels_path)
-        reach = settings.piezometry.water_table.max_distance_m
+        table = settings.piezometry.water_table
         piezometers = (
             []
             if levels is None
-            else await asyncio.to_thread(piezometer_points, levels, crs, box, reach)
+            else await asyncio.to_thread(piezometer_points, levels, crs, box, table)
         )
         return await asyncio.to_thread(
             self._compute,
@@ -345,11 +345,11 @@ class SectionService:
             failure = BlockFailure.UPSTREAM_TIMEOUT if exc.timeout else BlockFailure.UPSTREAM_ERROR
             raise BlockError(failure, exc.detail) from exc
         levels = await asyncio.to_thread(read_piezometry, self._levels_path)
-        reach = settings.piezometry.water_table.max_distance_m
+        table = settings.piezometry.water_table
         piezometers = (
             []
             if levels is None
-            else await asyncio.to_thread(piezometer_points, levels, crs, box, reach)
+            else await asyncio.to_thread(piezometer_points, levels, crs, box, table)
         )
         plan = _BlockPlan(area_id, box, columns_x, rows_y, spacing_x, spacing_y, rings, soil)
         return await asyncio.to_thread(

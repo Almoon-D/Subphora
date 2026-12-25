@@ -40,13 +40,27 @@ class LevelSummary(Section):
     high_quantile: float = Field(gt=0.5, lt=1)
 
 
+class ReliefSettings(Section):
+    radius_m: PositiveFloat
+    usual: float = Field(ge=0, le=1)
+    usual_weight: PositiveFloat
+    onset_m: PositiveFloat
+    least_pair_m: PositiveFloat
+
+
+class RangeSettings(Section):
+    disagreement: float = Field(ge=0)
+    base_m: float = Field(ge=0)
+    growth_m_per_km: float = Field(ge=0)
+    depth_share: float = Field(ge=0, lt=1)
+
+
 class WaterTableSettings(Section):
     max_distance_m: PositiveFloat
     max_piezometers: PositiveInt
     power: PositiveFloat
-    disagreement: float = Field(ge=0)
-    base_m: float = Field(ge=0)
-    growth_m_per_km: float = Field(ge=0)
+    relief: ReliefSettings
+    range: RangeSettings
 
 
 class ChjColumns(Section):

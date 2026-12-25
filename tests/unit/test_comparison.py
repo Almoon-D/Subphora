@@ -25,8 +25,21 @@ from subphora.domain.layers import LayerDetail
 from subphora.domain.potential import InputSource, Variable
 from subphora.geo.grid import GridWindow
 from subphora.model.candidates import select_candidates
-from subphora.model.comparison import Comparison, compare_spots, ground_groups, smoothed
-from subphora.services.comparison import ComparedArea, ComparisonInputs, compare_area, spot_at
+from subphora.model.comparison import (
+    ZONE_LINE,
+    Comparison,
+    compare_spots,
+    ground_groups,
+    smoothed,
+    zone_shades,
+)
+from subphora.services.comparison import (
+    ComparedArea,
+    ComparisonInputs,
+    compare_area,
+    drawn_shades,
+    spot_at,
+)
 from subphora.services.parcel_compute import _tie
 from tests.national_support import FakeSpain
 from tests.parcel_support import parcel_settings, point_area, serve
@@ -166,6 +179,35 @@ def test_candidates_sit_in_the_first_zone_away_from_its_edge() -> None:
     assert select_candidates(index, confidence, inside, 10, 1, 0.4, 0, rating=nothing) == [(8, 8)]
 
 
+def test_a_shade_follows_the_height_and_jumps_only_to_another_ground() -> None:
+    # Two grounds in five columns each; the first is split in two zones, the second flat.
+    zone_of = np.array([[0, 0, 0, 1, 1, 2, 2, 2, -1, -1]])
+    above = np.array([[0, 2, 4, 6, 12, *[np.nan] * 5]], dtype=np.float32)
+    shades = zone_shades(zone_of, [0, 0, 1], [10.0, 10.0, None], above, 0.001)[0]
+    assert shades[:2] == pytest.approx([0, 0.2])
+    # A line on the last cell of a zone; the shade goes on where it was across it.
+    assert shades[2] == ZONE_LINE
+    assert shades[3] == pytest.approx(0.6)
+    # Above the ground's highest percentile it stays in its own ground's colours.
+    assert shades[4] == ZONE_LINE
+    assert zone_shades(zone_of[:, :5], [0, 0], [10.0] * 2, above[:, :5], 0.001)[0, 4] < 1
+    # A flat ground has one shade, the middle of its own; what is not compared has none, and
+    # no line against it.
+    assert shades[5:8] == pytest.approx([1.5] * 3)
+    assert np.isnan(shades[8:]).all()
+
+
+def test_the_line_between_zones_grows_with_the_area() -> None:
+    zone_of = np.repeat(np.array([[0] * 50 + [1] * 50]), 100, axis=0)
+    above = np.zeros(zone_of.shape, dtype=np.float32)
+    for share, cells in ((0.001, 1), (0.03, 3)):
+        shades = zone_shades(zone_of, [0, 1], [None, None], above, share)
+        assert ((shades == ZONE_LINE).sum(axis=1) == cells).all()
+        # And across the other axis alike.
+        turned = zone_shades(zone_of.T, [0, 1], [None, None], above.T, share)
+        assert ((turned == ZONE_LINE).sum(axis=0) == cells).all()
+
+
 # ── From the map and the terrain to the answer ─────────────────────────────────────────
 
 
@@ -250,6 +292,33 @@ def test_a_map_that_says_nothing_or_was_not_read_says_so() -> None:
     assert len(farm(40, None).answer.zones) == COMPARISON.max_zones
 
 
+def test_the_layer_draws_each_ground_in_its_own_ramp() -> None:
+    area = farm(40, ("Margas", "Gravas y arenas (TERRAZA)"))
+    rating, above = area.grids[Variable.SPOT_RATING], area.grids[Variable.ABOVE_LOWEST_M]
+    row = drawn_shades(area.answer, rating, above, COMPARISON.layer.line_share)[0]
+    assert [z.ground_group for z in area.answer.zones] == [1, 1, 2, 2]
+    marl, gravel = row[: SIDE // 2], row[SIDE // 2 :]
+    # The gravel, the first ground, below 1; the marl from 1 on; each darker where lower.
+    assert (np.diff(gravel[gravel != ZONE_LINE]) >= 0).all()
+    assert gravel.max() < 1
+    drawn = marl[marl != ZONE_LINE]
+    assert (np.diff(drawn) >= 0).all()
+    assert 1 <= drawn.min() < drawn.max() < 2
+    # One line inside each ground and one between them.
+    assert (row == ZONE_LINE).sum() == 3
+
+
+def test_a_ramp_runs_from_its_first_colour_to_its_last() -> None:
+    layer = COMPARISON.layer
+    for ground, ramp in enumerate(layer.ramps):
+        shades = layer.shades(ground)
+        assert (shades[0], shades[-1]) == (ramp[0], ramp[-1])
+        assert len(set(shades)) == layer.steps
+    assert len(layer.colours) == len(layer.breaks) + 1
+    assert layer.breaks[0] == 0
+    assert layer.breaks[layer.steps] == 1
+
+
 def test_a_spot_says_its_zone_ground_and_height() -> None:
     area = farm(40, ("Margas", "Margas"))
     rating, above = area.grids[Variable.SPOT_RATING], area.grids[Variable.ABOVE_LOWEST_M]
@@ -312,6 +381,7 @@ async def test_where_nothing_differs_the_index_is_drawn_and_the_reason_is_told(
 # ── What the domain and the configuration refuse ───────────────────────────────────────
 
 ZONE = {"rank": 1, "area_m2": 1.0, "ground_group": 1, "ground": ()}
+RISES = {"above_low_m": 2.0, "above_high_m": 5.0, "ground_relief_m": 9.0}
 FLAT = {
     "state": "flat",
     "relief_m": 1.0,
@@ -335,8 +405,10 @@ ALIKE = {"state": "alike", "source": SOURCE}
         (GroundComparison, {"state": "unavailable"}, "says why"),
         (WaterComparison, {**FLAT, "agreement": 0.8}, "tells apart"),
         (WaterComparison, {**FLAT, "state": "differs"}, "tells apart"),
-        (Zone, {**ZONE, "above_low_m": 2.0, "above_high_m": 1.0}, "ordered ends"),
-        (Zone, {**ZONE, "above_low_m": 2.0}, "ordered ends"),
+        (Zone, {**ZONE, **RISES, "above_high_m": 1.0}, "ordered ends"),
+        (Zone, {**ZONE, **RISES, "above_high_m": None}, "ordered ends"),
+        (Zone, {**ZONE, **RISES, "ground_relief_m": None}, "exactly when its ground rises"),
+        (Zone, {**ZONE, "ground_relief_m": 9.0}, "exactly when its ground rises"),
         (AreaComparison, {"zones": (ZONE,)}, "compares nothing"),
         (AreaComparison, {"zones": (ZONE, ZONE)}, "ranked"),
         (AreaComparison, {"zones": (ZONE, {**ZONE, "rank": 2})}, "exactly when"),
@@ -367,8 +439,10 @@ def test_a_map_not_read_has_no_units() -> None:
         ("water", {"agreement": [{"relief_m": 3, "share": 0.8}] * 2}, "must rise"),
         ("water", {"min_relief_m": 4}, "starts at"),
         ("water", {"pair_distance_m": [1000, 50]}, "near, far"),
-        ("layer", {"variable": "index"}, "draws spot_rating"),
-        (None, {"max_zones": 6}, "more zones than colours"),
+        ("layer", {"variable": "index"}, "spot_rating"),
+        ("layer", {"steps": 60}, "do not fit a palette"),
+        ("layer", {"line_colour": "white"}, "should match pattern"),
+        (None, {"max_zones": 6}, "more zones than ramps"),
     ],
 )
 def test_settings_that_cannot_be_met_are_refused(

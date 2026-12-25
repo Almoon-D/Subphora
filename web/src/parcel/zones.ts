@@ -9,10 +9,54 @@ export function zoneLegend(layers: readonly ParcelLayer[]): LegendClass[] {
   return layers.find((l) => l.unit === "zone")?.legend ?? [];
 }
 
-/** The colour a zone has on the map: 1 at the top of the scale, the last at its foot. */
-export function zoneColour(rank: number, zones: number, legend: readonly LegendClass[]): string | null {
-  const rating = 1 - (rank - 1) / (zones - 1);
-  return legend.find((c) => (c.min === null || rating >= c.min) && (c.max === null || rating < c.max))?.colour ?? null;
+/** The layer's value at a height of a zone's ground, as the server draws it: the ground's
+ * place (0 the best) plus how far up its own rise, the middle in a flat ground. */
+function shade(zone: Zone, aboveM: number | null): number {
+  const share = zone.ground_relief_m === null || aboveM === null ? 0.5 : aboveM / zone.ground_relief_m;
+  return zone.ground_group - 1 + Math.min(Math.max(share, 0), 0.999);
+}
+
+/** The colours the map gives from one height of a zone's ground to another. */
+function shades(zone: Zone, lowM: number | null, highM: number | null, legend: readonly LegendClass[]): string[] {
+  const [low, high] = [shade(zone, lowM), shade(zone, highM)];
+  return legend.filter((c) => (c.max === null || low < c.max) && c.min !== null && high >= c.min).map((c) => c.colour);
+}
+
+/** Colours side by side as a CSS background; null without any (an old map has no such legend). */
+function background(colours: readonly string[]): string | null {
+  const [only, ...more] = colours;
+  return only === undefined ? null : more.length === 0 ? only : `linear-gradient(to right, ${colours.join(", ")})`;
+}
+
+/** A zone's colours on the map, from its lowest part to its highest. */
+export function zoneColours(zone: Zone, legend: readonly LegendClass[]): string | null {
+  return background(shades(zone, zone.above_low_m, zone.above_high_m, legend));
+}
+
+/** The colour of a spot on the map. */
+export function spotColour(spot: SpotComparison, zones: readonly Zone[], legend: readonly LegendClass[]): string | null {
+  const zone = zones.find((z) => z.rank === spot.zone);
+  return zone ? background(shades(zone, spot.above_m, spot.above_m, legend)) : null;
+}
+
+/** A ground of the area in the legend: its name on the geological map (null where the map
+ * says nothing), its colours from low to high, and how much it rises (null when flat). */
+export interface GroundKey {
+  group: number;
+  name: string | null;
+  colours: string | null;
+  relief: number | null;
+}
+
+/** The grounds of the area, the first to look at first. */
+export function groundKeys(zones: readonly Zone[], legend: readonly LegendClass[]): GroundKey[] {
+  const firsts = zones.filter((zone, index) => zone.ground_group !== zones[index - 1]?.ground_group);
+  return firsts.map((zone) => ({
+    group: zone.ground_group,
+    name: zone.ground[0] === undefined ? null : mapWords(zone.ground[0]),
+    colours: background(shades(zone, 0, zone.ground_relief_m, legend)),
+    relief: zone.ground_relief_m,
+  }));
 }
 
 /** Why the first zone comes first: its ground, or else its height. */

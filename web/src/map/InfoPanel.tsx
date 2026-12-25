@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // What the switched-on layers hold at the tapped point, each with its source and date.
 import type {
+  AreaComparison,
   ExplainResult,
   FeatureInfo,
   InfoResult,
@@ -11,7 +12,6 @@ import type {
   RainfallLayer,
   SoilResult,
   StationRainfall,
-  WaterComparison,
 } from "../api.ts";
 import { formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
 import { PastWaterPlaceView } from "../parcel/PastWater.tsx";
@@ -165,12 +165,12 @@ function RainfallStationView({ station, layer }: { station: StationRainfall; lay
 
 export function InfoPanel({
   tap,
-  water,
+  comparison,
   zones,
 }: {
   tap: Tap;
-  /** The selected area's comparison: how the depth follows the ground, its zones' colours. */
-  water: WaterComparison | null;
+  /** The selected area's comparison, and the colours of its zones. */
+  comparison: AreaComparison | null;
   zones: LegendClass[];
 }) {
   if (tap.state === "idle" || tap.state === "nothing") {
@@ -182,7 +182,7 @@ export function InfoPanel({
       {tap.state === "loading" && <p>{t("info.loading")}</p>}
       {tap.state === "done" && (
         <ul>
-          {tap.parcel && <ParcelExplanationView result={tap.parcel} water={water} zones={zones} />}
+          {tap.parcel && <ParcelExplanationView result={tap.parcel} comparison={comparison} zones={zones} />}
           {tap.pastWater && <PastWaterPlaceView place={tap.pastWater.place} source={tap.pastWater.source} />}
           {tap.soil && <SoilProfileView result={tap.soil} />}
           {tap.national && <NationalExplanation result={tap.national} />}

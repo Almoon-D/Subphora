@@ -59,7 +59,8 @@ materials.
      unblocks it. Removed when verified. -->
 
 - VERIFY-LIVE(farm-zones): on one of the owner's farms, zone 1 is believable to whoever knows
-  the land, and any well there agrees. Queued by 0.30.0; needs the owner's farm.
+  the land, any well there agrees, and the shades (0.34.0) read well on the phone outdoors.
+  Queued by 0.30.0; needs the owner's farm.
 
 - VERIFY-LIVE(old-wells-phone): on the owner's iPhone, a place with no piezometer near gives a
   depth "de pozos antiguos" that agrees with what neighbours say of their wells. Queued by
@@ -360,7 +361,7 @@ materials.
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
 
-### Maintenance — Suggested spots and missing inputs (2026-12-25, version 0.33.1)
+### Maintenance — Suggested spots and missing inputs (2026-12-25, version 0.34.1)
 
 - Landed (decision 0066): a cell that lacks an input is no longer refused as a candidate; the
   order counts what it lacks at its worst. `min_input_share` is gone. The index is unchanged.
@@ -369,6 +370,18 @@ materials.
 - Live (cloud): three public 196 ha squares, near Antequera, Carmona and Daimiel, keep the same
   five spots before and after.
 - Deferred: nothing. VERIFY-LIVE: none.
+
+### Owner request — Shaded zones (2026-12-25, version 0.34.0)
+
+- The owner asked for a gradient in the zones' colours, and for a challenge to it.
+- Found: the zones of one ground are cuts in a height that rises evenly, so the edge between
+  them was the drawing's, not the land's; only another ground is a real edge.
+- Landed (decision 0067): a ramp per ground, shaded by height; a line between zones; a key with a
+  bar per ground on the screen and in the PDF. No order, zone or candidate changed.
+- Live (cloud, a real farm of 254 ha, desktop and emulated iPhone 14): two grounds of two zones,
+  54 and 59 m of rise; the first zone alone holds 27 m that one flat blue hid.
+- Live: IGME's REST service timed out twice before it answered; the map must be asked again.
+- VERIFY-LIVE: farm-zones, now also whether the shades read well in sunlight.
 
 ### Owner request — More precise estimates (2026-12-25, version 0.33.0)
 

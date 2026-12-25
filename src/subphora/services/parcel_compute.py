@@ -31,7 +31,7 @@ from typing import Any
 import numpy as np
 from numpy.typing import NDArray
 
-from subphora.config.comparison import ComparisonSettings
+from subphora.config.comparison import ComparisonSettings, ZoneLayer
 from subphora.config.depth import DrillingSettings, PiezometrySettings
 from subphora.config.legal import Texts as LegalTexts
 from subphora.config.materials import MaterialsSettings
@@ -111,7 +111,7 @@ from subphora.model import (
 )
 from subphora.model.soil_profile import cell_values, profile_at_cell, water_grid
 from subphora.model.trend import depth_scenario
-from subphora.services.comparison import ComparisonInputs, compare_area, spot_at
+from subphora.services.comparison import ComparisonInputs, compare_area, drawn_shades, spot_at
 from subphora.services.national_compute import (
     body_grid,
     groundwater_grid,
@@ -536,17 +536,18 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
         _write_depth(spec, window, grids, body_categories)
     # A layer of an input not read here (the vegetation, where no domain admitted it) is
     # not drawn.
+    drawable: tuple[TileLayer | ZoneLayer, ...] = (
+        spec.comparison.layer,
+        *(spec.national.tiles.layer(layer_id) for layer_id in spec.parcel.layers),
+        *spec.soil.layers,
+    )
     layers = [
         layer
-        for layer in (
-            spec.comparison.layer,
-            *(spec.national.tiles.layer(layer_id) for layer_id in spec.parcel.layers),
-            *spec.soil.layers,
-        )
+        for layer in drawable
         # Nor the comparison, where nothing tells the spots apart.
         if layer.variable in grids and (layer is not spec.comparison.layer or compared.answer.zones)
     ]
-    corners = _write_images(spec, window, grids, layers)
+    corners = _write_images(spec, window, grids, layers, compared.answer)
     settings = spec.parcel.candidates
     # In the published index's precision, so rounding does not order equal cells.
     cautious = cautious_index(spec.model, evaluation, admitted).astype(np.float32)
@@ -741,12 +742,17 @@ def _write_images(
     spec: ParcelJobSpec,
     window: GridWindow,
     grids: dict[Variable, FloatGrid],
-    layers: Sequence[TileLayer],
+    layers: Sequence[TileLayer | ZoneLayer],
+    comparison: AreaComparison,
 ) -> tuple[float, float, float, float]:
     corners = _lon_lat_box(window)
     for layer in layers:
+        values = grids[layer.variable]
+        if isinstance(layer, ZoneLayer):
+            above = grids[Variable.ABOVE_LOWEST_M]
+            values = drawn_shades(comparison, values, above, layer.line_share)
         png, corners = overlay_image(
-            grids[layer.variable],
+            values,
             window.transform,
             window.crs,
             layer.breaks,

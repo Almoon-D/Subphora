@@ -843,7 +843,7 @@ export function App() {
                   void onOffer(at, "point");
                 }}
               >
-                <InfoPanel tap={tap} water={null} zones={zones} />
+                <InfoPanel tap={tap} comparison={null} zones={zones} />
                 {sessionList}
               </Guide>
             )}

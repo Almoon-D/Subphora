@@ -7,7 +7,7 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
-## [0.33.1] - 2026-12-25
+## [0.34.1] - 2026-12-25
 
 - The suggested spots no longer jump to worse ground because a minor figure is missing. In a
   flat valley, where the dip of the layers is seldom measured, the whole valley floor could
@@ -16,6 +16,15 @@ A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0
   be: it never moves a spot up, and a minor one hardly moves it down.
 - The index, the zones and their colours are the same. Maps already computed must be computed
   again to get the new spots.
+
+## [0.34.0] - 2026-12-25
+
+- The zones of a farm are shaded: inside each type of ground the colour follows the height with
+  no jump, darker where it is lower and the water is usually shallower.
+- Another type of ground is another colour, and a thin white line parts each zone from the next.
+- The key under the answer, among the data and in the PDF report has a bar per ground with how
+  many metres it rises, and says that darker does not mean more water.
+- A tapped spot shows its own colour of the map. The order of the zones does not change.
 
 ## [0.33.0] - 2026-12-25
 

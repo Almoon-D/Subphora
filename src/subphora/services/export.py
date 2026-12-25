@@ -29,6 +29,7 @@ from affine import Affine
 from numpy.typing import NDArray
 
 from subphora.config import Settings
+from subphora.config.comparison import ZoneLayer
 from subphora.config.national import TileLayer
 from subphora.config.sources import Service
 from subphora.domain.field import Observation
@@ -40,6 +41,7 @@ from subphora.geo.grid import Bounds, transform_xy
 from subphora.geo.outline import belongs, polygon_area
 from subphora.geo.raster import Geometry
 from subphora.geo.render import colour_png
+from subphora.services.comparison import drawn_shades
 from subphora.services.field import FieldService
 from subphora.services.parcel import ParcelMapService
 from subphora.services.wells import WellsService
@@ -77,7 +79,7 @@ class MapFigure:
     """A layer of the detailed map as one image, north up, over ``bounds`` (west, south,
     east, north in the grid's CRS); ``png`` is None when no cell has a value."""
 
-    layer: TileLayer
+    layer: TileLayer | ZoneLayer
     png: bytes | None
     width_px: int
     height_px: int
@@ -200,7 +202,7 @@ class ExportService:
             wells_left_out=bool(held) and not wells,
         )
 
-    def _layers(self, analysis: AreaAnalysis) -> list[TileLayer]:
+    def _layers(self, analysis: AreaAnalysis) -> list[TileLayer | ZoneLayer]:
         """The comparison of the area's spots, where it drew one, and the report's layers."""
         tiles = self._settings.national.tiles
         comparison = self._settings.comparison.layer
@@ -208,11 +210,11 @@ class ExportService:
         return [*compared, *(tiles.layer(layer_id) for layer_id in self._report.layers)]
 
     def _grids(self, analysis: AreaAnalysis) -> tuple[dict[str, NDArray[np.float32]], Affine, str]:
+        names = [layer.variable.value for layer in self._layers(analysis)]
+        if Variable.SPOT_RATING in names:
+            names.append(Variable.ABOVE_LOWEST_M.value)
         try:
-            return read_bands(
-                region_tif(self._parcel.root, analysis.id),
-                [layer.variable.value for layer in self._layers(analysis)],
-            )
+            return read_bands(region_tif(self._parcel.root, analysis.id), names)
         except ValueError as exc:
             raise ParcelError(ParcelFailure.UNREADABLE, str(exc)) from exc
 
@@ -224,6 +226,9 @@ class ExportService:
             height, width = grid.shape
             step = max(1, -(-max(height, width) // self._report.map_max_px))
             shown = grid[::step, ::step]
+            if isinstance(layer, ZoneLayer) and analysis.comparison is not None:
+                above = bands[Variable.ABOVE_LOWEST_M.value][::step, ::step]
+                shown = drawn_shades(analysis.comparison, shown, above, layer.line_share)
             west, north = transform.c, transform.f
             east = west + width * transform.a
             south = north + height * transform.e

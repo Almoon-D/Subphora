@@ -909,6 +909,8 @@ export interface Zone {
   /** Metres above the lowest part of the same ground; null where it is too flat to split. */
   above_low_m: number | null;
   above_high_m: number | null;
+  /** The metres its ground rises in all; null when flat. */
+  ground_relief_m: number | null;
 }
 
 /** An area's spots compared with each other: an order with its reasons, never a score. */

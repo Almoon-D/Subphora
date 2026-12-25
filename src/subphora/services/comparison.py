@@ -28,7 +28,7 @@ from subphora.domain.comparison import (
 from subphora.domain.potential import InputSource, Variable
 from subphora.geo.grid import GridWindow, transform_xy
 from subphora.geo.raster import FloatGrid
-from subphora.model.comparison import Comparison, compare_spots, smoothed
+from subphora.model.comparison import Comparison, ZoneCells, compare_spots, smoothed, zone_shades
 from subphora.model.evaluate import Category
 from subphora.model.materials import materials_in, repaired, water_class
 from subphora.services.national_compute import categorical
@@ -90,7 +90,7 @@ def compare_area(
     bodies = np.unique(np.nan_to_num(body_codes[area][inside], nan=-1.0))
     answer = AreaComparison(
         zones=tuple(
-            _zone(rank, zone.cells, zone.group, found, codes, units, cell_m2)
+            _zone(rank, zone, found, codes, units, cell_m2)
             for rank, zone in enumerate(found.zones, start=1)
         ),
         ground=_ground(inputs, found, codes, units, classes, materials, cell_m2),
@@ -127,22 +127,22 @@ def _texts(
 
 def _zone(
     rank: int,
-    cells: NDArray[np.bool_],
-    group: int,
+    zone: ZoneCells,
     found: Comparison,
     codes: FloatGrid,
     units: Sequence[Category],
     cell_m2: float,
 ) -> Zone:
-    above = found.above_m[cells]
-    told = not np.isnan(above).any()
+    above = found.above_m[zone.cells]
+    told = zone.relief_m is not None
     return Zone(
         rank=rank,
-        area_m2=float(cells.sum()) * cell_m2,
-        ground_group=group + 1,
-        ground=_texts(cells, codes, units),
+        area_m2=float(zone.cells.sum()) * cell_m2,
+        ground_group=zone.group + 1,
+        ground=_texts(zone.cells, codes, units),
         above_low_m=float(above.min()) if told else None,
         above_high_m=float(above.max()) if told else None,
+        ground_relief_m=zone.relief_m,
     )
 
 
@@ -180,6 +180,21 @@ def _ground(
         state=state,
         units=tuple(sorted(listed, key=lambda u: -u.area_m2)),
         source=inputs.ground_source,
+    )
+
+
+def drawn_shades(
+    answer: AreaComparison, rating: FloatGrid, above_m: FloatGrid, line_share: float
+) -> FloatGrid:
+    """What the comparison's layer draws (``zone_shades``), from the values kept."""
+    count = len(answer.zones)
+    place = np.round((1.0 - rating) * (count - 1))
+    return zone_shades(
+        np.where(np.isnan(place), -1, place).astype(np.int64),
+        [zone.ground_group - 1 for zone in answer.zones],
+        [zone.ground_relief_m for zone in answer.zones],
+        above_m,
+        line_share,
     )
 
 

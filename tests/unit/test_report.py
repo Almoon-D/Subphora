@@ -20,7 +20,7 @@ import pytest
 import rasterio
 from pypdf import PdfReader
 
-from subphora.config import REPO_ROOT, Settings
+from subphora.config import REPO_ROOT, Settings, load_settings
 from subphora.domain.aoi import AreaOfInterest
 from subphora.domain.comparison import AreaComparison, GroundState
 from subphora.domain.field import ObservationKind
@@ -372,6 +372,29 @@ def test_the_report_says_plainly_that_no_spot_stands_out_and_what_was_not_tested
     assert "Sin comparar: 2" in zones_section(farm(40, ("Margas", None)).answer)
 
 
+def zones_legend(comparison: AreaComparison | None) -> str:
+    writer = _Writer.__new__(_Writer)
+    writer.c = catalogue()
+    writer.analysis = AreaAnalysis.model_construct(comparison=comparison)
+    return writer._zone_legend(load_settings().comparison.layer)
+
+
+def test_the_map_of_zones_explains_each_ground_and_never_promises_more_water() -> None:
+    assert zones_legend(None) == ""
+    # One ground that rises: its ramp from low to high, no name to tell it from another.
+    one = zones_legend(farm(40, ("Margas", "Margas")).answer)
+    assert one.count("linear-gradient") == 1
+    assert "Más bajo \u2013 37 m más alto" in one
+    assert "1.º" not in one
+    # Two flat grounds: a colour each, in the order to look at them.
+    two = zones_legend(farm(2, ("Margas", "Gravas")).answer)
+    assert "linear-gradient" not in two
+    assert two.index("1.º Gravas. Llano") < two.index("2.º Margas. Llano")
+    assert "Otro color: otro tipo de terreno" in two
+    # The caption of the map says what the shade is not.
+    assert "ni dice cuánta hay" in catalogue().t("national.unit.zone")
+
+
 def test_every_message_the_report_names_is_in_the_catalogue() -> None:
     messages = json.loads((REPO_ROOT / "web/src/i18n/es.json").read_text(encoding="utf-8"))
     named: set[str] = set()
@@ -400,7 +423,6 @@ def test_every_message_the_report_names_is_in_the_catalogue() -> None:
     ],
 )
 def test_report_settings_refuse(change: dict[str, Any], message: str) -> None:
-    from subphora.config import load_settings
 
     raw = load_settings().model_dump(mode="json")
     raw["report"] = {**raw["report"], **change}

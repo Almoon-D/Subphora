@@ -151,8 +151,10 @@ def no_trend(settings: Settings) -> LevelTrend:
 
 def write_levels(settings: Settings, root: Path) -> None:
     """Two piezometers of the synthetic body near Madrid, and one of another body nearer;
-    the first has 12 years of levels falling 0.5 m a year, the others too few for a trend."""
+    the first has 12 years of levels falling 0.5 m a year, the others too few for a trend. In the
+    drought of 2012 the water of each fell 4 m, and it follows the rain of several years."""
     from subphora.domain.depth import LevelsSource
+    from subphora.domain.drought import DroughtRecord, RainMemory
     from subphora.domain.piezometry import Piezometer, PiezometryDataset
     from subphora.store.piezometry import write_piezometry
 
@@ -178,6 +180,14 @@ def write_levels(settings: Settings, root: Path) -> None:
             last=date(2024, 12, 1),
             sources=("miteco-piezometry-db",),
             trend=computed if key == 1 else no_trend(settings),
+            drought=DroughtRecord(
+                drop_m=4,
+                lowest=date(2012, 9, 1),
+                yearly_m=2,
+                first=date(2005, 1, 1),
+                last=date(2024, 12, 1),
+            ),
+            rain=RainMemory.YEARS,
         )
 
     write_piezometry(

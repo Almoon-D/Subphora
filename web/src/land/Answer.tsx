@@ -15,6 +15,7 @@ import type {
 import { formatNumber, lookup, t } from "../i18n/index.ts";
 import { LegalChip } from "../legal/LegalPanel.tsx";
 import { ScoreWithConfidence } from "../map/Explanation.tsx";
+import { Drought } from "../parcel/Drought.tsx";
 import { euros, MeanScore } from "../parcel/ParcelPanel.tsx";
 import { WellGauge } from "../parcel/WellGauge.tsx";
 import { SpotZone, ZonesBrief, ZonesKey } from "../parcel/Zones.tsx";
@@ -110,6 +111,7 @@ export function AreaAnswer({
             {t(comparison && comparison.zones.length === 0 ? "spot.any" : "spot.first")}
           </h3>
           <WaterFacts depth={first.depth} cost={first.cost} />
+          {first.drought && <Drought outlook={first.drought} />}
           <LegalChip status={first.legal} />
           <button
             type="button"
@@ -159,6 +161,7 @@ export function SpotAnswer({
           )}
           <Colours layer={layer} comparison={comparison} />
           {explained.explanation.depth && <WaterFacts depth={explained.explanation.depth.public} cost={null} />}
+          {explained.explanation.depth?.drought && <Drought outlook={explained.explanation.depth.drought} />}
         </>
       )}
     </div>

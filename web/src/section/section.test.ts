@@ -6,6 +6,7 @@ import { readFileSync } from "node:fs";
 import type { Contact, CrossSection, FaultCrossing, WaterTablePoint } from "../api.ts";
 import {
   contactLine,
+  droughtStretches,
   exaggeration,
   faultBlock,
   frameOf,
@@ -168,5 +169,27 @@ describe("waterBelow", () => {
     expect(waterBelow(SECTION, { ...here, ground_m: null }, 50)).toBeNull();
     expect(waterBelow({ ...SECTION, water_table: [] }, here, 50)).toBeNull();
     expect(waterBelow(SECTION, { ...here, distance_m: -1e6 }, 50)).toBeNull();
+  });
+});
+
+describe("the level in a drought", () => {
+  it("runs under the water table by its fall, no deeper than the drawing", () => {
+    const points = SECTION.water_table;
+    const { bottom } = verticalRange(SECTION);
+    const [first] = droughtStretches(points, bottom);
+    const point = points.find((p) => p.water_table !== null);
+    expect(first?.[0]?.[0]).toBe(point?.distance_m);
+    expect(first?.[0]?.[1]).toBeCloseTo((point?.water_table?.elevation_m ?? 0) - (point?.drought?.drop_m ?? 0));
+    expect(droughtStretches(points, 9999)[0]?.[0]?.[1]).toBe(9999);
+  });
+
+  it("is not drawn, nor its depth told, where it is unknown", () => {
+    const points = SECTION.water_table.map((p) => ({ ...p, drought: null }));
+    expect(droughtStretches(points, -9999)).toEqual([]);
+    const column = SECTION.columns[10];
+    if (!column) throw new Error("no column");
+    expect(waterBelow({ ...SECTION, water_table: points }, column, SECTION.column_m * 2)?.drought).toBeNull();
+    const below = waterBelow(SECTION, column, SECTION.column_m * 2);
+    expect(below?.drought).toBeGreaterThan(below?.depth ?? Infinity);
   });
 });

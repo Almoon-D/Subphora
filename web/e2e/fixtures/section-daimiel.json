@@ -11,7 +11,7 @@
   "crs": "EPSG:25830",
   "length_m": 1193.871136180595,
   "azimuth_deg": 90.38539794380212,
-  "built_at": "2026-12-25T12:03:52.265087Z",
+  "built_at": "2026-12-25T14:14:40.845862Z",
   "column_m": 25.40151353575734,
   "row_m": 10.0,
   "depth_m": 300.0,
@@ -1118,6 +1118,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1009.3637492703115
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.872056024445784,
+        "drop_low_m": 1.461616807333735,
+        "drop_high_m": 16.564990483115665,
+        "range_holds": 0.8,
+        "yearly_m": 2.0493280729086547,
+        "safe_depth_m": 106.56587765223105,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1009.3637492703115,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1132,6 +1153,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1038.3200787136252
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.872858106325379,
+        "drop_low_m": 1.4618574318976136,
+        "drop_high_m": 16.56771756150629,
+        "range_holds": 0.8,
+        "yearly_m": 2.050478394558902,
+        "safe_depth_m": 108.01706034650914,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1038.3200787136252,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1146,6 +1188,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1068.8082381514778
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.869522940921402,
+        "drop_low_m": 1.4608568822764205,
+        "drop_high_m": 16.556377999132767,
+        "range_holds": 0.8,
+        "yearly_m": 2.0498540543262975,
+        "safe_depth_m": 107.89624108048778,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1068.8082381514778,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1160,6 +1223,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1100.7009451176843
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.8691564676684935,
+        "drop_low_m": 1.460746940300548,
+        "drop_high_m": 16.555131990072876,
+        "range_holds": 0.8,
+        "yearly_m": 2.050429029590189,
+        "safe_depth_m": 108.81138159418683,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1100.7009451176843,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1174,6 +1258,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1133.879688409352
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.8646320583956655,
+        "drop_low_m": 1.4593896175186996,
+        "drop_high_m": 16.539748998545264,
+        "range_holds": 0.8,
+        "yearly_m": 2.0491881432965156,
+        "safe_depth_m": 108.15375425232027,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1133.879688409352,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1188,6 +1293,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1168.2348999901026
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.863259591106674,
+        "drop_low_m": 1.4589778773320021,
+        "drop_high_m": 16.535082609762693,
+        "range_holds": 0.8,
+        "yearly_m": 2.049197543193848,
+        "safe_depth_m": 108.5413344457642,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1168.2348999901026,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1202,6 +1328,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1203.66584726944
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.857705454113564,
+        "drop_low_m": 1.457311636234069,
+        "drop_high_m": 16.516198543986118,
+        "range_holds": 0.8,
+        "yearly_m": 2.047357080309753,
+        "safe_depth_m": 107.37541123799396,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1203.66584726944,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1216,6 +1363,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1240.0803275484454
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.855566568002218,
+        "drop_low_m": 1.4566699704006654,
+        "drop_high_m": 16.50892633120754,
+        "range_holds": 0.8,
+        "yearly_m": 2.0468597058050393,
+        "safe_depth_m": 107.28499251553389,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1240.0803275484454,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1230,6 +1398,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1277.3942313256996
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.8492389078202445,
+        "drop_low_m": 1.4547716723460733,
+        "drop_high_m": 16.48741228658883,
+        "range_holds": 0.8,
+        "yearly_m": 2.0444937808559183,
+        "safe_depth_m": 105.68144608616828,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1277.3942313256996,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1244,6 +1433,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1315.5310267103641
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.846673630238939,
+        "drop_low_m": 1.4540020890716818,
+        "drop_high_m": 16.478690342812392,
+        "range_holds": 0.8,
+        "yearly_m": 2.0436067051211135,
+        "safe_depth_m": 105.20425941539627,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1315.5310267103641,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1258,6 +1468,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1354.4212043573825
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.8399428850844,
+        "drop_low_m": 1.45198286552532,
+        "drop_high_m": 16.45580580928696,
+        "range_holds": 0.8,
+        "yearly_m": 2.040853107261759,
+        "safe_depth_m": 103.27330868353764,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1354.4212043573825,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1272,6 +1503,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1335.6167624739871
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.833112537165062,
+        "drop_low_m": 1.4499337611495184,
+        "drop_high_m": 16.43258262636121,
+        "range_holds": 0.8,
+        "yearly_m": 2.037946341327396,
+        "safe_depth_m": 101.09562042543989,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1335.6167624739871,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1286,6 +1538,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1297.0840177486637
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.830739867952447,
+        "drop_low_m": 1.4492219603857341,
+        "drop_high_m": 16.42451555103832,
+        "range_holds": 0.8,
+        "yearly_m": 2.036808806180095,
+        "safe_depth_m": 100.10323535095287,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1297.0840177486637,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1300,6 +1573,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1259.337452218388
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.8242560783325965,
+        "drop_low_m": 1.4472768234997788,
+        "drop_high_m": 16.402470666330828,
+        "range_holds": 0.8,
+        "yearly_m": 2.0338299687488646,
+        "safe_depth_m": 97.76988659676759,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1259.337452218388,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1314,6 +1608,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1222.4498945080402
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.8227000123373545,
+        "drop_low_m": 1.4468100037012064,
+        "drop_high_m": 16.397180041947006,
+        "range_holds": 0.8,
+        "yearly_m": 2.032824764372505,
+        "safe_depth_m": 96.7491785519448,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1222.4498945080402,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1328,6 +1643,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1186.501465303458
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.817129189685698,
+        "drop_low_m": 1.4451387569057093,
+        "drop_high_m": 16.378239244931372,
+        "range_holds": 0.8,
+        "yearly_m": 2.030029384709983,
+        "safe_depth_m": 94.46720616050109,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1186.501465303458,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1342,6 +1678,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1151.580117192727
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.816905814084781,
+        "drop_low_m": 1.4450717442254344,
+        "drop_high_m": 16.377479767888257,
+        "range_holds": 0.8,
+        "yearly_m": 2.0293971494956873,
+        "safe_depth_m": 93.57602440989689,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1151.580117192727,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1356,6 +1713,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1117.7821174190844
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.8127644842547035,
+        "drop_low_m": 1.443829345276411,
+        "drop_high_m": 16.363399246465992,
+        "range_holds": 0.8,
+        "yearly_m": 2.027033293069528,
+        "safe_depth_m": 91.49740477516717,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1117.7821174190844,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1370,6 +1748,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1085.212428187174
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.814260304478813,
+        "drop_low_m": 1.4442780913436437,
+        "drop_high_m": 16.368485035227962,
+        "range_holds": 0.8,
+        "yearly_m": 2.0269738698040696,
+        "safe_depth_m": 90.87831027729779,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1085.212428187174,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1384,6 +1783,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1053.9849254727228
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.811910274714902,
+        "drop_low_m": 1.4435730824144704,
+        "drop_high_m": 16.360494934030665,
+        "range_holds": 0.8,
+        "yearly_m": 2.0252384911179484,
+        "safe_depth_m": 89.1335783406429,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1053.9849254727228,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1398,6 +1818,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 1024.2223823545032
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.81528925541686,
+        "drop_low_m": 1.444586776625058,
+        "drop_high_m": 16.371983468417323,
+        "range_holds": 0.8,
+        "yearly_m": 2.025872577694373,
+        "safe_depth_m": 88.90270922277661,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 1024.2223823545032,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1412,6 +1853,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 996.0561281732174
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.814854353400097,
+        "drop_low_m": 1.444456306020029,
+        "drop_high_m": 16.37050480156033,
+        "range_holds": 0.8,
+        "yearly_m": 2.0248772551371443,
+        "safe_depth_m": 87.59241381669376,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 996.0561281732174,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1426,6 +1888,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 969.6252827709967
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.820014625641201,
+        "drop_low_m": 1.44600438769236,
+        "drop_high_m": 16.388049727180082,
+        "range_holds": 0.8,
+        "yearly_m": 2.026228924419115,
+        "safe_depth_m": 87.83367880434305,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 969.6252827709967,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1440,6 +1923,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 945.0754594570371
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.8213575534865285,
+        "drop_low_m": 1.4464072660459586,
+        "drop_high_m": 16.392615681854195,
+        "range_holds": 0.8,
+        "yearly_m": 2.0259903838707283,
+        "safe_depth_m": 87.0251917214498,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 945.0754594570371,
+        "worst_years": [
+          2012
+        ]
       }
     },
     {
@@ -1454,6 +1958,27 @@
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
         "nearest_m": 922.5568360317391
+      },
+      "drought": {
+        "state": "estimated",
+        "reason": null,
+        "drop_m": 4.827963380346094,
+        "drop_low_m": 1.448389014103828,
+        "drop_high_m": 16.41507549317672,
+        "range_holds": 0.8,
+        "yearly_m": 2.0280000795719864,
+        "safe_depth_m": 87.78949412770316,
+        "safe_holds": 0.9,
+        "course": "unclear",
+        "course_right": null,
+        "rain": "years",
+        "rain_right": 0.65,
+        "from_year": 2004,
+        "piezometers": 2,
+        "nearest_m": 922.5568360317391,
+        "worst_years": [
+          2012
+        ]
       }
     }
   ],
@@ -13261,7 +13786,7 @@
       "service_id": "ign-mdt-wcs",
       "publisher": "Instituto Geográfico Nacional (IGN)",
       "attribution": "MDT CC-BY 4.0 scne.es",
-      "retrieved_at": "2026-12-25T12:03:48.587556Z",
+      "retrieved_at": "2026-12-25T14:14:35.480225Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": 5.0,
@@ -13273,7 +13798,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T12:03:52.193350Z",
+      "retrieved_at": "2026-12-25T14:14:40.772029Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -13285,7 +13810,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T12:03:52.194132Z",
+      "retrieved_at": "2026-12-25T14:14:40.772720Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -13297,7 +13822,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T12:03:52.193798Z",
+      "retrieved_at": "2026-12-25T14:14:40.773347Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -13309,7 +13834,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T12:03:52.194881Z",
+      "retrieved_at": "2026-12-25T14:14:40.771297Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -13321,7 +13846,7 @@
       "service_id": "miteco-gw-status",
       "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
       "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-      "retrieved_at": "2026-12-25T12:03:52.196078Z",
+      "retrieved_at": "2026-12-25T14:14:40.774097Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -13333,7 +13858,7 @@
       "service_id": "igme-boreholes",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T12:03:50.374118Z",
+      "retrieved_at": "2026-12-25T14:14:38.103285Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -13345,7 +13870,7 @@
       "service_id": "igme-iryda",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T12:03:49.077987Z",
+      "retrieved_at": "2026-12-25T14:14:36.162095Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,

@@ -26,6 +26,7 @@ from subphora.config.model import BreaksLookup, ModelSettings
 from subphora.config.national import NationalSettings
 from subphora.config.packs import PacksSettings
 from subphora.config.parcel import ParcelSettings
+from subphora.config.rain_memory import RainMemorySettings
 from subphora.config.regional import RegionalSettings, qualification_failures
 from subphora.config.report import ReportSettings
 from subphora.config.search import SearchSettings
@@ -60,6 +61,7 @@ __all__ = [
     "PacksSettings",
     "ParcelSettings",
     "PiezometrySettings",
+    "RainMemorySettings",
     "RegionalSettings",
     "ReportSettings",
     "SearchSettings",
@@ -96,6 +98,7 @@ class Settings(Section):
     comparison: ComparisonSettings
     validation: ValidationSettings
     piezometry: PiezometrySettings
+    rain_memory: RainMemorySettings
     drilling: DrillingSettings
     section: SectionSettings
     legal: LegalSettings
@@ -126,6 +129,7 @@ class Settings(Section):
             raise ValueError("piezometry: each source of levels is imported once")
         old = self.piezometry.old_wells
         self._catalogued("piezometry.old_wells.service", old.service, "rest")
+        self._catalogued("rain_memory.grids.service", self.rain_memory.grids.service, "download")
         return self
 
     @model_validator(mode="after")

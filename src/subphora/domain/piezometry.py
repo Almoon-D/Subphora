@@ -18,6 +18,7 @@ from pydantic import Field, model_validator
 
 from subphora.domain import DomainModel
 from subphora.domain.depth import LevelsSource
+from subphora.domain.drought import DroughtRecord, RainMemory
 from subphora.domain.trend import LevelTrend
 
 
@@ -42,6 +43,11 @@ class Piezometer(DomainModel):
     # The services whose levels fall in the summarised window.
     sources: tuple[str, ...] = Field(min_length=1)
     trend: LevelTrend
+    # How its water fell in the droughts since a year, where its series is long enough
+    # (decision 0070).
+    drought: DroughtRecord | None = None
+    # Which rain its level follows, where that was measured (decision 0071).
+    rain: RainMemory | None = None
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:

@@ -145,33 +145,42 @@ export interface WaterLevel {
   high: number;
 }
 
-/** The water table under a column now (years 0), or in `years` if its trend continues,
- * the range widened by the trend's own range; null where it is unknown, or where a
- * scenario is asked and the column has no trend. */
-export function waterLevel(column: BlockColumn, years: number): WaterLevel | null {
+/** When the water is drawn: now (0), in so many years if its trend continues, or in a drought. */
+export type When = number | "drought";
+
+/** The water table under a column now, in some years if its trend continues, or in a drought
+ * (decision 0070), the range widened by the trend's or the fall's own range; null where it is
+ * unknown, or where the column has no trend or no drought outlook. */
+export function waterLevel(column: BlockColumn, when: When): WaterLevel | null {
   const water = column.water;
   if (water.state !== "estimated" || water.elevation_m === null || water.low_m === null || water.high_m === null) {
     return null;
   }
-  if (years === 0) {
+  if (when === 0) {
     return { elevation: water.elevation_m, low: water.low_m, high: water.high_m };
+  }
+  if (when === "drought") {
+    const { drought_drop_m: drop, drought_drop_low_m: least, drought_drop_high_m: most } = water;
+    return drop == null || least == null || most == null
+      ? null
+      : { elevation: water.elevation_m - drop, low: water.low_m - most, high: water.high_m - least };
   }
   if (water.slope_m_per_year === null || water.slope_low === null || water.slope_high === null) {
     return null;
   }
   return {
-    elevation: water.elevation_m + water.slope_m_per_year * years,
-    low: water.low_m + water.slope_low * years,
-    high: water.high_m + water.slope_high * years,
+    elevation: water.elevation_m + water.slope_m_per_year * when,
+    low: water.low_m + water.slope_low * when,
+    high: water.high_m + water.slope_high * when,
   };
 }
 
-/** How many columns have a water level at `years` (and of how many shown). */
-export function waterCount(block: SubsurfaceBlock, cut: Cut, years: number): { drawn: number; columns: number } {
+/** How many columns have a water level then (and of how many shown). */
+export function waterCount(block: SubsurfaceBlock, cut: Cut, when: When): { drawn: number; columns: number } {
   const shown = block.columns.filter(
     (c) => c.row <= cut.north && c.column <= cut.east && c.ground_m !== null && (!cut.insideOnly || c.inside),
   );
-  return { drawn: shown.filter((c) => waterLevel(c, years) !== null).length, columns: shown.length };
+  return { drawn: shown.filter((c) => waterLevel(c, when) !== null).length, columns: shown.length };
 }
 
 export type Described =

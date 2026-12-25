@@ -123,6 +123,7 @@ async def test_a_point_gets_its_map_candidates_and_layers(
         # No depth, no scenario from it.
         assert candidate["scenario"]["state"] == "unknown"
         assert candidate["scenario"]["reason"] == "depth_unknown"
+        assert candidate["drought"]["state"] == "unknown"
     xy = [(c["local"]["x"], c["local"]["y"]) for c in candidates]
     for i, a in enumerate(xy):
         for b in xy[i + 1 :]:
@@ -440,7 +441,18 @@ async def test_a_map_takes_the_national_skill_and_gives_each_candidate_depth_and
         assert ten["depth_m"] == pytest.approx(depth["depth_m"] + 5, abs=0.3)
         assert twenty["depth_m"] == pytest.approx(depth["depth_m"] + 10, abs=0.5)
         assert ten["low_m"] <= ten["depth_m"] <= ten["high_m"]
+        # Whether it lasts through a drought, from the same two piezometers.
+        drought = candidate["drought"]
+        assert (drought["state"], drought["piezometers"]) == ("estimated", 2)
+        assert drought["drop_low_m"] < drought["drop_m"] < drought["drop_high_m"]
+        assert drought["safe_depth_m"] > depth["high_m"]
+        assert (drought["rain"], drought["worst_years"]) == ("years", [2012])
+        # One of the two has a trend: too few to tell what the level has done.
+        assert drought["course"] == "unclear"
     assert explained.json()["estimate"] == first["estimate"]
+    # The tapped spot says it too, beside its public depth.
+    here = explained.json()["depth"]
+    assert here["drought"]["safe_depth_m"] > here["public"]["high_m"]
 
 
 async def test_a_new_import_or_build_makes_the_area_a_new_job(

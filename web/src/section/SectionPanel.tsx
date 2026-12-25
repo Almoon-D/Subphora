@@ -16,6 +16,7 @@ import { compass, faded, groupColour, stretchesOf, type Through } from "./compos
 import { CompositionLegend, DrilledHere, Foundation, groupName, PatternDefs, patternFill, RealLog } from "./Composition.tsx";
 import {
   contactLine,
+  droughtStretches,
   exaggeration,
   type Frame,
   frameOf,
@@ -38,6 +39,8 @@ type Mode = "probable" | "known";
 // How near, in pixels, a tap must be to a mark to pick it rather than the cell under it.
 const PICK_PX = 6;
 const WATER = "#1f6fd1";
+/** Dotted, and darker than the level it falls from. */
+const DROUGHT = "#0b2f6b";
 const FAULT = "#c0392b";
 
 function percent(value: number): string {
@@ -131,7 +134,7 @@ function Explanation({ section, picked }: { section: CrossSection; picked: Picke
       );
     }
     case "water": {
-      const table = picked.point.water_table;
+      const { water_table: table, drought } = picked.point;
       if (!table) {
         return null;
       }
@@ -153,6 +156,16 @@ function Explanation({ section, picked }: { section: CrossSection; picked: Picke
               nearest: metres(table.nearest_m),
             })}
           </p>
+          {drought?.drop_m != null && (
+            <p>
+              {t("section.waterDrought", {
+                year: String(drought.from_year ?? ""),
+                drop: metres(drought.drop_m),
+                low: metres(drought.drop_low_m ?? drought.drop_m),
+                high: metres(drought.drop_high_m ?? drought.drop_m),
+              })}
+            </p>
+          )}
         </>
       );
     }
@@ -361,6 +374,18 @@ function Drawing({ section, mode, frame, marked, onPick }: DrawingProps) {
               </g>
             );
           })}
+        {droughtStretches(section.water_table, bottom).map((stretch) => (
+          <polyline
+            key={`drought-${String(stretch[0]?.[0] ?? 0)}`}
+            className="section-drought"
+            points={stretch.map(([d, e]) => `${x(d).toFixed(1)},${y(e).toFixed(1)}`).join(" ")}
+            fill="none"
+            stroke={DROUGHT}
+            strokeWidth={2}
+            strokeDasharray="1 4"
+            strokeLinecap="round"
+          />
+        ))}
         {(probable ? [] : section.contacts)
           .filter((c) => c.state !== "at_fault")
           .map((c) => {
@@ -493,6 +518,12 @@ function Legend({ section, mode }: { section: CrossSection; mode: Mode }) {
         <li>
           <span className="swatch" style={{ background: WATER }} />
           {t("section.legendWater")}
+        </li>
+      )}
+      {section.water_table.some((p) => p.drought?.drop_m != null) && (
+        <li>
+          <span className="swatch" style={{ background: DROUGHT }} />
+          {t("section.legendDrought")}
         </li>
       )}
       {section.faults.length > 0 && (

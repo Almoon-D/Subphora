@@ -3,6 +3,7 @@
 its JSON file, with numbers, dates and units written as the interface writes them."""
 
 import json
+import math
 import re
 from collections.abc import Mapping
 from datetime import date, datetime
@@ -84,6 +85,11 @@ class Catalogue:
 
     def percent(self, share: float) -> str:
         return f"{self.number(share * 100)}\u00a0%"
+
+    @staticmethod
+    def out_of_ten(share: float) -> int:
+        """A share as "n of every 10 times", never 10 (as the app's own screens do)."""
+        return min(9, math.floor(share * 10 + 0.5))
 
     def score(self, value: float) -> str:
         return self.number(value, 2)

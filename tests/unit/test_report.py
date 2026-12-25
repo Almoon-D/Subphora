@@ -24,6 +24,7 @@ from pypdf import PdfReader
 from subphora.config import REPO_ROOT, Settings, load_settings
 from subphora.domain.aoi import AreaOfInterest
 from subphora.domain.comparison import AreaComparison, GroundState
+from subphora.domain.drought import DroughtOutlook, DroughtUnknown, LevelCourse, RainMemory
 from subphora.domain.field import ObservationKind
 from subphora.domain.legal import LegalState
 from subphora.domain.old_boreholes import OldBorehole, OldBoreholes, PumpingTest
@@ -167,6 +168,13 @@ async def test_the_report_and_pack_hold_everything_with_depth_and_field_records(
     assert text.index("Empieza por la zona 1") < text.index("Índice 0,")
     assert "Profundidad del agua: unos" in text
     assert "Coste de perforación: entre" in text
+    # Whether the water lasts, with the depth a well needs, how often that held and its basis.
+    assert "¿Aguanta la sequía?" in text
+    assert re.search(r"con un pozo de más de \d+ m", text)
+    assert "Acierta 9 de cada 10 veces" in text
+    assert "Es una reserva de años" in text
+    assert "No está claro si el nivel lleva años bajando" in text
+    assert "lo tuvieron en 2012" in text
     assert "Roca carbonatada (posible karst)" in text
     assert "Organismo competente" in text
     assert "Orientación, no asesoramiento legal" in text
@@ -424,6 +432,39 @@ def test_the_report_lists_the_old_boreholes_as_facts_and_what_is_missing() -> No
     assert "puede faltar alguno" in failed
 
 
+def drought_section(outlook: DroughtOutlook) -> str:
+    writer = _Writer.__new__(_Writer)
+    writer.c = catalogue()
+    return writer._drought(outlook)
+
+
+def test_the_report_says_why_it_cannot_tell_of_a_drought_nor_how_deep_to_drill() -> None:
+    for reason in DroughtUnknown:
+        text = drought_section(DroughtOutlook(state="unknown", reason=reason))
+        assert "No se sabe:" in text
+        assert 'data-missing="drought"' in text
+    outlook = DroughtOutlook(
+        state="estimated",
+        drop_m=4,
+        drop_low_m=1,
+        drop_high_m=13,
+        range_holds=0.8,
+        yearly_m=2,
+        course=LevelCourse.FALLING,
+        course_right=0.83,
+        from_year=2004,
+        piezometers=3,
+        nearest_m=2300,
+        worst_years=(2012, 2023),
+    )
+    text = drought_section(outlook)
+    assert "No se sabe qué profundidad hace falta" in text
+    assert "Probablemente sí" not in text
+    assert "El nivel lleva años bajando" in text
+    assert "No se sabe si es de la lluvia reciente" in text
+    assert "2012, 2023" in text
+
+
 def zones_legend(comparison: AreaComparison | None) -> str:
     writer = _Writer.__new__(_Writer)
     writer.c = catalogue()
@@ -455,6 +496,9 @@ def test_every_message_the_report_names_is_in_the_catalogue() -> None:
         named |= set(re.findall(r"""(?:\.t|lookup)\(\s*["']([a-zA-Z0-9_.-]+)["']""", source))
     built = (
         [f"report.limit.{n}" for n in range(1, 7)]
+        + [f"drought.unknown.{reason}" for reason in DroughtUnknown]
+        + [f"drought.rain.{kind}" for kind in RainMemory]
+        + [f"drought.course.{course}" for course in LevelCourse]
         + [f"zones.ground.{state}" for state in GroundState]
         + ["zones.check", "zones.noneCheck", "detailed.candidatesHintZones", "detailed.tieZone"]
         + [f"report.legalShort.{state}" for state in LegalState]

@@ -29,7 +29,7 @@ import math
 import statistics
 import unicodedata
 from collections import defaultdict
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass, field, replace
 from datetime import date, datetime, timedelta
 from itertools import combinations
@@ -38,12 +38,15 @@ from pathlib import Path
 import numpy as np
 
 from subphora.config import Settings
-from subphora.config.depth import LevelSummary, PiezometrySettings, WaterTableSettings
+from subphora.config.depth import LevelSummary, PiezometrySettings
 from subphora.countries.es.crs import utm_crs, utm_zone
 from subphora.domain.depth import LevelsSource
+from subphora.domain.drought import RainMemory
 from subphora.domain.piezometry import Piezometer, PiezometryDataset
 from subphora.geo.grid import transform_xy
 from subphora.model.depth import HeldOut, PiezometerPoint, held_out, relief_near
+from subphora.model.drought import DroughtHeldOut, drought_record
+from subphora.model.drought import held_out as held_out_drought
 from subphora.model.trend import level_trend
 from subphora.services.basin_levels import BasinLevels, read_basin
 from subphora.sources.piezometry import access_file, export_table, sha256_of
@@ -180,9 +183,19 @@ def _fold(text: str) -> str:
     return "".join(ch for ch in plain.lower().lstrip("0123456789-. ") if ch.isalnum())
 
 
-def import_piezometry(settings: Settings, root: Path, now: datetime) -> PiezometryDataset:
-    """Read the national database and the basin files present, summarise each piezometer
-    and write the result; raises PiezometryReadError when a file cannot be read."""
+@dataclass(frozen=True, slots=True)
+class _Read:
+    """The stations of every file, and what was read: the services in order, each one's file
+    name and sha256, and how many stations and levels."""
+
+    stations: dict[str, _Station]
+    services: list[str]
+    files: dict[str, tuple[str, str]]
+    read: int
+    levels_read: int
+
+
+def _read_stations(settings: Settings, root: Path) -> _Read:
     piezometry = settings.piezometry
     path = piezometry.input_path(root)
     stations, read, levels_read, national = _national(piezometry, path)
@@ -198,8 +211,41 @@ def import_piezometry(settings: Settings, root: Path, now: datetime) -> Piezomet
         services.append(basin.service)
         levels_read += found.rows_read
         read += _join(stations, found, basin.service, basin.crs, basin.flag_within_m, piezometry)
+    return _Read(stations, services, files, read, levels_read)
+
+
+@dataclass(frozen=True, slots=True)
+class Series:
+    """A station's place and its levels, without the readings its sources flag."""
+
+    code: str
+    longitude: float
+    latitude: float
+    levels: list[tuple[date, float]]
+
+
+def read_series(settings: Settings, root: Path) -> list[Series]:
+    """Every station's whole series, from the files ``import_piezometry`` reads."""
+    return [
+        Series(
+            code=station.code,
+            longitude=station.longitude,
+            latitude=station.latitude,
+            levels=[(day, value) for day, (value, _) in station.kept().items()],
+        )
+        for station in _read_stations(settings, root).stations.values()
+    ]
+
+
+def import_piezometry(settings: Settings, root: Path, now: datetime) -> PiezometryDataset:
+    """Read the national database and the basin files present, summarise each piezometer
+    and write the result; raises PiezometryReadError when a file cannot be read."""
+    piezometry = settings.piezometry
+    found = _read_stations(settings, root)
+    stations, services, files = found.stations, found.services, found.files
     today = now.date()
-    summaries = [_summarised(s, piezometry, today) for s in stations.values()]
+    rain = settings.rain_memory.by_code()
+    summaries = [_summarised(s, piezometry, rain, today) for s in stations.values()]
     kept = [p for p, _ in (x for x in summaries if x is not None)]
     periods: dict[str, list[date]] = defaultdict(list)
     for _, used in (x for x in summaries if x is not None):
@@ -227,13 +273,13 @@ def import_piezometry(settings: Settings, root: Path, now: datetime) -> Piezomet
         )
     dataset = PiezometryDataset(
         sources=tuple(sources),
-        piezometers_read=read,
-        levels_read=levels_read,
-        left_out=read - len(kept),
+        piezometers_read=found.read,
+        levels_read=found.levels_read,
+        left_out=found.read - len(kept),
         piezometers=tuple(kept),
     )
     write_piezometry(piezometry.output_path(root), dataset)
-    _log.info("%d piezometers kept of %d", len(kept), read)
+    _log.info("%d piezometers kept of %d", len(kept), found.read)
     return dataset
 
 
@@ -327,7 +373,10 @@ def _join(
 
 
 def _summarised(
-    station: _Station, settings: PiezometrySettings, today: date
+    station: _Station,
+    settings: PiezometrySettings,
+    rain: Mapping[str, RainMemory],
+    today: date,
 ) -> tuple[Piezometer, dict[str, tuple[date, date]]] | None:
     """The piezometer's summary and, per source, the first and last day it gives in the
     summarised window; None when it is left out."""
@@ -358,6 +407,8 @@ def _summarised(
         last=summary.last,
         sources=tuple(s for s in order if s in days),
         trend=level_trend(station.id, levels, settings.trend, today, station.left_out_flagged),
+        drought=drought_record(levels, summary.level, settings.drought),
+        rain=rain.get(station.code),
     )
     return piezometer, {s: (min(d), max(d)) for s, d in days.items()}
 
@@ -373,6 +424,22 @@ def held_out_levels(dataset: PiezometryDataset, settings: Settings) -> list[Held
     for members in bodies.values():
         crs = utm_crs(utm_zone(members[0].longitude))
         checks += held_out([_projected(p, crs) for p in members], table)
+    return checks
+
+
+def held_out_droughts(dataset: PiezometryDataset, settings: Settings) -> list[DroughtHeldOut]:
+    """Every piezometer with a drought record estimated from its neighbours alone."""
+    piezometry = settings.piezometry
+    bodies: dict[str, list[Piezometer]] = defaultdict(list)
+    for piezometer in dataset.piezometers:
+        bodies[piezometer.body].append(piezometer)
+    checks: list[DroughtHeldOut] = []
+    for members in bodies.values():
+        crs = utm_crs(utm_zone(members[0].longitude))
+        points = [_projected(p, crs) for p in members]
+        checks += held_out_drought(
+            points, piezometry.water_table, piezometry.drought, settings.rain_memory
+        )
     return checks
 
 
@@ -464,6 +531,8 @@ def _projected(p: Piezometer, crs: str) -> PiezometerPoint:
         ground_m=p.ground_m,
         sources=p.sources,
         trend=p.trend,
+        drought=p.drought,
+        rain=p.rain,
     )
 
 
@@ -471,13 +540,16 @@ def piezometer_points(
     dataset: PiezometryDataset,
     crs: str,
     bounds: tuple[float, float, float, float],
-    settings: WaterTableSettings,
+    settings: PiezometrySettings,
 ) -> list[PiezometerPoint]:
     """The piezometers near enough to ``bounds`` (in ``crs``) to be used there, projected,
     each with the relief of its body's levels around it."""
     west, south, east, north = bounds
-    reach = settings.max_distance_m
-    points = [_projected(p, crs) for p in dataset.piezometers]
+    reach = max(settings.water_table.max_distance_m, settings.drought.max_distance_m)
+    relief = settings.water_table.relief
+    # Levels imported before droughts were read have no record at all: that is said.
+    read = any(p.drought is not None for p in dataset.piezometers)
+    points = [replace(_projected(p, crs), drought_read=read) for p in dataset.piezometers]
     near = [
         p
         for p in points
@@ -486,4 +558,4 @@ def piezometer_points(
     bodies = {
         body: [p for p in points if p.body == body] for body in dict.fromkeys(p.body for p in near)
     }
-    return [replace(p, relief=relief_near(p.x, p.y, bodies[p.body], settings.relief)) for p in near]
+    return [replace(p, relief=relief_near(p.x, p.y, bodies[p.body], relief)) for p in near]

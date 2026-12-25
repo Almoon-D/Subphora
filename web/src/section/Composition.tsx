@@ -5,7 +5,8 @@
 // material gives water, and what the estimate rests on.
 import type { Composition, CompositionColumn, CompositionGroup, LogStretch } from "../api.ts";
 import { formatNumber, lookup, t } from "../i18n/index.ts";
-import { faded, groupColour, nearestLog, outOfTen, sameEverywhere, stretchesOf } from "./composition.ts";
+import { faded, groupAt, groupColour, nearestLog, outOfTen, sameEverywhere, stretchesOf } from "./composition.ts";
+import type { WaterBelow } from "./section.ts";
 
 const metres = (value: number) => `${formatNumber(value, 0)}\u00a0m`;
 
@@ -72,9 +73,11 @@ export function DrilledHere({
   column: CompositionColumn;
   row_m: number;
   /** The water table's depth there with its range, or null where it is unknown. */
-  water: { depth: number; low: number; high: number } | null;
+  water: WaterBelow | null;
   depth: number | null;
 }) {
+  // How the water lies in the material found at its depth.
+  const held = water === null ? undefined : groupAt(composition, column, row_m, water.depth);
   return (
     <div className="drilled">
       <h3>{t("composition.drilled")}</h3>
@@ -114,7 +117,14 @@ export function DrilledHere({
         {water === null
           ? t("composition.noWater")
           : t("composition.waterAt", { depth: metres(water.depth), low: metres(water.low), high: metres(water.high) })}
+        {water?.drought != null && ` ${t("composition.waterDrought", { depth: metres(water.drought) })}`}
       </p>
+      {held !== undefined && (
+        <p data-flow={held ?? "unclear"}>
+          <strong>{t("composition.flow")}</strong> {lookup(`composition.flow.${held ?? ""}`, t("composition.flowUnclear"))}
+          {held !== null && ` ${t("composition.flowUsual")}`}
+        </p>
+      )}
     </div>
   );
 }

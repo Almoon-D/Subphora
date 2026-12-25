@@ -89,6 +89,12 @@ WFS at `…/<service>/ows`). Catalogue ids: `miteco-gw-bodies`, `miteco-gw-statu
   and `manantiales` (the spring gauging network, "Red Hidrométrica de Manantiales": code,
   name, district, condition, elevation, controlled groundwater body, municipality, a link
   to its record) are WMS with EPSG:3857 and CORS `*`. `(GetCapabilities, 2026-11-24)`
+- The same model's monthly recharge is a hand download, by decades and to September 2024:
+  `https://ceh.cedex.es/Descargas/ERH/PYB/Infiltracion_1940_50.rar` … `_2010_20.rar` and
+  `_2020_24.rar`, 180 to 500 MB each, linked from MITECO's page on resources in natural regime.
+  Inside, one `infilYYYY_M.asc` a month: 2,920 x 2,230 cells of 500 m, EPSG:25830, mm, -9999 for no
+  data; mainland and Balearics. No licence is stated on the page. Used once, to measure which rain
+  each piezometer follows (decision 0071). `(download, 2026-12-25)`
 - Recharge and climate grids of the hydrological evaluation (`rechid_recarga`,
   `rechid_precipitacion`…), drainage directions `MDD25` and accumulation `Sup25x25` (25 m)
   are also served. `(GET agua.html, 2026-11-24)`

@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import type { Composition, CompositionColumn, CrossSection } from "../api.ts";
 import { es } from "../i18n/es.ts";
 import { leg } from "../field/geodesy.ts";
-import { compass, endsOf, faded, groupColour, nearestLog, outOfTen, sameEverywhere, stretchesOf } from "./composition.ts";
+import { compass, endsOf, faded, groupAt, groupColour, nearestLog, outOfTen, sameEverywhere, stretchesOf } from "./composition.ts";
 
 // POST /api/section on the synthetic Spain (e2e/fixtures/README.md).
 const SECTION = JSON.parse(
@@ -38,6 +38,21 @@ describe("a column read as a borehole", () => {
       { from: 20, to: 30, first: 1, second: 0, right: 0.6, clear: true, logs: 1, rows: 1 },
       { from: 30, to: 40, first: 1, second: 2, right: 0.4, clear: false, logs: 0, rows: 1 },
     ]);
+  });
+
+  it("tells the material at a depth, or that it is not clear", () => {
+    const one = composition([column()]);
+    const at = (depth: number) => groupAt({ ...one, min_right: 0.5 }, column(), 10, depth);
+    expect(at(5)).toBe(one.groups[0]?.id);
+    expect(at(25)).toBe(one.groups[1]?.id);
+    expect(at(35)).toBeNull();
+    expect(at(40)).toBeUndefined();
+  });
+
+  it("says how water lies in every material", () => {
+    for (const group of SECTION.composition.groups) {
+      expect(es).toHaveProperty([`composition.flow.${group.id}`]);
+    }
   });
 
   it("covers the section's whole depth in every column", () => {

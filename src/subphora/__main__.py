@@ -7,6 +7,7 @@ import json
 import logging
 import math
 import statistics
+import sys
 from collections.abc import Sequence
 from typing import TYPE_CHECKING, Any
 
@@ -116,6 +117,16 @@ def main(argv: Sequence[str] | None = None) -> int:
         help="how often the water is deeper under the higher of two near piezometers, and by "
         "how much: what comparing the spots of a farm rests on",
     )
+    piezometry_sub.add_parser(
+        "check-drought",
+        help="how well the piezometers around a place tell how far its water falls in a drought",
+    )
+    rain_memory = piezometry_sub.add_parser(
+        "rain-memory",
+        help="measure which rain each piezometer follows, from the monthly recharge grids you "
+        "downloaded and unpacked by hand (config/defaults/rain_memory.yaml)",
+    )
+    rain_memory.add_argument("folder", help="the folder with the unpacked .asc grids")
     old_wells = piezometry_sub.add_parser(
         "check-old-wells",
         help="estimate a sample of the imported piezometers from the inventory's old wells "
@@ -180,6 +191,10 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _piezometry_trend(settings, args.code)
     if args.command == "piezometry" and args.piezometry_command == "check":
         return _piezometry_check(settings)
+    if args.command == "piezometry" and args.piezometry_command == "rain-memory":
+        return _rain_memory(settings, args.folder)
+    if args.command == "piezometry" and args.piezometry_command == "check-drought":
+        return _drought_check(settings)
     if args.command == "piezometry" and args.piezometry_command == "check-old-wells":
         return _old_wells_check(settings, args.piezometers)
     if args.command == "piezometry" and args.piezometry_command == "relief":
@@ -606,6 +621,78 @@ def _piezometry_check(settings: Settings) -> int:
         if not checks:
             continue
         _print_held_out(name, checks)
+    return 0
+
+
+def _rain_memory(settings: Settings, folder: str) -> int:
+    from pathlib import Path
+
+    from subphora.config import REPO_ROOT
+    from subphora.services.rain_memory import as_config, measure
+    from subphora.sources.piezometry import PiezometryReadError
+
+    try:
+        kinds = measure(
+            Path(folder), settings, REPO_ROOT, lambda text: print(text, file=sys.stderr)
+        )
+    except (PiezometryReadError, ValueError) as exc:
+        print(f"FAILED: {exc}")
+        return EXIT_FAILED_CHECK
+    print(as_config(kinds))
+    return 0
+
+
+def _drought_check(settings: Settings) -> int:
+    from subphora.config import REPO_ROOT
+    from subphora.model.drought import held_out_shares
+    from subphora.services.piezometry import held_out_droughts
+    from subphora.store.piezometry import read_piezometry
+
+    try:
+        dataset = read_piezometry(settings.piezometry.output_path(REPO_ROOT))
+    except ValueError as exc:
+        print(f"FAILED: {exc}")
+        return EXIT_FAILED_CHECK
+    if dataset is None:
+        print("FAILED: no levels imported yet: run `subphora piezometry import`")
+        return EXIT_FAILED_CHECK
+    drought = settings.piezometry.drought
+    shares = held_out_shares(held_out_droughts(dataset, settings), drought)
+    if shares is None:
+        print("FAILED: too few piezometers with a long series are near enough to be checked")
+        return EXIT_FAILED_CHECK
+    records = sum(p.drought is not None for p in dataset.piezometers)
+    print(
+        f"{shares.piezometers} of {records} piezometers with a drought record estimated from "
+        f"their neighbours alone (since {drought.from_year})"
+    )
+    print(
+        f"  fall: median error {shares.error_m:.1f} m; the range holds it in "
+        f"{shares.range_holds:.0%}"
+    )
+    print(
+        f"  a well of the safe depth stayed in the water in {shares.safe_holds:.0%} of "
+        f"{shares.with_depth}"
+    )
+    print(
+        f"  the level falls where the others say so in {shares.falling_right:.0%} of "
+        f"{shares.falling}, and does not where they say not in {shares.not_falling_right:.0%} "
+        f"of {shares.not_falling}; not clear in {shares.unclear}"
+    )
+    rain = {kind: right / count for kind, (count, right) in shares.rain.items() if count}
+    for kind, (count, right) in shares.rain.items():
+        print(f"  {kind.value}: the others say so of {count}, right in {right}")
+    print(
+        "  config: check: {"
+        f"piezometers: {shares.piezometers}, range_holds: {shares.range_holds:.2f}, "
+        f"safe_holds: {shares.safe_holds:.2f}, falling_right: {shares.falling_right:.2f}, "
+        f"not_falling_right: {shares.not_falling_right:.2f}" + "}"
+    )
+    print(
+        "  config: rain_memory.right: {"
+        + ", ".join(f"{kind.value}: {share:.2f}" for kind, share in rain.items())
+        + "}"
+    )
     return 0
 
 

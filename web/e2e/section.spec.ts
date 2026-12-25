@@ -96,6 +96,12 @@ test("a drawn line shows its most probable composition, and what is known apart"
   await expect(drilled.locator("li").first()).toContainText(/Acierta unas \d de cada 10 veces/);
   await expect(sheet.locator(".foundation")).toContainText("Es una estimación por tramos de 10 m, no una medida");
 
+  // How the water usually lies in that material, and how low it would go in a drought.
+  await expect(drilled).toContainText("En una sequía fuerte, a unos");
+  await expect(drilled.locator("[data-flow]")).toContainText("Cómo está el agua ahí:");
+  await expect(sheet.locator(".section-drought").first()).toBeAttached();
+  await expect(sheet.locator(".section-legend")).toContainText("Hasta dónde bajaría el agua en una sequía fuerte");
+
   // A tap marks another place and the stretch it fell on; one on the borehole, its log.
   await clickSection(page, 800, 15);
   await expect(drilled.locator('[aria-current="true"]')).toContainText("Gravas y arenas");

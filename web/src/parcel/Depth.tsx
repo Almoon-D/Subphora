@@ -5,6 +5,7 @@
 // the public one, with the readings that did not enter and why (session 17).
 import type { DepthEstimate, DepthWithWells, LevelLeftOut } from "../api.ts";
 import { formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
+import { Drought } from "./Drought.tsx";
 
 const metres = (value: number) => formatNumber(value, 0);
 
@@ -110,6 +111,7 @@ export function DepthHere({ depth }: { depth: DepthWithWells }) {
       <p className="note">{t("detailed.depthPublic")}</p>
       <div data-depth-kind="public">
         <Depth depth={depth.public} />
+        {depth.drought && <Drought outlook={depth.drought} />}
       </div>
       {own > 0 ? (
         <>

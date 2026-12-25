@@ -44,6 +44,7 @@ from subphora import __version__  # noqa: E402
 from subphora.api import create_app  # noqa: E402
 from subphora.config.depth import TrendSettings  # noqa: E402
 from subphora.domain.depth import LevelsSource  # noqa: E402
+from subphora.domain.drought import DroughtRecord, RainMemory  # noqa: E402
 from subphora.domain.piezometry import Piezometer, PiezometryDataset  # noqa: E402
 from subphora.model.trend import level_trend  # noqa: E402
 from subphora.services.national import NationalBuilder, resolve_region  # noqa: E402
@@ -124,6 +125,15 @@ def _levels(root: Path, path: Path, trend: TrendSettings) -> None:
             last=date(2024, 12, 15),
             sources=("miteco-piezometry-db",),
             trend=level_trend(str(key), levels, trend, today),
+            # The same made-up drought at both, of a water that remembers years of rain.
+            drought=DroughtRecord(
+                drop_m=5,
+                lowest=date(2012, 9, 1),
+                yearly_m=2,
+                first=date(2005, 1, 1),
+                last=date(2024, 12, 1),
+            ),
+            rain=RainMemory.YEARS,
         )
 
     write_piezometry(

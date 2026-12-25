@@ -131,3 +131,10 @@ export const COMPASS = ["n", "ne", "e", "se", "s", "sw", "w", "nw"] as const;
 export function compass(azimuth: number): (typeof COMPASS)[number] {
   return COMPASS[Math.round((((azimuth % 360) + 360) % 360) / 45) % 8] ?? "n";
 }
+
+/** The group at a depth of a column (so how water lies in it), or null where the estimate is
+ * not clear; undefined past the column's bottom. */
+export function groupAt(composition: Composition, column: CompositionColumn, row_m: number, depth: number): string | null | undefined {
+  const at = stretchesOf(column, row_m, composition.min_right).find((s) => depth >= s.from && depth < s.to);
+  return at && (at.clear ? composition.groups[at.first]?.id : null);
+}

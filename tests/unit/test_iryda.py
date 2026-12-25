@@ -15,10 +15,11 @@ from subphora.__main__ import main
 from subphora.config import Settings, load_settings
 from subphora.config.comparison import GroundTested
 from subphora.domain.old_boreholes import OldBorehole, OldBoreholes
+from subphora.geo.raster import Geometry
 from subphora.model.ground_check import PumpedBorehole, ground_pairs
 from subphora.model.section import BoreholePoint
 from subphora.services.composition import Logs
-from subphora.services.iryda import IrydaRead, IrydaReader, joined, old_boreholes
+from subphora.services.iryda import IrydaRead, IrydaReader, joined, land_gap, old_boreholes
 from subphora.sources import CatalogueClient
 from subphora.sources.borehole_logs import LogRecord
 from subphora.sources.boundaries import BoundaryParseError
@@ -33,6 +34,15 @@ from tests.unit.test_parcel_jobs import analyse
 CRS = "EPSG:25830"
 BOX = (440_000.0, 4_474_000.0, 440_100.0, 4_474_100.0)
 LINE = {"start": [-3.7118, 40.42], "end": [-3.6882, 40.42]}
+
+
+def _square(west: float, south: float, side: float) -> Geometry:
+    east, north = west + side, south + side
+    ring = [(west, south), (east, south), (east, north), (west, north), (west, south)]
+    return {"type": "Polygon", "coordinates": [ring]}
+
+
+LAND = [_square(BOX[0], BOX[1], 100)]
 
 
 @pytest.fixture
@@ -129,7 +139,7 @@ async def test_an_archive_that_fails_is_said_and_never_raised(
     read = await _near(settings, tmp_path, spain())
     assert not read.complete
     assert read.sheets == {}
-    facts = old_boreholes(read, BOX, settings)
+    facts = old_boreholes(read, LAND, settings)
     assert (facts.complete, facts.provenance, facts.boreholes) == (False, None, ())
 
 
@@ -219,7 +229,7 @@ async def test_a_level_below_the_borehole_is_not_a_test(settings: Settings, tmp_
     sheet = read.sheets["iryda-1202"]
     absurd = PumpingTest(90, 813, 1960)
     read.sheets["iryda-1202"] = Sheet(sheet.layers, sheet.remark, (absurd, *sheet.tests))
-    first = old_boreholes(read, BOX, settings).boreholes[0]
+    first = old_boreholes(read, LAND, settings).boreholes[0]
     assert first.test is not None
     assert first.test.flow_l_s == 15.5
 
@@ -236,9 +246,29 @@ async def test_a_borehole_that_says_something_is_listed_before_a_nearer_one(
     iryda = settings.composition.iryda.model_copy(update={"listed": 1})
     composition = settings.composition.model_copy(update={"iryda": iryda})
     short = settings.model_copy(update={"composition": composition})
-    assert [b.id for b in old_boreholes(read, BOX, short).boreholes] == [second.point.id]
-    both = old_boreholes(read, BOX, settings).boreholes
+    assert [b.id for b in old_boreholes(read, LAND, short).boreholes] == [second.point.id]
+    both = old_boreholes(read, LAND, settings).boreholes
     assert [b.id for b in both] == [first.point.id, second.point.id]
+
+
+def test_the_distance_is_to_the_land_and_not_to_the_box_around_it() -> None:
+    apart = [_square(0, 0, 100), _square(1000, 1000, 100)]
+    assert land_gap(50, 50, apart) == 0
+    assert land_gap(1000, 100, apart) == pytest.approx(900)  # inside the box of both
+    assert land_gap(130, 140, apart) == pytest.approx(50)  # from a corner
+    hole = [_square(0, 0, 100)]
+    hole[0]["coordinates"].append(_square(40, 40, 20)["coordinates"][0])
+    assert land_gap(50, 50, hole) == pytest.approx(10)
+
+
+async def test_one_near_the_box_but_far_from_the_land_is_left_out(
+    settings: Settings, tmp_path: Path
+) -> None:
+    read = await _near(settings, tmp_path, FakeSpain(iryda=True))
+    far = [_square(BOX[0] + 50_000, BOX[1], 100)]
+    facts = old_boreholes(read, far, settings)
+    assert facts.complete
+    assert facts.boreholes == ()
 
 
 def test_the_facts_are_consistent() -> None:

@@ -9,16 +9,19 @@ page: what was read before the first failure or the end of the time budget is us
 """
 
 import asyncio
+import math
 import re
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import UTC, datetime, timedelta
+from itertools import pairwise
 from typing import Any
 
 from subphora.config import Settings
 from subphora.domain.old_boreholes import OldBorehole, OldBoreholes, PumpingTest
 from subphora.geo.grid import Bounds, buffered
-from subphora.model.section import BoreholePoint
+from subphora.geo.raster import Geometry
+from subphora.model.section import BoreholePoint, inside_rings
 from subphora.services.composition import Logs, box_gap
 from subphora.services.fetching import CachedFetcher, Fetched, UpstreamFailure
 from subphora.services.inputs import InputFailure, InputFetcher
@@ -218,20 +221,37 @@ def best_test(sheet: Sheet, depth_m: float) -> PumpingTest | None:
     return PumpingTest(flow_l_s=best.flow_l_s, drawdown_m=best.drawdown_m, year=best.year)
 
 
-def old_boreholes(iryda: IrydaRead, box: Bounds, settings: Settings) -> OldBoreholes:
+def land_gap(x: float, y: float, land: Sequence[Geometry]) -> float:
+    """The distance from a point to the polygons, 0 inside one. A farm's parcels can lie
+    apart, so its box holds ground that is far from all of them."""
+    polygons = [shape["coordinates"] for shape in land]
+    if inside_rings(x, y, polygons):
+        return 0.0
+    gaps = []
+    for (x0, y0), (x1, y1) in (e for rings in polygons for r in rings for e in pairwise(r)):
+        dx, dy = x1 - x0, y1 - y0
+        length = dx * dx + dy * dy
+        along = min(max(((x - x0) * dx + (y - y0) * dy) / length, 0.0), 1.0) if length else 0.0
+        gaps.append(math.hypot(x - x0 - along * dx, y - y0 - along * dy))
+    return min(gaps)
+
+
+def old_boreholes(iryda: IrydaRead, land: Sequence[Geometry], settings: Settings) -> OldBoreholes:
     """The facts an area's page lists, from the sheets read: the nearest boreholes with a
     pumping test or a remark, then those without, up to ``listed``."""
+    searched_m = settings.composition.logs.max_distance_m
     listed = []
     for borehole in iryda.boreholes:
         point = borehole.point
         sheet = iryda.sheets.get(point.id or "")
-        if point.id is None or sheet is None:
+        distance_m = land_gap(point.x, point.y, land)
+        if point.id is None or sheet is None or distance_m > searched_m:
             continue
         listed.append(
             OldBorehole(
                 id=point.id,
                 place=borehole.place,
-                distance_m=box_gap(point.x, point.y, box),
+                distance_m=distance_m,
                 depth_m=point.depth_m,
                 year=borehole.year,
                 remark=sheet.remark,
@@ -241,7 +261,7 @@ def old_boreholes(iryda: IrydaRead, box: Bounds, settings: Settings) -> OldBoreh
     count = settings.composition.iryda.listed
     told = sorted(listed, key=lambda b: (b.test is None and b.remark is None, b.distance_m))
     return OldBoreholes(
-        searched_m=settings.composition.logs.max_distance_m,
+        searched_m=searched_m,
         complete=iryda.complete,
         provenance=min(
             (f.provenance for f in iryda.fetched), key=lambda p: p.retrieved_at, default=None
@@ -250,4 +270,12 @@ def old_boreholes(iryda: IrydaRead, box: Bounds, settings: Settings) -> OldBoreh
     )
 
 
-__all__ = ["IrydaBorehole", "IrydaRead", "IrydaReader", "best_test", "joined", "old_boreholes"]
+__all__ = [
+    "IrydaBorehole",
+    "IrydaRead",
+    "IrydaReader",
+    "best_test",
+    "joined",
+    "land_gap",
+    "old_boreholes",
+]

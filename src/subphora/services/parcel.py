@@ -490,7 +490,7 @@ class ParcelMapService:
             piezometers=piezometers,
             levels=None if levels is None else levels.source_map(),
             old_wells=old_wells,
-            old_boreholes=old_boreholes(institute, area_bounds, self._settings),
+            old_boreholes=old_boreholes(institute, plan.area, self._settings),
             soil=self._settings.soil,
             comparison=self._settings.comparison,
             materials=self._settings.materials,

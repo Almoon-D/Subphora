@@ -22,7 +22,7 @@ class OldBorehole(DomainModel):
     id: str = Field(min_length=1)
     # The place's name in the archive, None without one.
     place: str | None
-    # From the area's box; 0 inside it.
+    # From the area's outline; 0 inside it.
     distance_m: float = Field(ge=0)
     depth_m: float = Field(gt=0)
     year: int | None = Field(ge=1800, le=2200)

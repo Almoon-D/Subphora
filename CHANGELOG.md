@@ -15,7 +15,7 @@ A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0
 - The accuracy the app shows for that tab goes from 70 to 63 %: it is not worse, it is now measured
   on 3,016 boreholes instead of 612, many in places where little was known.
 - The detailed map and the PDF report list the old boreholes nearest to the land: how deep they
-  are, what they gave when pumped and what the drillers wrote down.
+  are, how far from the land's edge, what they gave when pumped and what the drillers wrote down.
 - They are facts of those places. The app does not turn them into an expected flow for the land:
   tested, that figure could be wrong several times over.
 - The order of the types of ground was tested on 953 of those boreholes and is not proven: the

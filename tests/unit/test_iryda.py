@@ -23,6 +23,7 @@ from subphora.sources import CatalogueClient
 from subphora.sources.borehole_logs import LogRecord
 from subphora.sources.boundaries import BoundaryParseError
 from subphora.sources.iryda import PumpingTest, Sheet, parse_sheet
+from subphora.sources.national import Page
 from subphora.store import FileCache
 from subphora.store.file_cache import utc_now
 from tests.national_support import IRYDA_SHEET, FakeSpain
@@ -130,6 +131,14 @@ async def test_an_archive_that_fails_is_said_and_never_raised(
     assert read.sheets == {}
     facts = old_boreholes(read, BOX, settings)
     assert (facts.complete, facts.provenance, facts.boreholes) == (False, None, ())
+
+
+async def test_an_index_cut_short_is_not_taken_as_whole(
+    settings: Settings, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # The layer cannot page: an answer that says there are more is a failure, not a list.
+    monkeypatch.setattr("subphora.services.inputs.parse_arcgis_page", lambda _: Page([], True))
+    assert not (await _near(settings, tmp_path, FakeSpain(iryda=True))).complete
 
 
 async def test_the_time_budget_stops_the_reading(settings: Settings, tmp_path: Path) -> None:

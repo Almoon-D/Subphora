@@ -370,10 +370,9 @@ materials.
   tests and remarks, beside the zones and in the report. Landed (0069): the order of the grounds
   tested on them, kept, and said to be not proven.
 - Measured: composition 51 to 61 % right on 131 of its boreholes, no change on the inventory's. @@
-- Measured and left out: an expected flow (honest range of 9 times); a finer relief (the 5 m
-  model orders neighbours as well as a 2 m one would); greenness in dry summers (55 % of pairs).
-- Live (cloud): Daimiel, 15 sheets in 2.7 s; the Antequera plain, one within 5 km, of 660 m, with
-  "un elevado contenido en sales".
+- Measured and left out: an expected flow (honest range of 9 times); heights with
+  decimals (they order neighbours as the whole metres in use do); greenness in dry summers (55 % of pairs).
+- Live (cloud): 15 sheets around Daimiel in 2.7 s; where there is none, 0.6 s.
 - Follow-ups: ask IGME for its old electrical soundings.
 - VERIFY-LIVE: farm-zones, now also whether the old boreholes read well.
 

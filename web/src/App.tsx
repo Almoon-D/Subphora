@@ -235,7 +235,7 @@ export function App() {
   // That line's middle, direction and length when it was drawn for a tapped point.
   const [through, setThrough] = useState<Through | null>(null);
   const sectionCount = useRef(0);
-  // The detailed map whose 3D block is open, from the bar under the map.
+  // The detailed map whose 3D block is open.
   const [blockOf, setBlockOf] = useState<string | null>(null);
   // Only the answers to the latest tap, and to the latest search, are shown.
   const tapCount = useRef(0);
@@ -444,7 +444,8 @@ export function App() {
       setTab("where");
       return;
     }
-    setSpot((current) => current && { ...current, at: { ...current.at, parcel: "none" } });
+    const nothing = result.failure === "not_found" || result.failure === "outside_country";
+    setSpot((current) => current && { ...current, at: { ...current.at, parcel: nothing ? "none" : "unreached" } });
   }
 
   /** Select the area of an answer, or say why there is none (and select nothing). */
@@ -478,6 +479,7 @@ export function App() {
     const count = ++searchCount.current;
     // The answer to a tap still under way is not waited for any more.
     setSending(false);
+    onWhole();
     setSearch({ state: "searching" });
     const answer = await searchText(query);
     if (count !== searchCount.current) {
@@ -847,6 +849,7 @@ export function App() {
                 }}
                 onDraw={(mode) => {
                   closePage();
+                  onWhole();
                   setSearch({ state: "idle" });
                   setDraft({ mode, vertices: [] });
                 }}

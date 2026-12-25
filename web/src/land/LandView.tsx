@@ -89,7 +89,7 @@ function Offer({ next, busy, onOffer }: { next: NextStep; busy: boolean; onOffer
   }
   return (
     <div className="offer">
-      <p>{t(next.what === "parcel" ? "land.outside" : "guide.noParcel")}</p>
+      <p>{t(next.what === "parcel" ? "land.outside" : next.unreached ? "guide.unreached" : "guide.noParcel")}</p>
       <button
         type="button"
         className="secondary"
@@ -193,9 +193,6 @@ export function LandView(props: Props) {
               legend={zones}
               layer={layer}
               onGo={onGo}
-              onLegal={() => {
-                onTab("legal");
-              }}
             />
           ))}
         {tapped ? (

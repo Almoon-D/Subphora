@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { closePage, openPage, tapMap } from "./support.ts";
+
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 const MAP = JSON.parse(fixture("map.json")) as Record<string, unknown>;
 const RAINFALL = fixture("rainfall.json");
@@ -38,17 +40,15 @@ test("the rainfall layer switches on with its legend, and a tap reads the statio
   await expect(panel(page)).toContainText("no entra en el índice ni se interpola");
   await expect(map(page)).toHaveAttribute("data-rainfall", "");
   const item = panel(page).locator('[data-layer="rainfall-recent"]');
+  await openPage(page, "layers");
   await item.getByRole("checkbox").check();
   await expect(map(page)).toHaveAttribute("data-rainfall", "2");
   await expect(item.locator('[data-legend="rainfall-recent"]')).toContainText("90 – 110 %");
   await expect(item).toContainText("2 estaciones comparadas, 0 sin media propia, 0 con meses sin dato");
   await expect(page.locator(".maplibregl-ctrl-attrib")).toContainText("© AEMET");
 
-  const box = await map(page).boundingBox();
-  if (!box) {
-    throw new Error("the map has no box");
-  }
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await closePage(page);
+  await tapMap(page);
   const station = page.locator('.info [data-station="3195"]');
   await expect(station).toHaveAttribute("data-state", "compared");
   await expect(station).toContainText("MADRID, RETIRO");

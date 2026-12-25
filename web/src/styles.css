@@ -869,23 +869,41 @@ button.row > .icon {
   stroke-width: 2.5;
 }
 
-button.legal-chip {
-  justify-content: flex-start;
-  width: 100%;
+.legal-chip {
   margin-bottom: 0.75rem;
-  color: var(--ink);
-  text-align: left;
+  padding: 0 1rem;
   background: var(--surface);
   border-left: 5px solid #93a5a8;
+  border-radius: 12px;
 }
 
-.legal-chip > span {
+.legal-chip > summary {
+  display: flex;
+  align-items: center;
+  color: var(--ink);
+  list-style: none;
+}
+
+.legal-chip > summary::-webkit-details-marker {
+  display: none;
+}
+
+.legal-chip > summary > span {
   flex: 1;
 }
 
-.legal-chip .note {
+.legal-chip > summary .note {
   display: block;
   font-weight: 400;
+}
+
+.legal-chip[open] > summary > .icon {
+  transform: rotate(90deg);
+}
+
+.legal-chip > .legal-status {
+  padding-left: 0;
+  border-left: none;
 }
 
 .legal-chip[data-legal="probably_not_allowed"] {
@@ -1204,6 +1222,12 @@ th .value {
   border-radius: var(--radius);
 }
 
+.farm-form > h3:first-child,
+.well-form > h3:first-child,
+.pack-plan > h3:first-child {
+  margin-top: 0;
+}
+
 .farms label,
 .wells label,
 .packs label {
@@ -1223,7 +1247,8 @@ th .value {
 /* What lies below: a page over the lower part of the map, whose line stays in sight above.
    Its height is MapView's SECTION_SHEET. */
 .app[data-section="true"] > .sheet,
-.app[data-section="true"] > .top {
+.app[data-section="true"] > .top,
+.app[data-section="true"] .relief-control {
   display: none;
 }
 
@@ -1655,7 +1680,8 @@ th .value {
 }
 
 /* The map's buttons are not the app's. */
-.maplibregl-ctrl button {
+.maplibregl-ctrl button,
+.maplibregl-ctrl summary {
   min-height: 0;
   padding: 0;
   border-radius: 0;
@@ -1669,7 +1695,8 @@ th .value {
 
   /* A sheet drawn all the way up leaves no map to act on. */
   .app:has(.sheet[data-snap="full"]) .map-tools,
-  .app:has(.sheet[data-snap="full"]) .relief-control {
+  .app:has(.sheet[data-snap="full"]) .relief-control,
+  .app:has(.sheet[data-snap="full"]) .maplibregl-ctrl-bottom-left {
     display: none;
   }
 
@@ -1700,6 +1727,7 @@ th .value {
 
   .top {
     display: flex;
+    align-items: flex-start;
     justify-content: space-between;
   }
 
@@ -1712,7 +1740,6 @@ th .value {
   }
 
   .top > .error {
-    align-self: flex-start;
     margin: 0;
   }
 

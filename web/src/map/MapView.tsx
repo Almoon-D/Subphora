@@ -48,6 +48,7 @@ import { CLIP_PROTOCOL, clipHandler, clipTemplate } from "./clip.ts";
 import { describeOverlays, describeRegional, type MapLayers, overlayTiles } from "./layers.ts";
 import { isBlocked } from "../legal/legal.ts";
 import { describeNational } from "./national.ts";
+import { landOf } from "./next.ts";
 import { rainfallFeatures } from "./rainfall.ts";
 import { circle } from "../field/geodesy.ts";
 import { columnFeatures, hasWebGl2 } from "../parcel/soil.ts";
@@ -357,6 +358,7 @@ function covered(map: MaplibreMap): { top: number; right: number; bottom: number
   const box = map.getContainer().getBoundingClientRect();
   const app = map.getContainer().closest(".app");
   const search = app?.querySelector(".search-bar")?.getBoundingClientRect();
+  const tools = app?.querySelector(".map-tools")?.getBoundingClientRect();
   const sheet = app?.querySelector(".sheet")?.getBoundingClientRect();
   if (sheet && sheet.height > 0) {
     // A sheet as wide as the map lies under it; a narrower one, at its left.
@@ -365,6 +367,9 @@ function covered(map: MaplibreMap): { top: number; right: number; bottom: number
     } else {
       free.left = Math.max(0, sheet.right - box.left);
     }
+  }
+  if (tools && tools.width > 0) {
+    free.right = Math.max(0, box.right - tools.left);
   }
   if (search && search.height > 0 && free.left === 0) {
     free.top = Math.max(0, search.bottom - box.top);
@@ -800,6 +805,9 @@ export function MapView({
     });
     map.on("load", () => {
       addVectorLayers(map, rainfall, layersRef.current.rainfall);
+      // The first view was asked for the whole map: into the part left free.
+      const sides = covered(map);
+      map.panBy([(sides.right - sides.left) / 2, (sides.bottom - sides.top) / 2], { animate: false });
       setLoaded(true);
       onZoomRef.current(map.getZoom());
       refreshCadastre(map, cadastre, layersRef.current);
@@ -875,12 +883,17 @@ export function MapView({
     showArea(map, area);
   }, [area, loaded]);
 
-  // The land fills what the sheet leaves free: once chosen, and again once its answer, which
-  // needs more of the screen, is there.
+  // The land fills what the sheet leaves free: once chosen, again once its answer, which
+  // needs more of the screen, is there, and back from a section, which showed its line. A
+  // town is not gone back to: the map has moved on to its parcels.
   const analysisId = parcel?.analysis.id ?? null;
+  const sectionShown = section !== null;
+  const wasSection = useRef(false);
   useEffect(() => {
     const map = mapRef.current;
-    if (!map || !loaded || !area) {
+    const back = wasSection.current;
+    wasSection.current = sectionShown;
+    if (!map || !loaded || !area || sectionShown || (back && !landOf(area))) {
       return;
     }
     const point = area.geometry.type === "Point" && analysisId === null;
@@ -904,7 +917,7 @@ export function MapView({
     );
     // Only a new area or a new analysis moves the map, not another layer of the same one.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [area, analysisId, loaded, config]);
+  }, [area, analysisId, sectionShown, loaded, config]);
 
   useEffect(() => {
     const map = mapRef.current;

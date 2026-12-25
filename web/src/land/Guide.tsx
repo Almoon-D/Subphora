@@ -41,7 +41,10 @@ export function Guide({ next, town, busy, problem, onFind, onLocate, onApproach,
       )}
       {next.step === "offer" && (
         <>
-          <Words title="guide.noParcel" text={t("guide.noParcelText")} />
+          <Words
+            title={next.unreached ? "guide.unreached" : "guide.noParcel"}
+            text={t(next.unreached ? "guide.unreachedText" : "guide.noParcelText")}
+          />
           <button
             type="button"
             className="secondary"

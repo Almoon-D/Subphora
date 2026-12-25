@@ -17,6 +17,7 @@ import { ScoreWithConfidence } from "../map/Explanation.tsx";
 import { euros, MeanScore } from "../parcel/ParcelPanel.tsx";
 import { WellGauge } from "../parcel/WellGauge.tsx";
 import { SpotZone, ZonesBrief } from "../parcel/Zones.tsx";
+import { zoneColour } from "../parcel/zones.ts";
 import { Icon } from "../ui/Icon.tsx";
 
 const metres = (value: number) => formatNumber(value, 0);
@@ -26,7 +27,7 @@ function WaterFacts({ depth, cost }: { depth: DepthEstimate; cost: Candidate["co
   if (depth.state === "unknown" || depth.depth_m === null) {
     return (
       <p className="note depth-unknown">
-        {t("next.depthUnknown")} {lookup(`detailed.depthUnknown.${depth.reason ?? ""}`, "")}
+        {lookup(`detailed.depthUnknown.${depth.reason ?? ""}`, t("next.depthUnknown"))}
       </p>
     );
   }
@@ -53,18 +54,22 @@ function WaterFacts({ depth, cost }: { depth: DepthEstimate; cost: Candidate["co
   );
 }
 
-/** The zones' or the index's colours from worst to best; other layers keep their legend
- * among the data. */
-function Colours({ layer }: { layer: ParcelLayer | null }) {
+/** The colours on the map from worst to best: the zones the land has, or the index's scale;
+ * other layers keep their legend among the data. */
+function Colours({ layer, zones }: { layer: ParcelLayer | null; zones: number }) {
   if (layer?.unit !== "index" && layer?.unit !== "zone") {
     return null;
   }
+  const colours =
+    layer.unit === "zone"
+      ? Array.from({ length: zones }, (_, index) => zoneColour(zones - index, zones, layer.legend) ?? "")
+      : layer.legend.map((item) => item.colour);
   return (
     <p className="colours note">
       {t(layer.unit === "zone" ? "next.last" : "next.worst")}
       <span className="ramp" aria-hidden="true">
-        {layer.legend.map((item) => (
-          <span key={item.colour} style={{ background: item.colour }} />
+        {colours.map((colour) => (
+          <span key={colour} style={{ background: colour }} />
         ))}
       </span>
       {t(layer.unit === "zone" ? "next.first" : "next.best")}
@@ -78,13 +83,11 @@ export function AreaAnswer({
   legend,
   layer,
   onGo,
-  onLegal,
 }: {
   analysis: AreaAnalysis;
   legend: LegendClass[];
   layer: ParcelLayer | null;
   onGo: (candidate: Candidate) => void;
-  onLegal: () => void;
 }) {
   const { comparison } = analysis;
   const first = analysis.candidates[0];
@@ -92,16 +95,16 @@ export function AreaAnswer({
     <div className="answer">
       {comparison && <ZonesBrief comparison={comparison} legend={legend} />}
       {!comparison?.zones.length && <MeanScore analysis={analysis} />}
-      <Colours layer={layer} />
+      <Colours layer={layer} zones={comparison?.zones.length ?? 0} />
       <p className="note">{t(comparison ? "next.tapSpots" : "next.tapColours")}</p>
       {first && (
         <section className="first-spot" aria-labelledby="first-spot-heading">
           <h3 id="first-spot-heading">
             <span className="spot-number">{first.rank}</span>
-            {t("spot.first")}
+            {t(comparison && comparison.zones.length === 0 ? "spot.any" : "spot.first")}
           </h3>
           <WaterFacts depth={first.depth} cost={first.cost} />
-          <LegalChip status={first.legal} onOpen={onLegal} />
+          <LegalChip status={first.legal} />
           <button
             type="button"
             onClick={() => {
@@ -148,7 +151,7 @@ export function SpotAnswer({
           ) : (
             <ScoreWithConfidence estimate={explained.explanation.estimate} />
           )}
-          <Colours layer={layer} />
+          <Colours layer={layer} zones={analysis?.comparison?.zones.length ?? 0} />
           {explained.explanation.depth && <WaterFacts depth={explained.explanation.depth.public} cost={null} />}
         </>
       )}

@@ -13,9 +13,9 @@ export interface Spot {
   latitude: number;
   /** Whether parcels could be told apart at the tap's zoom. */
   near: boolean;
-  /** The parcel there: being looked for; none (a road, a town, or SIGPAC out of reach);
-   * absent when nobody asked, because the land chosen has its map already. */
-  parcel?: "looking" | "none";
+  /** The parcel there: being looked for; none (a road, a town); not known, because SIGPAC
+   * was out of reach; absent when nobody asked, because the land chosen has its map. */
+  parcel?: "looking" | "none" | "unreached";
 }
 
 /** Whether a point falls inside the area's outline, holes excluded (even-odd rule). */
@@ -47,7 +47,7 @@ export type NextStep =
   /** The parcel under the tap is being looked for. */
   | { step: "looking" }
   /** A tap outside the land chosen: offer its parcel or, where there is none, the point. */
-  | { step: "offer"; spot: Spot; what: "parcel" | "point" }
+  | { step: "offer"; spot: Spot; what: "parcel" | "point"; unreached: boolean }
   /** An area is chosen and its detailed map not asked for. */
   | { step: "start" }
   | { step: "running" }
@@ -70,13 +70,14 @@ export function nextStep(
   const land = landOf(area);
   const onLand = land !== null && spot !== null && onArea(land.geometry, spot.longitude, spot.latitude);
   if (spot && !onLand && !onAnalysis(analysis, spot.longitude, spot.latitude)) {
-    if (!spot.near) {
+    // With land chosen, its size on the screen is guide enough to tell the next one.
+    if (!spot.near && !land) {
       return { step: "approach" };
     }
     if (spot.parcel === "looking") {
       return { step: "looking" };
     }
-    return { step: "offer", spot, what: spot.parcel === "none" ? "point" : "parcel" };
+    return { step: "offer", spot, what: spot.parcel ? "point" : "parcel", unreached: spot.parcel === "unreached" };
   }
   if (analysis) {
     return { step: "done", tapped: spot !== null };

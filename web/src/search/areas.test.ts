@@ -4,13 +4,14 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import type { AreaOfInterest, Interpretation } from "../api.ts";
-import { areaHeading, EMPTY_SESSION, interpretationText, loadSession, saveSession, selectedArea, withArea } from "./areas.ts";
+import { areaHeading, areaKey, EMPTY_SESSION, interpretationText, landSummary, landTitle, loadSession, saveSession, selectedArea, withArea, withoutUnstudied } from "./areas.ts";
 
 const fixture = (name: string) =>
   JSON.parse(readFileSync(new URL(`../../e2e/fixtures/${name}`, import.meta.url), "utf-8")) as AreaOfInterest;
 const SANTIAGO = fixture("area-santiago.json");
 const CAMPOS = fixture("area-sigpac-campos.json");
 const POINT = fixture("area-point-daimiel.json");
+const PARCEL = fixture("area-parcel-daimiel.json");
 
 describe("withArea", () => {
   it("adds and selects a new area", () => {
@@ -109,5 +110,27 @@ describe("names", () => {
     expect(interpretationText(place)).toBe("Municipio: Daimiel, Ciudad Real (Ciudad Real)");
     expect(interpretationText({ ...place, detail: null })).toBe("Municipio: Daimiel, Ciudad Real");
     expect(interpretationText({ ...utm, detail: null, position: null })).toBe("Coordenadas 30 440000 4474000");
+  });
+});
+
+describe("withoutUnstudied", () => {
+  it("lets a parcel tapped and never studied give way, and nothing else", () => {
+    const tapped = withArea(withArea(EMPTY_SESSION, SANTIAGO, 3), PARCEL, 3);
+    expect(withoutUnstudied(tapped, {}).areas).toEqual([SANTIAGO]);
+    expect(withoutUnstudied(tapped, { [areaKey(PARCEL)]: {} })).toBe(tapped);
+    const searched = withArea(EMPTY_SESSION, SANTIAGO, 3);
+    expect(withoutUnstudied(searched, {})).toBe(searched);
+    expect(withoutUnstudied(EMPTY_SESSION, {})).toBe(EMPTY_SESSION);
+  });
+});
+
+describe("the land's name", () => {
+  it("is the parcel's as people say it, with its size and place", () => {
+    expect(landTitle(PARCEL)).toBe("Polígono 118, parcela 70");
+    expect(landTitle(SANTIAGO)).toBe("Parcela 7279701NH3477G");
+    expect(landTitle({ ...POINT, origin: "farm", label: "El Olivar" })).toBe("El Olivar");
+    expect(landTitle({ ...POINT, origin: "drawn_point" })).toBe("Punto en el mapa");
+    expect(landSummary(PARCEL)).toBe("15,9 ha · Ciudad Real");
+    expect(landSummary(POINT)).toBe("Ciudad Real");
   });
 });

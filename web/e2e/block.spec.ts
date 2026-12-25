@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 import type { SubsurfaceBlock } from "../src/api.ts";
+import { askedWhere, openTab } from "./support.ts";
 
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 const MAP = fixture("map.json");
@@ -41,10 +42,8 @@ async function openBlock(page: Page): Promise<void> {
     window.sessionStorage.setItem("subphora.session-areas", session);
   }, JSON.stringify({ areas: [POINT], selected: 0 }));
   await page.goto("/");
-  const parcel = page.locator("section.parcel");
-  await parcel.getByRole("button", { name: "Calcular el mapa detallado" }).click();
-  await expect(parcel).toHaveAttribute("data-state", "done");
-  await parcel.getByRole("button", { name: "Ver el subsuelo en 3D" }).click();
+  await askedWhere(page);
+  await (await openTab(page, "Debajo")).getByRole("button", { name: "Ver el subsuelo en 3D" }).click();
 }
 
 const dialog = (page: Page) => page.getByRole("dialog", { name: "Subsuelo de la parcela en 3D" });

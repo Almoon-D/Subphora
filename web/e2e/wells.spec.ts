@@ -9,6 +9,8 @@ import { readFileSync } from "node:fs";
 
 import { expect, type Page, test } from "@playwright/test";
 
+import { openPage, tapMap } from "./support.ts";
+
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 const MAP = fixture("map.json");
 const PNG = Buffer.from(
@@ -149,17 +151,13 @@ const panel = (page: Page) => page.locator("section.wells");
 test("a well is logged at the tapped point, read, and its levels recorded", async ({ page }) => {
   const registry = await mockApi(page);
   await page.goto("/");
+  await openPage(page, "wells");
   await expect(panel(page).locator(".well")).toHaveCount(1);
   await expect(panel(page)).toContainText("Pozo sintético del huerto · Productivo · 60,0 m de hondo · 1,50 l/s");
   await expect(panel(page)).toContainText("Privados");
   // A tap on the map offers its point as the new well's position.
-  const map = page.locator(".map");
-  await expect(map).toBeVisible();
-  const box = await map.boundingBox();
-  if (!box) {
-    throw new Error("the map has no box");
-  }
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await expect(page.locator(".map")).toHaveAttribute("data-base", "pnoa");
+  await tapMap(page);
   const form = panel(page).locator("form.well-form");
   await form.getByLabel("Nombre").fill("Sondeo sintético seco");
   await form.getByRole("button", { name: "Usar el último punto tocado en el mapa" }).click();
@@ -197,6 +195,7 @@ test("a well is logged at the tapped point, read, and its levels recorded", asyn
 test("a CSV is imported and the map is graded against the owner's wells", async ({ page }) => {
   const registry = await mockApi(page);
   await page.goto("/");
+  await openPage(page, "wells");
   await panel(page)
     .getByLabel("Archivo CSV")
     .setInputFiles({ name: "pozos.csv", mimeType: "text/csv", buffer: Buffer.from("nombre;longitud;latitud\nA;-3,6;39,0\n") });
@@ -212,6 +211,7 @@ test("a registry out of reach says so and keeps what was typed", async ({ page }
   const registry = await mockApi(page);
   registry.reachable = false;
   await page.goto("/");
+  await openPage(page, "wells");
   await expect(panel(page).locator("[data-wells-failure]")).toContainText("El registro de pozos del servidor falla ahora");
   const form = panel(page).locator("form.well-form");
   await form.getByLabel("Nombre").fill("Pozo sintético");
@@ -227,6 +227,7 @@ test("a registry out of reach says so and keeps what was typed", async ({ page }
 test("a water level typed with no coverage is kept, survives reloads and a cut sync, and reaches the registry once", async ({ page, context }) => {
   const registry = await mockApi(page);
   await page.goto("/");
+  await openPage(page, "wells");
   const held = panel(page).locator(`[data-well="${HELD_ID}"]`);
   await expect(held).toContainText("Sin lecturas de nivel.");
   // No coverage at the well head: the browser offline, and the registry with it.
@@ -255,6 +256,7 @@ test("a water level typed with no coverage is kept, survives reloads and a cut s
   // is the device's copy, with both readings still waiting.
   await context.setOffline(false);
   await page.reload();
+  await openPage(page, "wells");
   await expect(panel(page).locator("[data-wells-copy]")).toContainText("Sin conexión con el servidor");
   await expect(held.locator("[data-pending-readings]")).toHaveAttribute("data-pending-readings", "2");
 
@@ -264,9 +266,10 @@ test("a water level typed with no coverage is kept, survives reloads and a cut s
   await page.evaluate(() => window.dispatchEvent(new Event("online")));
   await expect.poll(() => registry.readings.length).toBe(2);
   await page.reload();
+  await openPage(page, "wells");
   // The reload's round sends them again; the registry takes them as duplicates.
   await expect.poll(() => [...registry.sent.values()]).toEqual([2, 2]);
-  await expect(page.getByRole("button", { name: "Modo campo", exact: true })).toBeVisible();
+  await expect(page.locator(".menu-button")).toHaveAttribute("data-unsynced", "0");
   await expect(held).toContainText("2 lectura(s); la última, agua a 19,00 m bajo el suelo");
   await expect(held.locator("[data-pending-readings]")).toHaveCount(0);
   expect(registry.readings).toHaveLength(2);

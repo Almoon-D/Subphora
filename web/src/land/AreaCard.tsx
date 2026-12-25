@@ -2,7 +2,7 @@
 // The land on paper: its reference, size, coordinates and sources, as the services give them.
 import type { AreaOfInterest } from "../api.ts";
 import { formatArea, formatDate, formatNumber, t } from "../i18n/index.ts";
-import { areaHeading } from "../search/areas.ts";
+import { areaHeading, landTitle } from "../search/areas.ts";
 
 function Sources({ area }: { area: AreaOfInterest }) {
   if (area.sources.length === 0) {
@@ -34,7 +34,8 @@ export function AreaCard({ area }: { area: AreaOfInterest }) {
   const centreKey = parcel ? "parcel.point" : area.geometry.type === "Point" ? "aoi.point" : "aoi.centre";
   return (
     <section className="area">
-      <h3>{areaHeading(area)}</h3>
+      {/* The land's own title already says it, unless it is a longer reference. */}
+      {areaHeading(area) !== landTitle(area) && <h3>{areaHeading(area)}</h3>}
       <p>{place}</p>
       {size && <p>{size}</p>}
       {area.references && area.references.length > 0 && (

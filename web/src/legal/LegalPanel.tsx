@@ -122,16 +122,19 @@ export function useLegal(area: AreaOfInterest | null): LegalResult | null {
   return answer?.key === key ? answer.result : null;
 }
 
-/** The verdict in a few words, which opens the whole status: its rules, sources and dates. */
-export function LegalChip({ status, onOpen }: { status: LegalStatus; onOpen: () => void }) {
+/** A spot's verdict in a few words, which opens its whole status: rules, sources and dates. */
+export function LegalChip({ status }: { status: LegalStatus }) {
   return (
-    <button type="button" className="legal-chip" data-legal={status.state} onClick={onOpen}>
-      <span>
-        {lookup(`legal.short.${status.state}`, status.state)}
-        <span className="note">{t("legal.shortNote")}</span>
-      </span>
-      <Icon name="next" />
-    </button>
+    <details className="legal-chip" data-legal={status.state}>
+      <summary>
+        <span>
+          {lookup(`legal.short.${status.state}`, status.state)}
+          <span className="note">{t("legal.shortNote")}</span>
+        </span>
+        <Icon name="next" />
+      </summary>
+      <LegalStatusView status={status} />
+    </details>
   );
 }
 

@@ -459,7 +459,7 @@ button.row > .icon {
 }
 
 /* While the search has something to say, it has the place. */
-.search:has(.search-card:not([hidden])) + .map-tools {
+.search:has(.search-card:not([hidden])) ~ .map-tools {
   display: none;
 }
 
@@ -476,6 +476,153 @@ button.row > .icon {
 .map-tools button[aria-busy="true"] {
   color: var(--water);
   animation: waiting 1.2s ease-in-out infinite alternate;
+}
+
+/* The switch between the map's views, on the map (decision 0070), with its scale. */
+.map-views {
+  margin-top: 10px;
+  padding: 6px;
+  background: var(--paper);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow);
+}
+
+.search:has(.search-card:not([hidden])) + .map-views {
+  display: none;
+}
+
+.view-switch {
+  display: flex;
+  gap: 4px;
+}
+
+.view-switch button {
+  flex: 1;
+  min-height: 40px;
+  padding: 0 0.25rem;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: 0.95rem;
+  background: transparent;
+  border: none;
+}
+
+.view-switch button[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--water-dark);
+}
+
+.view-key {
+  padding: 5px 8px 0;
+  font-size: 0.85rem;
+  line-height: 1.3;
+}
+
+.view-key p {
+  margin: 0 0 4px;
+}
+
+.fixed-scale .ramp {
+  height: 10px;
+  border: 1px solid var(--line);
+}
+
+.fixed-scale .held-text {
+  margin: 0 0 1px;
+  font-weight: 600;
+}
+
+/* The part of the scale the land holds: a bracket over it, never thinner than a mark. */
+.held {
+  position: relative;
+  height: 7px;
+}
+
+.held span {
+  position: absolute;
+  bottom: 1px;
+  box-sizing: border-box;
+  min-width: 6px;
+  height: 6px;
+  background: var(--ink);
+  border-radius: 3px;
+}
+
+.stops {
+  display: flex;
+  justify-content: space-between;
+  margin: 1px 0 0;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.2;
+  list-style: none;
+}
+
+/* Each number under its own place on the bar, the first and last held inside. */
+.stops li {
+  width: 0;
+  white-space: nowrap;
+}
+
+.stops li:not(:first-child, :last-child) {
+  display: flex;
+  justify-content: center;
+}
+
+.stops li:last-child {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.scale-meaning p,
+.known-water p {
+  margin: 0.35rem 0;
+}
+
+.chance-parts {
+  margin: 0.35rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.known-water h3 {
+  margin-top: 1rem;
+}
+
+.known-place {
+  scroll-margin-top: 4rem;
+  margin-bottom: 0.75rem;
+  padding: 0.75rem 1rem;
+  background: var(--paper);
+  border-radius: var(--radius);
+}
+
+.known-place h3 {
+  margin: 0 0 0.35rem;
+}
+
+.known-place ul {
+  margin: 0.35rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The marks as the map draws them (MapView.tsx KNOWN_WATER_COLOUR). */
+.known-mark {
+  display: inline-block;
+  box-sizing: border-box;
+  width: 14px;
+  height: 14px;
+  margin-right: 0.4rem;
+  vertical-align: -2px;
+  background: #e6007e;
+  border-radius: 50%;
+}
+
+.known-mark.dry {
+  background: var(--paper);
+  border: 3px solid #1a1a1a;
 }
 
 /* The 3D view's control (decision 0047), under the map's buttons. */
@@ -1721,9 +1868,17 @@ th .value {
 
   /* A sheet drawn all the way up leaves no map to act on. */
   .app:has(.sheet[data-snap="full"]) .map-tools,
+  .app:has(.sheet[data-snap="full"]) .map-views,
   .app:has(.sheet[data-snap="full"]) .relief-control,
   .app:has(.sheet[data-snap="full"]) .maplibregl-ctrl-bottom-left {
     display: none;
+  }
+
+  /* Under the switch of views, beside the buttons and not below them: the land keeps its
+     room. */
+  .app:has(.map-views) .relief-control {
+    top: calc(var(--below-search) + var(--views-height, 0px) + 10px);
+    right: calc(env(safe-area-inset-right) + var(--edge) + 56px);
   }
 
   .block-body {
@@ -1762,6 +1917,11 @@ th .value {
   }
 
   .map-tools {
+    margin: 0;
+  }
+
+  .map-views {
+    width: 360px;
     margin: 0;
   }
 

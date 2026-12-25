@@ -14,12 +14,20 @@ from pydantic import ValidationError
 from subphora.__main__ import main
 from subphora.config import Settings, load_settings
 from subphora.config.comparison import GroundTested
-from subphora.domain.old_boreholes import OldBorehole, OldBoreholes
+from subphora.config.views import MeasuredShare
+from subphora.domain.old_boreholes import OldBorehole, OldBoreholes, Outcome
+from subphora.domain.views import ChanceKind
 from subphora.geo.raster import Geometry
-from subphora.model.ground_check import PumpedBorehole, ground_pairs
+from subphora.model.ground_check import (
+    ComparedBorehole,
+    DrilledBorehole,
+    found_shares,
+    ground_pairs,
+)
 from subphora.model.section import BoreholePoint
+from subphora.model.views import chance_kind
 from subphora.services.composition import Logs
-from subphora.services.iryda import IrydaRead, IrydaReader, joined, land_gap, old_boreholes
+from subphora.services.iryda import IrydaRead, IrydaReader, joined, land_gap, old_boreholes, outcome
 from subphora.sources import CatalogueClient
 from subphora.sources.borehole_logs import LogRecord
 from subphora.sources.boundaries import BoundaryParseError
@@ -305,18 +313,18 @@ _PROVENANCE = {
 # ── The order of the grounds against the pumping tests ─────────────────────────────────
 
 
-def _pairs(boreholes: list[PumpedBorehole], gap: float = 0.25) -> Any:
+def _pairs(boreholes: list[ComparedBorehole], gap: float = 0.25) -> Any:
     return ground_pairs(boreholes, (50, 2000), gap, 50_000, 0.95, 200, 1)
 
 
 def test_only_near_boreholes_on_different_grounds_are_compared() -> None:
     clay, gravel = 0.1, 0.9
     boreholes = [
-        PumpedBorehole(0, 0, clay, 1.0),
-        PumpedBorehole(1000, 0, gravel, 5.0),  # with the clay: right
-        PumpedBorehole(1010, 0, clay, 9.0),  # 10 m from the gravel: the same place
-        PumpedBorehole(500, 0, 0.2, 7.0),  # against the gravel: wrong
-        PumpedBorehole(9000, 0, gravel, 0.1),  # too far from all
+        ComparedBorehole(0, 0, clay, 1.0),
+        ComparedBorehole(1000, 0, gravel, 5.0),  # with the clay: right
+        ComparedBorehole(1010, 0, clay, 9.0),  # 10 m from the gravel: the same place
+        ComparedBorehole(500, 0, 0.2, 7.0),  # against the gravel: wrong
+        ComparedBorehole(9000, 0, gravel, 0.1),  # too far from all
     ]
     found = _pairs(boreholes)
     assert (found.boreholes, found.pairs, found.right) == (5, 2, 0.5)
@@ -325,10 +333,10 @@ def test_only_near_boreholes_on_different_grounds_are_compared() -> None:
 
 
 def test_the_interval_draws_whole_squares_again() -> None:
-    def valley(k: int, right: bool) -> list[PumpedBorehole]:
+    def valley(k: int, right: bool) -> list[ComparedBorehole]:
         x = k * 50_000.0 + 100
         better, worse = (5.0, 1.0) if right else (1.0, 5.0)
-        return [PumpedBorehole(x, 0, 0.9, better), PumpedBorehole(x + 500, 0, 0.1, worse)]
+        return [ComparedBorehole(x, 0, 0.9, better), ComparedBorehole(x + 500, 0, 0.1, worse)]
 
     mixed = _pairs([b for k in range(10) for b in valley(k, k < 6)])
     assert mixed.right == pytest.approx(0.6)
@@ -341,6 +349,60 @@ def test_the_tested_figures_are_in_order(settings: Settings) -> None:
     tested = settings.comparison.ground.tested
     with pytest.raises(ValidationError, match="low, right, high"):
         GroundTested.model_validate({**tested.model_dump(), "low": tested.right + 0.1})
+
+
+def test_the_share_that_found_water_is_counted_on_each_kind_of_ground() -> None:
+    def bore(k: int, water: float | None, found: bool) -> DrilledBorehole:
+        return DrilledBorehole(k * 50_000.0, 0, True, water, found)
+
+    boreholes = [
+        *(bore(k, 0.9, k < 3) for k in range(4)),
+        *(bore(k, 0.2, k < 1) for k in range(2)),
+        # Over a body on ground the map does not name: not counted.
+        bore(0, None, False),
+    ]
+    shares = found_shares(
+        boreholes, lambda b: chance_kind(b.on_body, b.water_class, 0.7), 50_000, 0.95, 200, 1
+    )
+    assert set(shares) == {ChanceKind.EASY, ChanceKind.OTHER}
+    easy = shares[ChanceKind.EASY]
+    assert (easy.boreholes, easy.share) == (4, 0.75)
+    assert easy.low < easy.share < easy.high
+    assert shares[ChanceKind.OTHER].share == 0.5
+
+
+# ── Whether a borehole found water ─────────────────────────────────────────────────────
+
+
+def _sheet(remark: str | None = None, **told: Any) -> Sheet:
+    return Sheet(**{"layers": (), "tests": (), "remark": remark, **told})
+
+
+@pytest.mark.parametrize(
+    ("sheet", "found"),
+    [
+        (_sheet("Sondeo NULO"), Outcome.NOT_FOUND),
+        (_sheet("AGUA SALADA", cased=True, level_m=4.0), Outcome.NOT_FOUND),
+        # The failure is told before any test; its denial is not one.
+        (_sheet("SECO", tests=(PumpingTest(20, 5, 1966),)), Outcome.NOT_FOUND),
+        (_sheet("NO ESTA SECO", cased=True, level_m=4.0), Outcome.FOUND),
+        (_sheet(tests=(PumpingTest(20, 5, 1966),)), Outcome.FOUND),
+        (_sheet(tests=(PumpingTest(0.4, 5, 1966),)), Outcome.NOT_FOUND),
+        (_sheet("Q = 0,5 l/s", cased=True), Outcome.NOT_FOUND),
+        (_sheet("Q = 12,5 l/s"), Outcome.FOUND),
+        (_sheet("SURGENTE"), Outcome.FOUND),
+        (_sheet(cased=True, level_m=12.0), Outcome.FOUND),
+        # Lined without a level, or pumped without a figure: the sheet does not tell.
+        (_sheet(cased=True), Outcome.UNCLEAR),
+        (_sheet(pumped=True), Outcome.UNCLEAR),
+        # Left bare and never pumped: nobody wanted its water.
+        (_sheet(), Outcome.NOT_FOUND),
+    ],
+)
+def test_a_sheet_tells_whether_water_was_found(
+    settings: Settings, sheet: Sheet, found: Outcome
+) -> None:
+    assert outcome(sheet, 60, settings.composition.iryda.outcome) is found
 
 
 @pytest.mark.parametrize(
@@ -370,7 +432,7 @@ def test_the_command_prints_the_figures_to_paste(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     _command(tmp_path, monkeypatch, FakeSpain(iryda=True), block_m=700_000.0)
-    near = [PumpedBorehole(0, 0, 0.1, 1), PumpedBorehole(900, 0, 0.9, 2)]
+    near = [ComparedBorehole(0, 0, 0.1, 1), ComparedBorehole(900, 0, 0.9, 2)]
     monkeypatch.setattr(
         "subphora.services.ground_check.ground_pairs",
         lambda _found, *rest: ground_pairs(near, *rest),
@@ -378,8 +440,17 @@ def test_the_command_prints_the_figures_to_paste(
     assert main(["comparison", "check"]) == 0
     printed = capsys.readouterr().out
     assert "the better ground gave more water 100% of the time" in printed
-    figures = yaml.safe_load(printed.split("ground.tested:\n", 1)[1])
-    assert figures == {"boreholes": 2, "pairs": 1, "right": 1, "low": 1, "high": 1}
+    assert "the better ground was the one with water 100% of the time" in printed
+    tested, rest = printed.split("ground.tested:\n", 1)[1].split("1 pairs up to", 1)
+    found, shares = rest.split("ground.found:\n", 1)[1].split("# for config", 1)
+    expected = {"boreholes": 2, "pairs": 1, "right": 1, "low": 1, "high": 1}
+    assert [yaml.safe_load(figures) for figures in (tested, found)] == [expected, expected]
+    # The lines the chance view keeps, as its configuration reads them.
+    kinds = yaml.safe_load(shares.split("\n", 1)[1])
+    assert kinds
+    for kind, share in kinds.items():
+        assert ChanceKind(kind)
+        MeasuredShare.model_validate(share)
 
 
 def _command(root: Path, monkeypatch: pytest.MonkeyPatch, spain: FakeSpain, block_m: float) -> None:

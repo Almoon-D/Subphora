@@ -159,6 +159,12 @@ Catalogue ids: `igme-magna-wms`, `igme-geode-wms`, `igme-permeability-wms`,
     allowed by `robots.txt`. All 2,436 were read: 2,424 have the layers crossed with depths, 975 a
     usable pumping test (flow, level at rest and while pumping). Levels below the borehole's own
     bottom exist (a typing error): left out. Terms: IGME's general licence.
+  - Failed boreholes are recorded (`(sheets read 2026-12-25)`): remarks such as "NULO", "SECO" or
+    "SIN AGUA", tests of less than 1 l/s, and sheets never lined nor pumped. Read by the rules of
+    `composition.yaml` `iryda.outcome`, of the 2,144 with a position about 1,580 found water, 400 did
+    not and 150 do not tell. Of those pumped with a useful flow 94 % are lined; of those the remark
+    calls a failure, 34 %. The sites were chosen after studies, so the share is not that of a
+    random spot.
   - A position may be a stand-in: 292 boreholes lie on 25 points that 5 to 46 of them share, with
     unrelated names and mostly no altitude. `MED_COORD` does not tell them apart. Alone or in
     groups of 2-4 (one site), the altitude on the sheet is within 5-7 m of the ground's in the

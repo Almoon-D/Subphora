@@ -7,8 +7,7 @@ since is drawn at once."""
 
 from subphora.api.national import LegendClass, legend
 from subphora.config import Settings
-from subphora.config.comparison import ZoneLayer
-from subphora.config.national import TileLayer
+from subphora.config.views import DrawnLayer, ScaleLayer
 from subphora.domain import DomainModel
 from subphora.domain.parcel_map import ContextState, ParcelJob
 from subphora.domain.potential import Variable
@@ -20,6 +19,13 @@ PARCEL_ELEVATION = "/api/parcel/{area_id}/elevation/{{z}}/{{x}}/{{y}}.png"
 PARCEL_PAST_WATER = "/api/parcel/{area_id}/past-water"
 
 
+class ScaleStop(DomainModel):
+    """A value of a scale that is the same for every area, and its colour."""
+
+    at: float
+    colour: str
+
+
 class ParcelLayer(DomainModel):
     id: str
     variable: Variable
@@ -29,6 +35,8 @@ class ParcelLayer(DomainModel):
     visible: bool
     unit: str
     legend: tuple[LegendClass, ...]
+    # Of a layer on one scale for every area (decision 0070): the values to write under it.
+    stops: tuple[ScaleStop, ...] = ()
 
 
 class SoilColumn(DomainModel):
@@ -77,11 +85,12 @@ def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> Parce
         return ParcelAnswer(job=job, layers=())
     tiles = settings.national.tiles
     comparison = settings.comparison.layer
-    # One layer is shown at first: the comparison of the area's spots, or the index where
-    # nothing tells them apart.
-    compared = comparison.variable in job.analysis.layers
-    drawable: tuple[TileLayer | ZoneLayer, ...] = (
-        comparison,
+    # One layer is shown at first: the first view this area's map drew (the depth to the
+    # water, the chance of it, the comparison of its spots), or the index without any.
+    views: tuple[DrawnLayer, ...] = (*settings.views.layers, comparison)
+    first = next((v.id for v in views if v.visible and v.variable in job.analysis.layers), None)
+    drawable: tuple[DrawnLayer, ...] = (
+        *views,
         *(tiles.layer(layer_id) for layer_id in settings.parcel.layers),
         *settings.soil.layers,
     )
@@ -91,9 +100,12 @@ def parcel_answer(settings: Settings, job: ParcelJob, wells_stamp: str) -> Parce
             variable=layer.variable,
             image=PARCEL_IMAGE.format(area_id=job.id, layer_id=layer.id),
             opacity=layer.opacity,
-            visible=layer.visible and (layer.id == comparison.id or not compared),
+            visible=layer.visible if first is None else layer.id == first,
             unit=layer.unit,
             legend=legend(layer),
+            stops=tuple(ScaleStop(at=s.at, colour=s.colour) for s in layer.stops)
+            if isinstance(layer, ScaleLayer)
+            else (),
         )
         for layer in drawable
         # Only the layers this area's map drew (not the vegetation where it was not read).

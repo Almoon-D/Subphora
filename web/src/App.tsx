@@ -67,6 +67,8 @@ import { usePacks } from "./packs/hooks.ts";
 import { PacksPanel } from "./packs/PacksPanel.tsx";
 import { type PackRecord, withStoredAnswers } from "./packs/store.ts";
 import { registerServiceWorker } from "./sw/register.ts";
+import { KNOWN_TAP_RADIUS_PX } from "./parcel/views.ts";
+import { ViewSwitch } from "./parcel/Views.tsx";
 import { zoneLegend } from "./parcel/zones.ts";
 import { WellsPanel } from "./wells/WellsPanel.tsx";
 import { endsOf, type Through } from "./section/composition.ts";
@@ -390,10 +392,11 @@ export function App() {
     const station = layers.rainfall.visible ? stationAt(rainfall, lon, lat, tapZoom) : null;
     const rainfallTap = station && rainfall?.layer ? { station, layer: rainfall.layer } : null;
     const shownPlaces = drawing?.pastWater ?? null;
-    const place = shownPlaces ? placeAt(shownPlaces, lon, lat, tapZoom, pastWaterInfo?.tap_radius_px ?? 0) : null;
+    const place = shownPlaces ? placeAt(shownPlaces.points, lon, lat, tapZoom, pastWaterInfo?.tap_radius_px ?? 0) : null;
     const pastWaterTap = place && shownPlaces ? { place, source: shownPlaces } : null;
+    const known = placeAt(selectedAnalysis?.known_water?.places ?? [], lon, lat, tapZoom, KNOWN_TAP_RADIUS_PX);
     const count = ++tapCount.current;
-    if (asked.length === 0 && !askNational && !detailed && !rainfallTap && !pastWaterTap) {
+    if (asked.length === 0 && !askNational && !detailed && !rainfallTap && !pastWaterTap && !known) {
       setTap({ state: "nothing" });
       return;
     }
@@ -418,6 +421,7 @@ export function App() {
         soil: soilResult,
         rainfall: rainfallTap,
         pastWater: pastWaterTap,
+        known,
       });
     }
   }
@@ -654,7 +658,8 @@ export function App() {
   const below = placeBelow(area, lastSpot);
   const fieldDrawing: FieldDrawing | null = field.on ? { fix: located.fix, target: field.target, follow } : null;
   const land = landOf(area);
-  const zones = zoneLegend(parcelLayers);
+  // The zones carry their colours only while the map shows them.
+  const zones = drawing?.layer?.unit === "zone" ? zoneLegend(parcelLayers) : [];
   const backToMenu = () => {
     setPage("menu");
   };
@@ -716,6 +721,9 @@ export function App() {
             openPage("menu");
           }}
         />
+        {drawing && page === null && (
+          <ViewSwitch layers={parcelLayers} layer={drawing.layer} analysis={drawing.analysis} onLayer={setParcelLayer} />
+        )}
         {config && layers && (
           <div className="map-tools">
             <button

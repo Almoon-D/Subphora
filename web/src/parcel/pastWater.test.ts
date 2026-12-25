@@ -36,11 +36,11 @@ describe("places named for water", () => {
 
   it("are read by a tap within the radius on screen, the nearest first", () => {
     // At zoom 16 a pixel is under a metre: 12 px reach about 9 m.
-    expect(placeAt(PAST, -3.59999, 39.0, 16, 12)?.id).toBe("1");
-    expect(placeAt(PAST, -3.5991, 39.0, 16, 12)?.id).toBe("2");
-    expect(placeAt(PAST, -3.5995, 39.0, 16, 12)).toBeNull();
+    expect(placeAt(PAST.points, -3.59999, 39.0, 16, 12)?.id).toBe("1");
+    expect(placeAt(PAST.points, -3.5991, 39.0, 16, 12)?.id).toBe("2");
+    expect(placeAt(PAST.points, -3.5995, 39.0, 16, 12)).toBeNull();
     // Zoomed out, the same tap reaches both and takes the nearer.
-    expect(placeAt(PAST, -3.5993, 39.0, 10, 12)?.id).toBe("2");
-    expect(placeAt(null, -3.6, 39.0, 16, 12)).toBeNull();
+    expect(placeAt(PAST.points, -3.5993, 39.0, 10, 12)?.id).toBe("2");
+    expect(placeAt([], -3.6, 39.0, 16, 12)).toBeNull();
   });
 });

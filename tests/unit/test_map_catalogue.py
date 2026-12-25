@@ -217,8 +217,12 @@ def test_the_browser_test_fixtures_match_the_api() -> None:
         # The vegetation was admitted in no domain of the synthetic Spain: not drawn.
         drawn = [i for i in settings.parcel.layers if i != "vegetation-anomaly"]
         # The soil's water is drawn; no surface water was ever seen there.
-        compared = settings.comparison.layer.id
-        layers = [compared, *drawn, settings.soil.layer.id, settings.wells.update.layer_id]
+        views = [view.id for view in settings.views.layers]
+        # Campos has no level near: no depth is drawn there.
+        if "campos" in name:
+            views.remove(settings.views.depth.layer.id)
+        views.append(settings.comparison.layer.id)
+        layers = [*views, *drawn, settings.soil.layer.id, settings.wells.update.layer_id]
         assert [layer.id for layer in done.layers] == layers
         assert done.relief is not None
         assert done.relief.tiles.startswith(f"/api/parcel/{done.job.id}/")

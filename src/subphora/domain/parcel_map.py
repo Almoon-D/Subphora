@@ -29,6 +29,7 @@ from subphora.domain.potential import (
 from subphora.domain.soil import SoilProfile
 from subphora.domain.trend import NOT_COMPUTED, DepthScenario
 from subphora.domain.validation import DomainValidation
+from subphora.domain.views import AreaChance, Chance, DepthRange, KnownWater
 from subphora.domain.wells import DepthWithWells, WellUpdate
 
 _TOLERANCE = 1e-4
@@ -212,6 +213,11 @@ class AreaAnalysis(DomainModel):
     soil: SoilProfile | None = None
     # The nearest old public boreholes and what they gave; None in an analysis made before.
     old_boreholes: OldBoreholes | None = None
+    # What the views on one scale for every area hold here (decision 0070): None where no cell
+    # has a depth, where no ground is told, and in an analysis made before them.
+    depth_range: DepthRange | None = None
+    chance: AreaChance | None = None
+    known_water: KnownWater | None = None
 
     @model_validator(mode="after")
     def _candidates(self) -> Self:
@@ -293,6 +299,8 @@ class ParcelExplanation(DomainModel):
     depth: DepthWithWells | None = None
     # The point against the rest of the area; None on a map made before that.
     spot: SpotComparison | None = None
+    # How often boreholes on ground like the point's found water; None where not told.
+    chance: Chance | None = None
 
     @model_validator(mode="after")
     def _updated_from_the_estimate(self) -> Self:

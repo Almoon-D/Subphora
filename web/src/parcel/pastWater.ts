@@ -3,7 +3,7 @@
 // Nomenclátor named for water, as points, and the place a tap falls on. Context only:
 // a name recalls water found once, never water there today.
 import type { Feature, FeatureCollection } from "geojson";
-import type { PastWater, PastWaterPoint } from "../api.ts";
+import type { PastWater } from "../api.ts";
 
 // Web Mercator: metres per screen pixel at zoom 0 on the equator, for 512-pixel tiles.
 const METRES_PER_PIXEL_Z0 = 78271.51696402048;
@@ -28,17 +28,17 @@ function distanceM(lon1: number, lat1: number, lon2: number, lat2: number): numb
 }
 
 /** The place nearest a tap, if it lies within ``radiusPx`` screen pixels of it. */
-export function placeAt(
-  pastWater: PastWater | null,
+export function placeAt<Place extends { longitude: number; latitude: number }>(
+  places: readonly Place[],
   lon: number,
   lat: number,
   zoom: number,
   radiusPx: number,
-): PastWaterPoint | null {
+): Place | null {
   const reach = ((METRES_PER_PIXEL_Z0 * Math.cos(lat * DEGREE)) / 2 ** zoom) * radiusPx;
-  let best: PastWaterPoint | null = null;
+  let best: Place | null = null;
   let bestDistance = Infinity;
-  for (const point of pastWater?.points ?? []) {
+  for (const point of places) {
     const distance = distanceM(lon, lat, point.longitude, point.latitude);
     if (distance <= reach && distance < bestDistance) {
       best = point;

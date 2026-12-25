@@ -68,7 +68,7 @@ describe("zones", () => {
   });
 
   it("says why the first zone comes first", () => {
-    expect(reason(COMPARISON)).toBe("En teoría, su terreno es el que mejor deja pasar el agua: Areniscas");
+    expect(reason(COMPARISON)).toBe("Su terreno es el que mejor deja pasar el agua: Areniscas");
     expect(reason({ ...COMPARISON, ground: { ...ground, state: "alike" } })).toContain("la parte más baja");
     expect(reason({ ...COMPARISON, zones: [] })).toBeNull();
   });
@@ -96,17 +96,19 @@ describe("zones", () => {
   });
 
   it("says what was tested and what was not", () => {
-    const [rock, tested, height, ...more] = evidence({ ...COMPARISON, water: { ...water, measured_here: true } });
-    expect(rock).toContain("es criterio geológico");
+    const [rock, tested, found, height, ...more] = evidence({ ...COMPARISON, water: { ...water, measured_here: true } });
+    expect(rock).toContain("con distinta facilidad");
     expect(tested).toContain("a menos de 2 km");
     expect(tested).toContain("no está demostrado");
+    expect(found).toContain("fue el del terreno que pondríamos primero");
     expect(height).toContain("89 % de las parejas");
     expect(more).toEqual([]);
-    expect(evidence({ ...COMPARISON, water: { ...water, measured_here: false } })).toHaveLength(4);
+    expect(evidence({ ...COMPARISON, water: { ...water, measured_here: false } })).toHaveLength(5);
     const flat = { ...water, state: "flat" as const, agreement: null, relief_m: 2 };
-    expect(evidence({ ...COMPARISON, water: flat })[2]).toContain("como mucho 2 m");
+    expect(evidence({ ...COMPARISON, water: flat })[3]).toContain("como mucho 2 m");
     // A map made before the order was tested says only what it knows.
     expect(evidence({ ...COMPARISON, ground: { ...ground, tested: null } })).toHaveLength(evidence(COMPARISON).length - 1);
+    expect(evidence({ ...COMPARISON, ground: { ...ground, found: null } })).toHaveLength(evidence(COMPARISON).length - 1);
     for (const state of ["alike", "unknown", "unavailable"] as const) {
       expect(evidence({ ...COMPARISON, ground: { ...ground, state } })[0]).toContain("mapa geológico 1:50.000");
     }

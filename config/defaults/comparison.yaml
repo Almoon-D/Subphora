@@ -7,8 +7,9 @@
 # Two things are compared, the ground first and the water inside each ground.
 
 # 1. The ground: the units of the 1:50,000 geological map (section.yaml `lithology`), each
-#    with the class materials.yaml gives its text. Expert judgement: `tested` could not
-#    confirm it (decision 0069).
+#    with the class materials.yaml gives its text. Expert judgement: between boreholes near
+#    each other it told which one found water (`found`, decision 0070), but not which one
+#    gave more (`tested`, decision 0069).
 ground:
   # Units are told apart when their classes differ by at least this much (one step of the
   # permeability map's classes is about 0.25).
@@ -29,6 +30,17 @@ ground:
     right: 0.63
     low: 0.31
     high: 0.69
+  # The same of pairs where one borehole found water and the other did not
+  # (composition.yaml `iryda.outcome`): how often the one that did was on the better ground.
+  found:
+    within_m: 2000
+    interval: 0.95
+    resamples: 1000
+    boreholes: 1938
+    pairs: 89
+    right: 0.80
+    low: 0.63
+    high: 0.91
 
 # 2. The water: within a groundwater body it lies deeper under higher ground. Measured on
 #    the imported piezometers by `subphora piezometry relief`, which prints these figures

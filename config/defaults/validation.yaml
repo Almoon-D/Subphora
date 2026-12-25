@@ -12,13 +12,14 @@ labels:
   productive_min_l_s: 0.0
   # Kinds (the start of Naturaleza, ignoring case) that are wells or boreholes.
   well_kinds: [Pozo, Sondeo]
-  # Kinds that record a dry well. None is known in any public source yet:
-  # VERIFY-LIVE(dry-wells). Without one a domain is validated against a sample of its
+  # Kinds that record a dry well. The inventory has none: VERIFY-LIVE(dry-wells). IRYDA's
+  # failed boreholes (composition.yaml `iryda.outcome`) are too few for a domain, and feed
+  # the chance view (views.yaml). Without one a domain is validated against a sample of its
   # cells (presence-background) and never calibrated.
   dry_kinds: []
   source: >-
     IGME water-point inventory: wells and boreholes with a recorded yield (productive);
-    no public source records dry wells yet.
+    it records no dry wells.
   # The criteria whose input is the labels themselves, left out of the index validated
   # so that it is not graded on its own answer.
   excluded_criteria: [water_points]

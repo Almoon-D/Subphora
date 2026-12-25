@@ -128,6 +128,18 @@ export function evidence(comparison: AreaComparison): string[] {
       }),
     );
   }
+  if (ground.found) {
+    const { pairs, within_m, right, low, high } = ground.found;
+    lines.push(
+      t("zones.ground.found", {
+        pairs,
+        km: formatNumber(within_m / 1000),
+        right: formatNumber(right * 100),
+        low: formatNumber(low * 100),
+        high: formatNumber(high * 100),
+      }),
+    );
+  }
   if (water.state === "flat" || water.agreement === null) {
     lines.push(t("zones.water.flat", { relief }));
   } else {

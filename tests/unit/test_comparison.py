@@ -353,20 +353,21 @@ async def test_a_tap_answers_the_same_zone_as_the_candidate(
         first = body["job"]["analysis"]["candidates"][0]
         where = {"lon": first["longitude"], "lat": first["latitude"]}
         explained = await client.get(f"/api/parcel/{body['job']['id']}/explain", params=where)
-        image = await client.get(body["layers"][0]["image"])
+        image = await client.get(f"/api/parcel/{body['job']['id']}/layers/farm-comparison")
     comparison = body["job"]["analysis"]["comparison"]
     assert [z["ground"] for z in comparison["zones"]] == [["Areniscas"], ["Margas"]]
     assert first["spot"] == {"zone": 1, "zones": 2, "ground": "Areniscas", "above_m": None}
     assert explained.json()["spot"] == first["spot"]
-    # The comparison is what is seen first; the index stays one tap away.
-    assert [layer["id"] for layer in body["layers"] if layer["visible"]] == ["farm-comparison"]
+    # A view on one scale for every farm is seen first; the comparison is one tap away.
+    assert [layer["id"] for layer in body["layers"] if layer["visible"]] == ["water-chance"]
+    assert "farm-comparison" in [layer["id"] for layer in body["layers"]]
     assert image.content.startswith(b"\x89PNG")
     # The tie is the first zone.
     tie = body["job"]["analysis"]["tie"]
     assert tie["area_m2"] == comparison["zones"][0]["area_m2"]
 
 
-async def test_where_nothing_differs_the_index_is_drawn_and_the_reason_is_told(
+async def test_where_nothing_differs_no_comparison_is_drawn_and_the_reason_is_told(
     tmp_path: Path,
 ) -> None:
     # A disc small enough for its ground to be flat.
@@ -377,7 +378,7 @@ async def test_where_nothing_differs_the_index_is_drawn_and_the_reason_is_told(
     comparison = body["job"]["analysis"]["comparison"]
     assert comparison["zones"] == []
     assert comparison["ground"]["state"] in {"unknown", "unavailable"}
-    assert [layer["id"] for layer in body["layers"] if layer["visible"]] == ["potential-index"]
+    assert [layer["id"] for layer in body["layers"] if layer["visible"]] == ["water-chance"]
     assert "farm-comparison" not in [layer["id"] for layer in body["layers"]]
     # Nothing drawn: a transparent pixel, as for any layer without a value in the area.
     assert image.status_code == 200

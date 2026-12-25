@@ -2,6 +2,7 @@
 """The old public boreholes nearest to an area and what their pumping tests gave: facts of
 those places, listed as they are. They estimate nothing for the area (decision 0068)."""
 
+from enum import StrEnum
 from typing import Self
 
 from pydantic import Field, model_validator
@@ -18,6 +19,17 @@ class PumpingTest(DomainModel):
     year: int | None = Field(ge=1800, le=2200)
 
 
+class Outcome(StrEnum):
+    """What became of a borehole, as its sheet tells it (decision 0070)."""
+
+    # It gave a useful flow, or was lined with water in it.
+    FOUND = "found"
+    # The drillers gave it up: dry, salty, too little water, or left without a lining.
+    NOT_FOUND = "not_found"
+    # The sheet does not tell.
+    UNCLEAR = "unclear"
+
+
 class OldBorehole(DomainModel):
     id: str = Field(min_length=1)
     # The place's name in the archive, None without one.
@@ -30,6 +42,8 @@ class OldBorehole(DomainModel):
     remark: str | None
     # Its pumping test's step with the most flow; None when it has no usable test.
     test: PumpingTest | None
+    # None in an analysis made before outcomes were read.
+    outcome: Outcome | None = None
 
 
 class OldBoreholes(DomainModel):
@@ -52,4 +66,4 @@ class OldBoreholes(DomainModel):
         return self
 
 
-__all__ = ["OldBorehole", "OldBoreholes", "PumpingTest"]
+__all__ = ["OldBorehole", "OldBoreholes", "Outcome", "PumpingTest"]

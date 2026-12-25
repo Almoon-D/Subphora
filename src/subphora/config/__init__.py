@@ -34,6 +34,7 @@ from subphora.config.server import ApiSettings, StoreSettings
 from subphora.config.soil import QUANTILES, SoilSettings
 from subphora.config.sources import Service, SourcesSettings, host_of
 from subphora.config.validation import ValidationSettings
+from subphora.config.views import ViewsSettings
 from subphora.config.wells import WellsSettings
 from subphora.domain.potential import Variable
 
@@ -70,6 +71,7 @@ __all__ = [
     "SourcesSettings",
     "StoreSettings",
     "ValidationSettings",
+    "ViewsSettings",
     "WellsSettings",
     "load_settings",
 ]
@@ -94,6 +96,7 @@ class Settings(Section):
     national: NationalSettings
     parcel: ParcelSettings
     comparison: ComparisonSettings
+    views: ViewsSettings
     validation: ValidationSettings
     piezometry: PiezometrySettings
     drilling: DrillingSettings
@@ -410,11 +413,14 @@ class Settings(Section):
 
     @model_validator(mode="after")
     def _comparison_layer_is_its_own(self) -> Self:
-        """The layer that compares an area's spots has an id no other layer has."""
+        """The layers of an area's views have ids no other layer has."""
         taken = {layer.id for layer in (*self.national.tiles.layers, *self.soil.layers)}
         taken |= {self.wells.update.layer_id, self.parcel.past_water.layer_id}
         if self.comparison.layer.id in taken:
             raise ValueError("comparison.layer: its id is already taken")
+        for layer in self.views.layers:
+            if layer.id in taken | {self.comparison.layer.id}:
+                raise ValueError(f"views: the layer id {layer.id} is already taken")
         return self
 
     @model_validator(mode="after")
@@ -429,7 +435,7 @@ class Settings(Section):
             service = self.sources.service(bases[base.id].service)
             if service.offline != "allowed":
                 raise ValueError(f"{key}: {service.id}'s terms do not allow storing it")
-        own = {self.comparison.layer.id}
+        own = {self.comparison.layer.id, *(layer.id for layer in self.views.layers)}
         known = {layer.id for layer in self.national.tiles.layers} | own
         unknown = sorted(set(self.packs.layers) - known)
         if unknown:

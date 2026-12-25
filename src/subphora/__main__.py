@@ -680,8 +680,9 @@ def _drought_check(settings: Settings) -> int:
         f"of {shares.not_falling}; not clear in {shares.unclear}"
     )
     rain = {kind: right / count for kind, (count, right) in shares.rain.items() if count}
+    print(f"  the rain each one follows, as measured on {settings.rain_memory.measured_on}:")
     for kind, (count, right) in shares.rain.items():
-        print(f"  {kind.value}: the others say so of {count}, right in {right}")
+        print(f"    {kind.value}: the others say so of {count}, right in {right}")
     print(
         "  config: check: {"
         f"piezometers: {shares.piezometers}, range_holds: {shares.range_holds:.2f}, "

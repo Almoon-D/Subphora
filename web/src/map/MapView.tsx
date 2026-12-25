@@ -7,6 +7,7 @@
 import type { Feature, FeatureCollection } from "geojson";
 import {
   addProtocol,
+  AttributionControl,
   type GeoJSONSource,
   type ImageSource,
   type LayerSpecification,
@@ -81,6 +82,16 @@ const PAST_WATER_COLOUR = "#1f78b4";
 const RAINFALL = "rainfall";
 const RAINFALL_RADIUS_PX = 6;
 const RAINFALL_STROKE = "#333333";
+// A sheet at least this share of the map's width lies under it, not beside it.
+const WHOLE_WIDTH = 0.8;
+// Above this share of the map's height covered, the sheet is not counted.
+const MOST_COVERED = 0.85;
+// A second click within this time makes a double click, which zooms and is not a tap.
+const DOUBLE_CLICK_MS = 250;
+// Half the side, in degrees, of the box that stands for a point when bringing it into view.
+const POINT_BOX_DEG = 1e-5;
+// The least distance, in pixels, between the numbers of two candidates drawn.
+const MARKER_GAP_PX = 26;
 // The accuracy circle's vertices.
 const CIRCLE_VERTICES = 64;
 
@@ -110,6 +121,13 @@ export interface ParcelDrawing {
   soil?: SoilProfile | null;
 }
 
+/** Where a button asks the map to go: the zoom, and the place (null: where it is). A new
+ * object is a new request. */
+export interface GoTo {
+  centre: Position | null;
+  zoom: number;
+}
+
 interface Props {
   config: MapConfig;
   /** The national map; its layers are drawn only once it is built. */
@@ -127,6 +145,7 @@ interface Props {
   section: readonly Position[] | null;
   /** Field mode's position and spot; null outside field mode. */
   field: FieldDrawing | null;
+  goTo: GoTo | null;
   onZoom: (zoom: number) => void;
   onTap: (lon: number, lat: number, zoom: number) => void;
   onDraw: (lon: number, lat: number) => void;
@@ -331,6 +350,29 @@ function viewCorners(map: MaplibreMap): [[number, number], [number, number], [nu
   ];
 }
 
+/** How much of the map the search above and the sheet cover, in pixels at each side: what
+ * the map brings into view goes in the part left free. */
+function covered(map: MaplibreMap): { top: number; right: number; bottom: number; left: number } {
+  const free = { top: 0, right: 0, bottom: 0, left: 0 };
+  const box = map.getContainer().getBoundingClientRect();
+  const app = map.getContainer().closest(".app");
+  const search = app?.querySelector(".search-bar")?.getBoundingClientRect();
+  const sheet = app?.querySelector(".sheet")?.getBoundingClientRect();
+  if (sheet && sheet.height > 0) {
+    // A sheet as wide as the map lies under it; a narrower one, at its left.
+    if (sheet.width > box.width * WHOLE_WIDTH) {
+      free.bottom = Math.max(0, box.bottom - sheet.top);
+    } else {
+      free.left = Math.max(0, sheet.right - box.left);
+    }
+  }
+  if (search && search.height > 0 && free.left === 0) {
+    free.top = Math.max(0, search.bottom - box.top);
+  }
+  // A sheet drawn all the way up leaves no room worth filling.
+  return free.top + free.bottom < box.height * MOST_COVERED ? free : { ...free, bottom: 0 };
+}
+
 const visibility = (visible: boolean): "visible" | "none" => (visible ? "visible" : "none");
 
 /** Draw the chosen layer of a detailed map as one image over its box, under the area's
@@ -470,17 +512,28 @@ function candidateMarkers(map: MaplibreMap, analysis: AreaAnalysis | null): Mark
   });
 }
 
-/** Ask for one cadastral image of the current view, or hide the layer when off or zoomed out.
- * Returns whether the zoom allows the parcels to be drawn. */
-function refreshCadastre(map: MaplibreMap, cadastre: MapConfig["cadastre"], layers: MapLayers): boolean {
-  const reached = cadastreVisible(cadastre, map.getZoom());
-  const visible = reached && layers.cadastre.visible;
+/** Hide each candidate's number that would cover a better one's; coming closer shows it. */
+function keepApart(map: MaplibreMap, markers: readonly Marker[]): void {
+  const shown: { x: number; y: number }[] = [];
+  for (const marker of markers) {
+    const at = map.project(marker.getLngLat());
+    const free = shown.every((other) => Math.hypot(other.x - at.x, other.y - at.y) >= MARKER_GAP_PX);
+    marker.getElement().classList.toggle("covered", !free);
+    if (free) {
+      shown.push(at);
+    }
+  }
+}
+
+/** Ask for one cadastral image of the current view, or hide the layer when off or zoomed out. */
+function refreshCadastre(map: MaplibreMap, cadastre: MapConfig["cadastre"], layers: MapLayers): void {
+  const visible = cadastreVisible(cadastre, map.getZoom()) && layers.cadastre.visible;
   if (map.getLayer(CADASTRE)) {
     map.setLayoutProperty(CADASTRE, "visibility", visibility(visible));
     map.setPaintProperty(CADASTRE, "raster-opacity", layers.cadastre.opacity);
   }
   if (!visible) {
-    return reached;
+    return;
   }
   const canvas = map.getCanvas();
   const size = imageSize(canvas.clientWidth, canvas.clientHeight, window.devicePixelRatio, cadastre.max_image_px);
@@ -501,7 +554,6 @@ function refreshCadastre(map: MaplibreMap, cadastre: MapConfig["cadastre"], laye
       map.getLayer(`${AREA}-fill`) ? `${AREA}-fill` : undefined,
     );
   }
-  return true;
 }
 
 /** The national layers drawn by the map: none until the map is built. */
@@ -643,6 +695,7 @@ export function MapView({
   draft,
   section,
   field,
+  goTo,
   onZoom,
   onTap,
   onDraw,
@@ -658,7 +711,6 @@ export function MapView({
   const onDrawRef = useRef(onDraw);
   const drawingRef = useRef(draft !== null);
   const [loaded, setLoaded] = useState(false);
-  const [cadastreReached, setCadastreReached] = useState(false);
   // Areas whose boundary could not be read: their regional layers are not drawn.
   const [missingAreas, setMissingAreas] = useState<string[]>([]);
 
@@ -707,14 +759,16 @@ export function MapView({
       // An image source carries no attribution of its own: the control names Catastro.
       // Compact: every layer switched on adds its source, and the full list would cover a
       // phone's map; the "i" button opens it.
-      attributionControl: { compact: true, customAttribution: cadastre.attribution },
+      attributionControl: false,
       style: initialStyle(config, national, layersRef.current),
     });
+    // At the left, clear of the thumb's buttons; the sheet pushes it up (styles.css).
+    map.addControl(new AttributionControl({ compact: true, customAttribution: cadastre.attribution }), "bottom-left");
     // MapLibre opens a compact list when it is first drawn; it starts folded instead.
     container.current.querySelector(".maplibregl-ctrl-attrib")?.classList.remove("maplibregl-compact-show");
     map.touchZoomRotate.disableRotation();
     map.keyboard.disableRotation();
-    map.addControl(new NavigationControl({ showCompass: false }), "top-right");
+    map.addControl(new NavigationControl({ showCompass: false }), "bottom-right");
     mapRef.current = map;
 
     let timer: ReturnType<typeof setTimeout> | undefined;
@@ -725,24 +779,34 @@ export function MapView({
       clearTimeout(timer);
       onZoomRef.current(map.getZoom());
       timer = setTimeout(() => {
-        setCadastreReached(refreshCadastre(map, cadastre, layersRef.current));
+        refreshCadastre(map, cadastre, layersRef.current);
       }, cadastre.refresh_delay_ms);
     });
+    let click: ReturnType<typeof setTimeout> | undefined;
     map.on("click", (event) => {
+      clearTimeout(click);
+      const { lng, lat } = event.lngLat;
       if (drawingRef.current) {
-        onDrawRef.current(event.lngLat.lng, event.lngLat.lat);
-      } else {
-        onTapRef.current(event.lngLat.lng, event.lngLat.lat, map.getZoom());
+        onDrawRef.current(lng, lat);
+        return;
       }
+      const at = map.getZoom();
+      click = setTimeout(() => {
+        onTapRef.current(lng, lat, at);
+      }, DOUBLE_CLICK_MS);
+    });
+    map.on("dblclick", () => {
+      clearTimeout(click);
     });
     map.on("load", () => {
       addVectorLayers(map, rainfall, layersRef.current.rainfall);
       setLoaded(true);
       onZoomRef.current(map.getZoom());
-      setCadastreReached(refreshCadastre(map, cadastre, layersRef.current));
+      refreshCadastre(map, cadastre, layersRef.current);
     });
     return () => {
       clearTimeout(timer);
+      clearTimeout(click);
       mapRef.current = null;
       map.remove();
     };
@@ -763,7 +827,7 @@ export function MapView({
     if (!map || !loaded) {
       return;
     }
-    setCadastreReached(refreshCadastre(map, config.cadastre, layersRef.current));
+    refreshCadastre(map, config.cadastre, layersRef.current);
   }, [cadastreOn, loaded, config]);
 
   useEffect(() => {
@@ -798,8 +862,8 @@ export function MapView({
     }
     map.resize();
     const bounds = new LngLatBounds([start[0], start[1]], [start[0], start[1]]).extend([end[0], end[1]]);
-    const covered = map.getContainer().clientHeight * SECTION_SHEET;
-    map.fitBounds(bounds, { padding: { top: 20, left: 40, right: 40, bottom: covered + 20 }, animate: false });
+    const sheet = map.getContainer().clientHeight * SECTION_SHEET;
+    map.fitBounds(bounds, { padding: { top: 20, left: 40, right: 40, bottom: sheet + 20 }, animate: false });
   }, [section, loaded]);
 
   useEffect(() => {
@@ -809,23 +873,49 @@ export function MapView({
     }
     // A failed search or a cleared selection leaves no outline the card no longer shows.
     showArea(map, area);
-    if (!area) {
+  }, [area, loaded]);
+
+  // The land fills what the sheet leaves free: once chosen, and again once its answer, which
+  // needs more of the screen, is there.
+  const analysisId = parcel?.analysis.id ?? null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded || !area) {
       return;
     }
+    const point = area.geometry.type === "Point" && analysisId === null;
+    const [lon, lat] = area.centre;
+    const [west, south, east, north] = point
+      ? [lon - POINT_BOX_DEG, lat - POINT_BOX_DEG, lon + POINT_BOX_DEG, lat + POINT_BOX_DEG]
+      : (parcel?.analysis.bbox ?? area.bbox);
     const maxZoom = Math.max(...config.base_maps.map((b) => b.max_zoom));
-    if (area.geometry.type === "Point") {
-      map.jumpTo({ center: [area.centre[0], area.centre[1]], zoom: Math.min(config.point_zoom, maxZoom) });
-      return;
-    }
-    const [west, south, east, north] = area.bbox;
+    const sides = covered(map);
+    const margin = config.area_padding_px;
     map.fitBounds(
       [
         [west, south],
         [east, north],
       ],
-      { padding: config.area_padding_px, maxZoom, animate: false },
+      {
+        padding: { top: sides.top + margin, right: sides.right + margin, bottom: sides.bottom + margin, left: sides.left + margin },
+        maxZoom: point ? Math.min(config.point_zoom, maxZoom) : maxZoom,
+        animate: false,
+      },
     );
-  }, [area, loaded, config]);
+    // Only a new area or a new analysis moves the map, not another layer of the same one.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [area, analysisId, loaded, config]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded || !goTo) {
+      return;
+    }
+    const sides = covered(map);
+    const offset: [number, number] = [(sides.left - sides.right) / 2, (sides.top - sides.bottom) / 2];
+    const zoom = Math.max(map.getZoom(), goTo.zoom);
+    map.easeTo(goTo.centre ? { center: [goTo.centre[0], goTo.centre[1]], zoom, offset } : { zoom });
+  }, [goTo, loaded]);
 
   // The detailed map drawn: redrawn only when its analysis or its layer changes.
   const analysis = parcel?.analysis ?? null;
@@ -844,7 +934,13 @@ export function MapView({
       return;
     }
     candidatesRef.current = candidateMarkers(map, analysis);
+    const apart = () => {
+      keepApart(map, candidatesRef.current);
+    };
+    apart();
+    map.on("move", apart);
     return () => {
+      map.off("move", apart);
       for (const marker of candidatesRef.current) {
         marker.remove();
       }
@@ -988,8 +1084,8 @@ export function MapView({
         <div className="relief-control" data-relief-control="">
           {webGl2 ? (
             <>
-              <button type="button" className="secondary" aria-pressed={shown3d} onClick={onThreeD}>
-                {shown3d ? t("relief.off") : t("relief.toggle")}
+              <button type="button" aria-label={shown3d ? t("relief.off") : t("relief.toggle")} aria-pressed={shown3d} onClick={onThreeD}>
+                3D
               </button>
               {shown3d && (
                 <label>
@@ -1018,7 +1114,6 @@ export function MapView({
           )}
         </div>
       )}
-      {loaded && layers.cadastre.visible && !cadastreReached && !parcel?.analysis && <p className="map-hint">{t("map.cadastreHidden")}</p>}
       {missingAreas.length > 0 && <p className="map-hint">{t("map.areaMissing", { areas: missingAreas.map((id) => lookup(`area.${id}`, id)).join(", ") })}</p>}
     </div>
   );

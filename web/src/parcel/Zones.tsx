@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // "Dónde mirar primero": the area's zones from the first to look at to the last, with why
 // and how far that was tested; or, said as plainly, that nothing public tells its spots
-// apart. Short in the bar under the map, whole in the panel.
+// apart. Short in the answer, whole under it.
 import type { AreaComparison, LegendClass, SpotComparison, WaterComparison } from "../api.ts";
 import { formatAreaShort, t } from "../i18n/index.ts";
 import { evidence, mapWords, reason, spotHeight, zoneColour, zoneHeight } from "./zones.ts";
@@ -67,8 +67,7 @@ export function ZonesSection({ comparison, legend }: { comparison: AreaCompariso
   const { zones, water } = comparison;
   return (
     <section className="zones" data-zones={zones.length}>
-      <h3>{t("zones.heading")}</h3>
-      <ZonesBrief comparison={comparison} legend={legend} />
+      <h3>{t(zones.length > 0 ? "zones.heading" : "zones.noneHeading")}</h3>
       {zones.length > 0 && (
         <ol className="zone-list">
           {zones.map((zone) => (

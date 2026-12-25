@@ -1,13 +1,14 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
-// The page: one search box (with an explicit choice when the text reads several ways), the
-// drawing tools, the selected area with its detailed map and this session's others, their
-// comparison, the layer panel, what a tap found, the map, and the cross-section under a
-// drawn line.
-import { lazy, Suspense, useEffect, useRef, useState, type SubmitEvent } from "react";
+// The page: the map over the whole screen, the search and its menu above it, and one sheet
+// that holds what the moment asks for (decision 0062): the way to the land, the land chosen
+// with its answer, a page of the menu, a drawing under way, or field mode. What lies below
+// opens over them.
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 
 import {
   type AreaOfInterest,
   type AreaResult,
+  type Candidate,
   drawnPoint,
   drawnPolygon,
   type ExplainResult,
@@ -26,6 +27,7 @@ import {
   type MapConfig,
   type NationalMap,
   type ParcelExplainResult,
+  parcelAt,
   type Position,
   type PastWaterResult,
   type RainfallMap,
@@ -39,11 +41,13 @@ import { FieldPanel } from "./field/FieldPanel.tsx";
 import { useFieldDb, useGeolocation, useOutbox } from "./field/hooks.ts";
 import type { Target } from "./field/records.ts";
 import { type FieldSession, loadFieldSession, saveFieldSession } from "./field/session.ts";
-import { formatArea, formatDate, formatNumber, lookup, t } from "./i18n/index.ts";
+import { formatNumber, lookup, t } from "./i18n/index.ts";
+import { Guide } from "./land/Guide.tsx";
+import { LandView, type Tab } from "./land/LandView.tsx";
 import { InfoPanel, type Tap } from "./map/InfoPanel.tsx";
 import { LayerPanel } from "./map/LayerPanel.tsx";
 import { initialLayers, type MapLayers, queryableOverlays } from "./map/layers.ts";
-import { type Draft, type FieldDrawing, mapWorkerUrl, MapView, type ParcelDrawing } from "./map/MapView.tsx";
+import { type Draft, type FieldDrawing, type GoTo, mapWorkerUrl, MapView, type ParcelDrawing } from "./map/MapView.tsx";
 import { nationalAnswersTap } from "./map/national.ts";
 import { stationAt } from "./map/rainfall.ts";
 import { placeAt } from "./parcel/pastWater.ts";
@@ -57,40 +61,36 @@ import {
   pollDelay,
   withParcelResult,
 } from "./parcel/parcel.ts";
-import { LegalPanel } from "./legal/LegalPanel.tsx";
 import { cadastreVisible } from "./map/cadastre.ts";
-import { nextStep, placeBelow, type Spot } from "./map/next.ts";
-import { NextStepBar } from "./map/NextStepBar.tsx";
+import { landOf, nextStep, onArea, placeBelow, type Spot } from "./map/next.ts";
 import { usePacks } from "./packs/hooks.ts";
 import { PacksPanel } from "./packs/PacksPanel.tsx";
 import { type PackRecord, withStoredAnswers } from "./packs/store.ts";
 import { registerServiceWorker } from "./sw/register.ts";
-import { ParcelPanel } from "./parcel/ParcelPanel.tsx";
 import { zoneLegend } from "./parcel/zones.ts";
 import { WellsPanel } from "./wells/WellsPanel.tsx";
 import { endsOf, type Through } from "./section/composition.ts";
 import { SectionPanel, type SectionView } from "./section/SectionPanel.tsx";
 import {
-  areaHeading,
   areaKey,
-  interpretationText,
+  landSummary,
+  landTitle,
   loadSession,
   saveSession,
   selectedArea,
   type SessionAreas,
   withArea,
+  withoutUnstudied,
 } from "./search/areas.ts";
+import { type Search, SearchBar } from "./search/SearchBar.tsx";
+import { Menu, type Page, PageView } from "./shell/Menu.tsx";
+import { Icon } from "./ui/Icon.tsx";
+import { Sheet, type Snap } from "./ui/Sheet.tsx";
 
 // The block's page and its 3D view load only when opened.
 const BlockPanel = lazy(() => import("./block/BlockPanel.tsx").then((m) => ({ default: m.BlockPanel })));
 
 const WEST_TO_EAST = 90;
-
-type Search =
-  | { state: "idle" }
-  | { state: "searching" }
-  | { state: "choosing"; interpretations: Interpretation[] }
-  | { state: "failed"; message: string };
 
 function failureMessage({ failure, source }: Failed): string {
   switch (failure) {
@@ -107,55 +107,6 @@ function failureMessage({ failure, source }: Failed): string {
   }
 }
 
-function Sources({ area }: { area: AreaOfInterest }) {
-  if (area.sources.length === 0) {
-    return <p className="note">{t("aoi.noSource")}</p>;
-  }
-  const sources = [...new Set(area.sources.map((s) => s.attribution))].join(", ");
-  const oldest = area.sources.map((s) => s.retrieved_at).sort()[0] ?? "";
-  return <p className="note">{t("parcel.sources", { sources, date: formatDate(oldest) })}</p>;
-}
-
-// On a phone the panel is short: what a search answers must come into view.
-function bringIntoView(element: HTMLElement | null): void {
-  element?.scrollIntoView({ block: "nearest" });
-}
-
-function AreaCard({ area }: { area: AreaOfInterest }) {
-  const local = area.centre_local;
-  const coordinates = { crs: local.crs, x: formatNumber(local.x), y: formatNumber(local.y) };
-  const parcel = area.parcel;
-  let size: string | null = null;
-  if (area.area_m2 !== null) {
-    const key = parcel
-      ? "parcel.area"
-      : area.origin === "farm"
-        ? "farms.area"
-        : area.origin.startsWith("sigpac")
-          ? "aoi.sigpacArea"
-          : "aoi.area";
-    size = t(key, { area: formatArea(area.area_m2) });
-  }
-  const place = area.municipality
-    ? t("parcel.place", { municipality: area.municipality, province: area.province })
-    : t("aoi.province", { province: area.province });
-  const centreKey = parcel ? "parcel.point" : area.geometry.type === "Point" ? "aoi.point" : "aoi.centre";
-  return (
-    <section className="area" aria-live="polite" ref={bringIntoView}>
-      <h2>{areaHeading(area)}</h2>
-      <p>{place}</p>
-      {size && <p>{size}</p>}
-      {area.references && area.references.length > 0 && (
-        <p className="note references">{t("farms.areaParcels", { references: area.references.join(" · ") })}</p>
-      )}
-      <p>{t(centreKey, coordinates)}</p>
-      {parcel && <p className="note">{t("parcel.precision")}</p>}
-      {!area.land_checked && <p className="note">{t("aoi.notChecked")}</p>}
-      <Sources area={area} />
-    </section>
-  );
-}
-
 function draftHint(draft: Draft, max: number, limits: MapConfig["section"]): string {
   switch (draft.mode) {
     case "point":
@@ -170,21 +121,20 @@ function draftHint(draft: Draft, max: number, limits: MapConfig["section"]): str
   }
 }
 
+/** A drawing under way: what to touch, and how to end it. */
 function DrawTools({
   draft,
   max,
   limits,
   busy,
-  onStart,
   onUndo,
   onFinish,
   onCancel,
 }: {
-  draft: Draft | null;
+  draft: Draft;
   max: number;
   limits: MapConfig["section"];
   busy: boolean;
-  onStart: (mode: Draft["mode"]) => void;
   onUndo: () => void;
   onFinish: () => void;
   onCancel: () => void;
@@ -192,45 +142,13 @@ function DrawTools({
   if (busy) {
     return <p className="note">{t("draw.sending")}</p>;
   }
-  if (!draft) {
-    return (
-      <div className="draw-row">
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            onStart("point");
-          }}
-        >
-          {t("draw.point")}
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            onStart("polygon");
-          }}
-        >
-          {t("draw.polygon")}
-        </button>
-        <button
-          type="button"
-          className="secondary"
-          onClick={() => {
-            onStart("line");
-          }}
-        >
-          {t("draw.line")}
-        </button>
-      </div>
-    );
-  }
   const count = draft.vertices.length;
   return (
     <div className="drawing" role="group" aria-label={t(`draw.${draft.mode}`)}>
-      <p className="note">{draftHint(draft, max, limits)}</p>
+      <h2>{t(`draw.${draft.mode}`)}</h2>
+      <p>{draftHint(draft, max, limits)}</p>
       {draft.mode === "polygon" && count >= max && <p className="note">{t("draw.full")}</p>}
-      <div className="draw-row">
+      <div className="actions">
         {draft.mode === "polygon" && (
           <>
             <button type="button" disabled={count < 3} onClick={onFinish}>
@@ -249,25 +167,32 @@ function DrawTools({
   );
 }
 
+/** The lands of this session, to go back to one. */
 function SessionList({ session, onSelect }: { session: SessionAreas; onSelect: (index: number) => void }) {
-  if (session.areas.length < 2) {
+  // The towns on the way there are not land.
+  const lands = session.areas.flatMap((area, index) => (landOf(area) ? [{ area, index }] : []));
+  if (lands.length === 0) {
     return null;
   }
   return (
-    <section className="session">
-      <h2>{t("session.heading")}</h2>
-      <ul>
-        {session.areas.map((area, index) => (
+    <section className="session" aria-labelledby="session-heading">
+      <h3 id="session-heading">{t("session.heading")}</h3>
+      <ul className="rows">
+        {lands.map(({ area, index }) => (
           <li key={areaKey(area)}>
             <button
               type="button"
-              className="link"
+              className="row"
               aria-current={index === session.selected ? "true" : undefined}
               onClick={() => {
                 onSelect(index);
               }}
             >
-              {areaHeading(area)}
+              <span className="row-text">
+                <strong>{landTitle(area)}</strong>
+                <span className="note">{landSummary(area)}</span>
+              </span>
+              <Icon name="next" />
             </button>
           </li>
         ))}
@@ -286,7 +211,6 @@ export function App() {
   const [national, setNational] = useState<NationalMap | null>(null);
   const [rainfall, setRainfall] = useState<RainfallMap | null>(null);
   const [configFailed, setConfigFailed] = useState(false);
-  const [query, setQuery] = useState("");
   const [search, setSearch] = useState<Search>({ state: "idle" });
   const [session, setSession] = useState<SessionAreas>(() => loadSession());
   const [draft, setDraft] = useState<Draft | null>(null);
@@ -319,6 +243,15 @@ export function App() {
   // Field mode: on or off and the spot walked to (kept for a reload), the device's store
   // and outbox (sending whether or not field mode is on), and the position while it is on.
   const [field, setField] = useState<FieldSession>(() => loadFieldSession());
+  // What the sheet shows over the land: a page of the menu, and the land's tab; its height.
+  const [page, setPage] = useState<Page | null>(null);
+  const [tab, setTab] = useState<Tab>("where");
+  const [snap, setSnap] = useState<Snap>("half");
+  // Where the map was asked to go, by a button and not by an area.
+  const [goTo, setGoTo] = useState<GoTo | null>(null);
+  // The device's position asked for once, outside field mode, and why it could not be read.
+  const [locating, setLocating] = useState<{ problem: string | null } | null>(null);
+  const searchInput = useRef<HTMLInputElement>(null);
   const [follow, setFollow] = useState(true);
   const store = useFieldDb();
   const fieldDb = store.state === "open" ? store.db : null;
@@ -340,8 +273,29 @@ export function App() {
     if (!packArea) {
       return;
     }
+    openArea(packArea);
+  }
+
+  /** Show an area as the land chosen: its first tab, the sheet at half height, no page. */
+  function openArea(opened: AreaOfInterest) {
     setSearch({ state: "idle" });
-    setSession((current) => withArea(current, packArea, config?.search.session_areas ?? 1));
+    setSpot(null);
+    setTapped(null);
+    setTap({ state: "idle" });
+    setSession((current) => withArea(current, opened, config?.search.session_areas ?? 1));
+    setPage(null);
+    setTab("where");
+    setSnap("half");
+  }
+
+  function openPage(opened: Page) {
+    setPage(opened);
+    setSnap("full");
+  }
+
+  function closePage() {
+    setPage(null);
+    setSnap("half");
   }
 
   useEffect(() => {
@@ -413,11 +367,25 @@ export function App() {
       return;
     }
     setTapped([lon, lat]);
+    const near = cadastreVisible(config.cadastre, tapZoom);
+    const land = landOf(area);
+    const inLand = land !== null && (onArea(land.geometry, lon, lat) || onAnalysis(selectedAnalysis, lon, lat));
+    // A land with its map, or on its way to one, is not left for a stray tap: its parcel is
+    // offered. Nor is one while a page is open, where the tap may be a well's position.
+    const choose = near && !inLand && parcelView === undefined && page === null;
     setSpot({
-      at: { longitude: lon, latitude: lat, near: cadastreVisible(config.cadastre, tapZoom) },
+      at: { longitude: lon, latitude: lat, near, ...(choose ? { parcel: "looking" as const } : {}) },
       area: area ? areaKey(area) : null,
       map: selectedAnalysis?.id ?? null,
     });
+    setLocating(null);
+    if (page === null) {
+      setTab("where");
+      setSnap("half");
+    }
+    if (choose) {
+      void chooseParcel(lon, lat);
+    }
     const asked = queryableOverlays(config, layers, lon, lat, tapZoom);
     const askNational = nationalAnswersTap(national, layers, lon, lat);
     const detailed = onAnalysis(selectedAnalysis, lon, lat) ? selectedAnalysis : null;
@@ -456,15 +424,38 @@ export function App() {
     }
   }
 
+  /** The parcel under a tap becomes the land chosen; where there is none, the sheet offers
+   * the point. */
+  async function chooseParcel(lon: number, lat: number) {
+    const count = ++searchCount.current;
+    setSearch({ state: "idle" });
+    setSending(true);
+    const result = await parcelAt(lon, lat);
+    if (count !== searchCount.current) {
+      return;
+    }
+    setSending(false);
+    if (result.ok) {
+      const chosen = result.area;
+      setSpot(null);
+      setTapped(null);
+      // A parcel tapped and not studied gives way to the next one tapped.
+      setSession((current) => withArea(withoutUnstudied(current, parcels), chosen, config?.search.session_areas ?? 1));
+      setTab("where");
+      return;
+    }
+    setSpot((current) => current && { ...current, at: { ...current.at, parcel: "none" } });
+  }
+
   /** Select the area of an answer, or say why there is none (and select nothing). */
   function settle(result: AreaResult, count: number): AreaOfInterest | null {
     if (count !== searchCount.current) {
       return null;
     }
     setSpot(null);
+    setTapped(null);
     if (result.ok) {
-      setSession((current) => withArea(current, result.area, config?.search.session_areas ?? 1));
-      setSearch({ state: "idle" });
+      openArea(result.area);
       return result.area;
     }
     setSession((current) => ({ ...current, selected: -1 }));
@@ -478,14 +469,15 @@ export function App() {
     settle(await resolveArea(reading.resolve), count);
   }
 
-  async function onSubmit(event: SubmitEvent<HTMLFormElement>) {
-    event.preventDefault();
+  async function onSearch(query: string) {
     setDraft(null);
     if (!query.trim()) {
       setSearch({ state: "failed", message: t("error.empty_query") });
       return;
     }
     const count = ++searchCount.current;
+    // The answer to a tap still under way is not waited for any more.
+    setSending(false);
     setSearch({ state: "searching" });
     const answer = await searchText(query);
     if (count !== searchCount.current) {
@@ -512,12 +504,68 @@ export function App() {
     return settle(result, count);
   }
 
-  /** "Estudiar el agua aquí": the tapped point becomes the area, and its detailed map starts. */
-  async function onOffer(lon: number, lat: number) {
-    const chosen = await send(drawnPoint(lon, lat));
+  /** Beyond the land: its parcel becomes the land or, where there is none, the point does
+   * and its detailed map starts. */
+  async function onOffer(at: Spot, what: "parcel" | "point") {
+    if (what === "parcel") {
+      setSpot((current) => current && { ...current, at: { ...current.at, parcel: "looking" } });
+      await chooseParcel(at.longitude, at.latitude);
+      return;
+    }
+    const chosen = await send(drawnPoint(at.longitude, at.latitude));
     if (chosen) {
       await onStartParcel(chosen);
     }
+  }
+
+  /** Back from a tapped spot to the whole land. */
+  function onWhole() {
+    setSpot(null);
+    setTapped(null);
+    setTap({ state: "idle" });
+  }
+
+  /** Come close enough to see the parcels, where the map is. */
+  function onApproach() {
+    if (config) {
+      setGoTo({ centre: null, zoom: config.cadastre.min_zoom });
+    }
+  }
+
+  /** The map goes to where the device is, once. */
+  function onLocate() {
+    if (!config) {
+      return;
+    }
+    if (!("geolocation" in navigator)) {
+      setLocating({ problem: t("field.problem.unsupported") });
+      return;
+    }
+    setLocating({ problem: null });
+    const { high_accuracy, timeout_ms, maximum_age_ms } = config.field.geolocation;
+    navigator.geolocation.getCurrentPosition(
+      ({ coords }) => {
+        setLocating(null);
+        setGoTo({ centre: [coords.longitude, coords.latitude], zoom: config.point_zoom });
+      },
+      (error) => {
+        const problem = error.code === error.PERMISSION_DENIED ? "denied" : error.code === error.TIMEOUT ? "timeout" : "unavailable";
+        setLocating({ problem: t(`field.problem.${problem}`) });
+      },
+      { enableHighAccuracy: high_accuracy, timeout: timeout_ms, maximumAge: maximum_age_ms },
+    );
+  }
+
+  /** Field mode, walking to a candidate of the detailed map. */
+  function onGo(candidate: Candidate) {
+    if (!selectedAnalysis) {
+      return;
+    }
+    const { rank, longitude, latitude } = candidate;
+    setDraft(null);
+    setPage(null);
+    setSnap("half");
+    setField({ on: true, target: { area_id: selectedAnalysis.id, rank, longitude, latitude } });
   }
 
   async function onSection(start: Position, end: Position, around: Through | null = null) {
@@ -596,16 +644,98 @@ export function App() {
       current = false;
     };
   }, [pastWaterUrl, pastWaterRead]);
-  const searching = search.state === "searching";
   const spotStands = spot?.area === (area ? areaKey(area) : null) && spot.map === (selectedAnalysis?.id ?? null);
   const lastSpot = spotStands ? spot.at : null;
   const next = nextStep(area, parcelView, lastSpot, config !== null && cadastreVisible(config.cadastre, zoom));
   const below = placeBelow(area, lastSpot);
   const fieldDrawing: FieldDrawing | null = field.on ? { fix: located.fix, target: field.target, follow } : null;
+  const land = landOf(area);
+  const zones = zoneLegend(parcelLayers);
+  const backToMenu = () => {
+    setPage("menu");
+  };
+  const pageProps = { current: page, onClose: closePage };
+  const shown = field.on ? "field" : draft ? "draft" : page ? `page:${page}` : land ? areaKey(land) : "guide";
+  const sessionList = (
+    <SessionList
+      session={session}
+      onSelect={(index) => {
+        const chosen = session.areas[index];
+        if (chosen) {
+          openArea(chosen);
+        }
+      }}
+    />
+  );
   return (
-    <div className="app">
-      <aside className={field.on ? "panel field" : "panel"}>
-        {field.on && config ? (
+    <div className="app" data-shown={shown.split(":")[0]} data-section={section !== null}>
+      <main className="map-area">
+        {config && layers ? (
+          <MapView
+            config={config}
+            national={national}
+            rainfall={rainfall}
+            area={area}
+            parcel={drawing}
+            layers={layers}
+            tapped={tapped}
+            draft={draft}
+            section={sectionLine}
+            field={fieldDrawing}
+            goTo={goTo}
+            onZoom={setZoom}
+            onTap={(lon, lat, tapZoom) => {
+              void onTap(lon, lat, tapZoom);
+            }}
+            onDraw={onDraw}
+          />
+        ) : (
+          !configFailed && <p className="map-loading">{t("app.loading")}</p>
+        )}
+      </main>
+      <header className="top" hidden={field.on || draft !== null}>
+        <h1 className="visually-hidden">{t("app.title")}</h1>
+        <SearchBar
+          search={search}
+          input={searchInput}
+          unsynced={outbox.unsynced}
+          onSearch={(text) => {
+            void onSearch(text);
+          }}
+          onChoose={(reading) => {
+            void choose(reading);
+          }}
+          onDismiss={() => {
+            setSearch({ state: "idle" });
+          }}
+          onMenu={() => {
+            openPage("menu");
+          }}
+        />
+        {config && layers && (
+          <div className="map-tools">
+            <button
+              type="button"
+              aria-label={t("menu.layers")}
+              onClick={() => {
+                openPage("layers");
+              }}
+            >
+              <Icon name="layers" />
+            </button>
+            <button type="button" aria-label={t("guide.locate")} aria-busy={locating?.problem === null} onClick={onLocate}>
+              <Icon name="locate" />
+            </button>
+          </div>
+        )}
+        {configFailed && (
+          <p className="error search-card" role="alert">
+            {t("app.mapUnavailable")}
+          </p>
+        )}
+      </header>
+      <Sheet snap={snap} onSnap={setSnap} contentKey={shown}>
+        {field.on && config && (
           <FieldPanel
             config={config.field}
             db={fieldDb}
@@ -622,251 +752,170 @@ export function App() {
               setField((current) => ({ ...current, on: false }));
             }}
           />
-        ) : (
-          <>
-        <div className="title-row">
-          <h1>{t("app.title")}</h1>
-          {config && (
-            <button
-              type="button"
-              className="secondary"
-              data-unsynced={outbox.unsynced}
-              onClick={() => {
-                setDraft(null);
-                setField((current) => ({ ...current, on: true }));
-              }}
-            >
-              {outbox.unsynced > 0 ? t("field.enterUnsynced", { count: outbox.unsynced }) : t("field.enter")}
-            </button>
-          )}
-        </div>
-        <form
-          role="search"
-          onSubmit={(event) => {
-            void onSubmit(event);
-          }}
-        >
-          <label htmlFor="search">{t("search.label")}</label>
-          <div className="search-row">
-            <input
-              id="search"
-              name="search"
-              autoComplete="off"
-              spellCheck={false}
-              placeholder={t("search.placeholder")}
-              aria-describedby="search-hint"
-              value={query}
-              onChange={(event) => {
-                setQuery(event.target.value);
-              }}
-            />
-            <button type="submit" disabled={searching}>
-              {searching ? t("search.searching") : t("search.submit")}
-            </button>
-          </div>
-          <p id="search-hint" className="note">
-            {t("search.hint")}
-          </p>
-        </form>
-        {config && (
+        )}
+        {!field.on && draft && config && (
           <DrawTools
             draft={draft}
             max={config.search.max_vertices}
             limits={config.section}
             busy={sending}
-            onStart={(mode) => {
-              setSearch({ state: "idle" });
-              setDraft({ mode, vertices: [] });
-            }}
             onUndo={() => {
               setDraft((current) => current && { ...current, vertices: current.vertices.slice(0, -1) });
             }}
             onFinish={() => {
-              if (draft) {
-                void send(drawnPolygon(draft.vertices));
-              }
+              void send(drawnPolygon(draft.vertices));
             }}
             onCancel={() => {
               setDraft(null);
             }}
           />
         )}
-        {search.state === "choosing" && (
-          <section className="choices" aria-labelledby="choices-heading" ref={bringIntoView}>
-            <h2 id="choices-heading">{t("choice.heading")}</h2>
-            <p className="note">{t("choice.hint")}</p>
-            <ul>
-              {search.interpretations.map((reading) => (
-                <li key={reading.resolve}>
-                  <button
-                    type="button"
-                    className="link"
-                    onClick={() => {
-                      void choose(reading);
-                    }}
-                  >
-                    {interpretationText(reading)}
-                  </button>
-                </li>
-              ))}
-            </ul>
-            <button
-              type="button"
-              className="secondary"
-              onClick={() => {
-                setSearch({ state: "idle" });
-              }}
-            >
-              {t("choice.cancel")}
-            </button>
-          </section>
-        )}
-        {search.state === "failed" && (
-          <p className="error" role="alert" ref={bringIntoView}>
-            {search.message}
-          </p>
-        )}
-        {area && <AreaCard key={areaKey(area)} area={area} />}
-        {area && <LegalPanel area={area} />}
-        {area && (
-          <ParcelPanel
-            view={parcelView}
-            layer={chosenLayer}
-            onStart={() => {
-              void onStartParcel(area);
-            }}
-            onLayer={setParcelLayer}
-            pastWater={pastWaterResult}
-            pastWaterShown={pastWaterShown}
-            onPastWater={setPastWaterShown}
-          />
-        )}
-        <FarmsPanel
-          selectedReference={area?.origin === "cadastral" ? (area.parcel?.reference ?? null) : null}
-          onOpen={(farmArea) => {
-            setSearch({ state: "idle" });
-            setSession((current) => withArea(current, farmArea, config?.search.session_areas ?? 1));
-          }}
-        />
-        <WellsPanel tapped={tapped} onChanged={onWellsChanged} db={fieldDb} outbox={outbox} />
-        <SessionList
-          session={session}
-          onSelect={(index) => {
-            setSearch({ state: "idle" });
-            setSession((current) => ({ ...current, selected: index }));
-          }}
-        />
-        <Comparison rows={comparable(session.areas, views)} />
-        {config && (
-          <PacksPanel
-            config={config}
-            national={national}
-            area={area}
-            answer={parcelView?.state === "answered" && selectedAnalysis ? parcelView.answer : null}
-            packs={packs}
-            onOpen={onOpenPack}
-          />
-        )}
-        {config && layers && (
-          <>
-            <InfoPanel tap={tap} water={selectedAnalysis?.comparison?.water ?? null} zones={zoneLegend(parcelLayers)} />
-            <LayerPanel
-              config={config}
-              national={national}
-              rainfall={rainfall}
-              layers={layers}
-              zoom={zoom}
-              onChange={setLayers}
+        {/* Hidden, not taken away: a well half written is there after a tap on the map. */}
+        <div hidden={field.on || draft !== null}>
+          <div hidden={page !== null}>
+            {land ? (
+              <LandView
+                area={land}
+                view={parcelView}
+                next={next}
+                tab={tab}
+                onTab={setTab}
+                tap={tap}
+                zones={zones}
+                layer={drawing?.layer ?? null}
+                layerId={chosenLayer}
+                onLayer={setParcelLayer}
+                pastWater={pastWaterResult}
+                pastWaterShown={pastWaterShown}
+                onPastWater={setPastWaterShown}
+                busy={sending}
+                onStart={() => {
+                  void onStartParcel(land);
+                }}
+                onOffer={(at, what) => {
+                  void onOffer(at, what);
+                }}
+                onWhole={onWhole}
+                onGo={onGo}
+                onBelow={
+                  config && below
+                    ? () => {
+                        onThrough({ centre: below, azimuth: WEST_TO_EAST, length: config.section.from_tap.length_m });
+                      }
+                    : null
+                }
+                onBlock={
+                  selectedAnalysis
+                    ? () => {
+                        setBlockOf(selectedAnalysis.id);
+                      }
+                    : null
+                }
+                onClose={() => {
+                  onWhole();
+                  setSession((current) => ({ ...current, selected: -1 }));
+                }}
+              />
+            ) : (
+              <Guide
+                next={next}
+                town={area?.label ?? null}
+                busy={sending}
+                problem={locating?.problem ?? null}
+                onFind={() => {
+                  searchInput.current?.focus();
+                }}
+                onLocate={onLocate}
+                onApproach={onApproach}
+                onOffer={(at) => {
+                  void onOffer(at, "point");
+                }}
+              >
+                <InfoPanel tap={tap} water={null} zones={zones} />
+                {sessionList}
+              </Guide>
+            )}
+          </div>
+          <PageView page="menu" title={t("menu.title")} onBack={null} {...pageProps}>
+            {config && (
+              <Menu
+                unsynced={outbox.unsynced}
+                onPage={openPage}
+                onField={() => {
+                  closePage();
+                  setField((current) => ({ ...current, on: true }));
+                }}
+                onDraw={(mode) => {
+                  closePage();
+                  setSearch({ state: "idle" });
+                  setDraft({ mode, vertices: [] });
+                }}
+              />
+            )}
+          </PageView>
+          <PageView page="lands" title={t("menu.lands")} onBack={backToMenu} {...pageProps}>
+            {!session.areas.some((a) => landOf(a)) && <p>{t("session.none")}</p>}
+            {page === "lands" && sessionList}
+            <Comparison rows={comparable(session.areas, views)} />
+          </PageView>
+          <PageView page="farms" title={t("menu.farms")} headed onBack={backToMenu} {...pageProps}>
+            <FarmsPanel
+              selectedReference={area?.origin === "cadastral" ? (area.parcel?.reference ?? null) : null}
+              onOpen={openArea}
             />
-          </>
-        )}
-        {configFailed && (
-          <p className="error" role="alert">
-            {t("app.mapUnavailable")}
-          </p>
-        )}
-          </>
-        )}
-      </aside>
-      <main className="map-area">
-        {config && layers ? (
-          <MapView
-            config={config}
-            national={national}
-            rainfall={rainfall}
-            area={area}
-            parcel={drawing}
-            layers={layers}
-            tapped={tapped}
-            draft={draft}
-            section={sectionLine}
-            field={fieldDrawing}
-            onZoom={setZoom}
-            onTap={(lon, lat, tapZoom) => {
-              void onTap(lon, lat, tapZoom);
-            }}
-            onDraw={onDraw}
-          />
-        ) : (
-          !configFailed && <p>{t("app.loading")}</p>
-        )}
-        {config && layers && !field.on && !draft && !section && (
-          <NextStepBar
-            next={next}
-            analysis={selectedAnalysis}
-            layer={drawing?.layer ?? null}
-            zones={zoneLegend(parcelLayers)}
-            explained={tap.state === "done" ? tap.parcel : null}
-            busy={sending}
-            onOffer={(lon, lat) => {
-              void onOffer(lon, lat);
-            }}
-            onStart={() => {
-              if (area) {
-                void onStartParcel(area);
-              }
-            }}
-            onDetails={(what) => {
-              document.querySelector(what === "tap" ? ".panel .info" : ".panel .parcel")?.scrollIntoView({ block: "start" });
-            }}
-            onBelow={
-              below &&
-              (() => {
-                onThrough({ centre: below, azimuth: WEST_TO_EAST, length: config.section.from_tap.length_m });
-              })
-            }
-            onBlock={
-              selectedAnalysis &&
-              (() => {
-                setBlockOf(selectedAnalysis.id);
-              })
-            }
-          />
-        )}
-        {blockOf !== null && (
-          <Suspense fallback={null}>
-            <BlockPanel
-              areaId={blockOf}
-              onClose={() => {
-                setBlockOf(null);
-              }}
-            />
-          </Suspense>
-        )}
-        {config && section && (
-          <SectionPanel
-            view={section}
-            limits={config.section}
-            through={through}
-            onLine={onThrough}
+          </PageView>
+          <PageView page="wells" title={t("menu.wells")} headed onBack={backToMenu} {...pageProps}>
+            <WellsPanel tapped={tapped} onChanged={onWellsChanged} db={fieldDb} outbox={outbox} />
+          </PageView>
+          <PageView page="packs" title={t("menu.packs")} headed onBack={backToMenu} {...pageProps}>
+            {config && (
+              <PacksPanel
+                config={config}
+                national={national}
+                area={area}
+                answer={parcelView?.state === "answered" && selectedAnalysis ? parcelView.answer : null}
+                packs={packs}
+                onOpen={onOpenPack}
+              />
+            )}
+          </PageView>
+          <PageView page="layers" title={t("menu.layers")} headed onBack={backToMenu} {...pageProps}>
+            {config && layers && (
+              <LayerPanel
+                config={config}
+                national={national}
+                rainfall={rainfall}
+                layers={layers}
+                zoom={zoom}
+                onChange={setLayers}
+              />
+            )}
+          </PageView>
+        </div>
+      </Sheet>
+      {blockOf !== null && (
+        <Suspense fallback={null}>
+          <BlockPanel
+            areaId={blockOf}
             onClose={() => {
-              sectionCount.current += 1;
-              setSection(null);
-              setSectionLine(null);
+              setBlockOf(null);
             }}
           />
-        )}
-      </main>
+        </Suspense>
+      )}
+      {config && section && (
+        <SectionPanel
+          view={section}
+          limits={config.section}
+          through={through}
+          onLine={onThrough}
+          onClose={() => {
+            sectionCount.current += 1;
+            setSection(null);
+            setSectionLine(null);
+          }}
+        />
+      )}
     </div>
   );
 }

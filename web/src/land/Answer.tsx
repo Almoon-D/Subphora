@@ -1,0 +1,157 @@
+// Copyright (c) 2026 Almoon-D. All rights reserved.
+// The answer about the land, first and in plain words: where in it to look first and why, or
+// that nothing tells its spots apart (then its index, always with its confidence); its first
+// spot with the depth of the water drawn to scale, the cost and the permits; and the same of
+// a spot that was tapped.
+import type {
+  AreaAnalysis,
+  Candidate,
+  DepthEstimate,
+  LegendClass,
+  ParcelExplainResult,
+  ParcelLayer,
+} from "../api.ts";
+import { formatNumber, lookup, t } from "../i18n/index.ts";
+import { LegalChip } from "../legal/LegalPanel.tsx";
+import { ScoreWithConfidence } from "../map/Explanation.tsx";
+import { euros, MeanScore } from "../parcel/ParcelPanel.tsx";
+import { WellGauge } from "../parcel/WellGauge.tsx";
+import { SpotZone, ZonesBrief } from "../parcel/Zones.tsx";
+import { Icon } from "../ui/Icon.tsx";
+
+const metres = (value: number) => formatNumber(value, 0);
+
+/** How deep the water is, with its range drawn to scale, and what drilling to it costs. */
+function WaterFacts({ depth, cost }: { depth: DepthEstimate; cost: Candidate["cost"] }) {
+  if (depth.state === "unknown" || depth.depth_m === null) {
+    return (
+      <p className="note depth-unknown">
+        {t("next.depthUnknown")} {lookup(`detailed.depthUnknown.${depth.reason ?? ""}`, "")}
+      </p>
+    );
+  }
+  const low = depth.low_m ?? depth.depth_m;
+  const high = depth.high_m ?? depth.depth_m;
+  return (
+    <div className="water-facts">
+      <WellGauge depth={depth.depth_m} low={low} high={high} />
+      <dl>
+        <div>
+          <dt>{t("spot.depth")}</dt>
+          <dd>{t("spot.depthValue", { depth: metres(depth.depth_m) })}</dd>
+          <dd className="note">{t("spot.depthRange", { low: metres(low), high: metres(high) })}</dd>
+        </div>
+        {cost && (
+          <div>
+            <dt>{t("spot.cost")}</dt>
+            <dd>{t("spot.costValue", { low: euros(cost.low), high: euros(cost.high) })}</dd>
+          </div>
+        )}
+        {depth.karst && <div className="note">{t("spot.karst")}</div>}
+      </dl>
+    </div>
+  );
+}
+
+/** The zones' or the index's colours from worst to best; other layers keep their legend
+ * among the data. */
+function Colours({ layer }: { layer: ParcelLayer | null }) {
+  if (layer?.unit !== "index" && layer?.unit !== "zone") {
+    return null;
+  }
+  return (
+    <p className="colours note">
+      {t(layer.unit === "zone" ? "next.last" : "next.worst")}
+      <span className="ramp" aria-hidden="true">
+        {layer.legend.map((item) => (
+          <span key={item.colour} style={{ background: item.colour }} />
+        ))}
+      </span>
+      {t(layer.unit === "zone" ? "next.first" : "next.best")}
+    </p>
+  );
+}
+
+/** The land's answer, and its first spot. */
+export function AreaAnswer({
+  analysis,
+  legend,
+  layer,
+  onGo,
+  onLegal,
+}: {
+  analysis: AreaAnalysis;
+  legend: LegendClass[];
+  layer: ParcelLayer | null;
+  onGo: (candidate: Candidate) => void;
+  onLegal: () => void;
+}) {
+  const { comparison } = analysis;
+  const first = analysis.candidates[0];
+  return (
+    <div className="answer">
+      {comparison && <ZonesBrief comparison={comparison} legend={legend} />}
+      {!comparison?.zones.length && <MeanScore analysis={analysis} />}
+      <Colours layer={layer} />
+      <p className="note">{t(comparison ? "next.tapSpots" : "next.tapColours")}</p>
+      {first && (
+        <section className="first-spot" aria-labelledby="first-spot-heading">
+          <h3 id="first-spot-heading">
+            <span className="spot-number">{first.rank}</span>
+            {t("spot.first")}
+          </h3>
+          <WaterFacts depth={first.depth} cost={first.cost} />
+          <LegalChip status={first.legal} onOpen={onLegal} />
+          <button
+            type="button"
+            onClick={() => {
+              onGo(first);
+            }}
+          >
+            <Icon name="boot" />
+            {t("spot.go")}
+          </button>
+        </section>
+      )}
+    </div>
+  );
+}
+
+/** What the map says at the tap: its zone where the area has zones, else its index. */
+export function SpotAnswer({
+  explained,
+  analysis,
+  legend,
+  layer,
+  onBack,
+}: {
+  /** Null while it is read. */
+  explained: ParcelExplainResult | null;
+  analysis: AreaAnalysis | null;
+  legend: LegendClass[];
+  layer: ParcelLayer | null;
+  onBack: () => void;
+}) {
+  const water = analysis?.comparison?.water;
+  return (
+    <div className="answer spot-answer">
+      <button type="button" className="quiet" onClick={onBack}>
+        <Icon name="back" />
+        {t("spot.back")}
+      </button>
+      {explained === null && <p aria-busy="true">{t("info.loading")}</p>}
+      {explained?.ok === false && <p className="note">{t("next.noAnswer")}</p>}
+      {explained?.ok && (
+        <>
+          {explained.explanation.spot && explained.explanation.spot.zones > 0 && water ? (
+            <SpotZone spot={explained.explanation.spot} water={water} legend={legend} />
+          ) : (
+            <ScoreWithConfidence estimate={explained.explanation.estimate} />
+          )}
+          <Colours layer={layer} />
+          {explained.explanation.depth && <WaterFacts depth={explained.explanation.depth.public} cost={null} />}
+        </>
+      )}
+    </div>
+  );
+}

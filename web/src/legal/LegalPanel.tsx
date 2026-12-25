@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { type AreaOfInterest, fetchLegal, type LegalResult, type LegalStatus } from "../api.ts";
 import { formatDate, lookup, t, translated } from "../i18n/index.ts";
+import { Icon } from "../ui/Icon.tsx";
 import { findingNotes, findingText, sortedFindings, sourceText } from "./legal.ts";
 
 function Body({ status }: { status: LegalStatus }) {
@@ -96,14 +97,18 @@ export function LegalStatusView({ status }: { status: LegalStatus }) {
   );
 }
 
-/** The area's legal panel: the rules at its centre, asked when the area is selected. */
-export function LegalPanel({ area }: { area: AreaOfInterest }) {
-  const [lon, lat] = area.centre;
-  const region = area.region_code;
+/** The rules at the area's centre, asked when the area is selected; null while asked. */
+export function useLegal(area: AreaOfInterest | null): LegalResult | null {
+  const lon = area?.centre[0] ?? null;
+  const lat = area?.centre[1] ?? null;
+  const region = area?.region_code ?? "";
   const key = `${String(lon)},${String(lat)},${region}`;
   // The last answer, with the place it answers: another place's is still loading.
   const [answer, setAnswer] = useState<{ key: string; result: LegalResult } | null>(null);
   useEffect(() => {
+    if (lon === null || lat === null) {
+      return;
+    }
     let current = true;
     void fetchLegal(lon, lat, region).then((result) => {
       if (current) {
@@ -114,11 +119,27 @@ export function LegalPanel({ area }: { area: AreaOfInterest }) {
       current = false;
     };
   }, [key, lon, lat, region]);
-  const view = answer?.key === key ? answer.result : null;
+  return answer?.key === key ? answer.result : null;
+}
+
+/** The verdict in a few words, which opens the whole status: its rules, sources and dates. */
+export function LegalChip({ status, onOpen }: { status: LegalStatus; onOpen: () => void }) {
+  return (
+    <button type="button" className="legal-chip" data-legal={status.state} onClick={onOpen}>
+      <span>
+        {lookup(`legal.short.${status.state}`, status.state)}
+        <span className="note">{t("legal.shortNote")}</span>
+      </span>
+      <Icon name="next" />
+    </button>
+  );
+}
+
+/** The area's legal panel. */
+export function LegalPanel({ view }: { view: LegalResult | null }) {
   return (
     <section className="legal-panel" aria-live="polite">
-      <h2>{t("legal.heading")}</h2>
-      <p className="note">{t("legal.centreNote")}</p>
+      <h2 className="visually-hidden">{t("legal.heading")}</h2>
       {view === null ? (
         <p className="note">{t("legal.loading")}</p>
       ) : view.ok ? (
@@ -128,6 +149,7 @@ export function LegalPanel({ area }: { area: AreaOfInterest }) {
           {t(`legal.error.${view.failure}`)}
         </p>
       )}
+      <p className="note">{t("legal.centreNote")}</p>
     </section>
   );
 }

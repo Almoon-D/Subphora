@@ -37,14 +37,20 @@ describe("what to do next on the map", () => {
   });
 
   it("offers a tapped point, but not one tapped from too far to tell parcels apart", () => {
-    expect(nextStep(TOWN, undefined, ELSEWHERE, true)).toEqual({ step: "offer", spot: ELSEWHERE });
+    expect(nextStep(TOWN, undefined, ELSEWHERE, true)).toEqual({ step: "offer", spot: ELSEWHERE, what: "parcel" });
     expect(nextStep(null, undefined, { ...ELSEWHERE, near: false }, false)).toEqual({ step: "approach" });
+  });
+
+  it("waits for the parcel under a tap, and offers the point where there is none", () => {
+    expect(nextStep(null, undefined, { ...ELSEWHERE, parcel: "looking" }, true)).toEqual({ step: "looking" });
+    const nowhere: Spot = { ...ELSEWHERE, parcel: "none" };
+    expect(nextStep(TOWN, undefined, nowhere, true)).toEqual({ step: "offer", spot: nowhere, what: "point" });
   });
 
   it("keeps the parcel searched for when the tap falls on it", () => {
     const parcel: AreaOfInterest = { ...PARCEL, geometry: SQUARE };
     expect(nextStep(parcel, undefined, { longitude: 0.5, latitude: 0.5, near: true }, true)).toEqual({ step: "start" });
-    expect(nextStep(parcel, undefined, ELSEWHERE, true)).toEqual({ step: "offer", spot: ELSEWHERE });
+    expect(nextStep(parcel, undefined, ELSEWHERE, true)).toEqual({ step: "offer", spot: ELSEWHERE, what: "parcel" });
   });
 
   it("tells inside from outside, and from a hole", () => {
@@ -64,7 +70,7 @@ describe("what to do next on the map", () => {
   it("answers a tap on the finished map, and offers one beyond it", () => {
     expect(nextStep(POINT, DONE, null, true)).toEqual({ step: "done", tapped: false });
     expect(nextStep(POINT, DONE, ON_MAP, true)).toEqual({ step: "done", tapped: true });
-    expect(nextStep(POINT, DONE, ELSEWHERE, true)).toEqual({ step: "offer", spot: ELSEWHERE });
+    expect(nextStep(POINT, DONE, ELSEWHERE, true)).toEqual({ step: "offer", spot: ELSEWHERE, what: "parcel" });
   });
 });
 

@@ -1,6 +1,6 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
-// What to do next on the map, in one line under it: on a phone the panel is short, and its
-// button for the detailed map and what a tap found lie far below what is seen.
+// What to do next, which the sheet over the map always says first (decision 0062): find the
+// land, tap its parcel, ask where to drill, wait, read the answer.
 import type { AoiGeometry, AoiOrigin, AreaOfInterest, Position } from "../api.ts";
 import { analysisOf, onAnalysis, type ParcelView } from "../parcel/parcel.ts";
 
@@ -13,6 +13,9 @@ export interface Spot {
   latitude: number;
   /** Whether parcels could be told apart at the tap's zoom. */
   near: boolean;
+  /** The parcel there: being looked for; none (a road, a town, or SIGPAC out of reach);
+   * absent when nobody asked, because the land chosen has its map already. */
+  parcel?: "looking" | "none";
 }
 
 /** Whether a point falls inside the area's outline, holes excluded (even-odd rule). */
@@ -32,12 +35,19 @@ export function onArea(geometry: AoiGeometry, longitude: number, latitude: numbe
   return inside;
 }
 
+/** The area when it is land to study, and not the town or street on the way there. */
+export function landOf(area: AreaOfInterest | null): AreaOfInterest | null {
+  return area && !WAY_THERE.includes(area.origin) ? area : null;
+}
+
 export type NextStep =
   /** Nothing chosen: come closer, or tap. */
   | { step: "approach" }
   | { step: "tap" }
-  /** A point was tapped with no detailed map there: offer one. */
-  | { step: "offer"; spot: Spot }
+  /** The parcel under the tap is being looked for. */
+  | { step: "looking" }
+  /** A tap outside the land chosen: offer its parcel or, where there is none, the point. */
+  | { step: "offer"; spot: Spot; what: "parcel" | "point" }
   /** An area is chosen and its detailed map not asked for. */
   | { step: "start" }
   | { step: "running" }
@@ -57,10 +67,16 @@ export function nextStep(
     // A tap made while waiting does not hide that the map is on its way.
     return { step: "running" };
   }
-  const land = area && !WAY_THERE.includes(area.origin) ? area : null;
+  const land = landOf(area);
   const onLand = land !== null && spot !== null && onArea(land.geometry, spot.longitude, spot.latitude);
   if (spot && !onLand && !onAnalysis(analysis, spot.longitude, spot.latitude)) {
-    return spot.near ? { step: "offer", spot } : { step: "approach" };
+    if (!spot.near) {
+      return { step: "approach" };
+    }
+    if (spot.parcel === "looking") {
+      return { step: "looking" };
+    }
+    return { step: "offer", spot, what: spot.parcel === "none" ? "point" : "parcel" };
   }
   if (analysis) {
     return { step: "done", tapped: spot !== null };
@@ -80,5 +96,5 @@ export function placeBelow(area: AreaOfInterest | null, spot: Spot | null): Posi
   if (spot) {
     return spot.near ? [spot.longitude, spot.latitude] : null;
   }
-  return area && !WAY_THERE.includes(area.origin) ? area.centre : null;
+  return landOf(area)?.centre ?? null;
 }

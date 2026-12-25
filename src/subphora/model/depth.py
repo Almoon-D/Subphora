@@ -83,9 +83,9 @@ class PiezometerPoint:
     well_id: str | None = None
     # Its water-table trend, for a public piezometer (decision 0049).
     trend: LevelTrend | None = None
-    # How its water fell in the droughts, where its series is long enough (decision 0070).
+    # How its water fell in the droughts, where its series is long enough (decision 0071).
     drought: DroughtRecord | None = None
-    # Which rain its level follows, where that was measured (decision 0071).
+    # Which rain its level follows, where that was measured (decision 0072).
     rain: RainMemory | None = None
     # False when its levels were imported before droughts were read.
     drought_read: bool = True

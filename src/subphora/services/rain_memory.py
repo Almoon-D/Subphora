@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
 """``subphora piezometry rain-memory``: which rain each piezometer's level follows (decision
-0071), from the monthly recharge grids of the national water-resources model unpacked in a
+0072), from the monthly recharge grids of the national water-resources model unpacked in a
 folder. It gives the measured part of ``config/defaults/rain_memory.yaml``; the grids (some
 2 GB) are only needed to measure it again.
 """

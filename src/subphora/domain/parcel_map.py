@@ -70,7 +70,7 @@ class Candidate(DomainModel):
     # The depth "if the trend continues", context beside the depth (decision 0049); an
     # analysis made before trends says so.
     scenario: DepthScenario = NOT_COMPUTED
-    # Whether the water there lasts through a drought (decision 0070); an analysis made before
+    # Whether the water there lasts through a drought (decision 0071); an analysis made before
     # it says so.
     drought: DroughtOutlook = DROUGHT_NOT_COMPUTED
     # The spot against the rest of the area (decision 0060); None in an analysis made

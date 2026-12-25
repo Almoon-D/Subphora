@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""Which rain a piezometer's level follows (decision 0071).
+"""Which rain a piezometer's level follows (decision 0072).
 
 The rain that soaks down to the aquifer each month (the recharge of the national water-resources
 model) fills a reservoir that empties a little every month: one that empties in a few months

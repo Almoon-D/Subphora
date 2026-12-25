@@ -850,7 +850,7 @@ export type LevelCourse = "falling" | "not_falling" | "unclear";
 export type RainMemory = "recent" | "years" | "not_rain";
 
 /** Whether the water at a spot lasts through a drought, from the piezometers around it
- * (decisions 0070 and 0071); every share is how often it held on piezometers left out. */
+ * (decisions 0071 and 0072); every share is how often it held on piezometers left out. */
 export interface DroughtOutlook {
   state: "estimated" | "unknown";
   reason: "not_computed" | "no_body" | "no_record_nearby" | null;

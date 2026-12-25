@@ -6,8 +6,8 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
-| [0071](0071-which-rain-the-water-remembers.md) | Which rain the water remembers | accepted |
-| [0070](0070-whether-the-water-lasts-through-a-drought.md) | Whether the water lasts through a drought | accepted |
+| [0072](0072-which-rain-the-water-remembers.md) | Which rain the water remembers | accepted |
+| [0071](0071-whether-the-water-lasts-through-a-drought.md) | Whether the water lasts through a drought | accepted |
 | [0069](0069-the-order-of-the-grounds-is-not-proven.md) | The order of the grounds stays, and says that it is not proven | accepted |
 | [0068](0068-the-land-reform-institute-s-boreholes.md) | The land-reform institute's boreholes: logs in the composition, tests as facts | accepted |
 | [0067](0067-a-shade-inside-each-ground.md) | Zones are shaded by height inside each ground, and change colour between grounds | accepted |

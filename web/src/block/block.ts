@@ -149,7 +149,7 @@ export interface WaterLevel {
 export type When = number | "drought";
 
 /** The water table under a column now, in some years if its trend continues, or in a drought
- * (decision 0070), the range widened by the trend's or the fall's own range; null where it is
+ * (decision 0071), the range widened by the trend's or the fall's own range; null where it is
  * unknown, or where the column has no trend or no drought outlook. */
 export function waterLevel(column: BlockColumn, when: When): WaterLevel | null {
   const water = column.water;

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""Whether the water lasts through a drought (decisions 0070 and 0071): a piezometer's record,
+"""Whether the water lasts through a drought (decisions 0071 and 0072): a piezometer's record,
 a spot's outlook from the piezometers around it and every reason there is none, how often its
 figures held on piezometers left out, and which rain a level follows, on made-up series."""
 

@@ -320,7 +320,7 @@ class DepthWithWells(DomainModel):
     public: DepthEstimate
     with_wells: DepthEstimate
     left_out: dict[LevelLeftOut, int]
-    # Whether the public depth's water lasts through a drought (decision 0070).
+    # Whether the public depth's water lasts through a drought (decision 0071).
     drought: DroughtOutlook = DROUGHT_NOT_COMPUTED
     # The settings' minutes with the pump stopped before a reading counts as at rest.
     min_stopped_minutes: int = Field(ge=0)

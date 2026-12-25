@@ -111,7 +111,7 @@ trend:
   seed: 21
   horizons_years: [10, 20]
 
-# Whether the water lasts through a drought (decision 0070). A piezometer's record: its months
+# Whether the water lasts through a drought (decision 0071). A piezometer's record: its months
 # since `from_year` (the dry spells of 2005-08, 2012, 2017 and 2022-24), over `min_years` or
 # more and at least `min_months`; how far the lowest fell below its usual level, and the
 # highest minus the lowest month of an ordinary hydrological year (from month `year_starts`,

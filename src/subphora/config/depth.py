@@ -243,7 +243,7 @@ class DroughtCheck(Section):
 
 
 class DroughtSettings(Section):
-    """How far the water falls in a drought, at a piezometer and at a spot (decision 0070)."""
+    """How far the water falls in a drought, at a piezometer and at a spot (decision 0071)."""
 
     from_year: PositiveInt
     min_years: PositiveFloat

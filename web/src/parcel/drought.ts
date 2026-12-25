@@ -1,5 +1,5 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
-// Whether the water at a spot lasts through a drought (decisions 0070 and 0071), as the
+// Whether the water at a spot lasts through a drought (decisions 0071 and 0072), as the
 // sentences that say it: the depth a well needs first, then how far the water falls, which
 // rain it follows and what it has done, each with how often it is right; or why it is unknown.
 import type { DroughtOutlook } from "../api.ts";

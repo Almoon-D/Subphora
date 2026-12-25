@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""Whether the water lasts through a drought (decision 0070).
+"""Whether the water lasts through a drought (decision 0071).
 
 A piezometer with a long enough series keeps how far its water fell below its usual level in
 its worst month, and how far it goes up and down in an ordinary year. A spot's outlook is what
@@ -42,7 +42,7 @@ class DroughtRecord(DomainModel):
 
 
 class RainMemory(StrEnum):
-    """Which rain a level follows (decision 0071)."""
+    """Which rain a level follows (decision 0072)."""
 
     # That of the last months: it rises soon after it rains and runs down soon after.
     RECENT = "recent"

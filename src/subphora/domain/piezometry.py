@@ -44,9 +44,9 @@ class Piezometer(DomainModel):
     sources: tuple[str, ...] = Field(min_length=1)
     trend: LevelTrend
     # How its water fell in the droughts since a year, where its series is long enough
-    # (decision 0070).
+    # (decision 0071).
     drought: DroughtRecord | None = None
-    # Which rain its level follows, where that was measured (decision 0071).
+    # Which rain its level follows, where that was measured (decision 0072).
     rain: RainMemory | None = None
 
     @model_validator(mode="after")

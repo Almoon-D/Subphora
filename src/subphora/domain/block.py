@@ -66,7 +66,7 @@ class BlockWater(DomainModel):
     slope_high: float | None = None
     trend_reason: ScenarioUnknown | None = None
     # Metres it would fall below that elevation in a drought, with its range (decision
-    # 0070); None where the piezometers around cannot tell.
+    # 0071); None where the piezometers around cannot tell.
     drought_drop_m: float | None = Field(default=None, ge=0)
     drought_drop_low_m: float | None = Field(default=None, ge=0)
     drought_drop_high_m: float | None = Field(default=None, ge=0)

@@ -1,5 +1,5 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
-"""Whether the water lasts through a drought, at a piezometer and at a spot (decision 0070).
+"""Whether the water lasts through a drought, at a piezometer and at a spot (decision 0071).
 
 - A piezometer's record is read on its months' median levels since ``from_year``, without
   the months that stand far off those around them (a wrong reading, or one taken while a well
@@ -13,7 +13,7 @@
 - The level around has been falling when enough of those piezometers, weighted alike, have a
   trend whose whole interval falls (decision 0049); not falling when few do; else not clear.
 - The water is of the recent rains, a reserve of years, or follows no rain, where most of those
-  piezometers say the same (``model.rain_memory``, decision 0071); else that is not clear.
+  piezometers say the same (``model.rain_memory``, decision 0072); else that is not clear.
 - ``held_out`` estimates each piezometer from the others and tells how often each figure held.
 """
 

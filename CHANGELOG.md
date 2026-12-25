@@ -7,7 +7,7 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
-## [0.36.0] - 2026-12-25
+## [0.37.0] - 2026-12-25
 
 - The answer for a land, and for any spot tapped in it, says whether its water lasts through a
   drought: how deep a well must go to stay in the water, and how far the level falls. On 1,919 real

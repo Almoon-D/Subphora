@@ -1,4 +1,4 @@
-# 0070 — Whether the water lasts through a drought
+# 0071 — Whether the water lasts through a drought
 
 - Date: 2026-12-25 · Status: accepted · beside 0049's scenario, whose trend is now tested
 - Decision: a spot says how far its water falls in the worst month since 2004 (with a range), a

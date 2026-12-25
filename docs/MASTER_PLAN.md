@@ -272,13 +272,13 @@ cycle of its level with a bootstrap interval, without the readings its sources m
 taken while pumping; too few years is an explicit state. A candidate shows, beside its
 depth, the depth in 10 and 20 years "if the trend continues": a scenario with its range,
 never a forecast and never past 20 years (decision 0049): tested on the past, the trend told the
-future worse than assuming no change (decision 0070).
+future worse than assuming no change (decision 0071).
 
-**Droughts.** Beside the depth, a spot says whether its water lasts (decision 0070): how far it
+**Droughts.** Beside the depth, a spot says whether its water lasts (decision 0071): how far it
 falls below its usual level in the worst month since 2004, the depth at which a well stays in the
 water and whether the level has been falling for years, from the piezometers of its body around
 it; and which rain it follows, that of the last months, that of several years or none (decision
-0071). Every figure carries how often it held on piezometers left out; "unknown" says why.
+0072). Every figure carries how often it held on piezometers left out; "unknown" says why.
 It never says what a pump would draw down, nor how much water there is.
 
 **Learning (14).** The owner's well results (depth, flow, dry or productive) and field

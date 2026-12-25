@@ -161,7 +161,7 @@ class WaterTablePoint(DomainModel):
     state: Literal["estimated", "unknown"]
     reason: DepthUnknown | None = None
     water_table: WaterTable | None = None
-    # How far that water would fall in a drought (decision 0070); None where it is unknown.
+    # How far that water would fall in a drought (decision 0071); None where it is unknown.
     drought: DroughtOutlook | None = None
 
     @model_validator(mode="after")

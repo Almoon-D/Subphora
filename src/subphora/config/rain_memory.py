@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
 """Schema of ``config/defaults/rain_memory.yaml``: which rain each piezometer's level follows
-(decision 0071), measured once by ``subphora piezometry rain-memory``."""
+(decision 0072), measured once by ``subphora piezometry rain-memory``."""
 
 from datetime import date
 from typing import Self

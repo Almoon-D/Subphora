@@ -1,6 +1,6 @@
-# 0071 — Which rain the water remembers
+# 0072 — Which rain the water remembers
 
-- Date: 2026-12-25 · Status: accepted · part of 0070's outlook
+- Date: 2026-12-25 · Status: accepted · part of 0071's outlook
 - Decision: the water is "of the recent rains", "a reserve of years" or "does not follow the
   rain", as most piezometers around say; else not clear. Each one's kind was measured once and is
   kept in `config/defaults/rain_memory.yaml`; the 2 GB of grids are needed only to repeat it.

@@ -30,7 +30,7 @@ from subphora.sources import CatalogueClient
 from subphora.sources.borehole_logs import parse_levels
 from subphora.sources.boundaries import BoundaryParseError
 from subphora.store import FileCache
-from subphora.store.parcels import old_wells_path, read_old_wells
+from subphora.store.parcels import old_wells_path, read_old_wells, write_old_wells
 from subphora.store.piezometry import read_piezometry, write_piezometry
 from tests.national_support import FakeSpain
 from tests.parcel_support import parcel_settings, point_area, serve, write_levels
@@ -397,6 +397,14 @@ async def test_a_file_of_old_wells_that_cannot_be_read_is_reported(
         answer = await client.get(f"/api/parcel/{area_id}/explain", params={"lon": LON, "lat": LAT})
     assert answer.status_code >= 400
     assert "code" in answer.json()
+
+
+def test_an_earlier_try_s_wells_do_not_outlive_it(tmp_path: Path) -> None:
+    write_old_wells(tmp_path, "area", _levels())
+    assert read_old_wells(tmp_path, "area") == _levels()
+    for _ in range(2):
+        write_old_wells(tmp_path, "area", None)
+        assert read_old_wells(tmp_path, "area") is None
 
 
 def _features(*points: dict[str, Any]) -> list[dict[str, Any]]:

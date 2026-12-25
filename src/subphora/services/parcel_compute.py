@@ -527,7 +527,7 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     write_region(spec.root, manifest, dict(grids))
     write_outline(spec.root, spec.area_id, spec.area)
     _write_past_water(spec)
-    _write_old_wells(spec)
+    write_old_wells(spec.root, spec.area_id, spec.old_wells)
     if spec.levels is not None or spec.old_wells is not None:
         _write_depth(spec, window, grids, body_categories)
     # A layer of an input not read here (the vegetation, where no domain admitted it) is
@@ -687,12 +687,6 @@ def _centre_profile(
         cell_centre(stack, *cell),
         source,
     )
-
-
-def _write_old_wells(spec: ParcelJobSpec) -> None:
-    """The old wells the area's depths may rest on, for a tap."""
-    if spec.old_wells is not None:
-        write_old_wells(spec.root, spec.area_id, spec.old_wells)
 
 
 def _write_depth(

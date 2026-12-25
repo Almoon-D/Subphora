@@ -6,7 +6,10 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
-| [0061](0061-most-probable-composition.md) | The most probable composition: near borehole logs and the map, checked on boreholes held out | accepted |
+| [0064](0064-the-region-s-logs-in-the-composition.md) | The composition also rests on what the region's logs crossed | accepted |
+| [0063](0063-old-wells-where-no-piezometer-is-near.md) | Old wells give the depth where no piezometer is near | accepted |
+| [0062](0062-the-water-follows-the-land-in-part.md) | Between piezometers the water follows the land in part, and its range fits its depth | accepted |
+| [0061](0061-most-probable-composition.md) | The most probable composition: near borehole logs and the map, checked on boreholes held out | accepted; amended by 0064 |
 | [0060](0060-compare-the-spots-of-an-area.md) | Inside a farm, compare its spots with each other and rank zones, or say nothing differs | accepted |
 | [0059](0059-materials-from-one-table.md) | The materials a geological text names come from one table | accepted |
 | [0058](0058-good-ideas-wait.md) | A good idea without a test waits in `docs/IDEAS.md`; it is not discarded | accepted |
@@ -14,7 +17,7 @@ later one supersedes it and both say so. This index lists every decision, newest
 | [0056](0056-eslint-reads-typescript-7-1.md) | ESLint reads its types from TypeScript 7.1; the 6.0 package stays as its dependency | accepted |
 | [0055](0055-records-belong-by-outline.md) | A field record belongs to an area by its outline, not its box | accepted |
 | [0054](0054-only-usable-dips-are-evidence.md) | In the section, only a usable dip is evidence of what lies below | accepted; amended by 0061 |
-| [0053](0053-depth-range-from-held-out-piezometers.md) | The depth's range is set by piezometers held out, not by judgement | accepted |
+| [0053](0053-depth-range-from-held-out-piezometers.md) | The depth's range is set by piezometers held out, not by judgement | accepted; amended by 0062 |
 | [0052](0052-outside-review-verdict.md) | An outside review (PR 51): fix the faults it proved, not its 13-session plan | accepted; ideas kept by 0058 |
 | [0051](0051-subsurface-block.md) | The block under an area: the cross-section repeated, never interpolated | accepted; evidence amended by 0054; amended by 0061 |
 | [0050](0050-farms-from-adjacent-parcels.md) | Farms: named groups of parcels, proposed by adjacency, never by owner | accepted |

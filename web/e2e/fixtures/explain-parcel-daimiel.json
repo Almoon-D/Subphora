@@ -1,9 +1,9 @@
 {
   "longitude": -3.6108807725349092,
   "latitude": 39.06702933923454,
-  "area_id": "faca6f060d9ef951",
+  "area_id": "29ba5eae694e832c",
   "cell_m": 5.0,
-  "built_at": "2026-12-24T23:22:59.292756Z",
+  "built_at": "2026-12-25T00:47:42.859695Z",
   "estimate": {
     "kind": "index",
     "score": 0.7461111111111112,
@@ -62,7 +62,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-24T23:22:58.680688Z",
+          "retrieved_at": "2026-12-25T00:47:42.027799Z",
           "detail": {
             "scale_denominator": 200000,
             "cell_m": null,
@@ -89,7 +89,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-24T23:22:58.682257Z",
+          "retrieved_at": "2026-12-25T00:47:42.030477Z",
           "detail": {
             "scale_denominator": 50000,
             "cell_m": null,
@@ -116,7 +116,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-24T23:22:58.682612Z",
+          "retrieved_at": "2026-12-25T00:47:42.031346Z",
           "detail": {
             "scale_denominator": 50000,
             "cell_m": null,
@@ -143,7 +143,7 @@
           "service_id": "ign-mdt-wcs",
           "publisher": "Instituto Geográfico Nacional (IGN)",
           "attribution": "MDT CC-BY 4.0 scne.es",
-          "retrieved_at": "2026-12-24T23:22:58.713430Z",
+          "retrieved_at": "2026-12-25T00:47:42.071513Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 5.0,
@@ -170,7 +170,7 @@
           "service_id": "ign-mdt-wcs",
           "publisher": "Instituto Geográfico Nacional (IGN)",
           "attribution": "MDT CC-BY 4.0 scne.es",
-          "retrieved_at": "2026-12-24T23:22:58.713430Z",
+          "retrieved_at": "2026-12-25T00:47:42.071513Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 5.0,
@@ -197,7 +197,7 @@
           "service_id": "ign-mdt-wcs",
           "publisher": "Instituto Geográfico Nacional (IGN)",
           "attribution": "MDT CC-BY 4.0 scne.es",
-          "retrieved_at": "2026-12-24T23:22:58.713430Z",
+          "retrieved_at": "2026-12-25T00:47:42.071513Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 5.0,
@@ -224,7 +224,7 @@
           "service_id": "soilgrids-wcs",
           "publisher": "ISRIC World Soil Information",
           "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-          "retrieved_at": "2026-12-24T23:22:58.693178Z",
+          "retrieved_at": "2026-12-25T00:47:42.078720Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": 250.0,
@@ -251,7 +251,7 @@
           "service_id": "miteco-gw-status",
           "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
           "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-          "retrieved_at": "2026-12-24T23:22:58.681877Z",
+          "retrieved_at": "2026-12-25T00:47:42.028941Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": null,
@@ -278,7 +278,7 @@
           "service_id": "igme-rest",
           "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
           "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-          "retrieved_at": "2026-12-24T23:22:58.681386Z",
+          "retrieved_at": "2026-12-25T00:47:42.029709Z",
           "detail": {
             "scale_denominator": null,
             "cell_m": null,
@@ -326,7 +326,7 @@
         "water_points"
       ],
       "labels_source": "IGME water-point inventory: wells and boreholes with a recorded yield (productive); no public source records dry wells yet.",
-      "validated_at": "2026-12-24T23:22:55.638178Z",
+      "validated_at": "2026-12-25T00:47:38.443988Z",
       "trials": [
         {
           "criterion": "vegetation",
@@ -396,8 +396,8 @@
       "ground_m": -498.0,
       "water_table": {
         "elevation_m": -542.7297476256146,
-        "low_m": -618.4579563874241,
-        "high_m": -467.00153886380497,
+        "low_m": -592.2127625300933,
+        "high_m": -493.24673272113574,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 2,
@@ -405,7 +405,7 @@
       },
       "depth_m": 44.72974762561455,
       "low_m": 0.0,
-      "high_m": 120.45795638742413,
+      "high_m": 94.2127625300933,
       "karst": true,
       "sources": [
         {
@@ -419,24 +419,25 @@
           "levels_to": "2024-12-15"
         }
       ],
-      "own_levels": []
+      "own_levels": [],
+      "old_wells": null
     },
     "with_wells": {
       "state": "estimated",
       "reason": null,
       "ground_m": -498.0,
       "water_table": {
-        "elevation_m": -525.5299427815204,
-        "low_m": -531.504093124839,
-        "high_m": -519.5557924382018,
+        "elevation_m": -525.5577772820221,
+        "low_m": -535.765052457986,
+        "high_m": -515.3505021060582,
         "body": "ES030MSBT000",
         "body_label": "Synthetic body (ES030MSBT000)",
         "piezometers": 3,
         "nearest_m": 40.23480529842054
       },
-      "depth_m": 27.52994278152039,
-      "low_m": 21.55579243820182,
-      "high_m": 33.50409312483896,
+      "depth_m": 27.55777728202213,
+      "low_m": 17.35050210605823,
+      "high_m": 37.76505245798603,
       "karst": true,
       "sources": [
         {
@@ -463,7 +464,8 @@
           "last": "2026-11-20",
           "rest": "time_only"
         }
-      ]
+      ],
+      "old_wells": null
     },
     "left_out": {},
     "min_stopped_minutes": 120

@@ -9,7 +9,8 @@ import { formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
 const metres = (value: number) => formatNumber(value, 0);
 
 export function Depth({ depth }: { depth: DepthEstimate }) {
-  const { water_table: table, sources, old_wells: old } = depth;
+  const { water_table: table, sources } = depth;
+  const old = depth.old_wells ?? null;
   const own = depth.own_levels;
   if (depth.state === "unknown" || table === null || (sources.length === 0 && own.length === 0 && old === null) || depth.depth_m === null) {
     return (

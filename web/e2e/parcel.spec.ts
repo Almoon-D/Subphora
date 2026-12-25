@@ -345,6 +345,46 @@ test("two areas with their detailed maps are compared side by side", async ({ pa
   await expect(panel(page)).not.toContainText("national build");
 });
 
+test("a depth from old wells says how many, how near and how old", async ({ page }) => {
+  const done = JSON.parse(CAMPOS_DONE) as { job: { analysis: { candidates: { depth: object }[] } } };
+  const [first, second] = done.job.analysis.candidates;
+  if (first === undefined || second === undefined) {
+    throw new Error("the fixture has candidates");
+  }
+  const depth = {
+    state: "estimated",
+    reason: null,
+    ground_m: 800,
+    water_table: { elevation_m: 779, low_m: 767, high_m: 791, body: "ES020", body_label: "Campos", piezometers: 0, nearest_m: 1300 },
+    depth_m: 21,
+    low_m: 9,
+    high_m: 33,
+    karst: false,
+    sources: [],
+    own_levels: [],
+    old_wells: {
+      wells: 5,
+      nearest_m: 1300,
+      first_year: 1972,
+      last_year: 1984,
+      provenance: { service_id: "igme-boreholes", publisher: "IGME", attribution: "© IGME", retrieved_at: "2026-12-25T00:00:00Z" },
+    },
+  };
+  first.depth = depth;
+  // A pack saved before old wells were used names none.
+  second.depth = { state: "unknown", reason: "no_piezometer_nearby", karst: false, water_table: null, depth_m: null, sources: [], own_levels: [] };
+  await mockApi(page, () => ({ status: 200, body: JSON.stringify(done) }), {});
+  await openWith(page, [CAMPOS]);
+  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  const depths = panel(page).locator(".candidates .depth");
+  await expect(depths.first()).toContainText("unos 21 m");
+  await expect(depths.first()).toContainText("5 pozos antiguos");
+  await expect(depths.first()).toContainText("entre 1972 y 1984");
+  await expect(depths.first()).toContainText("a 1,3 km");
+  await expect(depths.first().locator('[data-old-wells="5"]')).toContainText("© IGME");
+  await expect(depths.nth(1)).toHaveAttribute("data-reason", "no_piezometer_nearby");
+});
+
 test("an input missing from a sliver of the area never reads as present in all of it", async ({ page }) => {
   const sliver = DAIMIEL.replace('"present_share": 1.0', '"present_share": 0.998');
   await mockApi(page, () => ({ status: 200, body: sliver }), {});

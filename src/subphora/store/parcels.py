@@ -168,8 +168,12 @@ def old_wells_path(root: Path, area_id: str) -> Path:
     return root / "old_wells" / f"{area_id}.json"
 
 
-def write_old_wells(root: Path, area_id: str, levels: OldWellLevels) -> None:
-    write_json(old_wells_path(root, area_id), levels)
+def write_old_wells(root: Path, area_id: str, levels: OldWellLevels | None) -> None:
+    """None takes away those of an earlier try that did not finish."""
+    if levels is None:
+        old_wells_path(root, area_id).unlink(missing_ok=True)
+    else:
+        write_json(old_wells_path(root, area_id), levels)
 
 
 def read_old_wells(root: Path, area_id: str) -> OldWellLevels | None:

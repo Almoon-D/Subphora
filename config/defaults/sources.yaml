@@ -520,7 +520,8 @@ services:
     attribution: "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)"
     terms_url: https://info.igme.es/media/Pdfs/LicUsoIGME_GENERICA_2022.pdf
     knowledge: docs/knowledge/igme.md
-    # One small request per well: a first look at an area asks for up to 40.
+    # One small request per well: a first look at an area asks for up to 84 (composition.yaml
+    # logs.max_wells and piezometry.yaml old_wells.ask).
     politeness: {max_concurrent: 3, min_interval_s: 0.15, cache_lifetime_s: 7776000}
     sample:
       description: the layers crossed by one well north of Alcalá de Henares

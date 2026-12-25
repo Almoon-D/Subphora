@@ -11,6 +11,7 @@ import asyncio
 import math
 from collections.abc import Sequence
 from dataclasses import dataclass, field
+from typing import Any
 
 import numpy as np
 
@@ -56,12 +57,16 @@ class Logs:
         return len(self.layers) == self.asked
 
 
-def _gap(point: BoreholePoint, box: Bounds) -> float:
-    """The distance from a borehole to the box, 0 inside it."""
+def box_gap(x: float, y: float, box: Bounds) -> float:
+    """The distance from a point to the box, 0 inside it."""
     west, south, east, north = box
-    return math.hypot(
-        max(west - point.x, 0.0, point.x - east), max(south - point.y, 0.0, point.y - north)
-    )
+    return math.hypot(max(west - x, 0.0, x - east), max(south - y, 0.0, y - north))
+
+
+def well_id(sheet: Any, octant: Any, point: Any) -> str | None:
+    """A water point's id in the inventory; None when it lacks a part of it."""
+    parts = ["" if p is None else str(p).strip() for p in (sheet, octant, point)]
+    return "-".join(parts) if all(p.isalnum() for p in parts) else None
 
 
 class LogReader:
@@ -93,7 +98,7 @@ class LogReader:
             for p in points
             if p.id is not None
             and p.depth_m >= dataset.min_depth_m
-            and (gap := _gap(p, box)) <= dataset.max_distance_m
+            and (gap := box_gap(p.x, p.y, box)) <= dataset.max_distance_m
         )
         ids = list(dict.fromkeys(i for _, i in reachable))[: dataset.max_wells]
         logs = Logs(asked=len(ids), layers={})
@@ -202,4 +207,4 @@ def stretches(records: Sequence[LogRecord], settings: Settings) -> tuple[LogStre
     )
 
 
-__all__ = ["Composer", "LogReader", "Logs", "stretches"]
+__all__ = ["Composer", "LogReader", "Logs", "box_gap", "stretches", "well_id"]

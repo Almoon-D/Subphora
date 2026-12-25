@@ -43,6 +43,7 @@ from subphora.domain.comparison import AreaComparison
 from subphora.domain.depth import LevelsSource
 from subphora.domain.layers import LayerDetail
 from subphora.domain.legal import LegalState, LegalStatus
+from subphora.domain.old_wells import OldWellLevels
 from subphora.domain.parcel_map import (
     AreaAnalysis,
     AreaSummary,
@@ -132,6 +133,7 @@ from subphora.store.parcels import (
     write_dem,
     write_depth,
     write_image,
+    write_old_wells,
     write_outline,
     write_past_water,
 )
@@ -214,6 +216,8 @@ class ParcelJobSpec:
     # their levels by service (None when no levels were imported).
     piezometers: list[PiezometerPoint]
     levels: dict[str, LevelsSource] | None
+    # The inventory's old wells near the area, where no piezometer is (decision 0063).
+    old_wells: OldWellLevels | None
     soil: SoilSettings
     # The comparison of the area's spots, the materials it reads in the geological map's
     # texts, and that map.
@@ -523,7 +527,8 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     write_region(spec.root, manifest, dict(grids))
     write_outline(spec.root, spec.area_id, spec.area)
     _write_past_water(spec)
-    if spec.levels is not None:
+    _write_old_wells(spec)
+    if spec.levels is not None or spec.old_wells is not None:
         _write_depth(spec, window, grids, body_categories)
     # A layer of an input not read here (the vegetation, where no domain admitted it) is
     # not drawn.
@@ -684,6 +689,12 @@ def _centre_profile(
     )
 
 
+def _write_old_wells(spec: ParcelJobSpec) -> None:
+    """The old wells the area's depths may rest on, for a tap."""
+    if spec.old_wells is not None:
+        write_old_wells(spec.root, spec.area_id, spec.old_wells)
+
+
 def _write_depth(
     spec: ParcelJobSpec,
     window: GridWindow,
@@ -702,6 +713,8 @@ def _write_depth(
         [c.cls for c in body_categories],
         spec.piezometers,
         spec.piezometry.water_table,
+        spec.old_wells,
+        spec.piezometry.old_wells,
     )
     write_depth(
         spec.root,
@@ -818,6 +831,8 @@ def _candidates(
             spec.piezometry.water_table,
             permeability is not None and spec.piezometry.is_karst(permeability.label),
             spec.levels,
+            old=spec.old_wells,
+            old_settings=spec.piezometry.old_wells,
         )
         candidates.append(
             Candidate(

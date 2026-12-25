@@ -135,6 +135,37 @@ water_table:
   # piezometers, whether the water is shallow or deep.
   range: {disagreement: 0.5, base_m: 0.5, growth_m_per_km: 2.3, depth_share: 0.3}
 
+# Where no piezometer is near enough: the depth to water of the inventory's old wells, most
+# measured in the 1970s (decision 0063, docs/knowledge/igme.md). The water points of
+# national.yaml `water_points`, less `exclude_kinds` (water that comes out by itself or a
+# stream), the `ask` nearest to the area; one request each, until `budget_s`. A well's level
+# is the median of the `recent_years` before its last reading; readings after pumping are
+# left out.
+old_wells:
+  service: igme-boreholes
+  path: "/api/groundwaterlevel/{sheet}-{octant}-{point}"
+  exclude_kinds: [Manantial, Galería, Cauce superficial]
+  ask: 24
+  budget_s: 30
+  recent_years: 5
+  # At a spot: the weighted median of the nearest `max_wells` within `max_distance_m`, at
+  # least `min_wells`, each weighing 1 / distance (those nearer than `least_distance_m` as
+  # at that distance), after moving its depth to the spot's height: the water rises
+  # `relief` metres per metre the ground rises.
+  max_distance_m: 5000
+  min_wells: 3
+  max_wells: 8
+  least_distance_m: 200
+  relief: 0.4
+  # The half-range: `base_m`, `disagreement` times the wells' weighted median deviation from
+  # the estimate, `depth_share` of the depth and `growth_m_per_km` to the nearest well. Set
+  # so that it holds the level of about 8 in 10 piezometers.
+  range: {base_m: 4, disagreement: 1.1, depth_share: 0.2, growth_m_per_km: 6}
+  # How that is measured (`subphora piezometry check-old-wells`): on this many piezometers
+  # picked at random, each estimated from the old wells around it; one within `same_well_m`
+  # is taken as the piezometer itself and left out.
+  check: {piezometers: 350, seed: 5, same_well_m: 100}
+
 # Permeability-map labels (DCO) that start with these are carbonate rock: possible karst,
 # where a water table between piezometers is unreliable (flagged, not hidden).
 karst_labels: [CARBONATADAS]

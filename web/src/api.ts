@@ -786,6 +786,18 @@ export interface DepthEstimate {
   /** The owner's wells used as private levels, nearest first (only in a tap's depth with
    * the wells; the area's candidates keep the public depth). */
   own_levels: OwnLevel[];
+  /** The inventory's old wells it rests on where no piezometer is near enough. */
+  old_wells: OldWellsUsed | null;
+}
+
+/** The old wells behind a depth: how many, how near, and the years of their last readings
+ * (decision 0063). The water table then counts 0 piezometers. */
+export interface OldWellsUsed {
+  wells: number;
+  nearest_m: number;
+  first_year: number;
+  last_year: number;
+  provenance: Provenance;
 }
 
 /** One of the owner's wells as a private level of the water table (session 17). */

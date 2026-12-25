@@ -9,13 +9,16 @@ Layout under the jobs' output directory (git-ignored, hard rule 6):
 - ``outlines/<id>.json``: the area analysed (its polygons, or the disc around a point) in
   the grid's CRS, as GeoJSON geometries.
 - ``depth/<id>.tif``: the depth to water and its range over the grid (bands ``depth_m``,
-  ``low_m``, ``high_m``; NaN where unknown); only when piezometric levels were imported.
+  ``low_m``, ``high_m``; NaN where unknown); only when piezometric levels were imported or old
+  wells with levels were read.
 - ``dem/<id>.tif``: the terrain model over the area's window (area and buffer), in the
   grid's CRS, which the 3D view's elevation tiles are encoded from.
 - ``soil/<id>.tif``: SoilGrids' coverages over the area on their own 250 m grid, a band
   per coverage named by it (decision 0047).
 - ``past_water/<id>.json``: the places of IGN's Nomenclátor named for water around the
   area, with their source (decision 0048); only when they were read.
+- ``old_wells/<id>.json``: the dated levels of the inventory's old wells around the area
+  (decision 0063); only when some was read.
 - ``analyses/<id>.json``: the area's analysis (summary and candidates). It is written
   last, so an area without one was never finished and is computed again.
 
@@ -31,6 +34,7 @@ import numpy as np
 import rasterio
 from numpy.typing import NDArray
 
+from subphora.domain.old_wells import OldWellLevels
 from subphora.domain.parcel_map import AreaAnalysis
 from subphora.domain.past_water import PastWater
 from subphora.store.national import write_bytes, write_json
@@ -156,6 +160,28 @@ def read_past_water(root: Path, area_id: str) -> PastWater | None:
         return None
     try:
         return PastWater.model_validate_json(content)
+    except ValueError as exc:
+        raise ValueError(f"{path.name}: {exc}") from exc
+
+
+def old_wells_path(root: Path, area_id: str) -> Path:
+    return root / "old_wells" / f"{area_id}.json"
+
+
+def write_old_wells(root: Path, area_id: str, levels: OldWellLevels) -> None:
+    write_json(old_wells_path(root, area_id), levels)
+
+
+def read_old_wells(root: Path, area_id: str) -> OldWellLevels | None:
+    """The old wells an area's depths may rest on, or None when none was read; raises
+    ValueError for a file that cannot be read."""
+    path = old_wells_path(root, area_id)
+    try:
+        content = path.read_bytes()
+    except FileNotFoundError:
+        return None
+    try:
+        return OldWellLevels.model_validate_json(content)
     except ValueError as exc:
         raise ValueError(f"{path.name}: {exc}") from exc
 

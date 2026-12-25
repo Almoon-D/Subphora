@@ -34,6 +34,7 @@ from numpy.typing import NDArray
 
 from subphora.config import Settings
 from subphora.domain.depth import OwnLevel, RestCheck
+from subphora.domain.old_wells import OldWellLevels
 from subphora.domain.parcel_map import ParcelError, ParcelExplanation, ParcelFailure
 from subphora.domain.potential import Variable
 from subphora.domain.validation import NO_BODY, DomainValidation
@@ -74,6 +75,7 @@ from subphora.store.national import (
     read_manifests,
     region_tif,
 )
+from subphora.store.parcels import read_old_wells
 from subphora.store.piezometry import read_piezometry
 from subphora.store.wells import WellsStore
 
@@ -288,9 +290,14 @@ class WellsService:
         karst = permeability is not None and piezometry.is_karst(permeability)
         sources = None if levels is None else levels.source_map()
         site = (x, y, ground, body)
+        old = _old_wells(root, area_id)
         return DepthWithWells(
-            public=depth_at(*site, public, table, karst, sources),
-            with_wells=depth_at(*site, [*public, *points], table, karst, sources, own),
+            public=depth_at(
+                *site, public, table, karst, sources, old=old, old_settings=piezometry.old_wells
+            ),
+            with_wells=depth_at(
+                *site, [*public, *points], table, karst, sources, own, old, piezometry.old_wells
+            ),
             left_out=left_out,
             min_stopped_minutes=self._wells.levels.rest.min_stopped_minutes,
         )
@@ -486,6 +493,13 @@ class _AreaGrid:
     def permeability(self, cell: tuple[int, int]) -> str | None:
         found = self._category(self.permeabilities, self.permeability_categories, cell)
         return None if found is None else found.label
+
+
+def _old_wells(root: Path, area_id: str) -> OldWellLevels | None:
+    try:
+        return read_old_wells(root, area_id)
+    except ValueError as exc:
+        raise ParcelError(ParcelFailure.UNREADABLE, str(exc)) from exc
 
 
 def _placed(

@@ -34,6 +34,7 @@ from subphora.domain.block import (
 from subphora.domain.composition import Composition, CompositionColumn
 from subphora.domain.depth import LevelsSource
 from subphora.domain.layers import LayerDetail
+from subphora.domain.old_wells import OldWellLevels
 from subphora.domain.parcels import Position
 from subphora.domain.section import (
     CrossSection,
@@ -69,9 +70,10 @@ from subphora.model.section import (
     surface_units,
 )
 from subphora.model.trend import depth_scenario
-from subphora.services.composition import Composer, LogReader, Logs, stretches
+from subphora.services.composition import Composer, LogReader, Logs, stretches, well_id
 from subphora.services.inputs import Features, InputFailure, InputFetcher
 from subphora.services.national_compute import body_grid, warped
+from subphora.services.old_wells import OldWellReader
 from subphora.services.parcel_compute import line_vertices
 from subphora.services.piezometry import piezometer_points
 from subphora.sources import CatalogueClient
@@ -118,6 +120,7 @@ class _Downloaded:
     # The water points as boreholes, each with its log where one was read.
     boreholes: list[BoreholePoint]
     logs: Logs
+    old_wells: OldWellLevels | None
 
 
 def _text(value: Any) -> str:
@@ -129,12 +132,6 @@ def _number(value: Any) -> float | None:
         return None
     number = float(value)
     return None if math.isnan(number) else number
-
-
-def _well_id(sheet: Any, octant: Any, point: Any) -> str | None:
-    """A water point's id in the inventory; None when it lacks a part of it."""
-    parts = [_text(sheet), _text(octant), _text(point)]
-    return "-".join(parts) if all(p.isalnum() for p in parts) else None
 
 
 def _sample(grid: FloatGrid, window: GridWindow, x: float, y: float) -> float | None:
@@ -184,7 +181,7 @@ def borehole_points(features: Features, settings: Settings) -> list[BoreholePoin
                 depth_m=depth,
                 # 0 is the inventory's blank, not sea level.
                 ground_m=ground if ground else None,
-                id=_well_id(
+                id=well_id(
                     properties.get(logs.sheet_field),
                     properties.get(logs.octant_field),
                     properties.get(logs.point_field),
@@ -205,6 +202,7 @@ class SectionService:
     ) -> None:
         self._inputs = InputFetcher(client, settings, cache, clock)
         self._logs = LogReader(client, settings, cache, clock)
+        self._old_wells = OldWellReader(client, settings, cache, clock)
         self._settings = settings
         self._levels_path = settings.piezometry.output_path(root)
         self._clock = clock
@@ -411,7 +409,15 @@ class SectionService:
             for k, column in enumerate(cut.columns[: plan.columns_x]):
                 x = west + column.distance_m
                 water, sources_used = self._block_water(
-                    x, y, window, codes, categories, ground_grid, piezometers, levels
+                    x,
+                    y,
+                    window,
+                    codes,
+                    categories,
+                    ground_grid,
+                    piezometers,
+                    levels,
+                    downloaded.old_wells,
                 )
                 used.update(sources_used)
                 cells = column.cells[:rows]
@@ -496,6 +502,7 @@ class SectionService:
         ground: FloatGrid,
         piezometers: list[PiezometerPoint],
         levels: dict[str, LevelsSource] | None,
+        old_wells: OldWellLevels | None,
     ) -> tuple[BlockWater, set[str]]:
         """Session 07's water table under a column, with its piezometers' trend."""
         settings = self._settings
@@ -511,6 +518,8 @@ class SectionService:
             settings.piezometry.water_table,
             False,
             levels,
+            old=old_wells,
+            old_settings=settings.piezometry.old_wells,
         )
         table = depth.water_table
         if table is None:
@@ -589,7 +598,14 @@ class SectionService:
             inputs.arcgis(
                 national.water_points.service,
                 national.water_points.path,
-                buffered(box, max(section.boreholes.max_distance_m, logs.max_distance_m)),
+                buffered(
+                    box,
+                    max(
+                        section.boreholes.max_distance_m,
+                        logs.max_distance_m,
+                        settings.piezometry.old_wells.max_distance_m,
+                    ),
+                ),
                 crs,
                 [
                     national.water_points.kind_field,
@@ -604,7 +620,9 @@ class SectionService:
             inputs.bodies(national.groundwater_bodies, window.bounds, crs),
         )
         boreholes = borehole_points(points[0], settings)
-        read = await self._logs.near(boreholes, box)
+        read, (old_wells, old_fetched) = await asyncio.gather(
+            self._logs.near(boreholes, box), self._old_wells.near(points[0], box, crs)
+        )
         boreholes = [
             replace(b, log=stretches(read.layers[b.id], settings))
             if b.id is not None and b.id in read.layers
@@ -625,6 +643,10 @@ class SectionService:
         }
         if read.fetched:
             sources["borehole_logs"] = inputs.source(logs.service, LayerDetail(), read.fetched)
+        if old_fetched:
+            sources["old_wells"] = inputs.source(
+                settings.piezometry.old_wells.service, LayerDetail(), old_fetched
+            )
         return (
             _Downloaded(
                 terrain=terrain[0],
@@ -634,6 +656,7 @@ class SectionService:
                 bodies=bodies[0],
                 boreholes=boreholes,
                 logs=read,
+                old_wells=old_wells,
             ),
             sources,
         )
@@ -736,7 +759,13 @@ class SectionService:
             ]
         )
         table, used = self._water_table(
-            line, window, downloaded.bodies, ground_grid, piezometers, levels
+            line,
+            window,
+            downloaded.bodies,
+            ground_grid,
+            piezometers,
+            levels,
+            downloaded.old_wells,
         )
 
         gaps = _log_gaps(composition, downloaded.logs)
@@ -844,6 +873,7 @@ class SectionService:
         ground: FloatGrid,
         piezometers: list[PiezometerPoint],
         levels: dict[str, LevelsSource] | None,
+        old_wells: OldWellLevels | None,
     ) -> tuple[list[WaterTablePoint], set[str]]:
         """Session 07's water table every ``water_table_every_m`` along the line, and the
         services of the levels used."""
@@ -869,6 +899,8 @@ class SectionService:
                 settings.piezometry.water_table,
                 False,
                 levels,
+                old=old_wells,
+                old_settings=settings.piezometry.old_wells,
             )
             if depth.water_table is None:
                 points.append(

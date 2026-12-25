@@ -192,7 +192,7 @@ def test_deeper_water_has_a_wider_range() -> None:
 
 
 def test_each_piezometer_is_checked_against_its_neighbours_alone() -> None:
-    twin = piezometer(1000.5, 900, ground=910)  # at the second one's place: held out with it
+    twin = piezometer(1000.5, 900, ground=610)  # at the second one's place: held out with it
     checks = held_out(
         [
             piezometer(0, 600, ground=610),

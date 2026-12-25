@@ -209,6 +209,7 @@ class FakeSpain:
         no_soil_x: float = _NO_SOIL_X,
         past_water: frozenset[str] | None = None,
         logs: bool = True,
+        old_levels: bool = False,
     ) -> None:
         self.fail = fail or {}
         self.bedding = bedding
@@ -216,6 +217,8 @@ class FakeSpain:
         self.wells = wells
         # Whether IGME holds the borehole's log.
         self.logs = logs
+        # Whether three old wells of the inventory near the area have dated levels.
+        self.old_levels = old_levels
         self.whole_body = whole_body
         self.green_m = green_m
         self.no_soil_x = no_soil_x
@@ -258,6 +261,8 @@ class FakeSpain:
             return self._bedding(request)
         if host == "mapas.igme.es" and path.endswith("IGME_MAGNA_50/MapServer/11/query"):
             return self._lithology(request)
+        if host == "info.igme.es" and "/groundwaterlevel/" in path:
+            return self._old_levels(request)
         if host == "info.igme.es":
             return self._borehole_log(request)
         if host == "gis.miteco.gob.es" and request.url.params.get("REQUEST") == "GetFeatureInfo":
@@ -357,7 +362,25 @@ class FakeSpain:
                 points.append(point(px, py, "Sondeo", Caudal_Referencia_L_s=2.5))
                 qx, qy = to_grid.transform(_VALLEY_X + 2500, float(northing))
                 points.append(point(qx, qy, "Pozo", Caudal_Referencia_L_s=0.0))
+        if self.old_levels:
+            for i, (dx, ground) in enumerate(((-400, 660), (500, 640), (900, 650))):
+                ids = {"HOJA": "2021", "Octante": "7", "PUNTO": f"010{i}"}
+                points.append(point(x + dx, y + 200, "Pozo", COTA_msnm=ground, **ids))
         return _collection(points, exceededTransferLimit=False)
+
+    def _old_levels(self, request: httpx.Request) -> httpx.Response:
+        """Three old wells with the water 20, 22 and 24 m deep, each with an older reading
+        and one taken after pumping; every other well has none."""
+        name = request.url.path.rsplit("/", 1)[-1]
+        if not self.old_levels or not name.startswith("2021-7-010"):
+            return httpx.Response(200, json={"result": []})
+        depth = 20 + 2 * int(name[-1])
+        readings = [
+            {"fechaPz": "1960-05-01T00:00:00", "nivelpzM": 3, "durbombeo": None},
+            {"fechaPz": f"197{name[-1]}-05-01T00:00:00", "nivelpzM": depth, "durbombeo": None},
+            {"fechaPz": "1980-05-01T00:00:00", "nivelpzM": 90, "durbombeo": 24},
+        ]
+        return httpx.Response(200, json={"result": readings})
 
     def _borehole_log(self, request: httpx.Request) -> httpx.Response:
         if not self.logs or not request.url.path.endswith("/2021-7-0053"):

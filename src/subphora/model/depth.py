@@ -18,6 +18,8 @@
   widen the range, whatever their order.
 - The owner's wells read at rest are points like the piezometers, of their own body, that
   carry the well's id instead of a public source: the estimate lists them apart.
+- Where no piezometer is near enough, the inventory's old wells give the depth
+  (``model.old_wells``, decision 0063).
 - Depth = ground elevation (the terrain model) - water table, never below 0; the range
   follows from the water table's. Carbonate rock (possible karst) is flagged.
 - The same rules give a depth grid over a whole area (``depth_grid``), for the export
@@ -35,16 +37,24 @@ import numpy as np
 from numpy.typing import NDArray
 from scipy.spatial import cKDTree
 
-from subphora.config.depth import DrillingSettings, ReliefSettings, WaterTableSettings
+from subphora.config.depth import (
+    DrillingSettings,
+    OldWellsSettings,
+    ReliefSettings,
+    WaterTableSettings,
+)
 from subphora.domain.depth import (
     DepthEstimate,
     DepthUnknown,
     DrillingCost,
     LevelsSource,
+    OldWellsUsed,
     OwnLevel,
     WaterTable,
 )
+from subphora.domain.old_wells import OldWellLevels
 from subphora.domain.trend import LevelTrend
+from subphora.model.old_wells import old_well_depths
 
 # Nearer than this, a piezometer stands at the spot: its level is taken alone.
 _AT_SPOT_M = 1.0
@@ -187,24 +197,34 @@ def depth_at(
     karst: bool,
     sources: Mapping[str, LevelsSource] | None,
     own: Mapping[str, OwnLevel] | None = None,
+    old: OldWellLevels | None = None,
+    old_settings: OldWellsSettings | None = None,
 ) -> DepthEstimate:
     """The depth to water at a spot; ``body`` is its groundwater body (code, label) or
     None outside every body; ``sources`` (by service) is None when no levels were
-    imported; ``own`` holds the owner's private levels (by well id) among the points."""
+    imported; ``own`` holds the owner's private levels (by well id) among the points.
+    Where none of those is near enough, the depth comes from the ``old`` wells."""
 
     def unknown(reason: DepthUnknown) -> DepthEstimate:
         return DepthEstimate(state="unknown", reason=reason, karst=karst)
 
     own = own or {}
-    if sources is None and not own:
-        return unknown(DepthUnknown.NOT_IMPORTED)
-    if body is None:
-        return unknown(DepthUnknown.OUTSIDE_BODIES)
-    if math.isnan(ground_m):
-        return unknown(DepthUnknown.NO_GROUND_ELEVATION)
-    table = water_table(x, y, ground_m, body[0], body[1], piezometers, settings)
+    imported = sources is not None or bool(own)
+    if body is None or math.isnan(ground_m):
+        if not imported:
+            return unknown(DepthUnknown.NOT_IMPORTED)
+        return unknown(
+            DepthUnknown.OUTSIDE_BODIES if body is None else DepthUnknown.NO_GROUND_ELEVATION
+        )
+    table = (
+        water_table(x, y, ground_m, body[0], body[1], piezometers, settings) if imported else None
+    )
     if table is None:
-        return unknown(DepthUnknown.NO_PIEZOMETER_NEARBY)
+        if old is not None and old_settings is not None:
+            found = _from_old_wells(x, y, ground_m, body, old, old_settings, karst)
+            if found is not None:
+                return found
+        return unknown(DepthUnknown.NO_PIEZOMETER_NEARBY if imported else DepthUnknown.NOT_IMPORTED)
     near = nearest_piezometers(x, y, body[0], piezometers, settings)
     used = {s for _, p in near for s in p.sources}
     wells = [
@@ -222,6 +242,47 @@ def depth_at(
         karst=karst,
         sources=tuple(s for key, s in (sources or {}).items() if key in used),
         own_levels=tuple(wells),
+    )
+
+
+def _from_old_wells(
+    x: float,
+    y: float,
+    ground_m: float,
+    body: tuple[str, str],
+    old: OldWellLevels,
+    settings: OldWellsSettings,
+    karst: bool,
+) -> DepthEstimate | None:
+    found = old_well_depths(np.array([x]), np.array([y]), np.array([ground_m]), old.wells, settings)
+    depth, half = float(found.depth[0]), float(found.half[0])
+    if math.isnan(depth):
+        return None
+    used = [old.wells[i] for i in found.used[0] if i >= 0]
+    nearest = float(found.nearest_m[0])
+    return DepthEstimate(
+        state="estimated",
+        ground_m=ground_m,
+        water_table=WaterTable(
+            elevation_m=ground_m - depth,
+            low_m=ground_m - depth - half,
+            high_m=ground_m - depth + half,
+            body=body[0],
+            body_label=body[1],
+            piezometers=0,
+            nearest_m=nearest,
+        ),
+        depth_m=depth,
+        low_m=max(0.0, depth - half),
+        high_m=depth + half,
+        karst=karst,
+        old_wells=OldWellsUsed(
+            wells=len(used),
+            nearest_m=nearest,
+            first_year=min(w.year for w in used),
+            last_year=max(w.year for w in used),
+            provenance=old.provenance,
+        ),
     )
 
 
@@ -243,6 +304,8 @@ def depth_grid(
     body_ids: Sequence[str],
     piezometers: Sequence[PiezometerPoint],
     settings: WaterTableSettings,
+    old: OldWellLevels | None = None,
+    old_settings: OldWellsSettings | None = None,
 ) -> DepthGrid:
     """``depth_at`` at every cell: ``xs`` and ``ys`` are the cells' centres, ``body_codes``
     the index of each cell's body in ``body_ids`` (-1 or NaN outside every body)."""
@@ -301,6 +364,14 @@ def depth_grid(
             (high, surface - (level - half)),
         ):
             grid.ravel()[rows] = np.maximum(0.0, values[known])
+    left = (codes >= 0) & np.isnan(depth) & ~np.isnan(ground)
+    if old is not None and old_settings is not None and left.any():
+        found = old_well_depths(
+            xs[left], ys[left], ground[left].astype(np.float64), old.wells, old_settings
+        )
+        depth[left] = found.depth
+        low[left] = np.maximum(0.0, found.depth - found.half)
+        high[left] = found.depth + found.half
     return DepthGrid(depth=depth, low=low, high=high)
 
 

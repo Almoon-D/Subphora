@@ -147,7 +147,7 @@ function Explanation({ section, picked }: { section: CrossSection; picked: Picke
             </strong>
           </p>
           <p>
-            {t("section.waterFrom", {
+            {t(table.piezometers === 0 ? "section.waterFromOldWells" : "section.waterFrom", {
               body: table.body_label,
               count: table.piezometers,
               nearest: metres(table.nearest_m),

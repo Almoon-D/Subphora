@@ -64,6 +64,7 @@ from subphora.services.fetching import Fetched
 from subphora.services.inputs import Features, InputFailure, InputFetcher
 from subphora.services.legal import LegalService
 from subphora.services.national_map import estimate_at
+from subphora.services.old_wells import OldWellReader, old_well_fields
 from subphora.services.parcel_compute import (
     LITHOLOGY,
     PAST_WATER,
@@ -159,6 +160,7 @@ class ParcelMapService:
         self._inputs = InputFetcher(client, settings, cache, clock)
         self._vegetation = VegetationFetcher(client, self._inputs, band_reader)
         self._soil = SoilFetcher(client, self._inputs, settings, band_reader)
+        self._old_wells = OldWellReader(client, settings, cache, clock)
         self._legal = legal
         self._settings = settings
         self._parcel = settings.parcel
@@ -374,7 +376,7 @@ class ParcelMapService:
                 national.water_points.service,
                 national.water_points.path,
                 buffered(area_bounds, parcel.water_points_radius_m),
-                [national.water_points.kind_field],
+                old_well_fields(self._settings),
                 national.water_points.page_size,
             ),
             arcgis(
@@ -422,6 +424,7 @@ class ParcelMapService:
             if levels is None
             else await asyncio.to_thread(piezometer_points, levels, crs, area_bounds, table)
         )
+        old_wells, _ = await self._old_wells.near(points[0], area_bounds, crs)
         sources = {
             "permeability": inputs.source(
                 national.permeability.service, national.permeability.detail, permeability[1]
@@ -481,6 +484,7 @@ class ParcelMapService:
             validations=validations,
             piezometers=piezometers,
             levels=None if levels is None else levels.source_map(),
+            old_wells=old_wells,
             soil=self._settings.soil,
             comparison=self._settings.comparison,
             materials=self._settings.materials,

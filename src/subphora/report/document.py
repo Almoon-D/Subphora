@@ -747,7 +747,7 @@ class _Writer:
             text = c.lookup(f"detailed.depthUnknown.{reason}", c.t("report.unknown"))
             lines = [_p(text, "missing", missing="depth")]
         else:
-            table = depth.water_table
+            table, old = depth.water_table, depth.old_wells
             lines = [
                 _p(
                     c.t(
@@ -766,8 +766,27 @@ class _Writer:
                         body=f"{table.body_label} ({table.body})",
                         nearest=c.metres(table.nearest_m),
                     )
+                    if old is None
+                    else c.t(
+                        "detailed.depthOldWells",
+                        count=old.wells,
+                        first=old.first_year,
+                        last=old.last_year,
+                        nearest=c.metres(old.nearest_m),
+                    )
                 ),
             ]
+            if old is not None:
+                lines.append(
+                    _p(
+                        c.t(
+                            "detailed.depthOldWellsSource",
+                            date=c.day(old.provenance.retrieved_at.date()),
+                            attribution=old.provenance.attribution,
+                        ),
+                        "note",
+                    )
+                )
             lines.extend(_p(self._levels(s), "note") for s in depth.sources)
         if depth.karst:
             lines.append(_p(c.t("detailed.karst"), "warning"))

@@ -60,6 +60,11 @@ Host `sigpac-hubcloud.es`. Catalogue ids: `sigpac-wms`, `sigpac-queries`, `sigpa
   (and line and point variants); EPSG:3857 offered; `AccessConstraints` "none". A GetMap of
   `AU.Sigpac:recinto` in EPSG:3857 returns a PNG. `(GetCapabilities, GetMap, 2026-11-24)`
 
+- `recinfobypoint` answers the parcel under a tap everywhere it was asked: Carmona, and Navarra,
+  which Catastro does not serve. A town answers one enclosure of use `ZU` for all of it, and
+  water (`AG`) and roads (`CA`) answer enclosures too: none of the three is somebody's parcel,
+  so a tap there finds none. `(recinfobypoint, 2026-12-24)`
+
 ## Vector tiles — `https://sigpac-hubcloud.es/mvt`
 
 - `/recinto@3857@pbf/{z}/{x}/{y}.pbf` answers a Mapbox vector tile of the current

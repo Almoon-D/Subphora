@@ -8,6 +8,7 @@ import {
   fetchMapConfig,
   packPath,
   reportPath,
+  parcelAt,
   resolveArea,
   searchText,
 } from "./api.ts";
@@ -53,6 +54,18 @@ describe("searchText", () => {
   it("reports an unreachable server", async () => {
     const offline: typeof fetch = () => Promise.reject(new TypeError("Failed to fetch"));
     expect(await searchText("x", offline)).toEqual({ ok: false, failure: "network", source: null });
+  });
+});
+
+describe("parcelAt", () => {
+  it("asks for the parcel at the tap, and passes on that there is none", async () => {
+    let asked = "";
+    const spy = ((url: string) => {
+      asked = url;
+      return answering(404, '{"code":"not_found","source":"sigpac-queries"}')(url);
+    }) as typeof fetch;
+    expect(await parcelAt(-5.62, 37.45, spy)).toEqual({ ok: false, failure: "not_found", source: "sigpac-queries" });
+    expect(asked).toBe("/api/aoi/parcel?lon=-5.62&lat=37.45");
   });
 });
 

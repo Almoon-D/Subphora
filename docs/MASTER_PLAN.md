@@ -152,7 +152,9 @@ connection's address. For development it runs locally (`make dev`).
 ### 4.1 Front end (`web/`)
 
 A progressive web app (Vite, React, TypeScript, MapLibre GL JS), installable on Android and
-iPhone (decision 0004). Two modes:
+iPhone (decision 0004). The map fills the screen, under a search box; one sheet says the next
+step and then the answer, and one menu holds everything that is not about the land chosen
+(decision 0062). A tap chooses the whole parcel under it. Two modes:
 
 - **Research mode:** search (cadastral, SIGPAC, address, municipality, coordinates, drawn
   point or polygon); switchable layers with opacity and legend; the national and parcel

@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { openPage, tapMap } from "./support.ts";
+
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 const MAP = JSON.parse(fixture("map.json")) as Record<string, unknown>;
 const NATIONAL = fixture("national.json");
@@ -48,11 +50,7 @@ const map = (page: Page) => page.locator(".map");
 const panel = (page: Page) => page.locator("fieldset.national");
 
 async function tapCentre(page: Page): Promise<void> {
-  const box = await map(page).boundingBox();
-  if (!box) {
-    throw new Error("the map has no box");
-  }
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await tapMap(page);
 }
 
 test("the index is drawn when the map opens, with a legend that says index", async ({ page }) => {
@@ -72,6 +70,7 @@ test("the index is drawn when the map opens, with a legend that says index", asy
 test("the confidence, slope, drainage and wetness layers switch on with their legends", async ({ page }) => {
   const mocks = await mockApi(page, NATIONAL);
   await page.goto("/");
+  await openPage(page, "layers");
   for (const id of ["potential-confidence", "terrain-slope", "terrain-drainage", "terrain-wetness"]) {
     const item = panel(page).locator(`[data-layer="${id}"]`);
     await item.getByRole("checkbox").check();
@@ -127,7 +126,9 @@ test("before any build the panel says how to build it and the map draws nothing 
   await expect(panel(page)).toContainText("subphora national build");
   await expect(map(page)).toHaveAttribute("data-national", "");
   await tapCentre(page);
-  await expect(page.locator(".info")).toContainText("Activa una capa con consulta");
+  // Nothing on the map answers the tap.
+  await expect(page.locator(".maplibregl-marker")).toHaveCount(1);
+  await expect(page.locator(".info")).toHaveCount(0);
   expect(mocks.tiles).toEqual([]);
   expect(mocks.explained).toEqual([]);
 });
@@ -135,6 +136,7 @@ test("before any build the panel says how to build it and the map draws nothing 
 test("when the national map cannot be read the rest of the page still works", async ({ page }) => {
   await mockApi(page, null);
   await page.goto("/");
+  await openPage(page, "layers");
   await expect(page.getByText("No se ha podido leer el mapa nacional")).toBeVisible();
   await expect(page.locator('[data-layer="groundwater-status"]')).toBeVisible();
 });

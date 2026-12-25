@@ -387,7 +387,7 @@ export function BlockPanel({ areaId, onClose }: { areaId: string; onClose: () =>
     <div className="block-panel" role="dialog" aria-modal="true" aria-labelledby="block-heading" data-state={result === null ? "loading" : result.ok ? "loaded" : "failed"}>
       <header className="block-header">
         <h2 id="block-heading">{t("block.heading")}</h2>
-        <button type="button" onClick={onClose}>
+        <button type="button" className="secondary" onClick={onClose}>
           {t("block.close")}
         </button>
       </header>

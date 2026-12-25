@@ -9,6 +9,8 @@ import { readFileSync } from "node:fs";
 
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 
+import { askedWhere, land, openMenu } from "./support.ts";
+
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 const MAP = fixture("map.json");
 const POINT = JSON.parse(fixture("area-point-daimiel.json")) as Record<string, unknown>;
@@ -289,9 +291,8 @@ test("a candidate of the detailed map becomes the spot to walk to", async ({ pag
     window.sessionStorage.setItem("subphora.session-areas", session);
   }, JSON.stringify({ areas: [POINT], selected: 0 }));
   await page.goto("/");
-  await page.locator("section.parcel").getByRole("button", { name: "Calcular el mapa detallado" }).click();
-  await expect(page.locator("section.parcel")).toHaveAttribute("data-state", "done");
-  await page.getByRole("button", { name: "Modo campo" }).click();
+  await askedWhere(page);
+  await openMenu(page, "Modo campo");
   await expect(page.getByRole("heading", { name: "Sin destino" })).toBeVisible();
   await page.getByRole("button", { name: "Ir al punto 2" }).click();
   await expect(page.getByRole("heading", { name: "Destino: punto 2" })).toBeVisible();
@@ -304,7 +305,7 @@ test("a candidate of the detailed map becomes the spot to walk to", async ({ pag
   await page.reload();
   await expect(page.getByRole("heading", { name: "Destino: punto 2" })).toBeVisible();
   await page.getByRole("button", { name: "Salir" }).click();
-  await expect(page.locator("section.parcel")).toBeVisible();
+  await expect(land(page)).toBeVisible();
 });
 
 test("a target of another area says it is not of the one open", async ({ page }) => {
@@ -316,9 +317,8 @@ test("a target of another area says it is not of the one open", async ({ page })
   }, JSON.stringify({ areas: [POINT], selected: 0 }));
   await openField(page);
   await page.getByRole("button", { name: "Salir" }).click();
-  await page.locator("section.parcel").getByRole("button", { name: "Calcular el mapa detallado" }).click();
-  await expect(page.locator("section.parcel")).toHaveAttribute("data-state", "done");
-  await page.getByRole("button", { name: "Modo campo" }).click();
+  await askedWhere(page);
+  await openMenu(page, "Modo campo");
   await expect(page.getByRole("heading", { name: "Destino: punto 1" })).toBeVisible();
   await expect(page.locator('[data-target="elsewhere"]')).toContainText("es de otra zona");
   await expect(page.locator('[data-target="blocked"]')).toHaveCount(0);
@@ -335,6 +335,8 @@ test.describe("without permission to locate", () => {
     await expect(page.getByRole("alert").filter({ hasText: "No hay permiso para usar tu posición" })).toBeVisible();
     await expect(page.locator(".map")).toHaveAttribute("data-field", "nofix");
     await writeNote(page, "Sin posición");
+    // The count is 0 before the note is counted too: what the server got says it was sent.
+    await expect.poll(() => server.records.size).toBe(1);
     await expect(outbox(page)).toHaveAttribute("data-unsynced", "0");
     const [stored] = [...server.records.values()].map((b) => JSON.parse(b) as Record<string, unknown>);
     expect(stored).toMatchObject({ kind: "note", text: "Sin posición", position: null });

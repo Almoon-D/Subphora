@@ -14,9 +14,12 @@ territories:
   - {id: ceuta, bbox: [-5.39, 35.86, -5.27, 35.92], utm_zones: [30], land_check: false, province: "51"}
   - {id: melilla, bbox: [-2.97, 35.26, -2.92, 35.32], utm_zones: [30], land_check: false, province: "52"}
 
-# SIGPAC: the enclosure under a point (the land check) and the enclosures of a reference.
+# SIGPAC: the enclosure under a point (the land check, and the parcel a tap falls on) and the
+# enclosures of a reference. A tap on one of these land uses finds no parcel: water (AG),
+# roads (CA) and towns (ZU, one enclosure for the whole town).
 sigpac:
   service: sigpac-queries
+  uses_without_parcel: [AG, CA, ZU]
 
 # CartoCiudad: the candidates for a text, and the one chosen. Only these candidate types are
 # offered, each as the kind of area it becomes; the rest (postal codes, and types not yet

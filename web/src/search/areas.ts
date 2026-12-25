@@ -2,7 +2,7 @@
 // The areas selected in this browser session: the list to switch between, and how each
 // area and each reading of a search is named. Kept in this tab's sessionStorage only.
 import type { AreaOfInterest, Interpretation } from "../api.ts";
-import { formatNumber, lookup, t } from "../i18n/index.ts";
+import { formatAreaShort, formatNumber, lookup, t } from "../i18n/index.ts";
 
 const STORAGE_KEY = "subphora.session-areas";
 // Decimals of a degree shown with a reading: 0.00001° is about a metre.
@@ -31,6 +31,16 @@ export function withArea(session: SessionAreas, area: AreaOfInterest, limit: num
   }
   const areas = [...session.areas, area].slice(-Math.max(1, limit));
   return { areas, selected: areas.length - 1 };
+}
+
+/** The session without the selected parcel when it came from a tap and its map was never
+ * asked for: trying one parcel after another leaves no list behind. */
+export function withoutUnstudied(session: SessionAreas, studied: Readonly<Record<string, unknown>>): SessionAreas {
+  const current = session.areas[session.selected];
+  if (current?.origin !== "sigpac_parcel" || areaKey(current) in studied) {
+    return session;
+  }
+  return { areas: session.areas.filter((a) => a !== current), selected: -1 };
 }
 
 export function selectedArea(session: SessionAreas): AreaOfInterest | null {
@@ -80,6 +90,27 @@ export function areaHeading(area: AreaOfInterest): string {
   }
   const kind = lookup(`origin.${area.origin}`, area.origin);
   return area.label ? `${kind}: ${area.label}` : kind;
+}
+
+/** What the sheet calls the land: its parcel as people name it, else its heading. */
+export function landTitle(area: AreaOfInterest): string {
+  if (area.origin === "sigpac_parcel" || area.origin === "sigpac_enclosure") {
+    // province:municipality:aggregate:zone:polygon:parcel[:enclosure]
+    const [polygon, parcel] = (area.label ?? "").split(":").slice(4);
+    if (polygon && parcel) {
+      return t("land.rustic", { polygon, parcel });
+    }
+  }
+  if (area.origin === "farm" && area.label) {
+    return area.label;
+  }
+  return area.origin === "drawn_point" ? t("land.point") : areaHeading(area);
+}
+
+/** Its size and where it is, in one line. */
+export function landSummary(area: AreaOfInterest): string {
+  const place = area.municipality ? t("parcel.place", { municipality: area.municipality, province: area.province }) : area.province;
+  return area.area_m2 === null ? place : `${formatAreaShort(area.area_m2)} · ${place}`;
 }
 
 /** A reading offered as a choice: its kind, what was read, and where or in what CRS. */

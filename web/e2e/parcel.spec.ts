@@ -8,6 +8,7 @@ import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 
 import type { ParcelAnswer } from "../src/api.ts";
+import { askWhere, land as panel, openPage, openTab, tapMap } from "./support.ts";
 
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 const MAP = fixture("map.json");
@@ -92,7 +93,6 @@ async function openWith(page: Page, areas: Record<string, unknown>[]): Promise<v
   await page.goto("/");
 }
 
-const panel = (page: Page) => page.locator("section.parcel");
 const map = (page: Page) => page.locator(".map");
 
 test("an area's detailed map runs, then shows its mean, layer and candidates", async ({ page }) => {
@@ -104,13 +104,14 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   await expect(legalPanel).toContainText("Masa de agua subterránea: Synthetic body (ES030MSBT000)");
   await expect(legalPanel).toContainText("Licencia municipal de obras");
   await expect(panel(page)).toHaveAttribute("data-state", "idle");
-  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await askWhere(page);
   await expect(panel(page)).toHaveAttribute("data-state", "done");
   expect(mocks.posted).toHaveLength(1);
   expect(mocks.polled).toContain(DAIMIEL_ID);
   // The mean, always with its confidence, and named an index.
-  await expect(panel(page).locator(".score").first()).toContainText("Índice 0,70");
-  await expect(panel(page).locator(".score").first()).toContainText("Confianza");
+  const mean = page.locator("#panel-data .score").first();
+  await expect(mean).toContainText("Índice 0,70");
+  await expect(mean).toContainText("Confianza");
   await expect(panel(page)).toContainText("No es una probabilidad");
   await expect(panel(page)).toContainText("MDT05");
   // Candidates: ranked, each with its legal status and the disclaimer.
@@ -121,6 +122,7 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   await expect(legal).toHaveAttribute("data-legal", "probably_not_allowed");
   await expect(legal).toContainText("Probablemente no permitido");
   await expect(legal).toContainText("Organismo competente: Confederación Hidrográfica del Tajo");
+  await panel(page).getByText("Los 5 sitios marcados en el mapa").click();
   await legal.getByText(/Normas evaluadas/).click();
   await expect(legal.locator('[data-rule="pht-22-distance"]')).toContainText("el mínimo es 250 m");
   await expect(legal.locator('[data-rule="rdph-87-2-distance"] a')).toContainText("art. 87.2");
@@ -131,8 +133,9 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   // Where to look first and why, each zone, and how far that was tested.
   const zones = panel(page).locator(".zones");
   await expect(zones).toHaveAttribute("data-zones", "4");
-  await expect(zones).toContainText("Empieza por la zona 1");
-  await expect(zones).toContainText("Su terreno suele dar mejor el agua: Areniscas");
+  const answer = panel(page).locator(".answer");
+  await expect(answer).toContainText("Empieza por la zona 1");
+  await expect(answer).toContainText("Su terreno suele dar mejor el agua: Areniscas");
   await expect(zones.locator("li")).toHaveCount(4);
   await expect(zones).toContainText("no está demostrado con pozos");
   await expect(zones).toContainText("en el 89 % de las parejas");
@@ -153,6 +156,7 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   await expect(panel(page).locator('[data-validation="validated"]').first()).toContainText("AUC");
   await expect(page.locator(".candidate-marker")).toHaveCount(5);
   // The report and the pack are downloads; the pack takes the photos only when ticked.
+  await openTab(page, "Datos");
   const downloads = panel(page).locator(`[data-downloads="${DAIMIEL_ID}"]`);
   await expect(downloads.locator('[data-download="report"]')).toHaveAttribute("href", `/api/parcel/${DAIMIEL_ID}/report.pdf`);
   const pack = downloads.locator('[data-download="pack"]');
@@ -184,11 +188,11 @@ test("an area whose spots nothing tells apart says so, and what would", async ({
   flat.layers = flat.layers.filter((l) => l.id !== "farm-comparison").map((l) => ({ ...l, visible: l.id === "potential-index" }));
   await mockApi(page, () => ({ status: 200, body: JSON.stringify(flat) }), {});
   await openWith(page, [POINT]);
-  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
-  // The index is drawn instead; the bar and the panel say that no spot stands out.
+  await askWhere(page);
+  // The index is drawn instead; the answer says that no spot stands out.
   await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:potential-index:5`);
-  await expect(page.locator(".next-step")).toContainText("ningún sitio destaca");
-  await expect(page.locator(".next-step .score")).toContainText("Confianza");
+  await expect(page.locator(".answer")).toContainText("ningún sitio destaca");
+  await expect(page.locator(".answer .score")).toContainText("Confianza");
   await expect(panel(page).locator(".zones")).toContainText("como mucho 2 m");
   await expect(panel(page).locator(".zones")).toContainText("sondeos eléctricos");
 });
@@ -207,15 +211,12 @@ test("rules that were not read are said, never a blank", async ({ page }) => {
 test("a tap on the detailed map explains its cell", async ({ page }) => {
   const mocks = await mockApi(page, () => ({ status: 200, body: DAIMIEL }), {});
   await openWith(page, [POINT]);
-  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await askWhere(page);
   await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
-  const box = await map(page).boundingBox();
-  if (!box) {
-    throw new Error("the map has no box");
-  }
-  // The map is centred on the area's point, inside the detailed map.
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  // The free map is centred on the area, inside the detailed map.
+  await tapMap(page);
   const explanation = page.locator(".parcel-explanation");
+  await panel(page).getByText("Todo lo que se sabe de este sitio").click();
   // Its place in the area, before the index and what forms it.
   await expect(explanation.locator(".spot-zone")).toContainText("Zona 1 de 4");
   await expect(explanation.locator(".score")).toContainText("Índice");
@@ -245,13 +246,9 @@ test("a tap on the detailed map explains its cell", async ({ page }) => {
 test("a tap shows the soil profile to 2 m, and the map tilts in 3D with its layers draped", async ({ page }) => {
   const mocks = await mockApi(page, () => ({ status: 200, body: DAIMIEL }), {});
   await openWith(page, [POINT]);
-  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await askWhere(page);
   await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
-  const box = await map(page).boundingBox();
-  if (!box) {
-    throw new Error("the map has no box");
-  }
-  await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2);
+  await tapMap(page);
   const soil = page.locator(".soil-profile");
   await expect(soil).toHaveAttribute("data-soil", "complete");
   await expect(soil.locator("[data-soil-bars]")).toHaveAttribute("data-soil-bars", "6");
@@ -288,8 +285,9 @@ test("a tap shows the soil profile to 2 m, and the map tilts in 3D with its laye
 test("the places named for water are drawn on the detailed map when asked for", async ({ page }) => {
   await mockApi(page, () => ({ status: 200, body: DAIMIEL }), {});
   await openWith(page, [POINT]);
-  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await askWhere(page);
   await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
+  await openTab(page, "Datos");
   const section = panel(page).locator(".past-water");
   await expect(section).toHaveAttribute("data-past-water-state", "drawn");
   await expect(section).toContainText("no dice que la haya hoy");
@@ -314,22 +312,22 @@ test("a refused area and a failed job say why and can be asked again", async ({ 
     {},
   );
   await openWith(page, [POINT]);
-  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await askWhere(page);
   await expect(panel(page).locator('[data-failure="too_large"]')).toContainText("demasiado grande");
-  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await panel(page).getByRole("button", { name: "Volver a intentarlo" }).click();
   await expect(panel(page).locator('[data-failure="upstream_timeout"]')).toContainText("no ha respondido a tiempo");
-  await expect(panel(page).getByRole("button", { name: "Calcular el mapa detallado" })).toBeVisible();
+  await expect(panel(page).getByRole("button", { name: "Volver a intentarlo" })).toBeVisible();
 });
 
 test("two areas with their detailed maps are compared side by side", async ({ page }) => {
   const byLabel: Record<string, string> = { [String(POINT.label)]: DAIMIEL, [String(CAMPOS.label)]: CAMPOS_DONE };
   await mockApi(page, (label) => ({ status: 200, body: byLabel[label] ?? "{}" }), {});
   await openWith(page, [POINT, CAMPOS]);
-  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await askWhere(page);
   await expect(panel(page)).toHaveAttribute("data-state", "done");
   await expect(page.locator("section.comparison")).toHaveCount(0);
-  await page.locator(".session").getByRole("button").nth(1).click();
-  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await (await openPage(page, "lands")).locator(".session").getByRole("button").nth(1).click();
+  await askWhere(page);
   await expect(map(page)).toHaveAttribute("data-parcel", `${CAMPOS_ID}:farm-comparison:5`);
   await expect(panel(page).locator(".zones")).toHaveAttribute("data-zones", "4");
   const rows = page.locator("section.comparison tbody tr");
@@ -349,7 +347,7 @@ test("an input missing from a sliver of the area never reads as present in all o
   const sliver = DAIMIEL.replace('"present_share": 1.0', '"present_share": 0.998');
   await mockApi(page, () => ({ status: 200, body: sliver }), {});
   await openWith(page, [POINT]);
-  await panel(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
+  await askWhere(page);
   await expect(panel(page)).toHaveAttribute("data-state", "done");
   await expect(panel(page).locator("[data-partial]")).toContainText("solo hay dato en el 99 % del área");
 });

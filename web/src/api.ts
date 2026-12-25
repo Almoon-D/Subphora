@@ -326,6 +326,12 @@ export function drawnPoint(lon: number, lat: number, fetchFn: Fetch = fetch): Pr
   return resolveArea(`/api/aoi/point?${query.toString()}`, fetchFn);
 }
 
+/** The whole parcel a tap falls on (SIGPAC's); "not_found" on a road, water or a town. */
+export function parcelAt(lon: number, lat: number, fetchFn: Fetch = fetch): Promise<AreaResult> {
+  const query = new URLSearchParams({ lon: String(lon), lat: String(lat) });
+  return resolveArea(`/api/aoi/parcel?${query.toString()}`, fetchFn);
+}
+
 /** A polygon drawn on the map: its vertices, the ring closed here. */
 export async function drawnPolygon(vertices: readonly Position[], fetchFn: Fetch = fetch): Promise<AreaResult> {
   const first = vertices[0];

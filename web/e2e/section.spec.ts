@@ -10,6 +10,7 @@ import { expect, test, type Page } from "@playwright/test";
 
 import type { CrossSection } from "../src/api.ts";
 import { frameOf, verticalRange } from "../src/section/section.ts";
+import { openMenu, openTab, tapMap } from "./support.ts";
 
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 const MAP = fixture("map.json");
@@ -43,21 +44,13 @@ async function mockEverything(page: Page, answer: { status: number; body: string
   return asked;
 }
 
-async function clickMap(page: Page, dx: number, dy: number): Promise<void> {
-  const box = await page.locator(".maplibregl-canvas").boundingBox();
-  if (!box) {
-    throw new Error("the map has no size");
-  }
-  await page.mouse.click(box.x + box.width / 2 + dx, box.y + box.height / 2 + dy);
-}
-
 async function drawLine(page: Page): Promise<void> {
   await expect(page.locator(".map")).toHaveAttribute("data-base", "pnoa");
-  await page.getByRole("button", { name: "Dibujar un corte" }).click();
+  await openMenu(page, "Dibujar un corte");
   await expect(page.getByText("Toca el mapa en el inicio y en el final del corte: una línea recta de 100 m a 5.000 m.")).toBeVisible();
-  await clickMap(page, -150, 0);
+  await tapMap(page, -150, 0);
   await expect(page.locator(".map")).toHaveAttribute("data-draft", "line:1");
-  await clickMap(page, 150, 0);
+  await tapMap(page, 150, 0);
 }
 
 /** Click the section's drawing at a distance along the line and a depth below the ground
@@ -156,10 +149,10 @@ test("on a phone, a place's section takes the screen, turns and lengthens", asyn
     window.sessionStorage.setItem("subphora.session-areas", session);
   }, `{"areas":[${fixture("area-point-daimiel.json")}],"selected":0}`);
   await page.goto("/");
-  await page.getByRole("button", { name: "Qué hay debajo" }).tap();
+  await (await openTab(page, "Debajo")).getByRole("button", { name: /^Qué hay debajo/ }).tap();
   const sheet = page.locator(".section-sheet");
   await expect(sheet.locator(".section-svg")).toBeInViewport({ ratio: 1 });
-  await expect(page.locator(".panel")).toBeHidden();
+  await expect(page.locator(".sheet")).toBeHidden();
   const long = ({ start, end }: { start: number[]; end: number[] }) => (end[0] ?? 0) - (start[0] ?? 0);
   const [first] = asked.lines;
   expect(first && first.start[1]?.toFixed(4)).toBe(first?.end[1]?.toFixed(4)); // west to east
@@ -178,7 +171,7 @@ test("on a phone, a place's section takes the screen, turns and lengthens", asyn
   await expect(sheet.getByRole("button", { name: "Más largo" })).toBeDisabled();
 
   await sheet.getByRole("button", { name: "Cerrar" }).tap();
-  await expect(page.locator(".panel")).toBeVisible();
+  await expect(page.locator(".sheet")).toBeVisible();
   await context.close();
 });
 

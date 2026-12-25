@@ -61,12 +61,12 @@ materials.
 - VERIFY-LIVE(farm-zones): on one of the owner's farms, zone 1 is believable to whoever knows
   the land, and any well there agrees. Queued by 0.30.0; needs the owner's farm.
 
-- VERIFY-LIVE(next-step-phone): on the owner's iPhone, the bar under the map leads from a town
-  to the water map and a tapped depth without help. An iPhone 15 emulation with live data
-  passed on 2026-12-24. Queued by 0.29.0.
+- VERIFY-LIVE(redesign-phone): on the owner's iPhone, without help: find the land, tap it, read
+  where to start, and drag the sheet with a finger (the installed app too, with its notch). An
+  emulated iPhone with live data passed on 2026-12-24. Queued by 0.32.0.
 
-- VERIFY-LIVE(below-phone): on the owner's iPhone, tap a parcel, "Qué hay debajo", turn and
-  lengthen the line, tap the drawing; and "Debajo en 3D" once the detailed map is done. An
+- VERIFY-LIVE(below-phone): on the owner's iPhone, tap a parcel, the "Debajo" tab, turn and
+  lengthen the line, tap the drawing; and "Ver el subsuelo en 3D" once the detailed map is done. An
   emulated iPhone passed on 2026-12-24. Queued by version 0.31.0.
 
 - VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts
@@ -182,8 +182,6 @@ materials.
   shown before the owner pays for new ones. Terms and values not read yet. (0060)
 - The zones' order by ground is expert judgement: test it when enough wells with their yield
   are read (62 pairs under 1 km apart today: the better ground yields more in 56 %). (0060)
-- "Estudiar el agua aquí" studies a point and its surroundings, not the parcel under it: the
-  parcel needs its reference. Asking Catastro for the parcel at the point would join both. (0057)
 - Pillow 13.0.0 has an open advisory with no fixed release (CVE-2026-137940: a crash in
   `ImageMath`, which Subphora never calls; it only opens images in `geo/render.py`).
   Dependabot opens the security pull request once a fix exists. (maintenance)
@@ -351,6 +349,18 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — A new screen (2026-12-25, version 0.32.0)
+
+- The owner, on an iPhone: the app is hard to use and to look at. Fourteen blocks in one panel,
+  and a bar that studied a point instead of the parcel.
+- Landed (decision 0062): the map fills the screen; one sheet with the next step and then the
+  answer; tabs Dónde, Debajo, Permisos, Datos; one menu; a tap chooses the whole parcel
+  (`GET /api/aoi/parcel`, from SIGPAC). No model, score or threshold changed.
+- Live (cloud, emulated iPhone and desktop, real parcels): Úbeda with 2 zones and a probable
+  prohibition, Antequera with none and water at 17 m, Daimiel at 35 m, Carmona unknown.
+- Live: Catastro stopped answering this cloud address, so a tap does not depend on it.
+- VERIFY-LIVE: redesign-phone (closes next-step-phone, whose bar is gone).
 
 ### Owner request — What most probably lies below, in 2D and 3D (2026-12-24, version 0.31.0)
 

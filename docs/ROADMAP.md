@@ -371,10 +371,21 @@ materials.
   tested on them, kept, and said to be not proven.
 - Measured: composition 51 to 61 % right on 131 of its boreholes, no change on the inventory's. @@
 - Measured and left out: an expected flow (honest range of 9 times); heights with
-  decimals (they order neighbours as the whole metres in use do); greenness in dry summers (55 % of pairs).
+  decimals (they order neighbours as the whole metres in use do); greenness in dry summers (55 %
+  of pairs).
 - Live (cloud): 15 sheets around Daimiel in 2.7 s; where there is none, 0.6 s.
 - Follow-ups: ask IGME for its old electrical soundings.
 - VERIFY-LIVE: farm-zones, now also whether the old boreholes read well.
+
+### Maintenance — Suggested spots and missing inputs (2026-12-25, version 0.34.1)
+
+- Landed (decision 0066): a cell that lacks an input is no longer refused as a candidate; the
+  order counts what it lacks at its worst. `min_input_share` is gone. The index is unchanged.
+- Found on a real farm, which is not in the repository: the dip reached half of it and ruled
+  out its valley floor. Its five spots are back there, on a higher index and shallower water.
+- Live (cloud): three public 196 ha squares, near Antequera, Carmona and Daimiel, keep the same
+  five spots before and after.
+- Deferred: nothing. VERIFY-LIVE: none.
 
 ### Owner request — Shaded zones (2026-12-25, version 0.34.0)
 

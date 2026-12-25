@@ -24,6 +24,7 @@ import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 from datetime import datetime
+from itertools import takewhile
 from pathlib import Path
 from typing import Any
 
@@ -36,7 +37,7 @@ from subphora.config.legal import Texts as LegalTexts
 from subphora.config.materials import MaterialsSettings
 from subphora.config.model import Criterion, ModelSettings
 from subphora.config.national import NationalSettings, TileLayer, VegetationDataset
-from subphora.config.parcel import ParcelSettings
+from subphora.config.parcel import CandidateSettings, ParcelSettings
 from subphora.config.section import LithologyDataset
 from subphora.config.soil import SoilSettings
 from subphora.domain.comparison import AreaComparison
@@ -98,7 +99,7 @@ from subphora.model import (
     PiezometerPoint,
     Quality,
     area_means,
-    complete_cells,
+    cautious_index,
     confidence_of,
     dataset_quality,
     depth_at,
@@ -459,15 +460,18 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
     validations = domain_validations(body_categories, spec.validations)
     by_domain = {v.domain: v for v in validations}
     skill = skill_grid(grids[Variable.GROUNDWATER_BODY], body_categories, by_domain, spec.model)
+    # A criterion the national validation admitted in a domain counts there, even
+    # where this scale has no input for it (it is then missing, and says so).
+    admitted = admitted_grids(
+        grids[Variable.GROUNDWATER_BODY], body_categories, by_domain, spec.model
+    )
     evaluation = evaluate(
         spec.model,
         InputGrids(values=grids, categories=categories),
         quality,
         grids[Variable.WATER_POINT_DISTANCE_M],
         skill,
-        # A criterion the national validation admitted in a domain counts there, even
-        # where this scale has no input for it (it is then missing, and says so).
-        admitted_grids(grids[Variable.GROUNDWATER_BODY], body_categories, by_domain, spec.model),
+        admitted,
     )
     grids[Variable.INDEX] = evaluation.index.astype(np.float32)
     grids[Variable.CONFIDENCE] = evaluation.confidence.astype(np.float32)
@@ -547,18 +551,28 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
         if layer.variable in grids and (layer is not spec.comparison.layer or compared.answer.zones)
     ]
     corners = _write_images(spec, window, grids, layers, compared.answer)
-    complete = complete_cells(
-        evaluation.suitability, inside, spec.parcel.candidates.min_input_share
-    )
-    ties = tied_cells(
-        grids[Variable.SPOT_RATING if compared.answer.zones else Variable.INDEX],
+    settings = spec.parcel.candidates
+    # In the published index's precision, so rounding does not order equal cells.
+    cautious = cautious_index(spec.model, evaluation, admitted).astype(np.float32)
+    cells = select_candidates(
+        cautious,
         grids[Variable.CONFIDENCE],
-        inside & complete,
-        spec.parcel.candidates.min_confidence,
-        spec.parcel.candidates.tie_index,
+        inside,
+        window.cell_m,
+        settings.count,
+        settings.min_confidence,
+        settings.min_separation_m,
+        neighbourhood_m=settings.neighbourhood_m,
+        rating=grids[Variable.SPOT_RATING],
     )
     candidates, no_candidates = _candidates(
-        spec, window, grids, inside, complete, categories, quality, by_domain, compared.answer
+        spec, window, grids, inside, cells, categories, quality, by_domain, compared.answer
+    )
+    # Where nothing orders zones, a tie is of the order and of the index the page shows.
+    alike = (
+        [grids[Variable.SPOT_RATING]]
+        if compared.answer.zones
+        else [cautious, grids[Variable.INDEX]]
     )
     analysis = AreaAnalysis(
         id=spec.area_id,
@@ -572,7 +586,7 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
         summary=_summary(spec, evaluation, inside, sources, grids, body_categories, by_domain),
         candidates=candidates,
         no_candidates=no_candidates,
-        tie=_tie(candidates, ties, window.cell_m, spec.parcel.candidates.tie_index),
+        tie=_tie(cells, alike, grids[Variable.CONFIDENCE], inside, settings, window.cell_m),
         comparison=compared.answer,
         sources=spec.sources,
         terrain_model=spec.parcel.terrain.model,
@@ -759,28 +773,14 @@ def _candidates(
     window: GridWindow,
     grids: dict[Variable, FloatGrid],
     inside: NDArray[np.bool_],
-    complete: NDArray[np.bool_],
+    cells: list[tuple[int, int]],
     categories: dict[Variable, list[Category]],
     quality: dict[str, Quality],
     validations: dict[str, DomainValidation],
     comparison: AreaComparison,
 ) -> tuple[tuple[Candidate, ...], NoCandidates | None]:
-    settings = spec.parcel.candidates
-    index = grids[Variable.INDEX]
-    cells = select_candidates(
-        index,
-        grids[Variable.CONFIDENCE],
-        inside,
-        window.cell_m,
-        settings.count,
-        settings.min_confidence,
-        settings.min_separation_m,
-        complete=complete,
-        neighbourhood_m=settings.neighbourhood_m,
-        rating=grids[Variable.SPOT_RATING],
-    )
     if not cells:
-        scored = bool((inside & ~np.isnan(index)).any())
+        scored = bool((inside & ~np.isnan(grids[Variable.INDEX])).any())
         return (), NoCandidates.LOW_CONFIDENCE if scored else NoCandidates.NO_SCORE
     legal = LegalStatus(
         state=LegalState.NOT_EVALUATED,
@@ -869,20 +869,25 @@ def _candidates(
 
 
 def _tie(
-    candidates: tuple[Candidate, ...], cells: int, cell_m: float, tie_index: float
+    cells: list[tuple[int, int]],
+    alike: list[FloatGrid],
+    confidence: FloatGrid,
+    inside: NDArray[np.bool_],
+    settings: CandidateSettings,
+    cell_m: float,
 ) -> CandidateTie | None:
     """The first candidates nothing tells apart (of one zone, or of one index where there
     are no zones), or None when the first one stands alone."""
-    if candidates and candidates[0].spot is not None and candidates[0].spot.zones:
-        zone = candidates[0].spot.zone
-        tied = sum(1 for c in candidates if c.spot is not None and c.spot.zone == zone)
-    else:
-        scores = [c.estimate.score for c in candidates if c.estimate.score is not None]
-        tied = sum(1 for s in scores if s >= scores[0] - tie_index)
-    # No cell counted: the candidates lie where the map does not say what the ground is.
-    if tied < 2 or cells == 0:
+    if not cells:
         return None
-    return CandidateTie(candidates=tied, area_m2=cells * cell_m**2)
+    tied = tied_cells(
+        alike, confidence, inside, settings.min_confidence, settings.tie_index, cells[0]
+    )
+    first = sum(1 for _ in takewhile(lambda cell: tied[cell], cells))
+    # None tied, not even the first: it lies where the map does not say what the ground is.
+    if first < 2:
+        return None
+    return CandidateTie(candidates=first, area_m2=int(tied.sum()) * cell_m**2)
 
 
 def _site(values: dict[Variable, float], caps: dict[Variable, float]) -> Site:

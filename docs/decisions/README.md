@@ -9,6 +9,7 @@ later one supersedes it and both say so. This index lists every decision, newest
 | [0069](0069-the-order-of-the-grounds-is-not-proven.md) | The order of the grounds stays, and says that it is not proven | accepted |
 | [0068](0068-the-land-reform-institute-s-boreholes.md) | The land-reform institute's boreholes: logs in the composition, tests as facts | accepted |
 | [0067](0067-a-shade-inside-each-ground.md) | Zones are shaded by height inside each ground, and change colour between grounds | accepted |
+| [0066](0066-a-missing-input-costs-its-weight.md) | A missing input costs a candidate spot its weight, not its place | accepted |
 | [0065](0065-the-region-s-logs-in-the-composition.md) | The composition also rests on what the region's logs crossed | accepted |
 | [0064](0064-old-wells-where-no-piezometer-is-near.md) | Old wells give the depth where no piezometer is near | accepted |
 | [0063](0063-the-water-follows-the-land-in-part.md) | Between piezometers the water follows the land in part, and its range fits its depth | accepted |
@@ -28,7 +29,7 @@ later one supersedes it and both say so. This index lists every decision, newest
 | [0049](0049-trends-not-forecasts.md) | Water-table trends as scenarios, never forecasts | accepted |
 | [0048](0048-evidence-of-past-water.md) | Evidence of past water: names as a tried criterion, old maps to look at | accepted |
 | [0047](0047-soil-profile-water-and-3d-view.md) | Soil profile, available water and the 3D view, as context | accepted |
-| [0046](0046-candidates-complete-and-inside-their-zone.md) | A candidate holds the area's inputs and sits inside its zone | accepted |
+| [0046](0046-candidates-complete-and-inside-their-zone.md) | A candidate holds the area's inputs and sits inside its zone | accepted; amended by 0066 |
 | [0045](0045-recent-rainfall-and-detailed-vegetation.md) | Recent rainfall at AEMET's stations; the vegetation anomaly at 10 m where admitted | accepted |
 | [0044](0044-rest-time-is-not-stability.md) | The rest time is a setting; time alone is labelled, never taken as stability | accepted |
 | [0043](0043-owner-levels-offline-and-private.md) | The owner's water levels: typed offline, kept at rest, private beside the public | accepted; rest rule amended by 0044 |

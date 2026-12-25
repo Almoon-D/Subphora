@@ -62,6 +62,10 @@ class Variable(StrEnum):
     SPOT_RATING = "spot_rating"
     ABOVE_LOWEST_M = "above_lowest_m"
     GROUND_UNIT = "ground_unit"
+    # The detailed map's views on one scale for every area (decision 0070): the metres down
+    # to the water, and the share of old boreholes on such ground that found it.
+    WATER_DEPTH_M = "water_depth_m"
+    WATER_CHANCE = "water_chance"
     INDEX = "index"
     CONFIDENCE = "confidence"
     # The confidence's skill component where the cell's domain was measured; NaN elsewhere.
@@ -98,6 +102,8 @@ AUXILIARY: frozenset[Variable] = frozenset(
         Variable.SPOT_RATING,
         Variable.ABOVE_LOWEST_M,
         Variable.GROUND_UNIT,
+        Variable.WATER_DEPTH_M,
+        Variable.WATER_CHANCE,
     }
 )
 

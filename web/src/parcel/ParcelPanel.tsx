@@ -32,6 +32,7 @@ import { Depth } from "./Depth.tsx";
 import { Drought } from "./Drought.tsx";
 import { PastWaterSection } from "./PastWater.tsx";
 import { Scenario } from "./Scenario.tsx";
+import { FixedScale } from "./Views.tsx";
 import { SpotZone, ZonesKey } from "./Zones.tsx";
 
 /** The area's mean index with its mean confidence, or why it has none. */
@@ -97,15 +98,16 @@ function Summary({ analysis }: { analysis: AreaAnalysis }) {
 function Layers({
   layers,
   layer,
-  comparison,
+  analysis,
   onLayer,
 }: {
   layers: ParcelLayer[];
   layer: string | null;
-  comparison: AreaComparison | null;
+  analysis: AreaAnalysis;
   onLayer: (id: string | null) => void;
 }) {
   const shown = layers.find((l) => l.id === layer);
+  const comparison = analysis.comparison ?? null;
   return (
     <fieldset className="parcel-layers">
       <legend>{t("detailed.layersHeading")}</legend>
@@ -127,6 +129,8 @@ function Layers({
           <p className="note">{lookup(`national.unit.${shown.unit}`, shown.unit)}</p>
           {shown.unit === "zone" ? (
             comparison && <ZonesKey comparison={comparison} legend={shown.legend} />
+          ) : shown.stops?.length ? (
+            <FixedScale layer={shown} analysis={analysis} />
           ) : (
             <ul>
               {shown.legend.map((item) => (
@@ -342,7 +346,7 @@ export function AreaData({
       <Layers
         layers={answer.layers}
         layer={layer}
-        comparison={analysis.comparison ?? null}
+        analysis={analysis}
         onLayer={onLayer}
       />
       {answer.past_water && (

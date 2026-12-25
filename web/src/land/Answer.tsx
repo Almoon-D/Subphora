@@ -5,7 +5,6 @@
 // a spot that was tapped.
 import type {
   AreaAnalysis,
-  AreaComparison,
   Candidate,
   DepthEstimate,
   LegendClass,
@@ -18,6 +17,7 @@ import { ScoreWithConfidence } from "../map/Explanation.tsx";
 import { Drought } from "../parcel/Drought.tsx";
 import { euros, MeanScore } from "../parcel/ParcelPanel.tsx";
 import { WellGauge } from "../parcel/WellGauge.tsx";
+import { KnownWaterKey, ScaleMeaning, SpotChance } from "../parcel/Views.tsx";
 import { SpotZone, ZonesBrief, ZonesKey } from "../parcel/Zones.tsx";
 import { Icon } from "../ui/Icon.tsx";
 
@@ -64,9 +64,12 @@ function WaterFacts({ depth, cost }: { depth: DepthEstimate; cost: Candidate["co
 
 /** What the colours on the map mean: the zones' key, or the index's scale from worst to
  * best; other layers keep their legend among the data. */
-function Colours({ layer, comparison }: { layer: ParcelLayer | null; comparison: AreaComparison | null }) {
+function Colours({ layer, analysis }: { layer: ParcelLayer | null; analysis: AreaAnalysis }) {
   if (layer?.unit === "zone") {
-    return comparison && <ZonesKey comparison={comparison} legend={layer.legend} />;
+    return analysis.comparison && <ZonesKey comparison={analysis.comparison} legend={layer.legend} />;
+  }
+  if (layer?.stops?.length) {
+    return <ScaleMeaning layer={layer} analysis={analysis} />;
   }
   if (layer?.unit !== "index") {
     return null;
@@ -102,7 +105,7 @@ export function AreaAnswer({
     <div className="answer">
       {comparison && <ZonesBrief comparison={comparison} legend={legend} />}
       {!comparison?.zones.length && <MeanScore analysis={analysis} />}
-      <Colours layer={layer} comparison={comparison ?? null} />
+      <Colours layer={layer} analysis={analysis} />
       <p className="note">{t(comparison ? "next.tapSpots" : "next.tapColours")}</p>
       {first && (
         <section className="first-spot" aria-labelledby="first-spot-heading">
@@ -124,6 +127,7 @@ export function AreaAnswer({
           </button>
         </section>
       )}
+      {analysis.known_water && <KnownWaterKey known={analysis.known_water} />}
     </div>
   );
 }
@@ -159,7 +163,11 @@ export function SpotAnswer({
           ) : (
             <ScoreWithConfidence estimate={explained.explanation.estimate} />
           )}
-          <Colours layer={layer} comparison={comparison} />
+          {layer?.unit === "chance" && explained.explanation.chance ? (
+            <SpotChance chance={explained.explanation.chance} />
+          ) : (
+            analysis && <Colours layer={layer} analysis={analysis} />
+          )}
           {explained.explanation.depth && <WaterFacts depth={explained.explanation.depth.public} cost={null} />}
           {explained.explanation.depth?.drought && <Drought outlook={explained.explanation.depth.drought} />}
         </>

@@ -38,10 +38,12 @@ import {
   type SoilProfile,
   type Position,
   type RainfallMap,
+  type KnownWater,
 } from "../api.ts";
 import { lookup, t } from "../i18n/index.ts";
 import { describeParcel } from "../parcel/parcel.ts";
 import { pastWaterFeatures } from "../parcel/pastWater.ts";
+import { knownFeatures } from "../parcel/views.ts";
 import { areaHeading } from "../search/areas.ts";
 import { cadastreImageUrl, cadastreVisible, imageSize, type MercatorBox } from "./cadastre.ts";
 import { CLIP_PROTOCOL, clipHandler, clipTemplate } from "./clip.ts";
@@ -70,6 +72,7 @@ const SECTION_SHEET = 0.7;
 const CADASTRE = "cadastre";
 const AREA = "area";
 const AREA_COLOUR = "#ffd400";
+const AREA_TINT = 0.15;
 const PARCEL = "parcel";
 const DRAFT = "draft";
 const DRAFT_COLOUR = "#ff3b30";
@@ -80,6 +83,11 @@ const COLUMN = "soil-column";
 const PAST_WATER = "past-water";
 const PAST_WATER_RADIUS_PX = 5;
 const PAST_WATER_COLOUR = "#1f78b4";
+const KNOWN = "known-water";
+// Colours no view's scale has (styles.css .known-mark).
+const KNOWN_WATER_COLOUR = "#e6007e";
+const KNOWN_DRY_COLOUR = "#1a1a1a";
+const KNOWN_RADIUS_PX = 5;
 const RAINFALL = "rainfall";
 const RAINFALL_RADIUS_PX = 6;
 const RAINFALL_STROKE = "#333333";
@@ -242,7 +250,7 @@ function showArea(map: MaplibreMap, area: AreaOfInterest | null): void {
       type: "fill",
       source: AREA,
       filter: ["==", ["geometry-type"], "Polygon"],
-      paint: { "fill-color": AREA_COLOUR, "fill-opacity": 0.15 },
+      paint: { "fill-color": AREA_COLOUR, "fill-opacity": AREA_TINT },
     },
     below,
   );
@@ -358,6 +366,7 @@ function covered(map: MaplibreMap): { top: number; right: number; bottom: number
   const box = map.getContainer().getBoundingClientRect();
   const app = map.getContainer().closest(".app");
   const search = app?.querySelector(".search-bar")?.getBoundingClientRect();
+  const views = app?.querySelector(".map-views")?.getBoundingClientRect();
   const tools = app?.querySelector(".map-tools")?.getBoundingClientRect();
   const sheet = app?.querySelector(".sheet")?.getBoundingClientRect();
   if (sheet && sheet.height > 0) {
@@ -372,7 +381,7 @@ function covered(map: MaplibreMap): { top: number; right: number; bottom: number
     free.right = Math.max(0, box.right - tools.left);
   }
   if (search && search.height > 0 && free.left === 0) {
-    free.top = Math.max(0, search.bottom - box.top);
+    free.top = Math.max(0, (views && views.height > 0 ? views.bottom : search.bottom) - box.top);
   }
   // A sheet drawn all the way up leaves no room worth filling.
   return free.top + free.bottom < box.height * MOST_COVERED ? free : { ...free, bottom: 0 };
@@ -388,6 +397,10 @@ function showParcelLayer(map: MaplibreMap, analysis: AreaAnalysis | null, layer:
   }
   if (map.getSource(PARCEL)) {
     map.removeSource(PARCEL);
+  }
+  // The outline's own tint would change the colours the legend explains.
+  if (map.getLayer(`${AREA}-fill`)) {
+    map.setPaintProperty(`${AREA}-fill`, "fill-opacity", analysis && layer ? 0 : AREA_TINT);
   }
   if (!analysis || !layer) {
     return;
@@ -504,6 +517,32 @@ function showColumn(map: MaplibreMap, features: FeatureCollection | null): void 
 }
 
 /** A numbered marker per candidate spot. */
+/** The places where water was seen (a filled dot) or looked for in vain (a white one with a
+ * dark ring). Dots alone: a circle around one would read as water reaching that far. */
+function showKnownWater(map: MaplibreMap, known: KnownWater | null): void {
+  if (map.getLayer(KNOWN)) {
+    map.removeLayer(KNOWN);
+  }
+  if (map.getSource(KNOWN)) {
+    map.removeSource(KNOWN);
+  }
+  if (!known || known.places.length === 0) {
+    return;
+  }
+  map.addSource(KNOWN, { type: "geojson", data: knownFeatures(known) });
+  map.addLayer({
+    id: KNOWN,
+    type: "circle",
+    source: KNOWN,
+    paint: {
+      "circle-radius": KNOWN_RADIUS_PX,
+      "circle-color": ["case", ["get", "water"], KNOWN_WATER_COLOUR, "#ffffff"],
+      "circle-stroke-color": ["case", ["get", "water"], "#ffffff", KNOWN_DRY_COLOUR],
+      "circle-stroke-width": 2,
+    },
+  });
+}
+
 function candidateMarkers(map: MaplibreMap, analysis: AreaAnalysis | null): Marker[] {
   return (analysis?.candidates ?? []).map((candidate) => {
     const element = document.createElement("div");
@@ -961,6 +1000,15 @@ export function MapView({
     };
   }, [analysis, loaded]);
 
+  const known = analysis?.known_water ?? null;
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !loaded) {
+      return;
+    }
+    showKnownWater(map, known);
+  }, [known, loaded]);
+
   const pastWater = parcel?.pastWater ?? null;
   useEffect(() => {
     const map = mapRef.current;
@@ -1088,6 +1136,7 @@ export function MapView({
         data-rainfall={loaded && layers.rainfall.visible && rainfall?.built ? String(rainfall.layer?.stations.length ?? 0) : ""}
         data-parcel={loaded ? describeParcel(analysis, parcelLayer?.id ?? null) : ""}
         data-field={loaded ? describeField(field) : ""}
+        data-known-water={loaded && known ? String(known.places.length) : ""}
         data-past-water={loaded && pastWater ? String(pastWater.points.length) : ""}
         data-relief={relief ? (webGl2 ? (shown3d ? "on" : "off") : "unavailable") : ""}
         data-pitch={String(pitch)}

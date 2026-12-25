@@ -254,6 +254,7 @@ class WellsService:
             updated=updated,
             depth=depth,
             spot=explanation.spot,
+            chance=explanation.chance,
         )
 
     # ── The depth to water with the owner's levels ─────────────────────────────────────

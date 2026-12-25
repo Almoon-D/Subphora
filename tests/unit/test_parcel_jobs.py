@@ -144,15 +144,17 @@ async def test_a_point_gets_its_map_candidates_and_layers(
         sum(c["mean_contribution"] for c in summary["contributions"]), abs=1e-4
     )
     assert summary["scored_cells"] == summary["cells"] > 0
-    # Layers: the comparison of the spots (tests/unit/test_comparison.py); one image per
+    # Layers: the chance of water (tests/unit/test_views.py; no depth is known here); the
+    # comparison of the spots (tests/unit/test_comparison.py); one image per
     # layer, with the national legend; then the soil's water (no
     # surface water was ever seen here: tests/unit/test_soil.py); last, the index updated
     # with the owner's wells (tests/unit/test_wells.py).
     ids = [layer["id"] for layer in body["layers"]]
     drawn = [i for i in settings.parcel.layers if i != "vegetation-anomaly"]
+    chance = settings.views.chance.layer.id
     compared = settings.comparison.layer.id
-    assert ids == [compared, *drawn, settings.soil.layer.id, settings.wells.update.layer_id]
-    index = body["layers"][1]
+    assert ids == [chance, compared, *drawn, settings.soil.layer.id, settings.wells.update.layer_id]
+    index = body["layers"][2]
     assert index["image"] == f"/api/parcel/{area_id}/layers/potential-index"
     assert index["legend"][0] == {"min": None, "max": 0.2, "colour": "#ffffcc"}
     assert image.status_code == 200

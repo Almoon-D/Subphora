@@ -46,6 +46,23 @@ iryda:
   twin_depth_m: 1
   asked: 15
   listed: 5
+  # Whether a borehole found water (decision 0070), read in this order: a remark that calls
+  # it a failure; its flow, in a test or in the remark; water that rose by itself; lined
+  # with water in it, yes; never lined nor pumped, no. Any other sheet does not tell. Of
+  # those pumped with a useful flow 94 % are lined, of those the remark calls a failure 34 %.
+  outcome:
+    min_flow_l_s: 1
+    failed:
+      - '\bNULO\b|\bSECO\b|\bNEGATIVO\b|\bSALADA\b|IMPRODUCTIVO'
+      - 'SIN AGUA|NO TENER AGUA|NO SE ACUSO PRESENCIA DE AGUA|NO SE CONSIDERO VIABLE'
+      - '(BAJO|ESCASO|POCO|ESCASEZ DE) (EL )?CAUDAL|CAUDAL INSIGNIFICANTE|INSUFICIENTE|SE AGOTA'
+      - 'ESCASO INTERES|ESCASA IMPORTANCIA|CARECE DE INTERES|SIN INTERES'
+      - 'NING[UÚ]N (NIVEL|ACUIFERO)'
+    not_failed: ['NO ESTA SECO']
+    flow:
+      - '\bQ\s*[:=]\s*(\d+(?:[.,]\d+)?)'
+      - 'CAUDAL[^0-9]{0,30}(\d+(?:[.,]\d+)?)\s*L'
+    flowing: ['\bSURGENTE\b']
 # What is estimated: materials.yaml's materials, joined where a driller's words for them mix
 # or where water moves through them alike. Every material is in one group.
 groups:

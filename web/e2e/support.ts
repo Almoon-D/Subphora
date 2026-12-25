@@ -61,10 +61,12 @@ export async function freeMap(page: Page, dx = 0, dy = 0): Promise<{ x: number; 
   if (map.width === 0) {
     throw new Error("the map is not drawn");
   }
+  // The switch of views lies under the search once the detailed map is there.
+  const views = (await page.locator(".map-views").count()) > 0 ? await box(".map-views") : search;
   const beside = sheet.width < map.width / 2;
   const left = beside ? sheet.x + sheet.width : map.x;
   const right = tools.width > 0 ? tools.x : map.x + map.width;
-  const top = beside ? map.y : search.y + search.height;
+  const top = beside ? map.y : views.y + views.height;
   const bottom = beside ? map.y + map.height : sheet.y;
   return { x: (left + right) / 2 + dx, y: (top + bottom) / 2 + dy };
 }

@@ -12,6 +12,7 @@ function Item({ borehole }: { borehole: OldBorehole }) {
     <li data-old-borehole={borehole.id}>
       <p>{boreholeTitle(borehole)}</p>
       <p className="note">
+        {borehole.outcome && borehole.outcome !== "unclear" && `${t(`oldBoreholes.outcome.${borehole.outcome}`)} `}
         {test === null
           ? t("oldBoreholes.noTest")
           : t("oldBoreholes.test", {

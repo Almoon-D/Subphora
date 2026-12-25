@@ -162,7 +162,7 @@ async def test_the_report_and_pack_hold_everything_with_depth_and_field_records(
         assert f"Candidato {candidate['rank']}" in text
     # Where to look first and why, before the means; each candidate with its zone.
     assert "Empieza por la zona 1" in text
-    assert "En teoría, su terreno es el que mejor deja pasar el agua: Areniscas" in text
+    assert "Su terreno es el que mejor deja pasar el agua: Areniscas" in text
     assert "no está demostrado" in text
     assert "Zona 1 de 2" in text
     assert text.index("Empieza por la zona 1") < text.index("Índice 0,")
@@ -383,11 +383,12 @@ def test_the_report_says_plainly_that_no_spot_stands_out_and_what_was_not_tested
     assert "Sin comparar: 2" in zones_section(farm(40, ("Margas", None)).answer)
 
 
-def test_the_report_says_the_order_of_the_grounds_is_not_proven() -> None:
+def test_the_report_says_what_the_order_of_the_grounds_proved_and_what_not() -> None:
     by_ground = zones_section(farm(2, ("Margas", "Gravas")).answer)
-    assert "En teoría, su terreno es el que mejor deja pasar el agua: Gravas" in by_ground
-    assert "329 parejas de sondeos a menos de 2 km" in by_ground
-    assert "no está demostrado" in by_ground
+    assert "Su terreno es el que mejor deja pasar el agua: Gravas" in by_ground
+    # More water: not proven. Water at all: it was the better ground's.
+    assert "no está demostrado: en 329 parejas" in by_ground
+    assert "Para encontrar agua sí funciona" in by_ground
 
 
 def boreholes_section(found: OldBoreholes | None) -> str:

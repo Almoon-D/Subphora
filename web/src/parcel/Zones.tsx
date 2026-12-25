@@ -17,6 +17,7 @@ export function ZonesKey({ comparison, legend }: { comparison: AreaComparison; l
   const rises = grounds.some((ground) => ground.relief !== null);
   return (
     <div className="zones-key note">
+      <p>{t("zones.key.own")}</p>
       <ul>
         {grounds.map(({ group, name, colours, relief }) => (
           <li key={group} data-ground={group}>

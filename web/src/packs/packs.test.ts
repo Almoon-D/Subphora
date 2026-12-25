@@ -118,8 +118,9 @@ describe("the plan of a pack", () => {
     expect(west).toBeLessThan(aWest);
     expect(east).toBeGreaterThan(aEast);
     const national = p.files.filter((f) => f.kind === "national");
-    // The comparison of an area's spots exists only in its detailed map.
-    expect(new Set(national.map((f) => f.layer))).toEqual(new Set(packs.layers.filter((l) => l !== "farm-comparison")));
+    // The views of an area exist only in its detailed map.
+    const views = new Set(["water-depth", "water-chance", "farm-comparison"]);
+    expect(new Set(national.map((f) => f.layer))).toEqual(new Set(packs.layers.filter((l) => !views.has(l))));
     expect(national.every((f) => f.url.startsWith(`${ORIGIN}/api/national/tiles/`))).toBe(true);
     const images = p.files.filter((f) => f.kind === "image").map((f) => f.url);
     expect(images).toEqual(ANSWER.layers.filter((l) => packs.layers.includes(l.id)).map((l) => `${ORIGIN}${l.image}`));

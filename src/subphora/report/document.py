@@ -27,7 +27,7 @@ from subphora.domain.comparison import AreaComparison, GroundState, WaterCompari
 from subphora.domain.depth import DepthEstimate, DrillingCost, LevelsSource
 from subphora.domain.drought import DroughtOutlook, LevelCourse
 from subphora.domain.legal import Finding, LegalState, LegalStatus, RuleSource
-from subphora.domain.old_boreholes import OldBorehole
+from subphora.domain.old_boreholes import OldBorehole, Outcome
 from subphora.domain.parcel_map import AreaAnalysis, Candidate
 from subphora.domain.potential import Confidence, InputValue, PotentialEstimate
 from subphora.domain.soil import ProfileWater, Quantiles
@@ -284,10 +284,14 @@ class _Writer:
         c, water = self.c, comparison.water
         relief = c.number(water.relief_m)
         lines = [c.t(f"zones.ground.{comparison.ground.state.value}")]
-        if (tested := comparison.ground.tested) is not None:
+        ground = comparison.ground
+        # That the better ground gives more water, and that it is where water is found.
+        for key, tested in (("tested", ground.tested), ("found", ground.found)):
+            if tested is None:
+                continue
             lines.append(
                 c.t(
-                    "zones.ground.tested",
+                    f"zones.ground.{key}",
                     pairs=c.number(tested.pairs),
                     km=c.number(tested.within_m / 1000),
                     right=c.number(tested.right * 100),
@@ -357,6 +361,8 @@ class _Writer:
                 drawdown=c.number(test.drawdown_m, 1),
             )
         )
+        if borehole.outcome is not None and borehole.outcome is not Outcome.UNCLEAR:
+            gave = f"{c.t(f'oldBoreholes.outcome.{borehole.outcome.value}')} {gave}"
         if borehole.remark is None:
             return gave
         return f"{gave} {c.t('oldBoreholes.remark', remark=borehole.remark)}"
@@ -490,7 +496,8 @@ class _Writer:
                 f'<li><span class="shades" style="background:{bar}"></span>{_e(text)}</li>'
             )
         key = c.t("zones.key.grounds" if len(first) > 1 else "zones.key.line")
-        return f'<ul class="legend">{"".join(items)}</ul>{_p(key, "note")}'
+        own = c.t("zones.key.own")
+        return f'<ul class="legend">{"".join(items)}</ul>{_p(f"{key} {own}", "note")}'
 
     def _svg(self, figure: MapFigure) -> str:
         west, south, east, north = figure.bounds

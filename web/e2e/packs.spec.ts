@@ -157,7 +157,7 @@ test("a downloaded pack shows the area, its detailed map and its tiles with no n
   await openPage(page, "packs");
   await expect(page.locator(".map")).toHaveAttribute("data-base", "pnoa");
   await expect(page.locator(".map")).toHaveAttribute("data-area", "coordinates:39.067500, -3.611500");
-  await expect(page.locator(".map")).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
+  await expect(page.locator(".map")).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:water-depth:5`);
   await expect(packs(page).getByRole("status")).toContainText("Sin conexión");
   await expect(detailed(page).locator(".candidate")).toHaveCount(5);
   // A stored tile answers from the device; one outside the pack fails as the network does.
@@ -170,7 +170,7 @@ test("a downloaded pack shows the area, its detailed map and its tiles with no n
 
   // Opening the pack selects its area again, as a new session would need.
   await packs(page).getByRole("button", { name: "Abrir" }).click();
-  await expect(page.locator(".map")).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
+  await expect(page.locator(".map")).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:water-depth:5`);
 
   await openPage(page, "packs");
   await packs(page).getByRole("button", { name: "Borrar" }).click();

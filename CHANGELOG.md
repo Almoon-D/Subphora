@@ -23,6 +23,22 @@ A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0
   which rain each control well follows.
 - The levels must be imported again (`subphora piezometry import`) and the maps computed again.
 
+## [0.36.0] - 2026-12-25
+
+- A switch on the map of a farm chooses what its colours show: how deep the water is, whether there
+  will be any, or the spots of this farm compared with each other.
+- The first two use the same scale on every farm, with this farm's part marked on it: a farm with
+  water at 200 m no longer looks as blue as one with water at 10 m.
+- "¿Habrá agua?" says how many of every 100 old State boreholes on ground like this found water,
+  with its margin. It is similar almost everywhere, and the app says so.
+- The colours of this farm alone stay as the third view, labelled as not comparable with others.
+- Pink dots mark places nearby where water was measured or pumped, and white ones with a dark edge
+  where a borehole failed. A tap tells what was seen there.
+- The list of old boreholes says which found water and which did not.
+- The order of the types of ground is now backed for finding water (right in 80 of 100 pairs), but
+  still not for how much it gives.
+- Maps already computed must be computed again to get the new views.
+
 ## [0.35.0] - 2026-12-25
 
 - The "Debajo" tab also counts some 2,100 old State boreholes that the app did not read before.

@@ -135,14 +135,18 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   await expect(zones).toHaveAttribute("data-zones", "4");
   const answer = panel(page).locator(".answer");
   await expect(answer).toContainText("Empieza por la zona 1");
-  await expect(answer).toContainText("En teoría, su terreno es el que mejor deja pasar el agua: Areniscas");
+  await expect(answer).toContainText("Su terreno es el que mejor deja pasar el agua: Areniscas");
   await expect(zones.locator("li")).toHaveCount(4);
-  // The key of the colours: a bar per ground, and what a darker shade does not say.
+  // The colours of this farm alone, chosen on the map. Their key: a bar per ground, and what
+  // a darker shade does not say.
+  await page.locator('[data-view="zone"]').click();
   const key = answer.locator(".zones-key");
   await expect(key.locator("[data-ground]")).toHaveCount(2);
   await expect(key).toContainText("1.º Areniscas");
   await expect(key).toContainText("No dice cuánta agua hay");
   await expect(key.locator(".ramp").first()).toHaveCSS("background-image", /linear-gradient/);
+  await expect(key).toContainText("Colores solo de esta finca");
+  await page.locator('[data-view="depth"]').click();
   await expect(zones).toContainText("no está demostrado");
   await expect(zones).toContainText("en el 89 % de las parejas");
   // The old public boreholes near, as facts of their places.
@@ -180,13 +184,76 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   await expect(pack).toHaveAttribute("href", `/api/parcel/${DAIMIEL_ID}/pack.zip?media=false&wells=false`);
   await downloads.getByLabel("Incluir en el paquete las fotos y notas de voz de campo").check();
   await expect(pack).toHaveAttribute("href", `/api/parcel/${DAIMIEL_ID}/pack.zip?media=true&wells=false`);
-  // The comparison of the spots is drawn first; another layer replaces it.
-  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
-  await expect.poll(() => mocks.images).toContain(`/api/parcel/${DAIMIEL_ID}/layers/farm-comparison`);
+  // The depth to the water is drawn first; another layer replaces it.
+  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:water-depth:5`);
+  await expect.poll(() => mocks.images).toContain(`/api/parcel/${DAIMIEL_ID}/layers/water-depth`);
   await panel(page).locator('[data-parcel-layer="terrain-slope"] input').check();
   await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:terrain-slope:5`);
   await expect.poll(() => mocks.images).toContain(`/api/parcel/${DAIMIEL_ID}/layers/terrain-slope`);
   await expect(panel(page).locator('[data-legend="parcel-terrain-slope"]')).toContainText("≥ 30°");
+});
+
+test("a switch on the map changes its view, each with a scale that says what it measures", async ({ page }) => {
+  await mockApi(page, () => ({ status: 200, body: DAIMIEL }), {});
+  await openWith(page, [POINT]);
+  await expect(page.locator(".map-views")).toHaveCount(0);
+  await askWhere(page);
+  const views = page.locator(".map-views");
+  const answer = page.locator(".answer");
+  // The depth first, on the whole scale: it does not stretch to what this farm holds.
+  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:water-depth:5`);
+  await expect(views.locator('[data-view="depth"]')).toHaveAttribute("aria-pressed", "true");
+  await expect(views.locator(".held-text")).toHaveText("Aquí, el agua a unos 33 a 55 m");
+  await expect(views.locator(".stops li")).toHaveText(["0", "10", "20", "40", "80", "150+"]);
+  await expect(answer).toContainText("lo mismo en cualquier finca");
+  await expect(answer).toContainText("m arriba o abajo");
+  // The chance: boreholes counted, with their margin and what they do not say.
+  await views.getByRole("button", { name: "¿Habrá agua?" }).click();
+  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:water-chance:5`);
+  await expect(views.locator(".held-text")).toContainText(/^De cada 100 sondeos, \d+ dieron agua$/);
+  await expect(views.locator(".stops li")).toHaveText(["0", "25", "50", "75", "100"]);
+  await expect(answer.locator('[data-chance="other"]')).toContainText("el margen va de");
+  await expect(answer).toContainText("No dice cuánta agua hay");
+  // This farm alone: no number that could be compared with another.
+  await views.getByRole("button", { name: "Esta finca" }).click();
+  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
+  await expect(views).toContainText("no la compares con otra");
+  await expect(views.locator(".fixed-scale")).toHaveCount(0);
+  // A layer that is no view leaves the switch without any pressed.
+  await openTab(page, "Datos");
+  await panel(page).locator('[data-parcel-layer="terrain-slope"] input').check();
+  await expect(views.locator('[aria-pressed="true"]')).toHaveCount(0);
+});
+
+test("the places where water is known lie over any view, and a tap tells what was seen", async ({ page }) => {
+  const done = JSON.parse(DAIMIEL) as ParcelAnswer;
+  const analysis = done.job.analysis;
+  const known = analysis?.known_water;
+  const [wet] = known?.places ?? [];
+  if (!known || !wet) {
+    throw new Error("the fixture has no known place");
+  }
+  // One at the middle of the map, where the tap falls, and a dry one beside the land.
+  const [west, south, east, north] = analysis.bbox;
+  const middle = { longitude: (west + east) / 2, latitude: (south + north) / 2, distance_m: 0 };
+  known.places = [
+    { ...wet, ...middle },
+    { ...wet, water: false, distance_m: 900, longitude: west, level_m: null, flow_l_s: null },
+  ];
+  await mockApi(page, () => ({ status: 200, body: JSON.stringify(done) }), {});
+  await openWith(page, [POINT]);
+  await askWhere(page);
+  await expect(map(page)).toHaveAttribute("data-known-water", "2");
+  const key = page.locator(".known-water");
+  await expect(key).toHaveAttribute("data-known-water", "1");
+  await expect(key).toHaveAttribute("data-known-dry", "1");
+  await expect(key).toContainText("el más cercano, dentro de la finca");
+  await expect(key).toContainText("Cada punto habla solo de su sitio");
+  await tapMap(page);
+  // Told first, without opening anything.
+  const place = page.locator(".known-place");
+  await expect(place).toContainText("Aquí hubo agua");
+  await expect(place).toContainText("Su posición puede fallar hasta");
 });
 
 test("an area whose spots nothing tells apart says so, and what would", async ({ page }) => {
@@ -202,7 +269,7 @@ test("an area whose spots nothing tells apart says so, and what would", async ({
     water: { ...water, state: "flat", relief_m: 2, agreement: null },
     not_compared_m2: 0,
   };
-  flat.layers = flat.layers.filter((l) => l.id !== "farm-comparison").map((l) => ({ ...l, visible: l.id === "potential-index" }));
+  flat.layers = flat.layers.filter((l) => l.unit !== "zone" && !l.stops?.length).map((l) => ({ ...l, visible: l.id === "potential-index" }));
   await mockApi(page, () => ({ status: 200, body: JSON.stringify(flat) }), {});
   await openWith(page, [POINT]);
   await askWhere(page);
@@ -229,7 +296,7 @@ test("a tap on the detailed map explains its cell", async ({ page }) => {
   const mocks = await mockApi(page, () => ({ status: 200, body: DAIMIEL }), {});
   await openWith(page, [POINT]);
   await askWhere(page);
-  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
+  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:water-depth:5`);
   // The free map is centred on the area, inside the detailed map.
   await tapMap(page);
   const explanation = page.locator(".parcel-explanation");
@@ -264,7 +331,7 @@ test("a tap shows the soil profile to 2 m, and the map tilts in 3D with its laye
   const mocks = await mockApi(page, () => ({ status: 200, body: DAIMIEL }), {});
   await openWith(page, [POINT]);
   await askWhere(page);
-  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
+  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:water-depth:5`);
   await tapMap(page);
   const soil = page.locator(".soil-profile");
   await expect(soil).toHaveAttribute("data-soil", "complete");
@@ -292,7 +359,7 @@ test("a tap shows the soil profile to 2 m, and the map tilts in 3D with its laye
   const mapBox = await map(page).boundingBox();
   expect(note && mapBox && note.x >= mapBox.x && note.x + note.width <= mapBox.x + mapBox.width).toBe(true);
   // The detailed map's layer stays drawn over the tilted terrain.
-  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
+  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:water-depth:5`);
   await expect.poll(() => mocks.elevation.length).toBeGreaterThan(0);
   expect(mocks.elevation[0]).toMatch(new RegExp(`^/api/parcel/${DAIMIEL_ID}/elevation/\\d+/\\d+/\\d+\\.png$`));
   await page.getByRole("button", { name: "Volver a 2D" }).click();
@@ -303,7 +370,7 @@ test("the places named for water are drawn on the detailed map when asked for", 
   await mockApi(page, () => ({ status: 200, body: DAIMIEL }), {});
   await openWith(page, [POINT]);
   await askWhere(page);
-  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
+  await expect(map(page)).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:water-depth:5`);
   await openTab(page, "Datos");
   const section = panel(page).locator(".past-water");
   await expect(section).toHaveAttribute("data-past-water-state", "drawn");
@@ -345,7 +412,7 @@ test("two areas with their detailed maps are compared side by side", async ({ pa
   await expect(page.locator("section.comparison")).toHaveCount(0);
   await (await openPage(page, "lands")).locator(".session").getByRole("button").nth(1).click();
   await askWhere(page);
-  await expect(map(page)).toHaveAttribute("data-parcel", `${CAMPOS_ID}:farm-comparison:5`);
+  await expect(map(page)).toHaveAttribute("data-parcel", `${CAMPOS_ID}:water-chance:5`);
   await expect(panel(page).locator(".zones")).toHaveAttribute("data-zones", "4");
   const rows = page.locator("section.comparison tbody tr");
   await expect(rows).toHaveCount(2);

@@ -15,7 +15,7 @@ _COLOUR = r"^#[0-9a-f]{6}$"
 type Colour = Annotated[str, Field(pattern=_COLOUR)]
 
 
-def _between(stops: list[Colour], share: float) -> Colour:
+def between(stops: list[Colour], share: float) -> Colour:
     """The colour at a share (0-1) of the way along evenly spaced stops."""
     at = share * (len(stops) - 1)
     first = min(int(at), len(stops) - 2)
@@ -60,11 +60,12 @@ class ZoneLayer(Section):
     def shades(self, ground: int) -> list[Colour]:
         """The colours of a ground (0 the best), from its lowest part to its highest."""
         last = self.steps - 1
-        return [_between(self.ramps[ground], k / last) for k in range(self.steps)]
+        return [between(self.ramps[ground], k / last) for k in range(self.steps)]
 
 
 class GroundTested(Section):
-    """How ``subphora comparison check`` tests the order of the grounds, and its result."""
+    """How ``subphora comparison check`` tests the order of the grounds against what old
+    boreholes near each other gave, and its result."""
 
     # Pairs of boreholes at most this far apart are compared.
     within_m: PositiveFloat
@@ -87,7 +88,9 @@ class GroundTested(Section):
 class GroundSettings(Section):
     min_class_gap: float = Field(gt=0, le=1)
     min_unit_share: float = Field(ge=0, lt=1)
+    # By the flow they gave, and by which of the two found water.
     tested: GroundTested
+    found: GroundTested
 
 
 class Agreement(Section):

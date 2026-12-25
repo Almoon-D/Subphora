@@ -777,22 +777,33 @@ def _ground_check(settings: Settings) -> int:
             sample = await service.sample(print)
         if sample.failed:
             print(f"{sample.failed} requests got no answer; run it again to read them")
-        result = service.measure(sample)
-        if result is None:
-            print("FAILED: no two boreholes with a pumping test to compare")
-            return EXIT_FAILED_CHECK
         ground = settings.comparison.ground
-        print(
-            f"{result.pairs} pairs up to {ground.tested.within_m:g} m apart: the better ground "
-            f"gave more water {result.right:.0%} of the time ({ground.tested.interval:.0%}: "
-            f"{result.low:.0%} to {result.high:.0%})"
-        )
-        print("# for config/defaults/comparison.yaml, ground.tested:")
-        for name in ("boreholes", "pairs"):
-            print(f"{name}: {getattr(result, name)}")
-        for name in ("right", "low", "high"):
-            print(f"{name}: {getattr(result, name):.2f}")
-        return 0
+        failed = False
+        for key, tested, result, did in (
+            ("tested", ground.tested, service.flows(sample), "gave more water"),
+            ("found", ground.found, service.found(sample), "was the one with water"),
+        ):
+            if result is None:
+                print(f"FAILED: no two boreholes to compare for ground.{key}")
+                failed = True
+                continue
+            print(
+                f"{result.pairs} pairs up to {tested.within_m:g} m apart: the better ground "
+                f"{did} {result.right:.0%} of the time ({tested.interval:.0%}: "
+                f"{result.low:.0%} to {result.high:.0%})"
+            )
+            print(f"# for config/defaults/comparison.yaml, ground.{key}:")
+            for name in ("boreholes", "pairs"):
+                print(f"{name}: {getattr(result, name)}")
+            for name in ("right", "low", "high"):
+                print(f"{name}: {getattr(result, name):.2f}")
+        print("# for config/defaults/views.yaml, chance.shares:")
+        for kind, share in service.shares(sample).items():
+            print(
+                f"{kind.value}: {{share: {share.share:.2f}, low: {share.low:.2f}, "
+                f"high: {share.high:.2f}, boreholes: {share.boreholes}}}"
+            )
+        return EXIT_FAILED_CHECK if failed else 0
 
     return asyncio.run(run())
 

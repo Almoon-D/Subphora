@@ -47,10 +47,11 @@ def arcgis_query_params(
     crs: str,
     fields: list[str],
     offset: int,
-    count: int,
+    count: int | None,
     generalise: float | None = None,
 ) -> dict[str, str]:
-    """One page of the features intersecting ``bounds`` (in ``crs``), answered in ``crs``."""
+    """One page of the features intersecting ``bounds`` (in ``crs``), answered in ``crs``; with
+    no ``count``, all in one answer, for a layer that cannot page."""
     number = _epsg_number(crs)
     params = {
         "geometry": ",".join(f"{value:.1f}" for value in bounds),
@@ -60,11 +61,14 @@ def arcgis_query_params(
         "outFields": ",".join(fields),
         "outSR": number,
         "returnGeometry": "true",
-        "orderByFields": "OBJECTID",
-        "resultOffset": str(offset),
-        "resultRecordCount": str(count),
         "f": "geojson",
     }
+    if count is not None:
+        params |= {
+            "orderByFields": "OBJECTID",
+            "resultOffset": str(offset),
+            "resultRecordCount": str(count),
+        }
     if generalise:
         params["maxAllowableOffset"] = f"{generalise:g}"
     return params

@@ -234,7 +234,10 @@ first, by the ground of the 1:50,000 geological map (decision 0059) and then by 
 above its lowest part, where the water lies deeper. It is an order with its reasons and how
 far each was tested, never a score. Where neither differs there are no zones, and the app
 says so and which ground measurement would tell (decision 0060). The map gives each ground its
-colour, shaded by height without a jump, and a thin line between zones (decision 0067).
+colour, shaded by height without a jump, and a thin line between zones (decision 0067). The
+order of the grounds comes with how it did on old pumping tests, which do not prove it (`subphora
+comparison check`, decision 0069). Beside the zones, the nearest old public boreholes are listed
+with what they gave, as facts of their places and never as an estimate for the farm (0068).
 
 **Candidates.** The top cells of a parcel, by zone and then by score, among those above a
 minimum confidence, separated by a minimum distance (both in `config/`), saying when the first
@@ -289,8 +292,8 @@ so this view never pretends to be one.
 
 Beside it, and shown first, the same section gives the **most probable composition** (decision
 0061): for every 10 m down to 300 m, the group of materials the evidence favours and the
-second one. The evidence is what near public boreholes crossed at that depth (IGME's logs),
-weighted by distance, and what logs usually cross: those of the region, the nearer the more
+second one. The evidence is what near public boreholes crossed at that depth (the logs of
+IGME's inventory and of the former land-reform institute, decision 0068), weighted by distance, and what logs usually cross: those of the region, the nearer the more
 (decision 0065), and Spain's under the material the geological map names at the surface. It is
 labelled "estimate", never a probability: each row carries how often such an estimate was
 right on boreholes left out of it, and one right less than half the time is drawn as not

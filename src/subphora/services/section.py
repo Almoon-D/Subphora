@@ -72,6 +72,7 @@ from subphora.model.section import (
 from subphora.model.trend import depth_scenario
 from subphora.services.composition import Composer, LogReader, Logs, stretches, well_id
 from subphora.services.inputs import Features, InputFailure, InputFetcher
+from subphora.services.iryda import IrydaReader, joined
 from subphora.services.national_compute import body_grid, warped
 from subphora.services.old_wells import OldWellReader
 from subphora.services.parcel_compute import line_vertices
@@ -202,6 +203,7 @@ class SectionService:
     ) -> None:
         self._inputs = InputFetcher(client, settings, cache, clock)
         self._logs = LogReader(client, settings, cache, clock)
+        self._iryda = IrydaReader(client, settings, cache, clock)
         self._old_wells = OldWellReader(client, settings, cache, clock)
         self._settings = settings
         self._levels_path = settings.piezometry.output_path(root)
@@ -548,7 +550,7 @@ class SectionService:
         inputs = self._inputs
         settings = self._settings
         parcel, section, national = settings.parcel, settings.section, settings.national.datasets
-        logs = settings.composition.logs
+        logs, iryda = settings.composition.logs, settings.composition.iryda
         lithology = section.lithology
         bedding_reach = max(section.dip_max_distance_m, section.confidence.evidence_range_m)
         (
@@ -620,9 +622,12 @@ class SectionService:
             inputs.bodies(national.groundwater_bodies, window.bounds, crs),
         )
         boreholes = borehole_points(points[0], settings)
-        read, (old_wells, old_fetched) = await asyncio.gather(
-            self._logs.near(boreholes, box), self._old_wells.near(points[0], box, crs)
+        inventory, institute, (old_wells, old_fetched) = await asyncio.gather(
+            self._logs.near(boreholes, box),
+            self._iryda.near(box, crs, iryda.max_wells),
+            self._old_wells.near(points[0], box, crs),
         )
+        read, boreholes = joined(inventory, boreholes, institute, settings)
         boreholes = [
             replace(b, log=stretches(read.layers[b.id], settings))
             if b.id is not None and b.id in read.layers
@@ -643,6 +648,8 @@ class SectionService:
         }
         if read.fetched:
             sources["borehole_logs"] = inputs.source(logs.service, LayerDetail(), read.fetched)
+        if institute.fetched:
+            sources["iryda"] = inputs.source(iryda.service, LayerDetail(), institute.fetched)
         if old_fetched:
             sources["old_wells"] = inputs.source(
                 settings.piezometry.old_wells.service, LayerDetail(), old_fetched

@@ -5,7 +5,7 @@ other (decision 0060)."""
 from itertools import pairwise
 from typing import Annotated, Literal, Self
 
-from pydantic import Field, PositiveFloat, model_validator
+from pydantic import Field, PositiveFloat, PositiveInt, model_validator
 
 from subphora.config.base import Section
 from subphora.domain.potential import Variable
@@ -63,9 +63,31 @@ class ZoneLayer(Section):
         return [_between(self.ramps[ground], k / last) for k in range(self.steps)]
 
 
+class GroundTested(Section):
+    """How ``subphora comparison check`` tests the order of the grounds, and its result."""
+
+    # Pairs of boreholes at most this far apart are compared.
+    within_m: PositiveFloat
+    interval: float = Field(gt=0, lt=1)
+    resamples: PositiveInt
+    boreholes: PositiveInt
+    pairs: PositiveInt
+    # The share of pairs where the better ground gave more water, and its interval.
+    right: float = Field(ge=0, le=1)
+    low: float = Field(ge=0, le=1)
+    high: float = Field(ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if not self.low <= self.right <= self.high:
+            raise ValueError("comparison.ground.tested: low, right, high")
+        return self
+
+
 class GroundSettings(Section):
     min_class_gap: float = Field(gt=0, le=1)
     min_unit_share: float = Field(ge=0, lt=1)
+    tested: GroundTested
 
 
 class Agreement(Section):

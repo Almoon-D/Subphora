@@ -59,7 +59,8 @@ materials.
      unblocks it. Removed when verified. -->
 
 - VERIFY-LIVE(farm-zones): on one of the owner's farms, zone 1 is believable to whoever knows
-  the land, any well there agrees, and the shades (0.34.0) read well on the phone outdoors.
+  the land, any well there agrees, the shades (0.34.0) read well on the phone outdoors, and the
+  old boreholes listed near it (0.35.0) are ones the neighbours know.
   Queued by 0.30.0; needs the owner's farm.
 
 - VERIFY-LIVE(old-wells-phone): on the owner's iPhone, a place with no piezometer near gives a
@@ -183,10 +184,10 @@ materials.
 
 <!-- Out-of-scope findings: one line each, with the session that found it. -->
 
-- IGME publishes old electrical soundings (its SIGEOF service): those near a farm could be
-  shown before the owner pays for new ones. Terms and values not read yet. (0060)
-- The zones' order by ground is expert judgement: test it when enough wells with their yield
-  are read (62 pairs under 1 km apart today: the better ground yields more in 56 %). (0060)
+- IGME's old electrical soundings (its SIGEOF service): 11,849 positions are public, the
+  measurements only on request (sigeof@igme.es). Ask before the owner pays for new ones. (0068)
+- The order of the grounds is still not proven (0069): the owner's wells, or more pumping tests
+  near each other, would settle it.
 - Pillow 13.0.0 has an open advisory with no fixed release (CVE-2026-137940: a crash in
   `ImageMath`, which Subphora never calls; it only opens images in `geo/render.py`).
   Dependabot opens the security pull request once a fix exists. (maintenance)
@@ -262,9 +263,6 @@ materials.
   of the inventory's boreholes; one asking them all takes some hours. (0.33.0)
 - The section's answer is about 280 KB per kilometre of line (every cell spelled out); a
   compact encoding would help phones on mobile data. (08)
-- IGME's IRYDA boreholes hold a water level and transmissivity per borehole: the section
-  could show them beside the water-point depths once their fields are verified live. (08)
-
 - CH Ebro's per-piezometer sheets end in 2021 and add 30 piezometers; worth importing only
   if the CHE publishes newer series. Other basins (Segura, Tajo, Miño-Sil) still publish no
   reachable series. (07b)
@@ -360,6 +358,23 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — Old boreholes and their pumping tests (2026-12-25, version 0.35.0)
+
+- The owner asked what else the app could read by itself to make its maps more precise. Measured
+  first: of all that is public only one new source helps, IGME's IRYDA archive.
+- Landed (decision 0068): its logs in the composition; the nearest boreholes, with their pumping
+  tests and remarks, beside the zones and in the report. Landed (0069): the order of the grounds
+  tested on them, kept, and said to be not proven.
+- Measured: composition 51 to 61 % right on 122 of its boreholes, no change on the inventory's.
+  Over all 2,735 held out, 64 % (inventory 69 %, as before; IRYDA 63 %).
+- Measured and left out: an expected flow (honest range of 9 times); heights with decimals (no
+  better than whole metres); greenness in dry summers (right in 55 % of pairs).
+- Found: 292 of its boreholes share their point with four or more others (up to 46), a stand-in
+  for a lost position; they are left out. The rest are where they say (altitude off by 5-7 m).
+- Live (cloud): 15 sheets around Daimiel in 2.7 s; where there is none, 0.6 s.
+- Follow-ups: ask IGME for its old electrical soundings.
+- VERIFY-LIVE: farm-zones, now also whether the old boreholes read well.
 
 ### Maintenance — Suggested spots and missing inputs (2026-12-25, version 0.34.1)
 

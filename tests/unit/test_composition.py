@@ -213,16 +213,16 @@ def test_the_logs_of_the_region_move_the_table_and_the_nearer_ones_more(
     assert here["granite"][0][marl] > 0.9
     assert here["granite"][1] == pytest.approx(composition.table["granite"][1])
     # At region_distance_m its 1,000 rows count for 1,000 / e, beside Spain's table_rows.
-    weight = 1000 / math.e
-    assert there["granite"][0][marl] == pytest.approx(
-        weight / (weight + composition.kernel.table_rows)
-    )
-    assert there["granite"][0][granite] == pytest.approx(1 - there["granite"][0][marl])
+    weight, spain = 1000 / math.e, composition.kernel.table_rows
+    usual = composition.table["granite"][0]
+    total = weight + spain
+    assert there["granite"][0][marl] == pytest.approx((weight + spain * usual[marl]) / total)
+    assert there["granite"][0][granite] == pytest.approx(spain * usual[granite] / total)
     # Far from every region, and with none, the table is Spain's.
     for table in (far, regional_table(0, 0, composition, [])):
         for key, shares in composition.table.items():
-            for band, usual in zip(table[key], shares, strict=True):
-                assert band == pytest.approx(usual, abs=0.01)
+            for band, expected in zip(table[key], shares, strict=True):
+                assert band == pytest.approx(expected, abs=0.01)
 
 
 def test_a_place_with_no_log_near_takes_the_region_s_ground(
@@ -275,12 +275,16 @@ def test_the_check_estimates_each_borehole_without_its_own_log(
     assert sum(b.rows for b in result.map_by_share) == 128
 
 
-def test_a_borehole_at_the_same_place_is_no_evidence(composition: CompositionSettings) -> None:
-    side = composition.calibration.block_m
-    apart = composition.calibration.same_well_m
+@pytest.mark.parametrize("two_sources", [False, True])
+def test_a_borehole_at_the_same_place_is_no_evidence(
+    composition: CompositionSettings, two_sources: bool
+) -> None:
+    side, calibration = composition.calibration.block_m, composition.calibration
+    # Two archives put one borehole some hundred metres apart.
+    apart = calibration.same_well_other_source_m if two_sources else calibration.same_well_m
     twins = [
-        SampleWell(_well(composition, x, "gypsum"), (_index(composition, "marl"),))
-        for x in (1000.0, 1000.0 + apart)
+        SampleWell(_well(composition, x, "gypsum"), (_index(composition, "marl"),), iryda)
+        for x, iryda in ((1000.0, False), (1000.0 + apart, two_sources))
     ]
     others = [
         SampleWell(_well(composition, side * k + 5, "marl"), (_index(composition, "marl"),))
@@ -289,6 +293,8 @@ def test_a_borehole_at_the_same_place_is_no_evidence(composition: CompositionSet
     result = check([*twins, *others], ROW_M, composition)
     assert result.right == pytest.approx(8 / 10)
     assert result.by_share == ()  # no usable neighbour anywhere
+    assert result.inventory_right == pytest.approx(8 / 9 if two_sources else 8 / 10)
+    assert result.iryda_right == (0 if two_sources else None)
 
 
 def test_the_usual_table_carries_the_surface_down_where_no_log_speaks(
@@ -580,6 +586,22 @@ async def test_the_sample_reads_a_cluster_per_square(settings: Settings, tmp_pat
     limestone = _index(settings.composition, "carbonate")
     assert {w.surface for w in sample.wells} != {()}
     assert all((w.well.rows[:4, limestone] == 0).all() for w in sample.wells)
+
+
+async def test_the_sample_takes_in_every_old_borehole_of_the_square(
+    settings: Settings, tmp_path: Path
+) -> None:
+    async with CatalogueClient(
+        settings.sources, "test", FakeSpain(iryda=True).transport()
+    ) as client:
+        service = CompositionCheckService(client, _coarse(settings), FileCache(tmp_path))
+        sample = await service.sample(1000, lambda _: None)
+    # One with layers in each square; the one whose sheet has none is left out.
+    old = [w for w in sample.wells if w.iryda]
+    assert len(old) == len(sample.wells) - len(old) > 0
+    assert sample.failed == 0
+    coarse = _index(settings.composition, "coarse")
+    assert all(w.well.rows[0, coarse] == 1 and w.surface for w in old)
 
 
 @pytest.mark.parametrize(

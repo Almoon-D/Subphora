@@ -19,6 +19,7 @@ from subphora.domain.comparison import (
     AreaComparison,
     GroundComparison,
     GroundState,
+    GroundTest,
     GroundUnit,
     SpotComparison,
     WaterComparison,
@@ -93,7 +94,7 @@ def compare_area(
             _zone(rank, zone, found, codes, units, cell_m2)
             for rank, zone in enumerate(found.zones, start=1)
         ),
-        ground=_ground(inputs, found, codes, units, classes, materials, cell_m2),
+        ground=_ground(inputs, found, codes, units, classes, materials, cell_m2, settings),
         water=WaterComparison(
             state=WaterState.FLAT if found.step_m is None else WaterState.DIFFERS,
             relief_m=found.relief_m,
@@ -154,6 +155,7 @@ def _ground(
     classes: Sequence[float | None],
     materials: MaterialsSettings,
     cell_m2: float,
+    settings: ComparisonSettings,
 ) -> GroundComparison:
     if inputs.lithology is None:
         return GroundComparison(state=GroundState.UNAVAILABLE, detail=inputs.failure)
@@ -176,8 +178,18 @@ def _ground(
         state = GroundState.ALIKE
     else:
         state = GroundState.UNKNOWN
+    tested = settings.ground.tested
     return GroundComparison(
         state=state,
+        tested=GroundTest(
+            pairs=tested.pairs,
+            within_m=tested.within_m,
+            right=tested.right,
+            low=tested.low,
+            high=tested.high,
+        )
+        if found.ground_differs
+        else None,
         units=tuple(sorted(listed, key=lambda u: -u.area_m2)),
         source=inputs.ground_source,
     )

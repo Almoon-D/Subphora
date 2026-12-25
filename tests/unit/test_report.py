@@ -10,6 +10,7 @@ import json
 import re
 import uuid
 import zipfile
+from datetime import UTC, datetime
 from pathlib import Path
 from typing import Any
 
@@ -25,7 +26,9 @@ from subphora.domain.aoi import AreaOfInterest
 from subphora.domain.comparison import AreaComparison, GroundState
 from subphora.domain.field import ObservationKind
 from subphora.domain.legal import LegalState
+from subphora.domain.old_boreholes import OldBorehole, OldBoreholes, PumpingTest
 from subphora.domain.parcel_map import AreaAnalysis
+from subphora.domain.provenance import Provenance
 from subphora.domain.validation import NO_BODY
 from subphora.model.validation import not_validated
 from subphora.report.catalogue import Catalogue, CatalogueError
@@ -158,8 +161,8 @@ async def test_the_report_and_pack_hold_everything_with_depth_and_field_records(
         assert f"Candidato {candidate['rank']}" in text
     # Where to look first and why, before the means; each candidate with its zone.
     assert "Empieza por la zona 1" in text
-    assert "Su terreno suele dar mejor el agua: Areniscas" in text
-    assert "no está demostrado con pozos" in text
+    assert "En teoría, su terreno es el que mejor deja pasar el agua: Areniscas" in text
+    assert "no está demostrado" in text
     assert "Zona 1 de 2" in text
     assert text.index("Empieza por la zona 1") < text.index("Índice 0,")
     assert "Profundidad del agua: unos" in text
@@ -370,6 +373,55 @@ def test_the_report_says_plainly_that_no_spot_stands_out_and_what_was_not_tested
     assert "solo orientativa" in two
     # Ground the map does not name is said to be left out.
     assert "Sin comparar: 2" in zones_section(farm(40, ("Margas", None)).answer)
+
+
+def test_the_report_says_the_order_of_the_grounds_is_not_proven() -> None:
+    by_ground = zones_section(farm(2, ("Margas", "Gravas")).answer)
+    assert "En teoría, su terreno es el que mejor deja pasar el agua: Gravas" in by_ground
+    assert "329 parejas de sondeos a menos de 2 km" in by_ground
+    assert "no está demostrado" in by_ground
+
+
+def boreholes_section(found: OldBoreholes | None) -> str:
+    writer = _Writer.__new__(_Writer)
+    writer.c = catalogue()
+    writer.analysis = AreaAnalysis.model_construct(old_boreholes=found)
+    return writer.old_boreholes()
+
+
+def test_the_report_lists_the_old_boreholes_as_facts_and_what_is_missing() -> None:
+    assert boreholes_section(None) == ""
+    source = Provenance(
+        service_id="igme-iryda",
+        publisher="IGME",
+        attribution="IGME",
+        retrieved_at=datetime(2026, 12, 25, tzinfo=UTC),
+    )
+    tested = OldBorehole(
+        id="iryda-1",
+        place="LA VEGA",
+        distance_m=1200,
+        depth_m=60,
+        year=1965,
+        remark="AGUA <SALADA>",
+        test=PumpingTest(flow_l_s=15.5, drawdown_m=4.8, year=1966),
+    )
+    bare = OldBorehole(
+        id="iryda-2", place=None, distance_m=3000, depth_m=90, year=None, remark=None, test=None
+    )
+    text = boreholes_section(
+        OldBoreholes(searched_m=5000, complete=True, provenance=source, boreholes=(tested, bare))
+    )
+    assert "dio 15,5 litros por segundo y el agua bajó 4,8 m" in text
+    assert "AGUA &lt;SALADA&gt;" in text
+    assert "Sin prueba de bombeo" in text
+    assert "puede ser muy distinto" in text
+    assert "puede faltar alguno" not in text
+    none = OldBoreholes(searched_m=5000, complete=True, provenance=None, boreholes=())
+    assert "No hay ninguno con sitio conocido a menos de 5 km" in boreholes_section(none)
+    failed = boreholes_section(none.model_copy(update={"complete": False}))
+    assert "No hay ninguno" not in failed
+    assert "puede faltar alguno" in failed
 
 
 def zones_legend(comparison: AreaComparison | None) -> str:

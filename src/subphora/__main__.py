@@ -137,6 +137,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     composition_check.add_argument(
         "--wells", type=int, metavar="N", help="boreholes to ask for instead of the configured"
     )
+    comparison = sub.add_parser("comparison", help="the spots of an area compared (decision 0060)")
+    comparison.add_subparsers(dest="comparison_command", required=True).add_parser(
+        "check",
+        help="whether the better ground gave more water in IRYDA's old pumping tests (reads "
+        "IGME; about half an hour, less after `composition check`)",
+    )
     field = sub.add_parser("field", help="the field observations synced to this server")
     field_sub = field.add_subparsers(dest="field_command", required=True)
     field_sub.add_parser(
@@ -182,6 +188,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _piezometry_import(settings, args.file)
     if args.command == "composition":
         return _composition_check(settings, args.wells)
+    if args.command == "comparison":
+        return _ground_check(settings)
     if args.command == "field":
         return _field_summary(settings)
     if args.command == "wells":
@@ -657,8 +665,46 @@ def _composition_check(settings: Settings, wells: int | None) -> int:
             f"(from the map alone {result.map_right:.0%}; the surface carried down "
             f"{result.surface_right:.0%}; always the commonest {result.commonest_right:.0%})"
         )
+        for name, right in (
+            ("the inventory", result.inventory_right),
+            ("the land-reform institute (IRYDA)", result.iryda_right),
+        ):
+            if right is not None:
+                print(f"  on the boreholes of {name}: {right:.0%}")
         print("# for config/defaults/composition.yaml:")
         print(as_config(result, settings))
+        return 0
+
+    return asyncio.run(run())
+
+
+def _ground_check(settings: Settings) -> int:
+    from subphora.config import REPO_ROOT
+    from subphora.services.ground_check import GroundCheckService
+    from subphora.store import FileCache
+
+    async def run() -> int:
+        async with CatalogueClient(settings.sources, __version__) as client:
+            cache = FileCache(settings.store.cache_path(REPO_ROOT))
+            service = GroundCheckService(client, settings, cache)
+            sample = await service.sample(print)
+        if sample.failed:
+            print(f"{sample.failed} requests got no answer; run it again to read them")
+        result = service.measure(sample)
+        if result is None:
+            print("FAILED: no two boreholes with a pumping test to compare")
+            return EXIT_FAILED_CHECK
+        ground = settings.comparison.ground
+        print(
+            f"{result.pairs} pairs up to {ground.tested.within_m:g} m apart: the better ground "
+            f"gave more water {result.right:.0%} of the time ({ground.tested.interval:.0%}: "
+            f"{result.low:.0%} to {result.high:.0%})"
+        )
+        print("# for config/defaults/comparison.yaml, ground.tested:")
+        for name in ("boreholes", "pairs"):
+            print(f"{name}: {getattr(result, name)}")
+        for name in ("right", "low", "high"):
+            print(f"{name}: {getattr(result, name):.2f}")
         return 0
 
     return asyncio.run(run())

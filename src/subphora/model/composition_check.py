@@ -39,6 +39,8 @@ class SampleWell:
 
     well: LoggedWell
     surface: tuple[int, ...]
+    # Of the inventory, or of the land-reform institute (decision 0068).
+    iryda: bool = False
 
 
 @dataclass(frozen=True, slots=True)
@@ -58,6 +60,9 @@ class Check:
     commonest_right: float
     # The mean of -ln(share given to what was crossed): lower is better.
     log_loss: float
+    # The share of rows right on the boreholes of each source; None without any.
+    inventory_right: float | None
+    iryda_right: float | None
     # Per band of the first group's share: rows a neighbour's log reaches, and every row
     # estimated without any log.
     by_share: tuple[CheckBand, ...]
@@ -146,16 +151,17 @@ def _neighbours(
 ) -> list[list[LoggedWell]]:
     """Each well's neighbours, nearest first, as the page would use them."""
     places = np.array([(s.well.x, s.well.y) for s in sample])
+    iryda = np.array([s.iryda for s in sample])
+    calibration = composition.calibration
     found = []
-    for x, y in places:
+    for (x, y), own in zip(places, iryda, strict=True):
         gaps = np.hypot(places[:, 0] - x, places[:, 1] - y)
+        same = np.where(iryda == own, calibration.same_well_m, calibration.same_well_other_source_m)
         order = np.argsort(gaps, kind="stable")
         usable = [
-            sample[i].well
-            for i in order
-            if composition.calibration.same_well_m < gaps[i] <= composition.logs.max_distance_m
+            sample[i].well for i in order if same[i] < gaps[i] <= composition.logs.max_distance_m
         ]
-        found.append(usable[: composition.logs.max_wells])
+        found.append(usable[: composition.logs.max_wells + composition.iryda.max_wells])
     return found
 
 
@@ -187,6 +193,7 @@ def check(sample: Sequence[SampleWell], row_m: float, composition: CompositionSe
     reached: list[bool] = []
     surfaces: list[int | None] = []
     depths: list[int] = []
+    institute: list[bool] = []
     commonest: list[int] = []
     for item, fold, logs in zip(sample, folds, neighbours, strict=True):
         rows = item.well.rows
@@ -201,6 +208,7 @@ def check(sample: Sequence[SampleWell], row_m: float, composition: CompositionSe
             unaided.append(alone[row])
             reached.append(result.logs[row] > 0)
             crossed.append(shares)
+            institute.append(item.iryda)
             given.append(result.shares[row])
             surfaces.append(item.surface[0] if item.surface else None)
             depths.append(band_of((row + 0.5) * row_m, composition.bands_m))
@@ -214,6 +222,7 @@ def check(sample: Sequence[SampleWell], row_m: float, composition: CompositionSe
 
     starts = composition.calibration.reliability_from
     depth_band = np.array(depths)
+    own = np.array(institute)
     return Check(
         wells=len(sample),
         rows=len(truth),
@@ -222,6 +231,8 @@ def check(sample: Sequence[SampleWell], row_m: float, composition: CompositionSe
         surface_right=float(np.mean(surface_right)),
         commonest_right=float(np.mean(truth[index, commonest] > 0)),
         log_loss=float(-(truth * np.log(np.maximum(guess, _LEAST_SHARE))).sum(axis=1).mean()),
+        inventory_right=None if own.all() else float(right[~own].mean()),
+        iryda_right=float(right[own].mean()) if own.any() else None,
         by_share=_by_band(starts, share_band[near], right[near]),
         map_by_share=_by_band(starts, map_band, map_right),
         by_depth=_by_band(composition.bands_m, depth_band, right),

@@ -56,8 +56,29 @@ class GroundUnit(DomainModel):
         return self
 
 
+class GroundTest(DomainModel):
+    """How far the order of the grounds was tested: old pumping tests of boreholes near each
+    other, on grounds as different as those the comparison tells apart."""
+
+    pairs: int = Field(gt=0)
+    within_m: float = Field(gt=0)
+    # The share of pairs where the better ground gave more water, and its interval: one that
+    # holds 0.5 does not tell the order from chance.
+    right: float = Field(ge=0, le=1)
+    low: float = Field(ge=0, le=1)
+    high: float = Field(ge=0, le=1)
+
+    @model_validator(mode="after")
+    def _ordered(self) -> Self:
+        if not self.low <= self.right <= self.high:
+            raise ValueError("a share lies within its interval")
+        return self
+
+
 class GroundComparison(DomainModel):
     state: GroundState
+    # None where the ground orders nothing, and in an analysis made before the test.
+    tested: GroundTest | None = None
     # Why the map was not read.
     detail: str | None = None
     units: tuple[GroundUnit, ...] = ()
@@ -68,6 +89,8 @@ class GroundComparison(DomainModel):
         unavailable = self.state is GroundState.UNAVAILABLE
         if unavailable != (self.source is None) or unavailable != (self.detail is not None):
             raise ValueError("the ground has its source, or says why it was not read")
+        if self.tested is not None and self.state is not GroundState.DIFFERS:
+            raise ValueError("only an order of the grounds is tested")
         if unavailable and self.units:
             raise ValueError("a map not read has no units")
         return self

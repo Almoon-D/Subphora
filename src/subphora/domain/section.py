@@ -242,7 +242,7 @@ class CrossSection(DomainModel):
     water_table: tuple[WaterTablePoint, ...]
     columns: tuple[SectionColumn, ...] = Field(min_length=1)
     # Per dataset: terrain, lithology, bedding, faults, boreholes, groundwater_bodies,
-    # borehole_logs.
+    # borehole_logs, iryda.
     sources: dict[str, InputSource]
     # The sources of the piezometric levels behind the water table.
     levels: tuple[LevelsSource, ...]

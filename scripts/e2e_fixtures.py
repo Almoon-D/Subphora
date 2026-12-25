@@ -200,7 +200,7 @@ async def main(root: Path) -> None:
     await rainfall(settings, root)
     point = json.loads((FIXTURES / "area-point-daimiel.json").read_text(encoding="utf-8"))
     campos = json.loads((FIXTURES / "area-sigpac-campos.json").read_text(encoding="utf-8"))
-    transport = FakeSpain(whole_body=True).transport()
+    transport = FakeSpain(whole_body=True, iryda=True).transport()
     with ThreadPoolExecutor(max_workers=1) as executor:
         app = create_app(
             settings,

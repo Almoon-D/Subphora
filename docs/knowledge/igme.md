@@ -3,7 +3,8 @@
 Host `mapas.igme.es` (ArcGIS Server: `…/gis/services/<folder>/<service>/MapServer/WMSServer`
 for WMS, `…/gis/rest/services/<folder>/<service>/MapServer/<layer>/query` for queries).
 Catalogue ids: `igme-magna-wms`, `igme-geode-wms`, `igme-permeability-wms`,
-`igme-lithostrat-wms`, `igme-hydrogeo-wms`, `igme-water-points-wms`, `igme-rest`, `igme-boreholes`. Findings observed on 2026-11-24.
+`igme-lithostrat-wms`, `igme-hydrogeo-wms`, `igme-water-points-wms`, `igme-rest`, `igme-boreholes`,
+`igme-iryda`. Findings observed on 2026-11-24.
 
 ## The host
 
@@ -147,10 +148,29 @@ Catalogue ids: `igme-magna-wms`, `igme-geode-wms`, `igme-permeability-wms`,
     been pumped; null in about 93 %). An empty list: no reading. Of 360 points of the inventory
     asked, 63 % had one; most are of the 1970s (median year 1977). `(GET, 2026-12-25)`
   - Terms: IGME's general licence (2022): free reuse, also commercial, citing the source.
-- IRYDA boreholes (`BasesDatos/IGME_SondeosIRYDA`): `NIVEL_AGUA`, `F_NIVEL`, `TRANSMISIV`,
-  `PROFUNDIDA`, `Z`, `NATUR_SOND`, `MET_PERFOR`, `url_inform` (scanned report): historical
-  boreholes with a water level and transmissivity — useful labels for session 07.
-  `(GET /IGME_SondeosIRYDA/MapServer/0?f=json, 2026-11-24)`
+- IRYDA boreholes, drilled by the State for irrigation, mostly in the 1960s and 1970s
+  `(GET, 2026-12-25)`:
+  - Index `BasesDatos/IGME_SondeosIRYDA/MapServer/0`: 2,436 points with `TOPONIMIA`, `NATUR_SOND`,
+    `PROFUNDIDA` (depth), `Z` (0 is blank), `FE_INI_TR` and `FE_FIN_TR` (milliseconds),
+    `OB_SONDEO` (remark, cut at 254 letters) and `url_inform`, whose last number is the sheet's
+    (`NUMSONDEO` differs from it in 10). The layer cannot page: `orderByFields` or `resultOffset`
+    is refused; one answer holds up to 1,000.
+  - Sheet `https://info.igme.es/sondeosIryda/Consulta/Sondeo/{number}`: one HTML page, no key,
+    allowed by `robots.txt`. All 2,436 were read: 2,424 have the layers crossed with depths, 975 a
+    usable pumping test (flow, level at rest and while pumping). Levels below the borehole's own
+    bottom exist (a typing error): left out. Terms: IGME's general licence.
+  - A position may be a stand-in: 292 boreholes lie on 25 points that 5 to 46 of them share, with
+    unrelated names and mostly no altitude. `MED_COORD` does not tell them apart. Alone or in
+    groups of 2-4 (one site), the altitude on the sheet is within 5-7 m of the ground's in the
+    middle case, 50 m or more off in about 1 of 10.
+  - Its boreholes that are also in the inventory lie 100-300 m from their other position (an old
+    datum): the same depth within 500 m is taken as the same borehole.
+  - Two of them under 2 km apart give, per metre the water falls, flows 1.7 times different in
+    the middle case and 3 times or more in one of four: what one gave does not say what another
+    will.
+- SIGEOF, old geophysics (`(GET, manual read 2026-12-25)`): the positions of 11,849 electrical
+  soundings are public; the measurements are served only on IGME's own network, on request to
+  sigeof@igme.es.
 - MITECO's "Catálogo de sondeos" is in `miteco-basins.md`.
 
 ## 3D geological models

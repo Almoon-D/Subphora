@@ -9,6 +9,7 @@ import { formatNumber, lookup, t } from "../i18n/index.ts";
 import { LegalPanel, useLegal } from "../legal/LegalPanel.tsx";
 import { InfoPanel, type Tap } from "../map/InfoPanel.tsx";
 import type { NextStep, Spot } from "../map/next.ts";
+import { OldBoreholesSection } from "../parcel/OldBoreholes.tsx";
 import { AreaData, Candidates } from "../parcel/ParcelPanel.tsx";
 import { analysisOf, type ParcelView } from "../parcel/parcel.ts";
 import { ZonesSection } from "../parcel/Zones.tsx";
@@ -217,6 +218,12 @@ export function LandView(props: Props) {
                   : t("land.noCandidates")}</summary>
               <Candidates analysis={analysis} legend={zones} onGo={onGo} />
             </details>
+            {analysis.old_boreholes && (
+              <details className="more">
+                <summary>{t("land.oldBoreholes")}</summary>
+                <OldBoreholesSection found={analysis.old_boreholes} />
+              </details>
+            )}
           </>
         )}
       </>

@@ -335,6 +335,8 @@ test.describe("without permission to locate", () => {
     await expect(page.getByRole("alert").filter({ hasText: "No hay permiso para usar tu posición" })).toBeVisible();
     await expect(page.locator(".map")).toHaveAttribute("data-field", "nofix");
     await writeNote(page, "Sin posición");
+    // The count is 0 before the note is counted too: what the server got says it was sent.
+    await expect.poll(() => server.records.size).toBe(1);
     await expect(outbox(page)).toHaveAttribute("data-unsynced", "0");
     const [stored] = [...server.records.values()].map((b) => JSON.parse(b) as Record<string, unknown>);
     expect(stored).toMatchObject({ kind: "note", text: "Sin posición", position: null });

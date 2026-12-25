@@ -749,7 +749,15 @@ class SectionService:
             settings.model.confidence,
         )
         rows = len(columns[0].cells)
-        composer = Composer(settings, downloaded.boreholes, downloaded.logs, section.row_m, rows)
+        composer = Composer(
+            settings,
+            downloaded.boreholes,
+            downloaded.logs,
+            section.row_m,
+            rows,
+            window.crs,
+            line.point_at(line.length / 2),
+        )
         composition = composer.composition(
             [
                 None

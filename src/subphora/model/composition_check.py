@@ -1,11 +1,12 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
 """How often the estimated composition is right, measured on boreholes it has not seen
-(decision 0061), and the table of what Spain's logs usually cross.
+(decision 0061), the table of what Spain's logs usually cross, and what those of each square
+crossed (decision 0064).
 
 Spain is cut into squares; whole squares are held out in turn. Each borehole held out is
-estimated from the table of the other squares and from its neighbours' logs, never its own
-nor one so near that it is the same borehole. A row is right when its first group is among
-those the borehole crossed there.
+estimated from the table and the regions of the other squares and from its neighbours' logs,
+never its own nor one so near that it is the same borehole. A row is right when its first
+group is among those the borehole crossed there.
 """
 
 import math
@@ -16,8 +17,15 @@ from dataclasses import dataclass
 import numpy as np
 import numpy.typing as npt
 
-from subphora.config.composition import UNNAMED, CompositionSettings
-from subphora.model.composition import LoggedWell, Shares, band_of, estimate, usual_rows
+from subphora.config.composition import UNNAMED, CompositionSettings, Region
+from subphora.model.composition import (
+    LoggedWell,
+    Shares,
+    band_of,
+    estimate,
+    regional_table,
+    usual_rows,
+)
 
 # A share of nothing would make the loss infinite.
 _LEAST_SHARE = 1e-4
@@ -57,6 +65,7 @@ class Check:
     # Rows and share right per depth band.
     by_depth: tuple[CheckBand, ...]
     table: Table
+    regions: tuple[Region, ...]
 
 
 def usual_table(
@@ -88,9 +97,43 @@ def usual_table(
     return table
 
 
-def _folds(sample: Sequence[SampleWell], composition: CompositionSettings) -> list[int]:
+def _squares(
+    sample: Sequence[SampleWell], composition: CompositionSettings
+) -> list[tuple[int, int]]:
     side = composition.calibration.block_m
-    squares = [(int(s.well.x // side), int(s.well.y // side)) for s in sample]
+    return [(int(s.well.x // side), int(s.well.y // side)) for s in sample]
+
+
+def regions_of(
+    sample: Sequence[SampleWell], row_m: float, composition: CompositionSettings
+) -> tuple[Region, ...]:
+    """What the logs of each square crossed, at their mean place."""
+    grouped: dict[tuple[int, int], list[LoggedWell]] = {}
+    for item, square in zip(sample, _squares(sample, composition), strict=True):
+        if not np.isnan(item.well.rows).all():
+            grouped.setdefault(square, []).append(item.well)
+    regions = []
+    for _, wells in sorted(grouped.items()):
+        crossed = np.zeros((len(composition.bands_m), len(composition.groups)))
+        for well in wells:
+            for row, shares in enumerate(np.nan_to_num(well.rows)):
+                crossed[band_of((row + 0.5) * row_m, composition.bands_m)] += shares
+        regions.append(
+            Region(
+                east_m=float(np.mean([w.x for w in wells])),
+                north_m=float(np.mean([w.y for w in wells])),
+                crossed={
+                    group.id: crossed[:, i].tolist()
+                    for i, group in enumerate(composition.groups)
+                    if crossed[:, i].any()
+                },
+            )
+        )
+    return tuple(regions)
+
+
+def _folds(sample: Sequence[SampleWell], composition: CompositionSettings) -> list[int]:
+    squares = _squares(sample, composition)
     order = sorted(set(squares))
     # A seeded shuffle of squares, not a secret.
     random.Random(composition.calibration.seed).shuffle(order)
@@ -120,12 +163,12 @@ def check(sample: Sequence[SampleWell], row_m: float, composition: CompositionSe
     if all(np.isnan(s.well.rows).all() for s in sample):
         raise ValueError("no borehole of the sample has a log with depths")
     folds = _folds(sample, composition)
-    tables = {
-        fold: usual_table(
-            [s for s, f in zip(sample, folds, strict=True) if f != fold], row_m, composition
-        )
+    others = {
+        fold: [s for s, f in zip(sample, folds, strict=True) if f != fold]
         for fold in sorted(set(folds))
     }
+    tables = {fold: usual_table(rest, row_m, composition) for fold, rest in others.items()}
+    regions = {fold: regions_of(rest, row_m, composition) for fold, rest in others.items()}
     usual = {
         fold: int(
             np.nansum(
@@ -147,7 +190,7 @@ def check(sample: Sequence[SampleWell], row_m: float, composition: CompositionSe
     commonest: list[int] = []
     for item, fold, logs in zip(sample, folds, neighbours, strict=True):
         rows = item.well.rows
-        table = tables[fold]
+        table = regional_table(item.well.x, item.well.y, composition, regions[fold], tables[fold])
         result = estimate(
             item.well.x, item.well.y, item.surface, logs, row_m, len(rows), composition, table
         )
@@ -183,6 +226,7 @@ def check(sample: Sequence[SampleWell], row_m: float, composition: CompositionSe
         map_by_share=_by_band(starts, map_band, map_right),
         by_depth=_by_band(composition.bands_m, depth_band, right),
         table=usual_table(sample, row_m, composition),
+        regions=regions_of(sample, row_m, composition),
     )
 
 
@@ -207,4 +251,4 @@ def _by_band(
     )
 
 
-__all__ = ["Check", "CheckBand", "SampleWell", "check", "usual_table"]
+__all__ = ["Check", "CheckBand", "SampleWell", "check", "regions_of", "usual_table"]

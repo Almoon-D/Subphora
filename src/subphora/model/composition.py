@@ -7,8 +7,9 @@ at a place and a depth. Two kinds of evidence are added up:
 - **Boreholes near it with a log**: what each one crossed at the same depth below the
   ground, with a weight exp(-distance / ``kernel.distance_m``). A log that ends above that
   depth says nothing there.
-- **What Spain's logs usually cross** at that depth under the material the geological map
-  names at the surface (``table``), with the weight ``kernel.prior_weight``.
+- **What logs usually cross** at that depth, with the weight ``kernel.prior_weight``: those
+  of the region (``regions``, decision 0064), the nearer the more, over Spain's under the
+  material the geological map names at the surface (``table``).
 
 The result is each group's share of the total weight. A share is not a probability: how
 often the first group is right at each share was measured on boreholes left out of the sum
@@ -23,10 +24,12 @@ from typing import Literal
 import numpy as np
 from numpy.typing import NDArray
 
-from subphora.config.composition import UNNAMED, CompositionSettings, RockGroup
+from subphora.config.composition import UNNAMED, CompositionSettings, Region, RockGroup
 from subphora.config.materials import MaterialsSettings
 from subphora.model.materials import materials_in
 
+# Per surface group (or "unnamed") and depth band, the share of each group.
+type Table = Mapping[str, Sequence[Sequence[float]]]
 # Rows x groups.
 type Shares = NDArray[np.float64]
 
@@ -105,15 +108,44 @@ def band_of(value: float, starts: Sequence[float]) -> int:
     return max(i for i, start in enumerate(starts) if value >= start)
 
 
+def regional_table(
+    x: float,
+    y: float,
+    composition: CompositionSettings,
+    regions: Sequence[Region] | None = None,
+    table: Table | None = None,
+) -> Table:
+    """The table for a place (in the CRS of the first national grid): Spain's, moved
+    towards what the logs of the squares around crossed whatever lay at the surface. Far
+    from every square it stays Spain's."""
+    regions = composition.regions if regions is None else regions
+    table = composition.table if table is None else table
+    kernel = composition.kernel
+    of = {g.id: i for i, g in enumerate(composition.groups)}
+    crossed = np.zeros((len(composition.bands_m), len(composition.groups)))
+    for region in regions:
+        gap = math.hypot(region.east_m - x, region.north_m - y)
+        weight = math.exp(-gap / kernel.region_distance_m)
+        for group, rows in region.crossed.items():
+            crossed[:, of[group]] += weight * np.array(rows)
+    return {
+        key: (
+            (crossed + kernel.table_rows * np.array(bands))
+            / (crossed.sum(axis=1, keepdims=True) + kernel.table_rows)
+        ).tolist()
+        for key, bands in table.items()
+    }
+
+
 def usual_rows(
     surface: Sequence[int],
     row_m: float,
     rows: int,
     composition: CompositionSettings,
-    table: Mapping[str, Sequence[Sequence[float]]] | None = None,
+    table: Table | None = None,
 ) -> Shares:
-    """What the logs of Spain cross under a surface whose text names these groups, the
-    first being its main one (rows x groups): that group's rows of the table, and the
+    """What logs usually cross under a surface whose text names these groups, the first
+    being its main one (rows x groups): that group's rows of the table, and the
     named groups themselves carried down with the weight ``kernel.surface_share``."""
     table = composition.table if table is None else table
     key = composition.groups[surface[0]].id if surface else UNNAMED
@@ -147,7 +179,7 @@ def estimate(
     row_m: float,
     rows: int,
     composition: CompositionSettings,
-    table: Mapping[str, Sequence[Sequence[float]]] | None = None,
+    table: Table | None = None,
 ) -> Estimate:
     kernel = composition.kernel
     total = kernel.prior_weight * usual_rows(surface, row_m, rows, composition, table)
@@ -183,10 +215,12 @@ __all__ = [
     "LogLayer",
     "LoggedWell",
     "Shares",
+    "Table",
     "band_of",
     "estimate",
     "groups_in",
     "log_rows",
+    "regional_table",
     "right_share",
     "usual_rows",
     "water_of",

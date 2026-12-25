@@ -23,13 +23,14 @@ from subphora.domain.composition import (
     CompositionGroup,
     LogStretch,
 )
-from subphora.geo.grid import Bounds
+from subphora.geo.grid import Bounds, transform_xy
 from subphora.model.composition import (
     LoggedWell,
     LogLayer,
     estimate,
     groups_in,
     log_rows,
+    regional_table,
     right_share,
     water_of,
 )
@@ -118,7 +119,8 @@ class LogReader:
 
 
 class Composer:
-    """Estimates columns from the logs read, all in one projected CRS."""
+    """Estimates columns from the logs read, all in one projected CRS, around ``centre``:
+    what the region's logs cross is read once there."""
 
     def __init__(
         self,
@@ -127,8 +129,12 @@ class Composer:
         logs: Logs,
         row_m: float,
         rows: int,
+        crs: str,
+        centre: tuple[float, float],
     ) -> None:
         self._settings = settings
+        place = transform_xy(*centre, crs, settings.national.grids[0].crs)
+        self._table = regional_table(*place, settings.composition)
         self._row_m = row_m
         self._rows = rows
         self._asked = logs.asked
@@ -159,6 +165,7 @@ class Composer:
             self._row_m,
             self._rows,
             composition,
+            self._table,
         )
         order = np.argsort(-found.shares, axis=1, kind="stable")
         rows = np.arange(self._rows)

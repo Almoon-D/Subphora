@@ -9,6 +9,8 @@
   height into bands at least ``min_relief_m`` apart, the lowest first.
 - A zone is a group and a band. The ground goes first because the height only compares
   spots of one aquifer: the lowest marl of a farm is not better than its gravel terrace.
+- The bands are cuts in a height that changes little by little, so a map draws the shade of
+  the height itself; between two groups the ground does change, and so does the colour.
 - One zone means that nothing tells the spots apart: there is then no rating at all.
 """
 
@@ -27,6 +29,9 @@ type Mask = NDArray[np.bool_]
 
 # The heights of a group are taken between these percentiles, so one odd cell sets nothing.
 _LOWEST, _HIGHEST = 2.0, 98.0
+# The shade of the line between two zones, and the top of a group's shades.
+ZONE_LINE = -1.0
+_BELOW_ONE = 0.999
 
 
 @dataclass(frozen=True, slots=True)
@@ -36,6 +41,8 @@ class ZoneCells:
     group: int
     band: int
     cells: Mask
+    # The metres its group rises; None when the group is too flat to be split.
+    relief_m: float | None
 
 
 @dataclass(frozen=True, slots=True)
@@ -137,7 +144,7 @@ def compare_spots(
         most_relief = max(most_relief, relief)
         bands = min(bands_each, math.floor(relief / water.min_relief_m))
         if bands < 2:
-            zones.append(ZoneCells(group=group, band=0, cells=cells))
+            zones.append(ZoneCells(group=group, band=0, cells=cells, relief_m=None))
             continue
         above = np.maximum(0.0, ground_m - low)
         heights[cells] = above[cells]
@@ -148,7 +155,7 @@ def compare_spots(
         for band in range(bands):
             of_band = cells & (band_grid == band)
             if of_band.any():
-                zones.append(ZoneCells(group=group, band=band, cells=of_band))
+                zones.append(ZoneCells(group=group, band=band, cells=of_band, relief_m=relief))
     rating = np.full(ground_m.shape, np.nan, dtype=np.float32)
     if len(zones) < 2:
         zones = []
@@ -164,3 +171,29 @@ def compare_spots(
         above_m=heights,
         left_out=inside & (group_grid < 0),
     )
+
+
+def zone_shades(
+    zone_of: NDArray[np.int64],
+    groups: Sequence[int],
+    reliefs: Sequence[float | None],
+    above_m: FloatGrid,
+    line_share: float,
+) -> FloatGrid:
+    """What the map draws at each cell: its group plus how far up the group's own rise it
+    lies (0 the lowest, just under 1 the highest, the middle in a flat group), so a shade
+    changes with the height and a whole number is another ground. ``zone_of`` is each
+    cell's place in ``groups`` and ``reliefs``, -1 where not compared (NaN here). Negative
+    is the line between two zones, ``line_share`` of the longer side wide."""
+    shades = np.full(zone_of.shape, np.nan, dtype=np.float32)
+    for place, (group, relief) in enumerate(zip(groups, reliefs, strict=True)):
+        cells = zone_of == place
+        share = np.full(int(cells.sum()), 0.5) if relief is None else above_m[cells] / relief
+        shades[cells] = group + np.clip(share, 0.0, _BELOW_ONE)
+    width = max(1, round(line_share * max(zone_of.shape)))
+    for axis in (0, 1):
+        zones, drawn = np.moveaxis(zone_of, axis, 0), np.moveaxis(shades, axis, 0)
+        for step in range(1, width + 1):
+            here, there = zones[:-step], zones[step:]
+            drawn[:-step][(here >= 0) & (there >= 0) & (here != there)] = ZONE_LINE
+    return shades

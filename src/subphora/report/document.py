@@ -21,6 +21,7 @@ from importlib import resources
 from weasyprint import CSS, HTML, URLFetcher
 
 from subphora.config import ReportSettings
+from subphora.config.comparison import ZoneLayer
 from subphora.domain.comparison import AreaComparison, GroundState, WaterComparison, Zone
 from subphora.domain.depth import DepthEstimate, DrillingCost, LevelsSource
 from subphora.domain.legal import Finding, LegalState, LegalStatus, RuleSource
@@ -376,13 +377,8 @@ class _Writer:
 
     def _legend(self, figure: MapFigure) -> str:
         c, layer = self.c, figure.layer
-        if layer.unit == "zone":
-            # An order, not a quantity: its colours have no figures (the caption reads them).
-            swatches = "".join(
-                f'<li><span class="swatch" style="background:{colour}"></span></li>'
-                for colour in layer.colours
-            )
-            return f'<ul class="legend">{swatches}</ul>'
+        if isinstance(layer, ZoneLayer):
+            return self._zone_legend(layer)
         edges: list[float | None] = [None, *layer.breaks, None]
         items = []
         for colour, low, high in zip(layer.colours, edges[:-1], edges[1:], strict=True):
@@ -398,6 +394,31 @@ class _Writer:
                 f'<li><span class="swatch" style="background:{colour}"></span>{_e(text)}</li>'
             )
         return '<ul class="legend">' + "".join(items) + "</ul>"
+
+    def _zone_legend(self, layer: ZoneLayer) -> str:
+        """A bar per ground, from its lowest part to its highest; one colour when flat."""
+        c, comparison = self.c, self.analysis.comparison
+        if comparison is None:
+            return ""
+        first = {zone.ground_group: zone for zone in reversed(comparison.zones)}
+        items = []
+        for group, zone in sorted(first.items()):
+            ramp = layer.shades(group - 1)
+            relief = zone.ground_relief_m
+            if relief is None:
+                bar, text = ramp[len(ramp) // 2], c.t("zones.key.flat")
+            else:
+                bar = f"linear-gradient(to right, {', '.join(ramp)})"
+                high = c.t("zones.key.high", relief=c.number(relief))
+                text = f"{c.t('zones.key.low')} \u2013 {high}"
+            if len(first) > 1:
+                name = _sentence(zone.ground[0]) if zone.ground else ""
+                text = f"{c.t('zones.key.ground', place=group, name=name)}. {text}"
+            items.append(
+                f'<li><span class="shades" style="background:{bar}"></span>{_e(text)}</li>'
+            )
+        key = c.t("zones.key.grounds" if len(first) > 1 else "zones.key.line")
+        return f'<ul class="legend">{"".join(items)}</ul>{_p(key, "note")}'
 
     def _svg(self, figure: MapFigure) -> str:
         west, south, east, north = figure.bounds

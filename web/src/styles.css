@@ -748,6 +748,32 @@ button.row > .icon {
   flex: 1;
 }
 
+.zones-key ul {
+  margin: 0.5rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.zones-key li {
+  margin: 0.5rem 0;
+}
+
+.zones-key p {
+  margin: 0.15rem 0;
+}
+
+.zones-key .ground-name {
+  overflow: hidden;
+  color: var(--ink);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.zones-key .ends {
+  display: flex;
+  justify-content: space-between;
+}
+
 .first-spot {
   margin: 0.75rem 0;
   padding: 1rem;

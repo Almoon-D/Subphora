@@ -50,7 +50,9 @@ el ordenador, a la izquierda), una hoja que dice siempre el siguiente paso:
    unos dos minutos.
 4. La hoja responde: por dónde empezar, a qué profundidad puede estar el agua, cuánto puede
    costar, si es probable que haga falta un permiso y cuánto te puedes fiar. En el mapa, tu
-   terreno sale dividido en zonas con los sitios numerados. Toca cualquiera para compararlo.
+   terreno sale dividido en zonas con los sitios numerados. Cada color es un tipo de terreno;
+   más oscuro es más bajo, donde el agua suele estar menos honda (no dice cuánta hay). Toca
+   cualquier sitio para compararlo.
 5. Si los datos públicos no distinguen unos sitios de otros, lo dice en vez de pintar
    diferencias, y cuenta qué medición en el terreno los distinguiría.
 

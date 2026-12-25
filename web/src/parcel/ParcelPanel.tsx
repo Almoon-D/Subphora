@@ -8,13 +8,13 @@ import { useState } from "react";
 import { packPath, reportPath } from "../api.ts";
 import type {
   AreaAnalysis,
+  AreaComparison,
   Candidate,
   DrillingCost,
   LegendClass,
   ParcelAnswer,
   ParcelLayer,
   PastWaterResult,
-  WaterComparison,
 } from "../api.ts";
 import { formatArea, formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
 import {
@@ -31,7 +31,7 @@ import { LegalStatusView } from "../legal/LegalPanel.tsx";
 import { Depth } from "./Depth.tsx";
 import { PastWaterSection } from "./PastWater.tsx";
 import { Scenario } from "./Scenario.tsx";
-import { SpotZone } from "./Zones.tsx";
+import { SpotZone, ZonesKey } from "./Zones.tsx";
 
 /** The area's mean index with its mean confidence, or why it has none. */
 export function MeanScore({ analysis }: { analysis: AreaAnalysis }) {
@@ -96,10 +96,12 @@ function Summary({ analysis }: { analysis: AreaAnalysis }) {
 function Layers({
   layers,
   layer,
+  comparison,
   onLayer,
 }: {
   layers: ParcelLayer[];
   layer: string | null;
+  comparison: AreaComparison | null;
   onLayer: (id: string | null) => void;
 }) {
   const shown = layers.find((l) => l.id === layer);
@@ -122,14 +124,18 @@ function Layers({
       {shown && (
         <div className="national-legend" data-legend={`parcel-${shown.id}`}>
           <p className="note">{lookup(`national.unit.${shown.unit}`, shown.unit)}</p>
-          <ul>
-            {shown.legend.map((item) => (
-              <li key={item.colour}>
-                <span className="swatch" style={{ background: item.colour }} aria-hidden="true" />
-                {shown.unit !== "zone" && legendText(item, shown.unit)}
-              </li>
-            ))}
-          </ul>
+          {shown.unit === "zone" ? (
+            comparison && <ZonesKey comparison={comparison} legend={shown.legend} />
+          ) : (
+            <ul>
+              {shown.legend.map((item) => (
+                <li key={item.colour}>
+                  <span className="swatch" style={{ background: item.colour }} aria-hidden="true" />
+                  {legendText(item, shown.unit)}
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
       )}
     </fieldset>
@@ -160,12 +166,12 @@ function Cost({ cost }: { cost: DrillingCost }) {
 
 function CandidateItem({
   candidate,
-  water,
+  comparison,
   legend,
   onGo,
 }: {
   candidate: Candidate;
-  water: WaterComparison | null;
+  comparison: AreaComparison | null;
   legend: LegendClass[];
   onGo: (candidate: Candidate) => void;
 }) {
@@ -176,7 +182,9 @@ function CandidateItem({
         {t("detailed.candidate", { rank: candidate.rank })}
         {isBlocked(legal) && <span className="blocked"> · {t("detailed.blocked")}</span>}
       </h4>
-      {candidate.spot && water && <SpotZone spot={candidate.spot} water={water} legend={legend} />}
+      {candidate.spot && comparison && (
+        <SpotZone spot={candidate.spot} comparison={comparison} legend={legend} />
+      )}
       <ScoreWithConfidence estimate={estimate} />
       <p className="note">
         {t("detailed.candidatePosition", {
@@ -248,7 +256,7 @@ export function Candidates({
               <CandidateItem
                 key={c.rank}
                 candidate={c}
-                water={analysis.comparison?.water ?? null}
+                comparison={analysis.comparison ?? null}
                 legend={legend}
                 onGo={onGo}
               />
@@ -329,7 +337,12 @@ export function AreaData({
   return (
     <>
       <Downloads analysis={analysis} />
-      <Layers layers={answer.layers} layer={layer} onLayer={onLayer} />
+      <Layers
+        layers={answer.layers}
+        layer={layer}
+        comparison={analysis.comparison ?? null}
+        onLayer={onLayer}
+      />
       {answer.past_water && (
         <PastWaterSection info={answer.past_water} result={pastWater} shown={pastWaterShown} onShow={onPastWater} />
       )}

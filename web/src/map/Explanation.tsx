@@ -4,6 +4,7 @@
 // there, what the confidence depends on, and how well the model did against known wells in
 // that hydrogeological domain.
 import type {
+  AreaComparison,
   CellExplanation,
   Confidence,
   DomainValidation,
@@ -11,7 +12,6 @@ import type {
   LegendClass,
   ParcelExplainResult,
   PotentialEstimate,
-  WaterComparison,
   WellUpdate,
 } from "../api.ts";
 import { formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
@@ -288,12 +288,12 @@ export function UpdatedWithWells({ update, confidence }: { update: WellUpdate; c
 
 export function ParcelExplanationView({
   result,
-  water,
+  comparison,
   zones,
 }: {
   result: ParcelExplainResult;
-  /** How the depth follows the ground in the area, and its zones' colours. */
-  water: WaterComparison | null;
+  /** The area's comparison, and the colours of its zones. */
+  comparison: AreaComparison | null;
   zones: LegendClass[];
 }) {
   if (!result.ok) {
@@ -309,7 +309,7 @@ export function ParcelExplanationView({
   return (
     <li className="info-layer parcel-explanation">
       <h3>{t("detailed.explainHeading")}</h3>
-      {explanation.spot && <SpotZone spot={explanation.spot} water={water} legend={zones} />}
+      {explanation.spot && <SpotZone spot={explanation.spot} comparison={comparison} legend={zones} />}
       <ScoreWithConfidence estimate={estimate} />
       {explanation.updated && <UpdatedWithWells update={explanation.updated} confidence={estimate.confidence} />}
       {explanation.depth && <DepthHere depth={explanation.depth} />}

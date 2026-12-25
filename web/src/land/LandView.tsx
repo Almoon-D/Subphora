@@ -171,7 +171,7 @@ export function LandView(props: Props) {
   const state = answer ? answer.job.state : (view?.state ?? "idle");
   const running = view !== undefined && analysis === null && state !== "failed";
   const tapped = next.step === "done" && next.tapped;
-  const info = <InfoPanel tap={tap} water={analysis?.comparison?.water ?? null} zones={zones} />;
+  const info = <InfoPanel tap={tap} comparison={analysis?.comparison ?? null} zones={zones} />;
   const panels: Record<Tab, ReactNode> = {
     where: (
       <>

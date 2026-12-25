@@ -26,6 +26,9 @@ httpx.MockTransport, answering any window with made-up but well-formed data.
 - The borehole of the water points (300 m east of the centre) went 120 m deep; IGME's log
   service says it crossed gravel and sand to 40 m, clay to 90 m and limestone, or holds no
   log (``logs`` false).
+- With ``iryda``, two boreholes of the land-reform institute east of the centre (400 m, whose
+  sheet is the fixture ``iryda/sheet_1202.html``; 2,500 m, a sheet with neither layers nor
+  tests), and one too shallow to use; without it, none.
 - Earth Search: one Sentinel-2 scene of tile MGRS-30TVK per summer searched, 5 % cloud.
   Its bands (``read_band``, in place of GDAL's range reader) cover the region in EPSG:25830:
   NDVI 0.5 within ``green_m`` of the valley floor (0.2 elsewhere), clear sky everywhere.
@@ -36,6 +39,7 @@ import io
 import json
 import re
 from collections.abc import Callable
+from pathlib import Path
 from typing import Any
 from urllib.parse import parse_qs
 
@@ -52,6 +56,7 @@ from tests.support import fast_settings
 
 type Handler = Callable[[httpx.Request], httpx.Response]
 
+IRYDA_SHEET = Path(__file__).parent / "fixtures" / "iryda" / "sheet_1202.html"
 # The valley floor of the synthetic terrain: a north-south line at this easting.
 _VALLEY_CRS = "EPSG:25830"
 _VALLEY_X = 440_000.0
@@ -210,6 +215,7 @@ class FakeSpain:
         past_water: frozenset[str] | None = None,
         logs: bool = True,
         old_levels: bool = False,
+        iryda: bool = False,
     ) -> None:
         self.fail = fail or {}
         self.bedding = bedding
@@ -219,6 +225,7 @@ class FakeSpain:
         self.logs = logs
         # Whether three old wells of the inventory near the area have dated levels.
         self.old_levels = old_levels
+        self.iryda = iryda
         self.whole_body = whole_body
         self.green_m = green_m
         self.no_soil_x = no_soil_x
@@ -253,6 +260,10 @@ class FakeSpain:
             return httpx.Response(200, content=content, headers={"content-type": "image/tiff"})
         if host == "mapas.igme.es" and "Permeabilidad" in path:
             return self._permeability(request)
+        if host == "mapas.igme.es" and "SondeosIRYDA" in path:
+            return self._iryda_index(request)
+        if host == "info.igme.es" and path.startswith("/sondeosIryda/"):
+            return self._iryda_sheet(request)
         if host == "mapas.igme.es" and "PuntosAgua" in path:
             return self._water_points(request)
         if host == "mapas.igme.es" and path.endswith("IGME_MAGNA_50/MapServer/9/query"):
@@ -367,6 +378,39 @@ class FakeSpain:
                 ids = {"HOJA": "2021", "Octante": "7", "PUNTO": f"010{i}"}
                 points.append(point(x + dx, y + 200, "Pozo", COTA_msnm=ground, **ids))
         return _collection(points, exceededTransferLimit=False)
+
+    def _iryda_index(self, request: httpx.Request) -> httpx.Response:
+        if "resultOffset" in request.url.params or "orderByFields" in request.url.params:
+            error = {"code": 400, "message": "Pagination is not supported."}
+            return httpx.Response(200, json={"error": error})
+        if not self.iryda:
+            return _collection([])
+        west, south, east, north = _box(request, "geometry")
+        x, y = (west + east) / 2, (south + north) / 2
+        listed = [
+            _feature(
+                {"type": "Point", "coordinates": [x + dx, y]},
+                url_inform=f"http://info.igme.es/sondeosIryda/Consulta/Sondeo/{number}",
+                TOPONIMIA=place,
+                NATUR_SOND="Sondeo de extracción de agua",
+                PROFUNDIDA=depth,
+                Z=0,
+                FE_FIN_TR=finished,
+                FE_INI_TR=None,
+            )
+            for number, dx, place, depth, finished in (
+                (1202, 400, "LA VEGA", 25, -124156800000),
+                (7, 2500, " ", 60.5, None),
+                (8, 100, "SOMERO", 4, None),
+            )
+        ]
+        return _collection(listed)
+
+    @staticmethod
+    def _iryda_sheet(request: httpx.Request) -> httpx.Response:
+        if request.url.path.endswith("/1202"):
+            return httpx.Response(200, content=IRYDA_SHEET.read_bytes())
+        return httpx.Response(200, content="<h4>Datos técnicos del sondeo</h4>".encode())
 
     def _old_levels(self, request: httpx.Request) -> httpx.Response:
         """Three old wells with the water 20, 22 and 24 m deep, each with an older reading

@@ -16,6 +16,7 @@ from subphora.config.comparison import ComparisonSettings
 from subphora.domain.comparison import (
     AreaComparison,
     GroundComparison,
+    GroundTest,
     GroundUnit,
     SpotComparison,
     WaterComparison,
@@ -256,6 +257,11 @@ def test_a_terrace_beside_marl_is_the_first_zone() -> None:
     assert first.area_m2 + second.area_m2 == 200 * 200
     assert first.above_low_m is None
     assert area.answer.ground.state == "differs"
+    # An order by ground carries how it did on real boreholes; without one, nothing is tested.
+    tested = area.answer.ground.tested
+    assert tested is not None
+    assert tested.right == COMPARISON.ground.tested.right
+    assert farm(2, ("Margas", "Margas")).answer.ground.tested is None
     assert area.answer.water.state == "flat"
     assert area.answer.water.agreement is None
     assert area.answer.not_compared_m2 == 0
@@ -393,6 +399,9 @@ FLAT = {
 ALIKE = {"state": "alike", "source": SOURCE}
 
 
+TESTED = {"pairs": 10, "within_m": 2000, "right": 0.6, "low": 0.4, "high": 0.7}
+
+
 @pytest.mark.parametrize(
     ("model", "values", "match"),
     [
@@ -404,6 +413,12 @@ ALIKE = {"state": "alike", "source": SOURCE}
         ),
         (GroundComparison, {"state": "alike"}, "says why"),
         (GroundComparison, {"state": "unavailable"}, "says why"),
+        (
+            GroundComparison,
+            {"state": "unavailable", "detail": "x", "tested": TESTED},
+            "order of the grounds",
+        ),
+        (GroundTest, {**TESTED, "low": 0.9}, "within its interval"),
         (WaterComparison, {**FLAT, "agreement": 0.8}, "tells apart"),
         (WaterComparison, {**FLAT, "state": "differs"}, "tells apart"),
         (Zone, {**ZONE, **RISES, "above_high_m": 1.0}, "ordered ends"),

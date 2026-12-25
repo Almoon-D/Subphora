@@ -33,7 +33,7 @@ class OldBorehole(DomainModel):
 
 
 class OldBoreholes(DomainModel):
-    """The nearest ones within ``searched_m``, nearest first."""
+    """Those within ``searched_m`` that say most, nearest first."""
 
     searched_m: float = Field(gt=0)
     # False when the archive did not answer for all of them.

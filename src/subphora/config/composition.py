@@ -57,7 +57,9 @@ class IrydaDataset(Section):
     # twin_m is the same one: only the inventory's counts.
     twin_m: PositiveFloat
     twin_depth_m: PositiveFloat
-    # How many of the nearest the detailed map lists.
+    # The detailed map reads the nearest ``asked`` and lists ``listed`` of them: those with a
+    # pumping test or a remark before the others.
+    asked: PositiveInt
     listed: PositiveInt
 
 

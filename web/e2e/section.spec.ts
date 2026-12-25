@@ -86,7 +86,7 @@ test("a drawn line shows its most probable composition, and what is known apart"
   await expect(sheet.getByRole("heading", { name: "Qué hay debajo" })).toBeVisible();
   await expect(sheet.locator(".section-stamp")).toHaveText("ESTIMACIÓN");
   await expect(sheet.locator("[data-group]").first()).toBeAttached();
-  await expect(sheet.locator('[data-logged="true"]')).toHaveCount(1);
+  await expect(sheet.locator('[data-logged="true"]')).toHaveCount(2);
   await expect(sheet.locator("[data-contact]")).toHaveCount(0);
 
   // What a borehole at the marked place would most probably cross, and how often it is so.
@@ -97,7 +97,7 @@ test("a drawn line shows its most probable composition, and what is known apart"
   await expect(sheet.locator(".foundation")).toContainText("Es una estimación por tramos de 10 m, no una medida");
 
   // A tap marks another place and the stretch it fell on; one on the borehole, its log.
-  await clickSection(page, 1000, 15);
+  await clickSection(page, 800, 15);
   await expect(drilled.locator('[aria-current="true"]')).toContainText("Gravas y arenas");
   const well = (JSON.parse(SECTION) as CrossSection).boreholes[0];
   await clickSection(page, well?.distance_m ?? 0, 60);
@@ -113,7 +113,7 @@ test("a drawn line shows its most probable composition, and what is known apart"
   await expect(sheet.locator('rect[data-state="unknown"]').first()).toBeAttached();
   await expect(sheet.locator('[data-contact="projected"]')).toHaveCount(1);
   await expect(sheet.locator("[data-fault]")).toHaveCount(1);
-  await expect(sheet.locator("[data-borehole]")).toHaveCount(1);
+  await expect(sheet.locator("[data-borehole]")).toHaveCount(2);
 
   // The line went west to east, through the view's centre; drawing it was not a tap.
   expect(asked.lines).toHaveLength(1);

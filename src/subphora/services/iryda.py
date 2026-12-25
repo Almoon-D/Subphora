@@ -215,7 +215,8 @@ def best_test(sheet: Sheet, depth_m: float) -> PumpingTest | None:
 
 
 def old_boreholes(iryda: IrydaRead, box: Bounds, settings: Settings) -> OldBoreholes:
-    """The boreholes whose sheets were read, as the facts an area's page lists."""
+    """The facts an area's page lists, from the sheets read: the nearest boreholes with a
+    pumping test or a remark, then those without, up to ``listed``."""
     listed = []
     for borehole in iryda.boreholes:
         point = borehole.point
@@ -233,13 +234,15 @@ def old_boreholes(iryda: IrydaRead, box: Bounds, settings: Settings) -> OldBoreh
                 test=best_test(sheet, point.depth_m),
             )
         )
+    count = settings.composition.iryda.listed
+    told = sorted(listed, key=lambda b: (b.test is None and b.remark is None, b.distance_m))
     return OldBoreholes(
         searched_m=settings.composition.logs.max_distance_m,
         complete=iryda.complete,
         provenance=min(
             (f.provenance for f in iryda.fetched), key=lambda p: p.retrieved_at, default=None
         ),
-        boreholes=tuple(listed),
+        boreholes=tuple(sorted(told[:count], key=lambda b: b.distance_m)),
     )
 
 

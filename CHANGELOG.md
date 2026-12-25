@@ -7,6 +7,21 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.35.0] - 2026-12-25
+
+- The "Debajo" tab also counts 2,424 old State boreholes that the app did not read before. Tested
+  on 131 of them spread over Spain, it was right 61 % of the time instead of 51 %; around the
+  boreholes it already used, nothing changes. @@
+- The detailed map and the PDF report list the old boreholes nearest to the land: how deep they
+  are, what they gave when pumped and what the drillers wrote down.
+- They are facts of those places. The app does not turn them into an expected flow for the land:
+  tested, that figure could be wrong several times over.
+- The order of the types of ground was tested on 957 of those boreholes and is not proven: the
+  ground the app puts first gave more water in 62 of 100 pairs, where a coin gives 50 and the
+  margin goes from 38 to 71. The order stays, and the app now says so.
+- `subphora comparison check` repeats that test.
+- Maps already computed must be computed again to get the new parts.
+
 ## [0.34.0] - 2026-12-25
 
 - The zones of a farm are shaded: inside each type of ground the colour follows the height with

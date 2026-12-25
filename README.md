@@ -53,6 +53,8 @@ el ordenador, a la izquierda), una hoja que dice siempre el siguiente paso:
    terreno sale dividido en zonas con los sitios numerados. Cada color es un tipo de terreno;
    más oscuro es más bajo, donde el agua suele estar menos honda (no dice cuánta hay). Toca
    cualquier sitio para compararlo.
+   Debajo están los **sondeos antiguos cerca**: qué hondura tienen y qué agua dieron. Cuentan lo
+   que pasó allí, no lo que pasará en tu terreno.
 5. Si los datos públicos no distinguen unos sitios de otros, lo dice en vez de pintar
    diferencias, y cuenta qué medición en el terreno los distinguiría.
 
@@ -162,7 +164,8 @@ están en `config/defaults/drilling.yaml`; pon el presupuesto de tu pocero en
 `config/owner.yaml` para sustituirlos. Donde no hay ningún piezómetro cerca, la profundidad
 sale de pozos antiguos del inventario del IGME (casi todos medidos en los años 70) y la app lo
 dice. `uv run subphora piezometry check` y `check-old-wells` miden cuánto se acercan a niveles
-reales.
+reales; `composition check`, cuánto acierta lo que hay debajo; y `comparison check`, si el terreno
+que la app pone primero dio más agua en sondeos antiguos (hoy no está demostrado).
 
 **Informe y paquete profesional.** Con el mapa detallado de un área calculado, el panel
 ofrece "Descargar el informe (PDF)" y "Descargar el paquete (ZIP)": el PDF es para un

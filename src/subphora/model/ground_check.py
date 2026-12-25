@@ -12,7 +12,7 @@ from itertools import combinations
 
 
 @dataclass(frozen=True, slots=True)
-class TestedBorehole:
+class PumpedBorehole:
     x: float
     y: float
     # Of the ground the geological map names at its mouth (materials.yaml).
@@ -32,7 +32,7 @@ class GroundPairs:
 
 
 def ground_pairs(
-    boreholes: Sequence[TestedBorehole],
+    boreholes: Sequence[PumpedBorehole],
     distance_m: tuple[float, float],
     min_class_gap: float,
     block_m: float,
@@ -76,4 +76,4 @@ def ground_pairs(
     )
 
 
-__all__ = ["GroundPairs", "TestedBorehole", "ground_pairs"]
+__all__ = ["GroundPairs", "PumpedBorehole", "ground_pairs"]

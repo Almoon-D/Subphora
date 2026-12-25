@@ -428,7 +428,7 @@ class ParcelMapService:
         )
         (old_wells, _), institute = await asyncio.gather(
             self._old_wells.near(points[0], area_bounds, crs),
-            self._iryda.near(area_bounds, crs, self._settings.composition.iryda.listed),
+            self._iryda.near(area_bounds, crs, self._settings.composition.iryda.asked),
         )
         sources = {
             "permeability": inputs.source(

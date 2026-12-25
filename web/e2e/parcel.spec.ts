@@ -135,7 +135,7 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   await expect(zones).toHaveAttribute("data-zones", "4");
   const answer = panel(page).locator(".answer");
   await expect(answer).toContainText("Empieza por la zona 1");
-  await expect(answer).toContainText("Su terreno suele dar mejor el agua: Areniscas");
+  await expect(answer).toContainText("En teoría, su terreno es el que mejor deja pasar el agua: Areniscas");
   await expect(zones.locator("li")).toHaveCount(4);
   // The key of the colours: a bar per ground, and what a darker shade does not say.
   const key = answer.locator(".zones-key");
@@ -143,8 +143,13 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
   await expect(key).toContainText("1.º Areniscas");
   await expect(key).toContainText("No dice cuánta agua hay");
   await expect(key.locator(".ramp").first()).toHaveCSS("background-image", /linear-gradient/);
-  await expect(zones).toContainText("no está demostrado con pozos");
+  await expect(zones).toContainText("no está demostrado");
   await expect(zones).toContainText("en el 89 % de las parejas");
+  // The old public boreholes near, as facts of their places.
+  await panel(page).getByText("Sondeos antiguos cerca").click();
+  const old = panel(page).locator(".old-boreholes");
+  await expect(old.locator('[data-old-borehole="iryda-1202"]')).toContainText("dio 15,5 litros por segundo");
+  await expect(old).toContainText("en tu terreno puede ser muy distinto");
   // Each candidate has its depth to water and its drilling cost, and the area its validation.
   await expect(candidates.first().locator(".depth")).toHaveAttribute("data-depth", "estimated");
   await expect(candidates.first()).toContainText("Profundidad del agua: unos");

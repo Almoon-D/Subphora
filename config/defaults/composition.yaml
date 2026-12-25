@@ -25,7 +25,7 @@ logs:
 # (docs/knowledge/igme.md). Read within the distance, depth and time of `logs`; max_wells is
 # above what 9 in 10 of them have around. Some are also in the inventory, 100-300 m away:
 # one as deep (within twin_depth_m) and nearer than twin_m counts once. The detailed map
-# lists the nearest `listed`.
+# reads the nearest `asked` and lists `listed`, first those with a pumping test or a remark.
 iryda:
   service: igme-iryda
   path: "/Consulta/Sondeo/{number}"
@@ -41,6 +41,7 @@ iryda:
   max_wells: 50
   twin_m: 500
   twin_depth_m: 1
+  asked: 15
   listed: 5
 # What is estimated: materials.yaml's materials, joined where a driller's words for them mix
 # or where water moves through them alike. Every material is in one group.

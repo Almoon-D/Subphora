@@ -1,0 +1,348 @@
+# Copyright (c) 2026 Almoon-D. All rights reserved.
+"""The old boreholes of the land-reform institute (IRYDA, decision 0068): the parser of their
+sheets, their logs beside the inventory's in the composition, the facts the detailed map
+lists, and the test of the order of the grounds with their pumping tests (decision 0069), on
+the synthetic Spain; and every way the archive fails, none of which fails a page."""
+
+from pathlib import Path
+from typing import Any
+
+import pytest
+import yaml
+from pydantic import ValidationError
+
+from subphora.__main__ import main
+from subphora.config import Settings, load_settings
+from subphora.config.comparison import GroundTested
+from subphora.domain.old_boreholes import OldBorehole, OldBoreholes
+from subphora.model.ground_check import PumpedBorehole, ground_pairs
+from subphora.model.section import BoreholePoint
+from subphora.services.composition import Logs
+from subphora.services.iryda import IrydaRead, IrydaReader, joined, old_boreholes
+from subphora.sources import CatalogueClient
+from subphora.sources.borehole_logs import LogRecord
+from subphora.sources.boundaries import BoundaryParseError
+from subphora.sources.iryda import PumpingTest, Sheet, parse_sheet
+from subphora.store import FileCache
+from subphora.store.file_cache import utc_now
+from tests.national_support import IRYDA_SHEET, FakeSpain
+from tests.parcel_support import parcel_settings, point_area, serve
+from tests.unit.test_parcel_jobs import analyse
+
+CRS = "EPSG:25830"
+BOX = (440_000.0, 4_474_000.0, 440_100.0, 4_474_100.0)
+LINE = {"start": [-3.7118, 40.42], "end": [-3.6882, 40.42]}
+
+
+@pytest.fixture
+def settings() -> Settings:
+    return parcel_settings()
+
+
+# ── The sheet ──────────────────────────────────────────────────────────────────────────
+
+
+def test_a_sheet_gives_its_layers_its_remark_and_its_pumping_test() -> None:
+    sheet = parse_sheet(IRYDA_SHEET.read_bytes())
+    assert sheet.layers == (
+        LogRecord(0, 10.5, "ARENAS Y GRAVAS", None),
+        LogRecord(10.5, 25, "MARGAS", None),
+    )
+    [test] = sheet.tests
+    assert (test.flow_l_s, test.year) == (15.5, 1966)
+    assert test.drawdown_m == pytest.approx(4.8)
+    # A word the old sheet broke at the end of a line is whole again.
+    assert sheet.remark is not None
+    assert "CORRESPONDEN A TUBERIA" in sheet.remark
+
+
+def _page(layers: str = "", tests: str = "") -> bytes:
+    return (
+        f"<h4>Datos técnicos del sondeo</h4><h4>Litologías</h4><table>{layers}</table>"
+        f"<h4>Ensayos de bombeo</h4>{tests}"
+    ).encode()
+
+
+def _row(*cells: str) -> str:
+    return "<tr>" + "".join(f"<td>{c}</td>" for c in cells) + "</tr>"
+
+
+def test_layers_without_depths_and_tests_that_say_nothing_are_left_out() -> None:
+    layers = _row("0", "", "ARCILLA") + _row("5", "5", "ARENA") + _row("0", "3", "GRAVI- LLAS")
+    pairs = "<dt>Nivel estático:</dt><dd>10</dd><dt>Fecha ensayo:</dt><dd>01/01/0001</dd>"
+    steps = (
+        _row("1", "60", "20", "14", "", "")
+        + _row("2", "60", "0", "14", "", "")  # no flow
+        + _row("3", "60", "20", "10", "", "")  # the water did not fall
+        + _row("4", "60", "20", "", "", "")
+    )
+    unlevelled = "<dt>Nivel estático:</dt><dd></dd>" + _row("1", "60", "9", "14", "", "")
+    sheet = parse_sheet(_page(layers, pairs + steps + unlevelled))
+    assert [r.text for r in sheet.layers] == ["GRAVILLAS"]
+    # The archive's blank date is the year 1.
+    assert sheet.tests == (PumpingTest(20, 4, None),)
+    assert sheet.remark is None
+
+
+def test_an_error_page_is_not_a_sheet() -> None:
+    with pytest.raises(BoundaryParseError, match="not a borehole's sheet"):
+        parse_sheet(b"<html><h1>Error</h1></html>")
+
+
+# ── The reader ─────────────────────────────────────────────────────────────────────────
+
+
+async def _near(settings: Settings, root: Path, spain: FakeSpain, count: int = 5) -> IrydaRead:
+    async with CatalogueClient(settings.sources, "test", spain.transport()) as client:
+        reader = IrydaReader(client, settings, FileCache(root), utc_now)
+        return await reader.near(BOX, CRS, count)
+
+
+async def test_the_nearest_boreholes_are_read_with_what_the_index_says(
+    settings: Settings, tmp_path: Path
+) -> None:
+    read = await _near(settings, tmp_path, FakeSpain(iryda=True))
+    assert read.complete
+    first, second = read.boreholes  # the third is too shallow
+    assert (first.point.id, first.place, first.year) == ("iryda-1202", "LA VEGA", 1966)
+    assert (first.point.depth_m, first.point.ground_m) == (25, None)  # 0 is a blank
+    assert (second.point.id, second.place, second.year) == ("iryda-7", None, None)
+    assert set(read.sheets) == {"iryda-1202", "iryda-7"}
+    only = await _near(settings, tmp_path, FakeSpain(iryda=True), count=1)
+    assert set(only.sheets) == {"iryda-1202"}
+
+
+@pytest.mark.parametrize(
+    "spain",
+    [
+        lambda: FakeSpain(iryda=True, fail={"mapas.igme.es": 500}),
+        lambda: FakeSpain(iryda=True, fail={"info.igme.es": 500}),
+        lambda: FakeSpain(iryda=True, fail={"info.igme.es": 200}),  # not a sheet
+        lambda: FakeSpain(iryda=True, timeout=frozenset({"info.igme.es"})),
+    ],
+    ids=["no index", "no sheet", "not a sheet", "timeout"],
+)
+async def test_an_archive_that_fails_is_said_and_never_raised(
+    settings: Settings, tmp_path: Path, spain: Any
+) -> None:
+    read = await _near(settings, tmp_path, spain())
+    assert not read.complete
+    assert read.sheets == {}
+    facts = old_boreholes(read, BOX, settings)
+    assert (facts.complete, facts.provenance, facts.boreholes) == (False, None, ())
+
+
+async def test_the_time_budget_stops_the_reading(settings: Settings, tmp_path: Path) -> None:
+    logs = settings.composition.logs.model_copy(update={"budget_s": 1e-9})
+    composition = settings.composition.model_copy(update={"logs": logs})
+    hurried = settings.model_copy(update={"composition": composition})
+    assert not (await _near(hurried, tmp_path, FakeSpain(iryda=True))).complete
+
+
+# ── Beside the inventory's logs ────────────────────────────────────────────────────────
+
+
+@pytest.mark.parametrize(
+    ("dx", "depth", "logged", "kept"),
+    [
+        (300, 25.5, True, False),  # as deep and near: the same borehole
+        (300, 25.5, False, True),  # the inventory has no log for it: this one is the only
+        (300, 40, True, True),
+        (600, 25.5, True, True),
+    ],
+)
+async def test_a_borehole_of_both_archives_counts_once(
+    settings: Settings, tmp_path: Path, dx: float, depth: float, logged: bool, kept: bool
+) -> None:
+    read = await _near(settings, tmp_path, FakeSpain(iryda=True))
+    at = read.boreholes[0].point
+    own = BoreholePoint(at.x + dx, at.y, "Sondeo", depth, None, id="1-1-1")
+    layers = (LogRecord(0, 25, "Gravas", None),) if logged else ()
+    logs, points = joined(Logs(1, {"1-1-1": layers}), [own], read, settings)
+    assert ("iryda-1202" in logs.layers) is kept
+    assert ("iryda-1202" in {p.id for p in points}) is kept
+    assert logs.asked == len(points) == (3 if kept else 2)
+    assert logs.complete
+
+
+async def test_a_section_draws_on_the_old_boreholes_too(settings: Settings, tmp_path: Path) -> None:
+    async with serve(settings, tmp_path, FakeSpain(iryda=True)) as client:
+        body = (await client.post("/api/section", json=LINE)).json()
+    composition = body["composition"]
+    assert (composition["logs_used"], composition["logs_asked"]) == (2, 3)
+    assert body["sources"]["iryda"]["service_id"] == "igme-iryda"
+    assert ["ARENAS Y GRAVAS", "MARGAS"] in [
+        [s["text"] for s in b["log"]] for b in body["boreholes"]
+    ]
+    assert "logs_incomplete" not in body["gaps"]
+
+
+# ── The facts of the detailed map ──────────────────────────────────────────────────────
+
+
+async def test_the_detailed_map_lists_the_old_boreholes_near(
+    settings: Settings, tmp_path: Path
+) -> None:
+    async with serve(settings, tmp_path, FakeSpain(iryda=True)) as client:
+        _, body = await analyse(client, point_area())
+    found = body["job"]["analysis"]["old_boreholes"]
+    assert found["complete"]
+    assert found["provenance"]["service_id"] == "igme-iryda"
+    first, second = found["boreholes"]
+    assert first["place"] == "LA VEGA"
+    assert first["test"]["flow_l_s"] == 15.5
+    assert second["test"] is None
+    assert first["distance_m"] < second["distance_m"]
+
+
+async def test_the_detailed_map_stands_without_the_archive(
+    settings: Settings, tmp_path: Path
+) -> None:
+    async with serve(settings, tmp_path, FakeSpain(timeout=frozenset({"info.igme.es"}))) as client:
+        _, body = await analyse(client, point_area())
+    assert body["job"]["state"] == "done"
+    # The index answered that there is none: nothing is missing.
+    assert body["job"]["analysis"]["old_boreholes"]["complete"]
+
+
+async def test_a_level_below_the_borehole_is_not_a_test(settings: Settings, tmp_path: Path) -> None:
+    read = await _near(settings, tmp_path, FakeSpain(iryda=True))
+    sheet = read.sheets["iryda-1202"]
+    absurd = PumpingTest(90, 813, 1960)
+    read.sheets["iryda-1202"] = Sheet(sheet.layers, sheet.remark, (absurd, *sheet.tests))
+    first = old_boreholes(read, BOX, settings).boreholes[0]
+    assert first.test is not None
+    assert first.test.flow_l_s == 15.5
+
+
+async def test_a_borehole_that_says_something_is_listed_before_a_nearer_one(
+    settings: Settings, tmp_path: Path
+) -> None:
+    read = await _near(settings, tmp_path, FakeSpain(iryda=True))
+    first, second = read.boreholes
+    read.sheets["iryda-1202"], read.sheets["iryda-7"] = (
+        read.sheets["iryda-7"],
+        read.sheets["iryda-1202"],
+    )
+    iryda = settings.composition.iryda.model_copy(update={"listed": 1})
+    composition = settings.composition.model_copy(update={"iryda": iryda})
+    short = settings.model_copy(update={"composition": composition})
+    assert [b.id for b in old_boreholes(read, BOX, short).boreholes] == [second.point.id]
+    both = old_boreholes(read, BOX, settings).boreholes
+    assert [b.id for b in both] == [first.point.id, second.point.id]
+
+
+def test_the_facts_are_consistent() -> None:
+    far = {"id": "a", "place": None, "distance_m": 9.0, "depth_m": 20, "year": None}
+    borehole = OldBorehole.model_validate({**far, "remark": None, "test": None})
+    for wrong in (
+        {"searched_m": 10, "provenance": None},  # facts without their source
+        {"searched_m": 5, "provenance": _PROVENANCE},  # beyond the search
+    ):
+        with pytest.raises(ValidationError):
+            OldBoreholes.model_validate({**wrong, "complete": True, "boreholes": (borehole,)})
+
+
+_PROVENANCE = {
+    "service_id": "igme-iryda",
+    "publisher": "IGME",
+    "attribution": "IGME",
+    "retrieved_at": "2026-12-25T00:00:00Z",
+}
+
+
+# ── The order of the grounds against the pumping tests ─────────────────────────────────
+
+
+def _pairs(boreholes: list[PumpedBorehole], gap: float = 0.25) -> Any:
+    return ground_pairs(boreholes, (50, 2000), gap, 50_000, 0.95, 200, 1)
+
+
+def test_only_near_boreholes_on_different_grounds_are_compared() -> None:
+    clay, gravel = 0.1, 0.9
+    boreholes = [
+        PumpedBorehole(0, 0, clay, 1.0),
+        PumpedBorehole(1000, 0, gravel, 5.0),  # with the clay: right
+        PumpedBorehole(1010, 0, clay, 9.0),  # 10 m from the gravel: the same place
+        PumpedBorehole(500, 0, 0.2, 7.0),  # against the gravel: wrong
+        PumpedBorehole(9000, 0, gravel, 0.1),  # too far from all
+    ]
+    found = _pairs(boreholes)
+    assert (found.boreholes, found.pairs, found.right) == (5, 2, 0.5)
+    assert _pairs(boreholes, gap=0.95) is None
+    assert _pairs([]) is None
+
+
+def test_the_interval_draws_whole_squares_again() -> None:
+    def valley(k: int, right: bool) -> list[PumpedBorehole]:
+        x = k * 50_000.0 + 100
+        better, worse = (5.0, 1.0) if right else (1.0, 5.0)
+        return [PumpedBorehole(x, 0, 0.9, better), PumpedBorehole(x + 500, 0, 0.1, worse)]
+
+    mixed = _pairs([b for k in range(10) for b in valley(k, k < 6)])
+    assert mixed.right == pytest.approx(0.6)
+    assert mixed.low < 0.5 < mixed.high
+    sure = _pairs([b for k in range(10) for b in valley(k, True)])
+    assert (sure.low, sure.right, sure.high) == (1, 1, 1)
+
+
+def test_the_tested_figures_are_in_order(settings: Settings) -> None:
+    tested = settings.comparison.ground.tested
+    with pytest.raises(ValidationError, match="low, right, high"):
+        GroundTested.model_validate({**tested.model_dump(), "low": tested.right + 0.1})
+
+
+@pytest.mark.parametrize(
+    ("spain", "said"),
+    [
+        (lambda: FakeSpain(iryda=True), "no two boreholes"),
+        (lambda: FakeSpain(iryda=True, fail={"info.igme.es": 500}), "got no answer"),
+        (lambda: FakeSpain(fail={"mapas.igme.es": 500}), "got no answer"),
+    ],
+)
+def test_the_command_says_when_there_is_nothing_to_compare(
+    settings: Settings,
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+    spain: Any,
+    said: str,
+) -> None:
+    _command(tmp_path, monkeypatch, spain(), block_m=700_000.0)
+    assert main(["comparison", "check"]) == 1
+    printed = capsys.readouterr().out
+    assert said in printed
+    assert "FAILED" in printed
+
+
+def test_the_command_prints_the_figures_to_paste(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    _command(tmp_path, monkeypatch, FakeSpain(iryda=True), block_m=700_000.0)
+    near = [PumpedBorehole(0, 0, 0.1, 1), PumpedBorehole(900, 0, 0.9, 2)]
+    monkeypatch.setattr(
+        "subphora.services.ground_check.ground_pairs",
+        lambda _found, *rest: ground_pairs(near, *rest),
+    )
+    assert main(["comparison", "check"]) == 0
+    printed = capsys.readouterr().out
+    assert "the better ground gave more water 100% of the time" in printed
+    figures = yaml.safe_load(printed.split("ground.tested:\n", 1)[1])
+    assert figures == {"boreholes": 2, "pairs": 1, "right": 1, "low": 1, "high": 1}
+
+
+def _command(root: Path, monkeypatch: pytest.MonkeyPatch, spain: FakeSpain, block_m: float) -> None:
+    settings = load_settings()
+    calibration = settings.composition.calibration.model_copy(update={"block_m": block_m})
+    settings = settings.model_copy(
+        update={
+            "composition": settings.composition.model_copy(update={"calibration": calibration}),
+            "store": settings.store.model_copy(update={"cache_dir": root}),
+        }
+    )
+    monkeypatch.setattr("subphora.__main__.load_settings", lambda *_a, **_k: settings)
+    real = CatalogueClient
+    monkeypatch.setattr(
+        "subphora.__main__.CatalogueClient",
+        lambda sources, version: real(sources, version, spain.transport()),
+    )

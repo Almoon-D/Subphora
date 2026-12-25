@@ -12,7 +12,7 @@ from itertools import batched
 
 from subphora.config import Settings
 from subphora.geo.grid import Bounds
-from subphora.model.ground_check import GroundPairs, TestedBorehole, ground_pairs
+from subphora.model.ground_check import GroundPairs, PumpedBorehole, ground_pairs
 from subphora.model.materials import water_class
 from subphora.services.composition_check import sampled_squares, unit_texts
 from subphora.services.fetching import UpstreamFailure
@@ -28,8 +28,8 @@ _AT_ONCE = 4
 
 
 @dataclass(frozen=True, slots=True)
-class TestedSample:
-    boreholes: list[TestedBorehole]
+class PumpedSample:
+    boreholes: list[PumpedBorehole]
     failed: int
 
 
@@ -45,29 +45,29 @@ class GroundCheckService:
         self._iryda = IrydaReader(client, settings, cache, clock)
         self._settings = settings
 
-    async def sample(self, progress: Callable[[str], None]) -> TestedSample:
+    async def sample(self, progress: Callable[[str], None]) -> PumpedSample:
         """Every borehole with a usable test on a ground whose text names a material."""
-        found: list[TestedBorehole] = []
+        found: list[PumpedBorehole] = []
         failed = 0
         for squares in batched(sampled_squares(self._settings), _AT_ONCE, strict=False):
             for read in await asyncio.gather(*(self._square(s) for s in squares)):
                 found += read.boreholes
                 failed += read.failed
             progress(f"{len(found)} boreholes with a pumping test")
-        return TestedSample(found, failed)
+        return PumpedSample(found, failed)
 
-    async def _square(self, square: Bounds) -> TestedSample:
+    async def _square(self, square: Bounds) -> PumpedSample:
         try:
             boreholes = await self._iryda.index(square, self._settings.national.grids[0].crs)
         except InputFailure:
-            return TestedSample([], 1)
+            return PumpedSample([], 1)
         read = await asyncio.gather(*(self._one(b) for b in boreholes))
-        return TestedSample(
-            [r for r in read if isinstance(r, TestedBorehole)],
+        return PumpedSample(
+            [r for r in read if isinstance(r, PumpedBorehole)],
             sum(isinstance(r, Exception) for r in read),
         )
 
-    async def _one(self, borehole: IrydaBorehole) -> TestedBorehole | Exception | None:
+    async def _one(self, borehole: IrydaBorehole) -> PumpedBorehole | Exception | None:
         point = borehole.point
         try:
             sheet, _ = await self._iryda.sheet(point.id or "")
@@ -80,9 +80,9 @@ class GroundCheckService:
         value = water_class(text, self._settings.materials)
         if value is None:
             return None
-        return TestedBorehole(point.x, point.y, value, test.flow_l_s / test.drawdown_m)
+        return PumpedBorehole(point.x, point.y, value, test.flow_l_s / test.drawdown_m)
 
-    def measure(self, sample: TestedSample) -> GroundPairs | None:
+    def measure(self, sample: PumpedSample) -> GroundPairs | None:
         ground = self._settings.comparison.ground
         calibration = self._settings.composition.calibration
         return ground_pairs(
@@ -96,4 +96,4 @@ class GroundCheckService:
         )
 
 
-__all__ = ["GroundCheckService", "TestedSample"]
+__all__ = ["GroundCheckService", "PumpedSample"]

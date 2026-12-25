@@ -872,6 +872,10 @@ export interface DrillingCost {
 /** What the geological map says of an area's ground, compared with itself. */
 export interface GroundComparison {
   state: "differs" | "alike" | "unknown" | "unavailable";
+  /** How the order of the grounds did on old pumping tests: in how many pairs of boreholes
+   * near each other the better ground gave more water. Null where the ground orders nothing,
+   * absent on a map made before it was tested. */
+  tested?: { pairs: number; within_m: number; right: number; low: number; high: number } | null;
   /** Why the map was not read. */
   detail: string | null;
   units: {
@@ -1033,6 +1037,28 @@ export interface AreaAnalysis {
   context?: ContextLayer[];
   /** The soil profile at the area's centre (for the report). */
   soil?: SoilProfile | null;
+  /** Absent on a map made before they were read. */
+  old_boreholes?: OldBoreholes | null;
+}
+
+/** An old public borehole near the land and what the archive says of it. */
+export interface OldBorehole {
+  id: string;
+  place: string | null;
+  distance_m: number;
+  depth_m: number;
+  year: number | null;
+  /** The drillers' words. */
+  remark: string | null;
+  test: { flow_l_s: number; drawdown_m: number; year: number | null } | null;
+}
+
+export interface OldBoreholes {
+  searched_m: number;
+  /** False when the archive did not answer for all of them. */
+  complete: boolean;
+  provenance: Provenance | null;
+  boreholes: OldBorehole[];
 }
 
 /** A context layer of the detailed map: drawn beside the index, never an input of it. */

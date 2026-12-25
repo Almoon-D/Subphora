@@ -25,6 +25,7 @@ from subphora.config.comparison import ZoneLayer
 from subphora.domain.comparison import AreaComparison, GroundState, WaterComparison, Zone
 from subphora.domain.depth import DepthEstimate, DrillingCost, LevelsSource
 from subphora.domain.legal import Finding, LegalState, LegalStatus, RuleSource
+from subphora.domain.old_boreholes import OldBorehole
 from subphora.domain.parcel_map import AreaAnalysis, Candidate
 from subphora.domain.potential import Confidence, InputValue, PotentialEstimate
 from subphora.domain.soil import ProfileWater, Quantiles
@@ -281,6 +282,17 @@ class _Writer:
         c, water = self.c, comparison.water
         relief = c.number(water.relief_m)
         lines = [c.t(f"zones.ground.{comparison.ground.state.value}")]
+        if (tested := comparison.ground.tested) is not None:
+            lines.append(
+                c.t(
+                    "zones.ground.tested",
+                    pairs=c.number(tested.pairs),
+                    km=c.number(tested.within_m / 1000),
+                    right=c.number(tested.right * 100),
+                    low=c.number(tested.low * 100),
+                    high=c.number(tested.high * 100),
+                )
+            )
         if water.agreement is None:
             return [*lines, c.t("zones.water.flat", relief=relief)]
         share = c.number(water.agreement * 100)
@@ -288,6 +300,64 @@ class _Writer:
         if not water.measured_here:
             lines.append(c.t("zones.water.notMeasured"))
         return lines
+
+    def old_boreholes(self) -> str:
+        """The nearest old public boreholes and what they gave, as facts (decision 0068);
+        nothing on a map made before they were read."""
+        c, found = self.c, self.analysis.old_boreholes
+        if found is None:
+            return ""
+        parts = []
+        if found.boreholes:
+            parts = [
+                _p(c.t("oldBoreholes.hint"), "note"),
+                _table(
+                    [
+                        c.t("report.column.place"),
+                        c.t("report.column.distance"),
+                        c.t("report.column.drilled"),
+                        c.t("report.column.year"),
+                        c.t("report.column.gave"),
+                    ],
+                    [
+                        (
+                            b.place or c.t("report.missing"),
+                            c.metres(b.distance_m),
+                            c.metres(b.depth_m),
+                            c.t("report.missing") if b.year is None else str(b.year),
+                            self._gave(b),
+                        )
+                        for b in found.boreholes
+                    ],
+                    "old-boreholes",
+                ),
+            ]
+        elif found.complete:
+            km = c.number(found.searched_m / 1000)
+            parts.append(_p(c.t("oldBoreholes.none", km=km), "missing", missing="old-boreholes"))
+        if not found.complete:
+            parts.append(_p(c.t("oldBoreholes.incomplete"), "missing", missing="old-boreholes"))
+        if (source := found.provenance) is not None:
+            date = c.day(source.retrieved_at)
+            parts.append(
+                _p(c.t("oldBoreholes.source", attribution=source.attribution, date=date), "note")
+            )
+        return _section("old-boreholes", c.t("report.section.oldBoreholes"), "".join(parts))
+
+    def _gave(self, borehole: OldBorehole) -> str:
+        c, test = self.c, borehole.test
+        gave = (
+            c.t("oldBoreholes.noTest")
+            if test is None
+            else c.t(
+                "oldBoreholes.test",
+                flow=c.number(test.flow_l_s, 1),
+                drawdown=c.number(test.drawdown_m, 1),
+            )
+        )
+        if borehole.remark is None:
+            return gave
+        return f"{gave} {c.t('oldBoreholes.remark', remark=borehole.remark)}"
 
     def summary(self) -> str:
         c = self.c
@@ -1111,6 +1181,7 @@ def report_html(data: ReportData, catalogue: Catalogue, settings: ReportSettings
         w.summary(),
         w.maps(),
         w.candidates(),
+        w.old_boreholes(),
         w.soil(),
         w.validation(),
         w.observations(),

@@ -24,11 +24,11 @@ ground:
     within_m: 2000
     interval: 0.95
     resamples: 1000
-    boreholes: 957
-    pairs: 331
-    right: 0.62
-    low: 0.38
-    high: 0.71
+    boreholes: 953
+    pairs: 329
+    right: 0.63
+    low: 0.31
+    high: 0.69
 
 # 2. The water: within a groundwater body it lies deeper under higher ground. Measured on
 #    the imported piezometers by `subphora piezometry relief`, which prints these figures

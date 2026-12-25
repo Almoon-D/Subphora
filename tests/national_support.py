@@ -28,7 +28,8 @@ httpx.MockTransport, answering any window with made-up but well-formed data.
   log (``logs`` false).
 - With ``iryda``, two boreholes of the land-reform institute east of the centre (400 m, whose
   sheet is the fixture ``iryda/sheet_1202.html``; 2,500 m, a sheet with neither layers nor
-  tests), and one too shallow to use; without it, none.
+  tests), one too shallow to use and one outside the box asked; without it,
+  none.
 - Earth Search: one Sentinel-2 scene of tile MGRS-30TVK per summer searched, 5 % cloud.
   Its bands (``read_band``, in place of GDAL's range reader) cover the region in EPSG:25830:
   NDVI 0.5 within ``green_m`` of the valley floor (0.2 elsewhere), clear sky everywhere.
@@ -402,6 +403,8 @@ class FakeSpain:
                 (1202, 400, "LA VEGA", 25, -124156800000),
                 (7, 2500, " ", 60.5, None),
                 (8, 100, "SOMERO", 4, None),
+                # Outside the box, as the real service answers in another CRS than its own.
+                (9, 1e6, "LEJOS", 90, None),
             )
         ]
         return _collection(listed)

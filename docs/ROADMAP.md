@@ -263,9 +263,6 @@ materials.
   of the inventory's boreholes; one asking them all takes some hours. (0.33.0)
 - The section's answer is about 280 KB per kilometre of line (every cell spelled out); a
   compact encoding would help phones on mobile data. (08)
-- IGME's IRYDA boreholes hold a water level and transmissivity per borehole: the section
-  could show them beside the water-point depths once their fields are verified live. (08)
-
 - CH Ebro's per-piezometer sheets end in 2021 and add 30 piezometers; worth importing only
   if the CHE publishes newer series. Other basins (Segura, Tajo, Miño-Sil) still publish no
   reachable series. (07b)
@@ -369,10 +366,10 @@ materials.
 - Landed (decision 0068): its logs in the composition; the nearest boreholes, with their pumping
   tests and remarks, beside the zones and in the report. Landed (0069): the order of the grounds
   tested on them, kept, and said to be not proven.
-- Measured: composition 51 to 61 % right on 131 of its boreholes, no change on the inventory's. @@
-- Measured and left out: an expected flow (honest range of 9 times); heights with
-  decimals (they order neighbours as the whole metres in use do); greenness in dry summers (55 %
-  of pairs).
+- Measured: composition 51 to 61 % right on 131 of its boreholes, no change on the inventory's.
+  Over all 3,016 held out, 63 % (inventory 69 %, as before; IRYDA 63 %).
+- Measured and left out: an expected flow (honest range of 9 times); heights with decimals (no
+  better than whole metres); greenness in dry summers (right in 55 % of pairs).
 - Live (cloud): 15 sheets around Daimiel in 2.7 s; where there is none, 0.6 s.
 - Follow-ups: ask IGME for its old electrical soundings.
 - VERIFY-LIVE: farm-zones, now also whether the old boreholes read well.

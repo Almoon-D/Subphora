@@ -378,7 +378,7 @@ def test_the_report_says_plainly_that_no_spot_stands_out_and_what_was_not_tested
 def test_the_report_says_the_order_of_the_grounds_is_not_proven() -> None:
     by_ground = zones_section(farm(2, ("Margas", "Gravas")).answer)
     assert "En teoría, su terreno es el que mejor deja pasar el agua: Gravas" in by_ground
-    assert "331 parejas de sondeos a menos de 2 km" in by_ground
+    assert "329 parejas de sondeos a menos de 2 km" in by_ground
     assert "no está demostrado" in by_ground
 
 

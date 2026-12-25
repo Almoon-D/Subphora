@@ -213,16 +213,16 @@ def test_the_logs_of_the_region_move_the_table_and_the_nearer_ones_more(
     assert here["granite"][0][marl] > 0.9
     assert here["granite"][1] == pytest.approx(composition.table["granite"][1])
     # At region_distance_m its 1,000 rows count for 1,000 / e, beside Spain's table_rows.
-    weight = 1000 / math.e
-    assert there["granite"][0][marl] == pytest.approx(
-        weight / (weight + composition.kernel.table_rows)
-    )
-    assert there["granite"][0][granite] == pytest.approx(1 - there["granite"][0][marl])
+    weight, spain = 1000 / math.e, composition.kernel.table_rows
+    usual = composition.table["granite"][0]
+    total = weight + spain
+    assert there["granite"][0][marl] == pytest.approx((weight + spain * usual[marl]) / total)
+    assert there["granite"][0][granite] == pytest.approx(spain * usual[granite] / total)
     # Far from every region, and with none, the table is Spain's.
     for table in (far, regional_table(0, 0, composition, [])):
         for key, shares in composition.table.items():
-            for band, usual in zip(table[key], shares, strict=True):
-                assert band == pytest.approx(usual, abs=0.01)
+            for band, expected in zip(table[key], shares, strict=True):
+                assert band == pytest.approx(expected, abs=0.01)
 
 
 def test_a_place_with_no_log_near_takes_the_region_s_ground(

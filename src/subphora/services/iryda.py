@@ -84,7 +84,10 @@ class IrydaReader:
         self._settings = settings
 
     async def index(self, box: Bounds, crs: str) -> list[IrydaBorehole]:
-        """The boreholes in ``box`` deep enough to use, in ``crs``; raises InputFailure."""
+        """The boreholes in ``box`` deep enough to use, in ``crs``; raises InputFailure. The
+        service turns the box into its own CRS and answers some around it: those are left
+        out, so that two boxes side by side never share one."""
+        west, south, east, north = box
         dataset = self._settings.composition.iryda
         features, _ = await self._inputs.arcgis(
             dataset.index_service,
@@ -113,6 +116,7 @@ class IrydaReader:
                 or depth is None
                 or depth < self._settings.composition.logs.min_depth_m
                 or geometry.get("type") != "Point"
+                or not (west <= at[0] < east and south <= at[1] < north)
             ):
                 continue
             borehole = _ID_PREFIX + number[1]

@@ -52,10 +52,12 @@ class Logs:
     asked: int
     layers: dict[str, tuple[LogRecord, ...]]
     fetched: list[Fetched] = field(default_factory=list)
+    # The list of boreholes to ask for was itself not read whole.
+    failed: bool = False
 
     @property
     def complete(self) -> bool:
-        return len(self.layers) == self.asked
+        return not self.failed and len(self.layers) == self.asked
 
 
 def box_gap(x: float, y: float, box: Bounds) -> float:

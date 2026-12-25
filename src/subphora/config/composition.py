@@ -33,6 +33,34 @@ class LogsDataset(Section):
     empty_statuses: list[int]
 
 
+class IrydaDataset(Section):
+    """The boreholes of the former land-reform institute: an index of points, and one sheet
+    per borehole. They are read as far away, from the same depth and within the same time as
+    ``logs``."""
+
+    service: str
+    path: str = Field(pattern=r"^/.*\{number\}")
+    index_service: str
+    index_path: str = Field(pattern=r"^/")
+    # The sheet's address, which ends in the borehole's number.
+    link_field: str = Field(min_length=1)
+    place_field: str = Field(min_length=1)
+    kind_field: str = Field(min_length=1)
+    depth_field: str = Field(min_length=1)
+    ground_field: str = Field(min_length=1)
+    # When it was finished and started, in milliseconds since 1970: the first given counts.
+    date_fields: list[str] = Field(min_length=1)
+    # The kind shown for one the index gives none for.
+    kind_unnamed: str = Field(min_length=1)
+    max_wells: PositiveInt
+    # A logged borehole of the inventory as deep, give or take twin_depth_m, and nearer than
+    # twin_m is the same one: only the inventory's counts.
+    twin_m: PositiveFloat
+    twin_depth_m: PositiveFloat
+    # How many of the nearest the detailed map lists.
+    listed: PositiveInt
+
+
 class RockGroup(Section):
     id: str = Field(pattern=r"^[a-z]+(_[a-z]+)*$")
     materials: list[str] = Field(min_length=1)
@@ -100,12 +128,15 @@ class CalibrationSettings(Section):
     smoothing_rows: PositiveFloat
     # A neighbour nearer than this is taken as the same borehole and not used as evidence.
     same_well_m: PositiveFloat
+    # The same between two sources, whose places for one borehole differ more.
+    same_well_other_source_m: PositiveFloat
     reliability_from: list[float] = Field(min_length=1)
     min_band_rows: PositiveInt
 
 
 class CompositionSettings(Section):
     logs: LogsDataset
+    iryda: IrydaDataset
     groups: list[RockGroup] = Field(min_length=2)
     water_from: WaterFrom
     min_row_cover: float = Field(gt=0, le=1)

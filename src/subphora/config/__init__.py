@@ -155,6 +155,9 @@ class Settings(Section):
         """The borehole logs are a catalogued REST service, and every material belongs to
         one group."""
         self._catalogued("composition.logs.service", self.composition.logs.service, "rest")
+        iryda = self.composition.iryda
+        self._catalogued("composition.iryda.service", iryda.service, "rest")
+        self._catalogued("composition.iryda.index_service", iryda.index_service, "rest")
         materials = sorted(m.id for m in self.materials.materials)
         grouped = sorted(m for g in self.composition.groups for m in g.materials)
         if materials != grouped:

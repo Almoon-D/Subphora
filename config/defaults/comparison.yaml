@@ -7,7 +7,8 @@
 # Two things are compared, the ground first and the water inside each ground.
 
 # 1. The ground: the units of the 1:50,000 geological map (section.yaml `lithology`), each
-#    with the class materials.yaml gives its text. Expert judgement, not tested on wells.
+#    with the class materials.yaml gives its text. Expert judgement: `tested` could not
+#    confirm it (decision 0069).
 ground:
   # Units are told apart when their classes differ by at least this much (one step of the
   # permeability map's classes is about 0.25).
@@ -15,6 +16,19 @@ ground:
   # A unit covering less of the area than this makes no group of its own: at 1:50,000 a
   # contact is drawn some 50 m from its place, so a sliver may be only that.
   min_unit_share: 0.03
+  # Whether the better ground gave more water in the old pumping tests of IRYDA's boreholes:
+  # pairs of them at most within_m apart, on grounds min_class_gap apart. `boreholes` and
+  # below are what `subphora comparison check` printed on 2026-12-25; the interval draws
+  # squares of composition.yaml `block_m` again, `resamples` times. It holds 0.5, a coin.
+  tested:
+    within_m: 2000
+    interval: 0.95
+    resamples: 1000
+    boreholes: 957
+    pairs: 331
+    right: 0.62
+    low: 0.38
+    high: 0.71
 
 # 2. The water: within a groundwater body it lies deeper under higher ground. Measured on
 #    the imported piezometers by `subphora piezometry relief`, which prints these figures

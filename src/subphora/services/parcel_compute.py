@@ -43,6 +43,7 @@ from subphora.domain.comparison import AreaComparison
 from subphora.domain.depth import LevelsSource
 from subphora.domain.layers import LayerDetail
 from subphora.domain.legal import LegalState, LegalStatus
+from subphora.domain.old_boreholes import OldBoreholes
 from subphora.domain.old_wells import OldWellLevels
 from subphora.domain.parcel_map import (
     AreaAnalysis,
@@ -218,6 +219,8 @@ class ParcelJobSpec:
     levels: dict[str, LevelsSource] | None
     # The inventory's old wells near the area, where no piezometer is (decision 0064).
     old_wells: OldWellLevels | None
+    # The nearest of IRYDA's boreholes, as facts for the page (decision 0068).
+    old_boreholes: OldBoreholes
     soil: SoilSettings
     # The comparison of the area's spots, the materials it reads in the geological map's
     # texts, and that map.
@@ -574,6 +577,7 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
         terrain_model=spec.parcel.terrain.model,
         context=_context(spec, grids),
         soil=None if stack is None else _centre_profile(spec, stack, window, inside),
+        old_boreholes=spec.old_boreholes,
     )
     write_analysis(spec.root, analysis)
     return analysis

@@ -123,14 +123,22 @@ class InputFetcher:
         bounds: Bounds,
         crs: str,
         fields: list[str],
-        page_size: int,
+        page_size: int | None,
         generalise: float | None = None,
     ) -> tuple[Features, list[Fetched]]:
-        """The features of an ArcGIS REST layer intersecting ``bounds``, in ``crs``."""
+        """The features of an ArcGIS REST layer intersecting ``bounds``, in ``crs``; with no
+        ``page_size``, of a layer that cannot page: more than one answer holds is a failure."""
         service = self.service(service_id)
+        url = service.base_url + path
+        if page_size is None:
+            params = arcgis_query_params(bounds, crs, fields, 0, None, generalise)
+            page, fetched = await self.get(service, url, params, parse_arcgis_page)
+            if page.more:
+                raise InputFailure(f"{service.publisher}: more features than one answer holds")
+            return page.features, [fetched]
         return await self.pages(
             service,
-            service.base_url + path,
+            url,
             lambda offset: arcgis_query_params(bounds, crs, fields, offset, page_size, generalise),
             parse_arcgis_page,
             page_size,

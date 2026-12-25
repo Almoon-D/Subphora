@@ -62,6 +62,7 @@ from subphora.geo.tiles import tile_exists
 from subphora.services.comparison import compared_at
 from subphora.services.fetching import Fetched
 from subphora.services.inputs import Features, InputFailure, InputFetcher
+from subphora.services.iryda import IrydaReader, old_boreholes
 from subphora.services.legal import LegalService
 from subphora.services.national_map import estimate_at
 from subphora.services.old_wells import OldWellReader, old_well_fields
@@ -161,6 +162,7 @@ class ParcelMapService:
         self._vegetation = VegetationFetcher(client, self._inputs, band_reader)
         self._soil = SoilFetcher(client, self._inputs, settings, band_reader)
         self._old_wells = OldWellReader(client, settings, cache, clock)
+        self._iryda = IrydaReader(client, settings, cache, clock)
         self._legal = legal
         self._settings = settings
         self._parcel = settings.parcel
@@ -424,7 +426,10 @@ class ParcelMapService:
             if levels is None
             else await asyncio.to_thread(piezometer_points, levels, crs, area_bounds, table)
         )
-        old_wells, _ = await self._old_wells.near(points[0], area_bounds, crs)
+        (old_wells, _), institute = await asyncio.gather(
+            self._old_wells.near(points[0], area_bounds, crs),
+            self._iryda.near(area_bounds, crs, self._settings.composition.iryda.listed),
+        )
         sources = {
             "permeability": inputs.source(
                 national.permeability.service, national.permeability.detail, permeability[1]
@@ -485,6 +490,7 @@ class ParcelMapService:
             piezometers=piezometers,
             levels=None if levels is None else levels.source_map(),
             old_wells=old_wells,
+            old_boreholes=old_boreholes(institute, area_bounds, self._settings),
             soil=self._settings.soil,
             comparison=self._settings.comparison,
             materials=self._settings.materials,

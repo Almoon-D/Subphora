@@ -163,7 +163,7 @@ class SubsurfaceBlock(DomainModel):
     # The soil at the area's centre (decision 0047); None when it was not read.
     soil: SoilProfile | None
     # Per dataset: terrain, lithology, bedding, faults, boreholes, groundwater_bodies,
-    # borehole_logs.
+    # borehole_logs, iryda.
     sources: dict[str, InputSource]
     levels: tuple[LevelsSource, ...]
     gaps: tuple[SectionGap, ...]

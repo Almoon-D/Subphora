@@ -20,6 +20,28 @@ logs:
   max_wells: 60
   budget_s: 30
   empty_statuses: [400, 404]
+# The boreholes of the former land-reform institute (IRYDA, 1910s-1990s): an index of 2,436
+# points and one web page each, with the layers crossed and its pumping tests
+# (docs/knowledge/igme.md). Read within the distance, depth and time of `logs`; max_wells is
+# above what 9 in 10 of them have around. Some are also in the inventory, 100-300 m away:
+# one as deep (within twin_depth_m) and nearer than twin_m counts once. The detailed map
+# lists the nearest `listed`.
+iryda:
+  service: igme-iryda
+  path: "/Consulta/Sondeo/{number}"
+  index_service: igme-rest
+  index_path: /BasesDatos/IGME_SondeosIRYDA/MapServer/0/query
+  link_field: url_inform
+  place_field: TOPONIMIA
+  kind_field: NATUR_SOND
+  depth_field: PROFUNDIDA
+  ground_field: Z
+  date_fields: [FE_FIN_TR, FE_INI_TR]
+  kind_unnamed: Sondeo
+  max_wells: 50
+  twin_m: 500
+  twin_depth_m: 1
+  listed: 5
 # What is estimated: materials.yaml's materials, joined where a driller's words for them mix
 # or where water moves through them alike. Every material is in one group.
 groups:
@@ -783,7 +805,8 @@ check: {wells: 612, rows: 4498, right: 0.7, map_right: 0.54, surface_right: 0.43
 # How the figures above are measured (model/composition_check.py): Spain in squares of
 # block_m, one cluster of up to cluster_wells boreholes within cluster_radius_m in each,
 # until `wells` are asked for (6,000: more than there are, so every square). Squares are
-# held out in `folds` turns; a neighbour within same_well_m is taken as the same borehole.
+# held out in `folds` turns; a neighbour within same_well_m (same_well_other_source_m when it
+# comes from the other source) is taken as the same borehole.
 # smoothing_rows rows of the surface material are added to each band of `table`. A band of
 # reliability_from with under min_band_rows rows is joined to the one below.
 calibration:
@@ -795,5 +818,6 @@ calibration:
   folds: 8
   smoothing_rows: 5
   same_well_m: 50
+  same_well_other_source_m: 500
   reliability_from: [0, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9]
   min_band_rows: 50

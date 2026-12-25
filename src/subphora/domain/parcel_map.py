@@ -17,6 +17,7 @@ from subphora.domain import DomainModel
 from subphora.domain.comparison import AreaComparison, SpotComparison
 from subphora.domain.depth import DepthEstimate, DrillingCost
 from subphora.domain.legal import LegalStatus
+from subphora.domain.old_boreholes import OldBoreholes
 from subphora.domain.parcels import LocalPoint
 from subphora.domain.potential import (
     Confidence,
@@ -209,6 +210,8 @@ class AreaAnalysis(DomainModel):
     context: tuple[ContextLayer, ...] = ()
     # The soil profile at the area's centre, for the report; None when it was not read.
     soil: SoilProfile | None = None
+    # The nearest old public boreholes and what they gave; None in an analysis made before.
+    old_boreholes: OldBoreholes | None = None
 
     @model_validator(mode="after")
     def _candidates(self) -> Self:

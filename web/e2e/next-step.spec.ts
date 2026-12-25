@@ -183,6 +183,33 @@ test("with nothing chosen it says what to do, and takes the map to where you are
   await expect(guide(page)).toContainText("Toca tu parcela");
 });
 
+test("a position refused is said, also with a land chosen", async ({ page }) => {
+  await mockApi(page);
+  await openWith(page, PARCEL);
+  await page.getByRole("button", { name: "Ir a donde estoy" }).tap();
+  await expect(page.getByRole("alert")).toContainText("No hay permiso para usar tu posición");
+  await expect(land(page)).toBeVisible();
+});
+
+test("asking where to drill keeps the land, though another parcel was still being looked for", async ({ page }) => {
+  await mockApi(page);
+  let answered = false;
+  await page.route("**/api/aoi/parcel?*", async (route) => {
+    await new Promise((resolve) => setTimeout(resolve, 1500));
+    answered = true;
+    await route.fulfill({ ...JSON_TYPE, body: PARCEL });
+  });
+  await openWith(page, fixture("area-point-daimiel.json"));
+  await expect(map(page)).toHaveAttribute("data-area", /^coordinates:/);
+  const { x, y } = await freeMap(page, 60, 0);
+  await page.touchscreen.tap(x, y);
+  await expect(land(page).getByText("Buscando la parcela…")).toBeVisible();
+  await land(page).getByRole("button", { name: "Buscar dónde perforar" }).tap();
+  await expect.poll(() => answered).toBe(true);
+  await expect(land(page)).toHaveAttribute("data-state", "queued");
+  await expect(map(page)).toHaveAttribute("data-area", /^coordinates:/);
+});
+
 test("the sheet stops at three heights, dragged or tapped, and never covers the search", async ({ page }) => {
   await mockApi(page);
   await openWith(page, POINT);

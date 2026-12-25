@@ -1,6 +1,6 @@
 # 0057 — One bar under the map always says the next step
 
-- Date: 2026-12-24 · Status: accepted · hard rule 1, owner's iPhone test
+- Date: 2026-12-24 · Status: superseded by 0062 · hard rule 1, owner's iPhone test
 - Decision: the owner opened the app on an iPhone and saw only the aerial photo. The button
   that computes the water map, and what a tap found, lay thousands of pixels down a panel 296
   px high. A bar under the map now carries the next step (come closer, tap, "Estudiar el agua

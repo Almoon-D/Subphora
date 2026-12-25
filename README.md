@@ -41,21 +41,22 @@ La aplicación pide nombre y contraseña (en local, con Chrome o Firefox). Para 
 móvil, en tu mini PC con HTTPS y copias cada noche, sigue la guía
 [deploy/GUIA.md](deploy/GUIA.md).
 
-**Ver el mapa del agua.** Lo primero que se ve es solo la foto aérea. La barra de debajo
-del mapa dice siempre el siguiente paso:
+**Saber dónde perforar.** El mapa ocupa toda la pantalla. Arriba está el buscador; abajo (en
+el ordenador, a la izquierda), una hoja que dice siempre el siguiente paso:
 
-1. Busca tu pueblo y acerca el mapa hasta distinguir las parcelas.
-2. Toca tu terreno y pulsa **Estudiar el agua aquí**.
-3. Espera sin cerrar la pantalla: la primera vez en una zona son unos dos minutos.
-4. Aparece tu terreno dividido en zonas (azul oscuro, por dónde empezar; amarillo claro, lo
-   último) con los puntos candidatos numerados. Toca cualquier sitio y la barra dice en qué
-   zona está, cuánto más honda queda ahí el agua y su profundidad estimada. **Ver detalles**
-   explica en qué se basa y qué no está comprobado.
-5. Si los datos públicos no distinguen unos sitios de otros, la barra lo dice en vez de
-   pintar diferencias, y cuenta qué medición en el terreno los distinguiría.
+1. Busca tu pueblo, o pulsa **Ir a donde estoy**.
+2. Acerca el mapa hasta ver las parcelas y toca la tuya: queda elegida entera.
+3. Pulsa **Buscar dónde perforar** y no cierres la pantalla: la primera vez en una zona tarda
+   unos dos minutos.
+4. La hoja responde: por dónde empezar, a qué profundidad puede estar el agua, cuánto puede
+   costar, si es probable que haga falta un permiso y cuánto te puedes fiar. En el mapa, tu
+   terreno sale dividido en zonas con los sitios numerados. Toca cualquiera para compararlo.
+5. Si los datos públicos no distinguen unos sitios de otros, lo dice en vez de pintar
+   diferencias, y cuenta qué medición en el terreno los distinguiría.
 
-Para estudiar una parcela entera, y no los alrededores de un punto, búscala por su
-referencia catastral.
+La hoja se sube y se baja con el dedo. Sus pestañas son **Dónde**, **Debajo** (el subsuelo),
+**Permisos** y **Datos** (en qué se basa todo). Lo demás está en el **menú**, junto al
+buscador: modo campo, dibujar, tus terrenos, fincas, pozos, uso sin cobertura y capas del mapa.
 
 En la caja de búsqueda escribe cualquiera de estas cosas y pulsa *Buscar*:
 
@@ -66,19 +67,19 @@ En la caja de búsqueda escribe cualquiera de estas cosas y pulsa *Buscar*:
   (sin huso, la aplicación prueba los de España y se queda con los que caen en tierra).
 
 Si el texto admite varias lecturas, te pregunta cuál querías. También puedes **dibujar un
-punto o un polígono** en el mapa con los botones de debajo de la caja, o **un corte**: toca
+punto o un polígono** en el mapa desde el menú, o **un corte**: toca
 el inicio y el final de una línea recta (de 100 m a 5 km) y aparece lo que hay debajo.
-Más fácil: toca tu parcela y pulsa **Qué hay debajo**, en la barra bajo el mapa; luego puedes
+Más fácil: elige tu parcela y abre la pestaña **Debajo**; luego puedes
 girar el corte o alargarlo. Enseña el material más probable cada 10 metros, hasta 300, y
 cuántas veces acierta una estimación así; lo rayado no está claro. Se apoya en lo que
 atravesaron los sondeos públicos cercanos y en el mapa geológico. **Solo lo conocido** enseña
-únicamente lo que dicen el mapa y las medidas. Con el mapa detallado terminado, **Debajo en
-3D** enseña lo mismo como un bloque que se gira y se corta. El lugar elegido
+únicamente lo que dicen el mapa y las medidas. Con el mapa detallado terminado, **Ver el
+subsuelo en 3D** enseña lo mismo como un bloque que se gira y se corta. El lugar elegido
 aparece en amarillo sobre la ortofoto PNOA, con su ficha (provincia, superficie, fuente y
 fecha); las áreas de la sesión quedan en una lista para volver a ellas (solo en esa
 pestaña del navegador).
 
-**Modo campo.** El botón *Modo campo* (arriba, junto al título) cambia el panel a botones
+**Modo campo.** *Modo campo*, en el menú, cambia la hoja a botones
 grandes para usar al aire libre: tu posición con su precisión y rumbo, y, si eliges uno de
 los puntos candidatos del mapa detallado, la distancia y la dirección hasta él; dice
 "Estás en el punto" solo a menos de 10 m y con una precisión de ±10 m o mejor. Registra
@@ -89,8 +90,8 @@ navegador, herramientas de desarrollo → Red → *Sin conexión*, registra algo
 conectar y mira cómo baja el contador; `uv run subphora field summary` cuenta lo recibido.
 
 **Paquetes sin conexión.** Antes de ir al terreno, elige la zona (y calcula su mapa
-detallado si quieres los candidatos) y pulsa *Descargar el paquete* en el apartado
-*Paquetes sin conexión*: guarda en el navegador la ortofoto PNOA de la zona y 500 m
+detallado si quieres los candidatos) y pulsa *Descargar el paquete* en *Sin cobertura*,
+dentro del menú: guarda en el navegador la ortofoto PNOA de la zona y 500 m
 alrededor (zooms 10 a 18), el índice y su confianza, el contorno de la parcela y los
 candidatos. Antes de descargar dice qué guarda, qué no (el mapa catastral nunca: sus
 condiciones lo prohíben; se guarda el contorno de la parcela) y cuánto ocupará; rechaza
@@ -98,7 +99,7 @@ paquetes de más de 250 MB. Si la descarga se corta, *Reanudar* sigue donde qued
 cobertura, la página abre igualmente (aunque la recargues) y muestra la zona del paquete;
 *Abrir* la vuelve a seleccionar y *Borrar* libera el espacio. Para probarlo: descarga un
 paquete, pon el navegador *Sin conexión* y recarga.
-**Tus pozos.** El apartado *Tus pozos* guarda tus pozos y sondeos: nombre, posición (toca
+**Tus pozos.** *Pozos*, en el menú, guarda tus pozos y sondeos: nombre, posición (toca
 el mapa y pulsa *Usar el último punto tocado*), profundidad, caudal, fecha de perforación y
 resultado (productivo, seco o sin saber), y sus lecturas de nivel con fecha. Si ya los
 tienes en una hoja de cálculo, guárdala como CSV y súbela ahí mismo (o `uv run subphora
@@ -111,7 +112,7 @@ compares las dos capas. Tocar el mapa enseña los dos valores y qué pozos los s
 IGME. Son datos privados: solo en tu servidor (`data/wells/`) y en su copia de cada noche;
 no salen en el informe, y en el paquete solo si marcas la casilla.
 
-**Tus fincas.** El apartado *Tus fincas* junta varias referencias catastrales bajo un nombre
+**Tus fincas.** *Fincas*, en el menú, junta varias referencias catastrales bajo un nombre
 (un cortijo hecho de varias parcelas) y, con *Ver en el mapa*, la abre como una sola zona:
 el mapa detallado, la situación legal y el informe cubren todas sus parcelas. Con una
 parcela buscada en el mapa, *Añadir la parcela…* la suma a una finca. *Agrupar tus parcelas

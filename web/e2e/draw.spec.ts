@@ -5,7 +5,7 @@ import { readFileSync } from "node:fs";
 
 import { expect, test, type Page } from "@playwright/test";
 
-import { openMenu, openTab, tapMap } from "./support.ts";
+import { freeMap, openMenu, openTab, tapMap } from "./support.ts";
 
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 const MAP = fixture("map.json");
@@ -119,9 +119,11 @@ test("a drawn point becomes the selected area", async ({ page }) => {
   const mocks = await mockEverything(page);
   await page.goto("/");
   await mapReady(page);
+  // The view's centre, taken before drawing hides the buttons over the map.
+  const centre = await freeMap(page);
   await openMenu(page, "Dibujar un punto");
   await expect(page.getByText("Toca el mapa donde quieras el punto.")).toBeVisible();
-  await tapMap(page, 0, 0);
+  await page.mouse.click(centre.x, centre.y);
 
   await expect(page.getByRole("heading", { name: "Punto en el mapa" })).toBeVisible();
   expect(mocks.points).toHaveLength(1);

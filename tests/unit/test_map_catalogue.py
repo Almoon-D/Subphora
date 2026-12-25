@@ -190,6 +190,7 @@ def test_the_browser_test_fixtures_match_the_api() -> None:
     ]
     assert [area.origin for area in areas] == [
         "municipality",
+        "sigpac_parcel",
         "coordinates",
         "cadastral",
         "sigpac_enclosure",

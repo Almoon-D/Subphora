@@ -1,6 +1,7 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The page's furniture, for every browser test: its menu, the land's tabs, and the part of
-// the map that the search and the sheet leave free, where whatever is chosen is centred.
+// the map that the search, its buttons and the sheet leave free, where whatever is chosen
+// is centred.
 import { expect, type Locator, type Page } from "@playwright/test";
 
 /** The land chosen, with its answer. */
@@ -51,15 +52,21 @@ export async function askedWhere(page: Page): Promise<void> {
 /** The centre of the map left free, moved by some pixels. */
 export async function freeMap(page: Page, dx = 0, dy = 0): Promise<{ x: number; y: number }> {
   const box = async (selector: string) => (await page.locator(selector).boundingBox()) ?? { x: 0, y: 0, width: 0, height: 0 };
-  const [map, sheet, search] = [await box(".map"), await box(".sheet"), await box(".search-bar")];
+  const [map, sheet, search, tools] = [
+    await box(".map"),
+    await box(".sheet"),
+    await box(".search-bar"),
+    await box(".map-tools"),
+  ];
   if (map.width === 0) {
     throw new Error("the map is not drawn");
   }
   const beside = sheet.width < map.width / 2;
   const left = beside ? sheet.x + sheet.width : map.x;
+  const right = tools.width > 0 ? tools.x : map.x + map.width;
   const top = beside ? map.y : search.y + search.height;
   const bottom = beside ? map.y + map.height : sheet.y;
-  return { x: (left + map.x + map.width) / 2 + dx, y: (top + bottom) / 2 + dy };
+  return { x: (left + right) / 2 + dx, y: (top + bottom) / 2 + dy };
 }
 
 /** Click the free map; the page waits a moment more, in case it was a double click. */

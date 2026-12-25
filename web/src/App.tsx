@@ -279,9 +279,7 @@ export function App() {
   /** Show an area as the land chosen: its first tab, the sheet at half height, no page. */
   function openArea(opened: AreaOfInterest) {
     setSearch({ state: "idle" });
-    setSpot(null);
-    setTapped(null);
-    setTap({ state: "idle" });
+    onWhole();
     setSession((current) => withArea(current, opened, config?.search.session_areas ?? 1));
     setPage(null);
     setTab("where");
@@ -479,6 +477,7 @@ export function App() {
     const count = ++searchCount.current;
     // The answer to a tap still under way is not waited for any more.
     setSending(false);
+    setLocating(null);
     onWhole();
     setSearch({ state: "searching" });
     const answer = await searchText(query);
@@ -520,8 +519,10 @@ export function App() {
     }
   }
 
-  /** Back from a tapped spot to the whole land. */
+  /** Back from a tapped spot to the whole land; an answer to that tap still on its way is
+   * not shown any more. */
   function onWhole() {
+    tapCount.current += 1;
     setSpot(null);
     setTapped(null);
     setTap({ state: "idle" });
@@ -551,7 +552,8 @@ export function App() {
         setGoTo({ centre: [coords.longitude, coords.latitude], zoom: config.point_zoom });
       },
       (error) => {
-        const problem = error.code === error.PERMISSION_DENIED ? "denied" : error.code === error.TIMEOUT ? "timeout" : "unavailable";
+        // Asked once: a position that comes too late is not waited for.
+        const problem = error.code === error.PERMISSION_DENIED ? "denied" : "unavailable";
         setLocating({ problem: t(`field.problem.${problem}`) });
       },
       { enableHighAccuracy: high_accuracy, timeout: timeout_ms, maximumAge: maximum_age_ms },
@@ -775,6 +777,11 @@ export function App() {
         {/* Hidden, not taken away: a well half written is there after a tap on the map. */}
         <div hidden={field.on || draft !== null}>
           <div hidden={page !== null}>
+            {locating?.problem && (
+              <p className="error" role="alert">
+                {locating.problem}
+              </p>
+            )}
             {land ? (
               <LandView
                 area={land}
@@ -792,6 +799,10 @@ export function App() {
                 onPastWater={setPastWaterShown}
                 busy={sending}
                 onStart={() => {
+                  // A parcel still being looked for does not take this one's place.
+                  searchCount.current += 1;
+                  setSending(false);
+                  onWhole();
                   void onStartParcel(land);
                 }}
                 onOffer={(at, what) => {
@@ -823,7 +834,6 @@ export function App() {
                 next={next}
                 town={area?.label ?? null}
                 busy={sending}
-                problem={locating?.problem ?? null}
                 onFind={() => {
                   searchInput.current?.focus();
                 }}

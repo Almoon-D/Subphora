@@ -12,8 +12,6 @@ interface Props {
   /** Whether a town or street was found, whose parcels can be shown. */
   town: string | null;
   busy: boolean;
-  /** Why the device's position could not be read. */
-  problem: string | null;
   onFind: () => void;
   onLocate: () => void;
   onApproach: () => void;
@@ -30,7 +28,7 @@ function Words({ title, text }: { title: MessageKey; text: string }) {
   );
 }
 
-export function Guide({ next, town, busy, problem, onFind, onLocate, onApproach, onOffer, children }: Props) {
+export function Guide({ next, town, busy, onFind, onLocate, onApproach, onOffer, children }: Props) {
   return (
     <section className="guide" aria-live="polite" data-next={next.step}>
       {next.step === "looking" && (
@@ -85,11 +83,6 @@ export function Guide({ next, town, busy, problem, onFind, onLocate, onApproach,
             </button>
           </>
         ))}
-      {problem && (
-        <p className="error" role="alert">
-          {problem}
-        </p>
-      )}
       {children}
     </section>
   );

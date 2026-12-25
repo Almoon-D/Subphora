@@ -7,6 +7,20 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.32.0] - 2026-12-25
+
+- A new screen: the map fills it, with one search box above and one sheet below that always
+  says what to do next. The long panel of sections is gone.
+- Tap your land and the whole parcel is chosen, with its outline, polygon and size. No
+  cadastral reference to look up; where there is no parcel, the point itself can be studied.
+- The answer comes first and in plain words: where to start, how deep the water may lie with
+  a drawing of the well, what it may cost, whether a permit is likely, and how sure it is.
+- The rest of a land is in four tabs: where, below, permits and data.
+- One menu holds field mode, drawing, your lands, farms, wells, offline packs and map layers.
+- "Go to where I am" brings the map to your position in one tap.
+- Numbered spots no longer cover each other: zoom in and the hidden ones appear.
+- New colours, larger buttons and texts, and a desktop layout with the sheet at the side.
+
 ## [0.31.0] - 2026-12-24
 
 - "Qué hay debajo", in the bar under the map: tap your land and see the most probable

@@ -15,10 +15,24 @@ A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0
   11), wider where it is deep, and it still holds the real level 8 times in 10.
 - Where there is no piezometer within 5 km, the depth comes from old wells of the IGME's
   inventory instead of being unknown. The app says how many, how near and how old they are.
-- "Qué hay debajo" also counts what the boreholes of the region crossed: where none is near, it
+- The "Debajo" tab also counts what the boreholes of the region crossed: where none is near, it
   is right 54 % of the time instead of 49 %.
 - `subphora piezometry check-old-wells` measures how near old wells come to real levels.
 - Maps already computed must be computed again to get the new figures.
+
+## [0.32.0] - 2026-12-25
+
+- A new screen: the map fills it, with one search box above and one sheet below that always
+  says what to do next. The long panel of sections is gone.
+- Tap your land and the whole parcel is chosen, with its outline, polygon and size. No
+  cadastral reference to look up; where there is no parcel, the point itself can be studied.
+- The answer comes first and in plain words: where to start, how deep the water may lie with
+  a drawing of the well, what it may cost, whether a permit is likely, and how sure it is.
+- The rest of a land is in four tabs: where, below, permits and data.
+- One menu holds field mode, drawing, your lands, farms, wells, offline packs and map layers.
+- "Go to where I am" brings the map to your position in one tap.
+- Numbered spots no longer cover each other: zoom in and the hidden ones appear.
+- New colours, larger buttons and texts, and a desktop layout with the sheet at the side.
 
 ## [0.31.0] - 2026-12-24
 

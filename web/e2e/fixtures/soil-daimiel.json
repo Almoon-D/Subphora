@@ -284,7 +284,7 @@
     "service_id": "soilgrids-wcs",
     "publisher": "ISRIC World Soil Information",
     "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-    "retrieved_at": "2026-12-25T00:47:42.186140Z",
+    "retrieved_at": "2026-12-25T01:01:12.946813Z",
     "detail": {
       "scale_denominator": null,
       "cell_m": 250.0,
@@ -300,7 +300,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T00:47:44.673824Z",
+      "retrieved_at": "2026-12-25T01:01:15.158745Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,

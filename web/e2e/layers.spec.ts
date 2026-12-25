@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 
 import { expect, test, type Page } from "@playwright/test";
 
+import { closePage, openPage, tapMap } from "./support.ts";
+
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 const MAP = fixture("map.json");
 const SANTIAGO = fixture("area-santiago.json");
@@ -135,6 +137,7 @@ async function showParcel(page: Page): Promise<void> {
   await page.getByLabel("Buscar un lugar").fill(REFERENCE);
   await page.getByRole("button", { name: "Buscar", exact: true }).click();
   await expect(page.locator(".map")).toHaveAttribute("data-area", `cadastral:${REFERENCE}`);
+  await openPage(page, "layers");
 }
 
 /** The requests that drew `overlay`: to its service, or to the API's proxy. */
@@ -222,6 +225,7 @@ test("a layer's opacity and legend", async ({ page }) => {
 test("a layer below its zoom says so and is not requested", async ({ page }) => {
   const mocks = await mockEverything(page);
   await page.goto("/");
+  await openPage(page, "layers");
   const magna = page.locator('[data-layer="magna-lithology"]');
   await magna.getByRole("checkbox").check();
   await expect(magna.getByText("Visible desde el zoom 11: acerca el mapa.")).toBeVisible();
@@ -232,6 +236,7 @@ test("a layer below its zoom says so and is not requested", async ({ page }) => 
 test("the base map switches between PNOA and the IGN maps", async ({ page }) => {
   const mocks = await mockEverything(page);
   await page.goto("/");
+  await openPage(page, "layers");
   await expect(page.getByRole("radio", { name: "Ortofoto PNOA" })).toBeChecked();
   await expect(map(page)).toHaveAttribute("data-base", "pnoa");
   await expect(attribution(page)).toContainText("PNOA CC-BY 4.0 scne.es");
@@ -248,11 +253,15 @@ test("the base map switches between PNOA and the IGN maps", async ({ page }) => 
 });
 
 test("the cadastral layer can be switched off", async ({ page }) => {
-  await mockEverything(page);
-  await page.goto("/");
-  await expect(page.getByText("Acerca el mapa para ver las parcelas catastrales.")).toBeVisible();
+  const mocks = await mockEverything(page);
+  await showParcel(page);
+  await expect.poll(() => cadastreImages(mocks)).toBeGreaterThan(0);
   await page.getByRole("checkbox", { name: "Parcelas catastrales" }).uncheck();
-  await expect(page.getByText("Acerca el mapa para ver las parcelas catastrales.")).toBeHidden();
+  const images = cadastreImages(mocks);
+  await closePage(page);
+  await page.locator(".maplibregl-ctrl-zoom-in").click();
+  await page.waitForTimeout(1000);
+  expect(cadastreImages(mocks)).toBe(images);
 });
 
 const PERMEABILITY = {
@@ -278,7 +287,8 @@ test("a tap shows what the switched-on layers hold there", async ({ page }) => {
   for (const id of ["permeability", "piezometers", "soil-clay"]) {
     await page.locator(`[data-layer="${id}"]`).getByRole("checkbox").check();
   }
-  await map(page).click();
+  await closePage(page);
+  await tapMap(page);
 
   const info = page.getByRole("region", { name: "En el punto tocado" });
   await expect(info.getByRole("heading", { name: "Permeabilidad 1:200.000" })).toBeVisible();
@@ -308,8 +318,10 @@ test("a tap with no layer switched on asks nothing", async ({ page }) => {
   await showParcel(page);
   // Before any tap the panel is not shown.
   await expect(page.getByRole("region", { name: "En el punto tocado" })).toHaveCount(0);
-  await map(page).click();
-  await expect(page.getByText("Activa una capa con consulta")).toBeVisible();
+  await closePage(page);
+  await tapMap(page);
+  await expect(page.getByRole("tab", { name: "Dónde" })).toBeVisible();
+  await expect(page.getByRole("region", { name: "En el punto tocado" })).toHaveCount(0);
   expect(mocks.infoRequests).toEqual([]);
 });
 
@@ -317,7 +329,8 @@ test("a tap on nothing says so", async ({ page }) => {
   await mockEverything(page);
   await showParcel(page);
   await page.locator('[data-layer="rivers"]').getByRole("checkbox").check();
-  await map(page).click();
+  await closePage(page);
+  await tapMap(page);
   await expect(page.getByText("Nada de esta capa en este punto.")).toBeVisible();
 });
 
@@ -343,6 +356,7 @@ test("a regional layer is drawn inside its area over the national one, and answe
   );
   const errors = consoleErrors(page);
   await page.goto("/");
+  await openPage(page, "layers");
   const soil = page.locator('[data-layer="soil-clay"]');
   await soil.getByRole("checkbox").check();
   await expect(map(page)).toHaveAttribute("data-regional", "navarra-soils catalonia-soils");
@@ -364,7 +378,8 @@ test("a regional layer is drawn inside its area over the national one, and answe
   // The area covers part of the view: tiles inside it and outside it were both made.
   expect(errors).toEqual([]);
 
-  await map(page).click();
+  await closePage(page);
+  await tapMap(page);
   const info = page.getByRole("region", { name: "En el punto tocado" });
   await expect(info.getByText("Lithic Xeric Torriorthent")).toBeVisible();
   await expect(info.getByText("Suelo dominante (Soil Taxonomy)")).toBeVisible();
@@ -389,7 +404,8 @@ test("a tap where the regional layer has nothing says the national one answered"
   await mockEverything(page, { hydrogeology: { status: 200, body: JSON.stringify(fallback) } });
   await showParcel(page);
   await page.locator('[data-layer="hydrogeology"]').getByRole("checkbox").check();
-  await map(page).click();
+  await closePage(page);
+  await tapMap(page);
   const info = page.getByRole("region", { name: "En el punto tocado" });
   await expect(
     info.getByText("Unidades hidrogeológicas de Cataluña 1:25.000 no ha respondido a tiempo: responde la capa nacional."),
@@ -412,6 +428,7 @@ test("an area whose boundary cannot be read leaves the national layer and says s
   });
   const errors = consoleErrors(page);
   await page.goto("/");
+  await openPage(page, "layers");
   await page.locator('[data-layer="soil-clay"]').getByRole("checkbox").check();
   await expect(page.getByText("No se ha podido leer el límite oficial de Navarra")).toBeVisible();
   // Asked once, not again for every tile; its tiles are blank, not errors.
@@ -431,6 +448,7 @@ test("on a phone the map's sources stay folded behind a button", async ({ page }
   for (const overlay of OVERLAYS.filter((o) => o.group === "water" || o.group === "geology")) {
     await page.locator(`[data-layer="${overlay.id}"]`).getByRole("checkbox").check();
   }
+  await closePage(page);
   // Every source is still credited, folded behind the "i" button.
   await expect(attribution(page)).toContainText("Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)");
   const list = attribution(page).locator(".maplibregl-ctrl-attrib-inner");

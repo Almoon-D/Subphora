@@ -20,7 +20,7 @@ import { NationalExplanation, ParcelExplanationView } from "./Explanation.tsx";
 import { describeDetail } from "./LayerPanel.tsx";
 import { millimetres, monthText } from "./rainfall.ts";
 
-/** Idle: no tap yet (the panel is not shown); nothing: a tap with no layer to ask. */
+/** Idle: no tap yet; nothing: a tap with no layer to ask. Neither shows the panel. */
 export type Tap =
   | { state: "idle" }
   | { state: "nothing" }
@@ -173,13 +173,12 @@ export function InfoPanel({
   water: WaterComparison | null;
   zones: LegendClass[];
 }) {
-  if (tap.state === "idle") {
+  if (tap.state === "idle" || tap.state === "nothing") {
     return null;
   }
   return (
     <section className="info" aria-labelledby="info-heading" aria-live="polite">
       <h2 id="info-heading">{t("info.heading")}</h2>
-      {tap.state === "nothing" && <p className="note">{t("info.none")}</p>}
       {tap.state === "loading" && <p>{t("info.loading")}</p>}
       {tap.state === "done" && (
         <ul>

@@ -9,6 +9,8 @@ import { readFileSync } from "node:fs";
 
 import { type BrowserContext, expect, type Page, test } from "@playwright/test";
 
+import { askedWhere, closePage, land as detailed, openPage } from "./support.ts";
+
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 const POINT = JSON.parse(fixture("area-point-daimiel.json")) as Record<string, unknown>;
 const NATIONAL = fixture("national.json");
@@ -91,17 +93,18 @@ async function open(page: Page): Promise<void> {
 const packs = (page: Page) => page.locator("section.packs");
 // Every file of a pack goes through the test's routing: a few hundred take some seconds.
 const DOWNLOADED = { timeout: 60_000 };
-const detailed = (page: Page) => page.locator("section.parcel");
 
 async function computeDetailedMap(page: Page): Promise<void> {
-  await detailed(page).getByRole("button", { name: "Calcular el mapa detallado" }).click();
-  await expect(detailed(page)).toHaveAttribute("data-state", "done");
+  await askedWhere(page);
+  await openPage(page, "packs");
 }
 
 /** Show the IGN map, so that every PNOA tile asked for is the download's. */
 async function showIgnMap(page: Page): Promise<void> {
-  await page.getByRole("radio", { name: "Mapa IGN", exact: true }).check();
+  const layers = await openPage(page, "layers");
+  await layers.getByRole("radio", { name: "Mapa IGN", exact: true }).check();
   await expect(page.locator(".map")).toHaveAttribute("data-base", "ign-base");
+  await closePage(page);
 }
 
 /** The URLs every pack cache holds. */
@@ -151,6 +154,7 @@ test("a downloaded pack shows the area, its detailed map and its tiles with no n
   network.reachable = false;
   await context.setOffline(true);
   await page.reload();
+  await openPage(page, "packs");
   await expect(page.locator(".map")).toHaveAttribute("data-base", "pnoa");
   await expect(page.locator(".map")).toHaveAttribute("data-area", "coordinates:39.067500, -3.611500");
   await expect(page.locator(".map")).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
@@ -168,6 +172,7 @@ test("a downloaded pack shows the area, its detailed map and its tiles with no n
   await packs(page).getByRole("button", { name: "Abrir" }).click();
   await expect(page.locator(".map")).toHaveAttribute("data-parcel", `${DAIMIEL_ID}:farm-comparison:5`);
 
+  await openPage(page, "packs");
   await packs(page).getByRole("button", { name: "Borrar" }).click();
   await expect(packs(page)).toContainText("Aún no hay paquetes guardados.");
   expect(await stored(page)).toHaveLength(0);
@@ -190,6 +195,7 @@ test("a download cut by a reload resumes, storing nothing twice", async ({ conte
   network.holdAfter = null;
   await page.reload();
   await showIgnMap(page);
+  await openPage(page, "packs");
   const item = packs(page).locator("li.pack");
   await expect(item).toHaveAttribute("data-state", "interrupted");
   await expect(item).toContainText("puedes reanudarla");
@@ -214,6 +220,7 @@ test.describe("a browser that refuses storage", () => {
       Object.defineProperty(navigator.storage, "persisted", { value: () => Promise.resolve(false) });
     });
     await open(page);
+    await openPage(page, "packs");
     await packs(page).getByRole("button", { name: /Descargar el paquete/ }).click();
     const item = packs(page).locator("li.pack");
     await expect(item).toHaveAttribute("data-state", "complete", DOWNLOADED);
@@ -226,6 +233,7 @@ test.describe("a browser that refuses storage", () => {
       Object.defineProperty(navigator.storage, "estimate", { value: () => Promise.resolve({ quota: 1000, usage: 900 }) });
     });
     await open(page);
+    await openPage(page, "packs");
     await packs(page).getByRole("button", { name: /Descargar el paquete/ }).click();
     await expect(packs(page).getByRole("alert")).toContainText("No queda espacio suficiente");
     await expect(packs(page)).toContainText("Aún no hay paquetes guardados.");

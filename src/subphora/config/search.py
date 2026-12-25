@@ -35,6 +35,8 @@ class Territory(Section):
 
 class SigpacSearch(Section):
     service: str
+    # SIGPAC's codes of land use under which a tap finds no parcel to study.
+    uses_without_parcel: tuple[str, ...]
 
 
 class CartoCiudadSearch(Section):

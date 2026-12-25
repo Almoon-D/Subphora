@@ -11,7 +11,7 @@
   "crs": "EPSG:25830",
   "length_m": 1193.871136180595,
   "azimuth_deg": 90.38539794380212,
-  "built_at": "2026-12-25T00:47:47.512865Z",
+  "built_at": "2026-12-25T01:01:17.378281Z",
   "column_m": 25.40151353575734,
   "row_m": 10.0,
   "depth_m": 300.0,
@@ -13234,7 +13234,7 @@
       "service_id": "ign-mdt-wcs",
       "publisher": "Instituto Geográfico Nacional (IGN)",
       "attribution": "MDT CC-BY 4.0 scne.es",
-      "retrieved_at": "2026-12-25T00:47:42.151327Z",
+      "retrieved_at": "2026-12-25T01:01:12.891147Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": 5.0,
@@ -13246,7 +13246,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T00:47:47.408999Z",
+      "retrieved_at": "2026-12-25T01:01:17.333421Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -13258,7 +13258,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T00:47:47.406640Z",
+      "retrieved_at": "2026-12-25T01:01:17.333874Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -13270,7 +13270,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T00:47:47.408298Z",
+      "retrieved_at": "2026-12-25T01:01:17.334218Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -13282,7 +13282,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T00:47:47.407575Z",
+      "retrieved_at": "2026-12-25T01:01:17.334543Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -13294,7 +13294,7 @@
       "service_id": "miteco-gw-status",
       "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
       "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-      "retrieved_at": "2026-12-25T00:47:47.410701Z",
+      "retrieved_at": "2026-12-25T01:01:17.336271Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -13306,7 +13306,7 @@
       "service_id": "igme-boreholes",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T00:47:44.694598Z",
+      "retrieved_at": "2026-12-25T01:01:15.178226Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,

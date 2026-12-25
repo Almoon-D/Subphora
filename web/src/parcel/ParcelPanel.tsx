@@ -1,10 +1,9 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
-// The selected area's detailed map: the button that asks for it, its job while it runs or
-// why it failed, then where in it to look first (or that nothing tells its spots apart), its
-// mean index and confidence and how well the model did against wells there, its layers with their legends, and its ranked candidate spots, each with its
-// explanation, legal status, depth to water and drilling cost (or why they are unknown);
-// and the downloads of its PDF report and export pack.
-import { Suspense, lazy, useState } from "react";
+// The parts of an area's detailed map: its mean index and confidence and how well the model
+// did against wells there, its layers with their legends, its ranked candidate spots, each
+// with its explanation, legal status, depth to water and drilling cost (or why they are
+// unknown); and the downloads of its PDF report and export pack.
+import { useState } from "react";
 
 import { packPath, reportPath } from "../api.ts";
 import type {
@@ -12,7 +11,7 @@ import type {
   Candidate,
   DrillingCost,
   LegendClass,
-  ParcelFailure,
+  ParcelAnswer,
   ParcelLayer,
   PastWaterResult,
   WaterComparison,
@@ -32,20 +31,7 @@ import { LegalStatusView } from "../legal/LegalPanel.tsx";
 import { Depth } from "./Depth.tsx";
 import { PastWaterSection } from "./PastWater.tsx";
 import { Scenario } from "./Scenario.tsx";
-import { SpotZone, ZonesSection } from "./Zones.tsx";
-import { zoneLegend } from "./zones.ts";
-import type { ParcelView } from "./parcel.ts";
-
-interface Props {
-  view: ParcelView | undefined;
-  layer: string | null;
-  onStart: () => void;
-  onLayer: (id: string | null) => void;
-  /** The places named for water, once read, and whether they are drawn. */
-  pastWater?: PastWaterResult | null;
-  pastWaterShown?: boolean;
-  onPastWater?: (shown: boolean) => void;
-}
+import { SpotZone } from "./Zones.tsx";
 
 /** The area's mean index with its mean confidence, or why it has none. */
 export function MeanScore({ analysis }: { analysis: AreaAnalysis }) {
@@ -150,7 +136,7 @@ function Layers({
   );
 }
 
-const euros = (value: string) => formatNumber(Number(value), 0);
+export const euros = (value: string) => formatNumber(Number(value), 0);
 
 function Cost({ cost }: { cost: DrillingCost }) {
   return (
@@ -176,10 +162,12 @@ function CandidateItem({
   candidate,
   water,
   legend,
+  onGo,
 }: {
   candidate: Candidate;
   water: WaterComparison | null;
   legend: LegendClass[];
+  onGo: (candidate: Candidate) => void;
 }) {
   const { local, estimate, legal } = candidate;
   return (
@@ -199,6 +187,17 @@ function CandidateItem({
           lon: formatNumber(candidate.longitude, 5),
         })}
       </p>
+      <p>
+        <button
+          type="button"
+          className="secondary"
+          onClick={() => {
+            onGo(candidate);
+          }}
+        >
+          {t("spot.go")}
+        </button>
+      </p>
       <LegalStatusView status={legal} />
       <Depth depth={candidate.depth} />
       <Scenario scenario={candidate.scenario} />
@@ -215,7 +214,16 @@ function CandidateItem({
   );
 }
 
-function Candidates({ analysis, legend }: { analysis: AreaAnalysis; legend: LegendClass[] }) {
+export function Candidates({
+  analysis,
+  legend,
+  onGo,
+}: {
+  analysis: AreaAnalysis;
+  legend: LegendClass[];
+  /** Walk to a candidate, guided by field mode. */
+  onGo: (candidate: Candidate) => void;
+}) {
   const zoned = Boolean(analysis.comparison?.zones.length);
   return (
     <>
@@ -237,7 +245,13 @@ function Candidates({ analysis, legend }: { analysis: AreaAnalysis; legend: Lege
           )}
           <ol className="candidates">
             {analysis.candidates.map((c) => (
-              <CandidateItem key={c.rank} candidate={c} water={analysis.comparison?.water ?? null} legend={legend} />
+              <CandidateItem
+                key={c.rank}
+                candidate={c}
+                water={analysis.comparison?.water ?? null}
+                legend={legend}
+                onGo={onGo}
+              />
             ))}
           </ol>
         </>
@@ -290,102 +304,37 @@ function Downloads({ analysis }: { analysis: AreaAnalysis }) {
   );
 }
 
-function Failure({ failure, onStart }: { failure: ParcelFailure; onStart: () => void }) {
-  return (
-    <>
-      <p className="error" role="alert" data-failure={failure}>
-        {lookup(`detailed.error.${failure}`, t("detailed.error.unexpected"))}
-      </p>
-      <button type="button" onClick={onStart}>
-        {t("detailed.start")}
-      </button>
-    </>
-  );
-}
-
-function Body({ view, layer, onStart, onLayer, pastWater, pastWaterShown, onPastWater }: Props) {
-  if (!view) {
-    return (
-      <>
-        <p className="note">{t("detailed.intro")}</p>
-        <button type="button" onClick={onStart}>
-          {t("detailed.start")}
-        </button>
-      </>
-    );
-  }
-  if (view.state === "asking") {
-    return <p>{t("detailed.asking")}</p>;
-  }
-  if (view.state === "failed") {
-    return <Failure failure={view.failure} onStart={onStart} />;
-  }
-  const { job, layers } = view.answer;
-  if (job.state === "failed") {
-    return <Failure failure={job.failure ?? "unexpected"} onStart={onStart} />;
-  }
-  if (job.analysis === null) {
-    return <p aria-busy="true">{t(job.state === "queued" ? "detailed.job.queued" : "detailed.job.running")}</p>;
+/** What stands behind the answer: the mean index and its inputs, the layers, the places
+ * named for water, and the downloads. */
+export function AreaData({
+  answer,
+  layer,
+  onLayer,
+  pastWater,
+  pastWaterShown,
+  onPastWater,
+}: {
+  answer: ParcelAnswer;
+  layer: string | null;
+  onLayer: (id: string | null) => void;
+  /** The places named for water, once read, and whether they are drawn. */
+  pastWater: PastWaterResult | null;
+  pastWaterShown: boolean;
+  onPastWater: (shown: boolean) => void;
+}) {
+  const { analysis } = answer.job;
+  if (!analysis) {
+    return null;
   }
   return (
     <>
-      {job.analysis.comparison && <ZonesSection comparison={job.analysis.comparison} legend={zoneLegend(layers)} />}
-      <Summary analysis={job.analysis} />
-      <BlockOpener areaId={job.analysis.id} />
-      <Layers layers={layers} layer={layer} onLayer={onLayer} />
-      {view.answer.past_water && (
-        <PastWaterSection
-          info={view.answer.past_water}
-          result={pastWater ?? null}
-          shown={pastWaterShown ?? false}
-          onShow={onPastWater ?? (() => undefined)}
-        />
+      <Downloads analysis={analysis} />
+      <Layers layers={answer.layers} layer={layer} onLayer={onLayer} />
+      {answer.past_water && (
+        <PastWaterSection info={answer.past_water} result={pastWater} shown={pastWaterShown} onShow={onPastWater} />
       )}
-      <Candidates analysis={job.analysis} legend={zoneLegend(layers)} />
-      <Downloads analysis={job.analysis} />
-      <p className="note">{t("detailed.built", { date: formatDate(job.analysis.built_at) })}</p>
+      <Summary analysis={analysis} />
+      <p className="note">{t("detailed.built", { date: formatDate(analysis.built_at) })}</p>
     </>
-  );
-}
-
-// The block's panel and its 3D view load only when opened.
-const BlockPanel = lazy(() => import("../block/BlockPanel.tsx").then((m) => ({ default: m.BlockPanel })));
-
-/** "Ver el subsuelo en 3D": the block of ground under the area, over the whole screen. */
-function BlockOpener({ areaId }: { areaId: string }) {
-  const [open, setOpen] = useState(false);
-  return (
-    <div className="block-opener">
-      <button
-        type="button"
-        onClick={() => {
-          setOpen(true);
-        }}
-      >
-        {t("block.open")}
-      </button>
-      <p className="note">{t("block.openHint")}</p>
-      {open && (
-        <Suspense fallback={<p aria-busy="true">{t("block.loadingView")}</p>}>
-          <BlockPanel
-            areaId={areaId}
-            onClose={() => {
-              setOpen(false);
-            }}
-          />
-        </Suspense>
-      )}
-    </div>
-  );
-}
-
-export function ParcelPanel(props: Props) {
-  const { view } = props;
-  const state = view?.state === "answered" ? view.answer.job.state : (view?.state ?? "idle");
-  return (
-    <section className="parcel" aria-labelledby="parcel-heading" aria-live="polite" data-state={state}>
-      <h2 id="parcel-heading">{t("detailed.heading")}</h2>
-      <Body {...props} />
-    </section>
   );
 }

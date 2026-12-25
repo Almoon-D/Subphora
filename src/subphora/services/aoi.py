@@ -71,6 +71,7 @@ from subphora.sources.cartociudad import (
 from subphora.sources.sigpac import (
     SIGPAC_CRS,
     parse_enclosures,
+    parse_parcel_at_point,
     parse_point,
     point_path,
     reference_path,
@@ -113,6 +114,7 @@ class AoiService:
         self._search = settings.search
         self._parcels = parcels
         self._sigpac = settings.sources.service(settings.search.sigpac.service)
+        self._uses_without_parcel = frozenset(settings.search.sigpac.uses_without_parcel)
         self._carto = settings.sources.service(settings.search.cartociudad.service)
         self._territories = settings.search.territories
         self._zones = tuple(sorted({z for t in self._territories for z in t.utm_zones}))
@@ -339,6 +341,19 @@ class AoiService:
             raise _upstream(f"SIGPAC: unusable geometry ({exc})", self._sigpac.id) from exc
         await self._fetcher.store(self._sigpac, fetched)
         return area
+
+    async def parcel_at(self, lon: float, lat: float) -> AreaOfInterest:
+        """The whole SIGPAC parcel a tap falls on; NOT_FOUND on a road, water or a town."""
+        if self._territory(lon, lat) is None:
+            raise _outside(f"{_degrees_label(lon, lat)} is outside Spain")
+        fetched = await self._fetch(self._sigpac, self._sigpac.base_url + point_path(lon, lat), {})
+        found = parse_parcel_at_point(fetched.content)
+        if found is None or found.use in self._uses_without_parcel:
+            raise SearchError(
+                SearchFailure.NOT_FOUND, "SIGPAC has no parcel to study there", self._sigpac.id
+            )
+        await self._fetcher.store(self._sigpac, fetched)
+        return await self.sigpac(found.code)
 
     async def place(self, place_type: str, place_id: str) -> AreaOfInterest:
         origin = self._search.cartociudad.types.get(place_type)

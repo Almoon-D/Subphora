@@ -52,6 +52,4 @@ schedules nothing: the owner picks an idea and its session gets a prompt from
 | Idea | What it gives | When | Source |
 |---|---|---|---|
 | Watch someone use it for the first time, without help | The faults its authors no longer see | At each change of the screen; the owner's try on 2026-12-24 found the largest one (decision 0057) | REVIEW |
-| Plainer words, and server commands out of the main text | Less to read before acting | Now possible | REVIEW |
-| Markers that do not cover each other | Every candidate can be tapped | Now possible | REVIEW |
 | Time and disk used on the mini PC | Whether a farm's map is quick enough at home | When it is deployed | REVIEW |

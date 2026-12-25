@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 
 import { expect, test, type Page, type Request } from "@playwright/test";
 
+import { freeMap, openPage, openTab } from "./support.ts";
+
 const fixture = (name: string) => readFileSync(new URL(`fixtures/${name}`, import.meta.url), "utf-8");
 const MAP = fixture("map.json");
 const SANTIAGO = fixture("area-santiago.json");
@@ -97,16 +99,15 @@ test("a cadastral reference outlines its parcel on PNOA with the cadastral layer
     }
   });
   await page.goto("/");
-  await expect(page.getByText("Acerca el mapa para ver las parcelas catastrales.")).toBeVisible();
-
   await search(page, ` ${REFERENCE} `);
 
   await expect(page.getByRole("heading", { name: `Parcela ${REFERENCE}` })).toBeVisible();
-  await expect(page.getByText("SANTIAGO DE COMPOSTELA (A CORUÑA)")).toBeVisible();
+  const paper = await openTab(page, "Datos");
+  await expect(paper.getByText("SANTIAGO DE COMPOSTELA (A CORUÑA)")).toBeVisible();
   await expect(page.getByText("Superficie catastral: 13.352 m² (1,34 ha)")).toBeVisible();
   await expect(page.getByText(/Punto de referencia \(EPSG:25829\)/)).toBeVisible();
   // The map holds the parcel's outline.
-  await expect(page.getByRole("region", { name: `Parcela ${REFERENCE}` })).toHaveAttribute(
+  await expect(page.locator(".map")).toHaveAttribute(
     "data-area",
     `cadastral:${REFERENCE}`,
   );
@@ -115,7 +116,6 @@ test("a cadastral reference outlines its parcel on PNOA with the cadastral layer
 
   // Zoomed to the parcel, the cadastral layer is one untiled image of the whole view.
   await expect.poll(() => mocks.cadastreRequests.length).toBeGreaterThan(0);
-  await expect(page.getByText("Acerca el mapa para ver las parcelas catastrales.")).toBeHidden();
   const image = mocks.cadastreRequests.at(-1);
   expect(image?.searchParams.get("REQUEST")).toBe("GetMap");
   expect(image?.searchParams.get("CRS")).toBe("EPSG:3857");
@@ -144,14 +144,10 @@ test("moving the map asks for one new image, not tiles", async ({ page }) => {
   await expect.poll(() => mocks.cadastreRequests.length).toBeGreaterThan(0);
   const before = mocks.cadastreRequests.length;
 
-  const map = page.locator(".maplibregl-canvas");
-  const box = await map.boundingBox();
-  if (!box) {
-    throw new Error("the map has no size");
-  }
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const { x, y } = await freeMap(page);
+  await page.mouse.move(x, y);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 120, box.y + box.height / 2 + 60, { steps: 5 });
+  await page.mouse.move(x + 120, y + 60, { steps: 5 });
   await page.mouse.up();
 
   await expect.poll(() => mocks.cadastreRequests.length).toBe(before + 1);
@@ -163,6 +159,8 @@ test("a SIGPAC reference outlines its enclosure", async ({ page }) => {
   await mockEverything(page);
   await page.goto("/");
   await search(page, "34:48:0:0:13:12:1");
+  await expect(page.getByRole("heading", { name: "Polígono 13, parcela 12" })).toBeVisible();
+  await openTab(page, "Datos");
   await expect(page.getByRole("heading", { name: "Recinto SIGPAC: 34:48:0:0:13:12:1" })).toBeVisible();
   await expect(page.getByText("Provincia de Palencia")).toBeVisible();
   await expect(page.getByText("Superficie SIGPAC: 62.744 m² (6,27 ha)")).toBeVisible();
@@ -179,6 +177,7 @@ test("coordinates become a point on the map", async ({ page }) => {
   await page.goto("/");
   await search(page, "39.0675, -3.6115");
   await expect(page.getByRole("heading", { name: "Coordenadas: 39.067500, -3.611500" })).toBeVisible();
+  await openTab(page, "Datos");
   await expect(page.getByText("Provincia de Ciudad Real")).toBeVisible();
   await expect(page.getByText(/Punto \(EPSG:25830\): X 447\.099, Y 4\.324\.445/)).toBeVisible();
   await expect(page.locator(".map")).toHaveAttribute("data-area", "coordinates:39.067500, -3.611500");
@@ -196,9 +195,10 @@ test("a text that reads several ways asks which one is meant", async ({ page }) 
   await expect(page.locator(".map")).toHaveAttribute("data-area", "");
 
   await page.getByRole("button", { name: "Municipio: Daimiel, Ciudad Real (Ciudad Real)" }).click();
-  await expect(page.getByRole("heading", { name: "Municipio: Daimiel (Ciudad Real)" })).toBeVisible();
-  await expect(page.getByText("Daimiel (Ciudad Real)", { exact: true })).toBeVisible();
-  await expect(page.getByText(/Fuente: CartoCiudad CC-BY 4.0 scne.es/)).toBeVisible();
+  // A town is the way to the land: its outline, and the button that comes close enough.
+  await expect(page.locator(".map")).toHaveAttribute("data-area", "municipality:Daimiel (Ciudad Real)");
+  await expect(page.locator(".guide")).toContainText("Estás en Daimiel (Ciudad Real)");
+  await expect(page.locator(".maplibregl-ctrl-attrib")).toContainText("CartoCiudad CC-BY 4.0 scne.es");
   await expect(page.getByRole("heading", { name: "¿Qué buscabas?" })).toBeHidden();
   expect(mocks.areaRequests).toEqual(["/api/aoi/place?type=Municipio&id=13039"]);
 });
@@ -224,14 +224,12 @@ test("the session's areas can be switched, and survive a reload of the tab", asy
   await page.goto("/");
   await search(page, REFERENCE);
   await expect(page.locator(".map")).toHaveAttribute("data-area", `cadastral:${REFERENCE}`);
-  // One area: no list yet.
-  await expect(page.getByRole("heading", { name: "Áreas de esta sesión" })).toBeHidden();
   await search(page, "34:48:0:0:13:12:1");
   await expect(page.locator(".map")).toHaveAttribute("data-area", "sigpac_enclosure:34:48:0:0:13:12:1");
 
-  const list = page.locator(".session");
-  await expect(list.getByRole("button")).toHaveText([`Parcela ${REFERENCE}`, "Recinto SIGPAC: 34:48:0:0:13:12:1"]);
-  await expect(list.getByRole("button", { name: "Recinto SIGPAC: 34:48:0:0:13:12:1" })).toHaveAttribute(
+  const list = (await openPage(page, "lands")).locator(".session");
+  await expect(list.locator("strong")).toHaveText([`Parcela ${REFERENCE}`, "Polígono 13, parcela 12"]);
+  await expect(list.getByRole("button", { name: "Polígono 13, parcela 12" })).toHaveAttribute(
     "aria-current",
     "true",
   );
@@ -242,10 +240,12 @@ test("the session's areas can be switched, and survive a reload of the tab", asy
   // Searching for an area already listed selects it instead of adding it again.
   await search(page, "34:48:0:0:13:12:1");
   await expect(page.locator(".map")).toHaveAttribute("data-area", "sigpac_enclosure:34:48:0:0:13:12:1");
+  await openPage(page, "lands");
   await expect(list.getByRole("button")).toHaveCount(2);
 
   await page.reload();
-  await expect(page.locator(".session").getByRole("button")).toHaveCount(2);
+  await openPage(page, "lands");
+  await expect(list.getByRole("button")).toHaveCount(2);
   await expect(page.locator(".map")).toHaveAttribute("data-area", "sigpac_enclosure:34:48:0:0:13:12:1");
 });
 
@@ -271,7 +271,7 @@ for (const { status, code, source, message } of failures) {
     await search(page, "anything");
     await expect(page.getByRole("alert")).toContainText(message);
     await expect(page.getByText("English detail")).toHaveCount(0);
-    await expect(page.locator(".area")).toHaveCount(0);
+    await expect(page.locator(".land")).toHaveCount(0);
   });
 }
 
@@ -314,10 +314,10 @@ test("a failed search after a found one leaves no area on the map", async ({ pag
   await mockEverything(page);
   await page.goto("/");
   await search(page, REFERENCE);
-  await expect(page.getByRole("region", { name: `Parcela ${REFERENCE}` })).toBeVisible();
+  await expect(page.getByRole("heading", { name: `Parcela ${REFERENCE}` })).toBeVisible();
 
   await search(page, "nowhere at all");
   await expect(page.getByRole("alert")).toContainText("CartoCiudad no encuentra ningún lugar");
-  await expect(page.locator(".area")).toHaveCount(0);
+  await expect(page.locator(".land")).toHaveCount(0);
   await expect(page.locator(".map")).toHaveAttribute("data-area", "");
 });

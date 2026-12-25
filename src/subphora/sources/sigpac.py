@@ -27,6 +27,7 @@ _HECTARE_M2 = 10_000.0
 # province:municipality:aggregate:zone:polygon:parcel:enclosure.
 _ENCLOSURE_PARTS = 7
 _MIN_RING_POSITIONS = 4
+_PARCEL_FIELDS = ("provincia", "municipio", "agregado", "zona", "poligono", "parcela")
 
 type Pair = tuple[float, float]
 type RawRing = tuple[Pair, ...]
@@ -127,15 +128,45 @@ def _ring(ring: object) -> RawRing:
     return pairs
 
 
+@dataclass(frozen=True, slots=True)
+class ParcelAtPoint:
+    """The parcel an enclosure belongs to, as a reference, and the enclosure's land use."""
+
+    code: str
+    use: str
+
+
+def parse_parcel_at_point(content: bytes) -> ParcelAtPoint | None:
+    """The parcel of the enclosure at the point, or None where SIGPAC has none."""
+    first = _enclosure_at_point(content)
+    if first is None:
+        return None
+    try:
+        code = ":".join(str(int(first[part])) for part in _PARCEL_FIELDS)
+        use = str(first["uso_sigpac"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise _upstream("an enclosure at the point without its parcel or land use") from exc
+    return ParcelAtPoint(code, use)
+
+
 def parse_point(content: bytes) -> int | None:
     """The province of the enclosure at the point, or None where SIGPAC has none."""
+    first = _enclosure_at_point(content)
+    if first is None:
+        return None
+    try:
+        return int(first["provincia"])
+    except (KeyError, TypeError, ValueError) as exc:
+        raise _upstream("an enclosure at the point without a province") from exc
+
+
+def _enclosure_at_point(content: bytes) -> dict[str, Any] | None:
     body = _load(content)
     if not isinstance(body, list):
         raise _upstream("the point query answered without a list")
     if not body:
         return None
     first = body[0]
-    try:
-        return int(first["provincia"])
-    except (KeyError, TypeError, ValueError) as exc:
-        raise _upstream("an enclosure at the point without a province") from exc
+    if not isinstance(first, dict):
+        raise _upstream("the point query answered with something that is not an enclosure")
+    return first

@@ -389,6 +389,10 @@ def create_app(
     async def sigpac(code: str, request: Request) -> AreaOfInterest:
         return await aoi(request).sigpac(code)
 
+    @app.get("/api/aoi/parcel")
+    async def parcel_at(lon: float, lat: float, request: Request) -> AreaOfInterest:
+        return await aoi(request).parcel_at(lon, lat)
+
     @app.get("/api/aoi/place")
     async def place(
         place_type: Annotated[str, Query(alias="type", min_length=1)],

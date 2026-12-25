@@ -1,6 +1,7 @@
 # Copyright (c) 2026 Almoon-D. All rights reserved.
 """GET /api/search and the /api/aoi routes end to end, over fake SIGPAC and CartoCiudad."""
 
+import json
 from collections.abc import AsyncIterator, Callable
 from contextlib import asynccontextmanager
 from pathlib import Path
@@ -532,6 +533,65 @@ async def test_unusable_land_checks(settings: Settings, tmp_path: Path, answer: 
             "/api/aoi/point",
             params={"crs": "OGC:CRS84", "x": -3.6115, "y": 39.0675, "origin": "drawn_point"},
         )
+    assert (response.status_code, _code(response)) == (502, "upstream_error")
+
+
+# ── the parcel a tap falls on ────────────────────────────────────────────────────────────
+
+
+def _at(**changes: object) -> bytes:
+    """A point answer for the parcel 29:15:0:0:167:21, with some fields changed."""
+    enclosure = {
+        "provincia": 29,
+        "municipio": 15,
+        "agregado": 0,
+        "zona": 0,
+        "poligono": 167,
+        "parcela": 21,
+        "recinto": 3,
+        "uso_sigpac": "TA",
+    }
+    return json.dumps([enclosure | changes]).encode()
+
+
+async def test_a_tap_becomes_its_whole_parcel(settings: Settings, tmp_path: Path) -> None:
+    services = Services({POINT: _at(), PARCEL: search_fixture("sigpac_parcel_malaga.geojson")})
+    async with serve(settings, services, tmp_path) as client:
+        response = await client.get("/api/aoi/parcel", params={"lon": -4.55, "lat": 37.03})
+        area = response.json()
+    assert services.paths() == [
+        f"{POINT}4258/-4.550000/37.030000.json",
+        f"{PARCEL}29/15/0/0/167/21.geojson",
+    ]
+    assert (area["origin"], area["label"]) == ("sigpac_parcel", "29:15:0:0:167:21")
+    assert len(area["geometry"]["coordinates"]) == 13
+
+
+@pytest.mark.parametrize("answer", [b"[]", _at(uso_sigpac="CA"), _at(uso_sigpac="ZU")])
+async def test_a_tap_on_a_road_a_town_or_the_sea_finds_no_parcel(
+    settings: Settings, tmp_path: Path, answer: bytes
+) -> None:
+    services = Services({POINT: answer})
+    async with serve(settings, services, tmp_path) as client:
+        response = await client.get("/api/aoi/parcel", params={"lon": -4.55, "lat": 37.03})
+    assert (response.status_code, _code(response)) == (404, "not_found")
+    assert len(services.requests) == 1
+
+
+async def test_a_tap_outside_spain_asks_nobody(settings: Settings, tmp_path: Path) -> None:
+    services = Services()
+    async with serve(settings, services, tmp_path) as client:
+        response = await client.get("/api/aoi/parcel", params={"lon": 2.35, "lat": 48.85})
+    assert (response.status_code, _code(response)) == (422, "outside_country")
+
+
+@pytest.mark.parametrize("answer", [b"nope", b"[1]", _at(parcela=None), b'[{"provincia": 29}]'])
+async def test_an_unusable_parcel_answer_is_an_upstream_error(
+    settings: Settings, tmp_path: Path, answer: bytes
+) -> None:
+    services = Services({POINT: answer})
+    async with serve(settings, services, tmp_path) as client:
+        response = await client.get("/api/aoi/parcel", params={"lon": -4.55, "lat": 37.03})
     assert (response.status_code, _code(response)) == (502, "upstream_error")
 
 

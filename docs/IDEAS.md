@@ -44,6 +44,7 @@ schedules nothing: the owner picks an idea and its session gets a prompt from
 |---|---|---|---|
 | A well's history: every correction kept, screens, pumping test, still and pumping level, dry or too little | The owner's record is worth more than the map | With the owner's first complete well record | w01 |
 | Export and import of that history without loss | A change of computer loses nothing | With the previous one | w01 |
+| The app shows the photo of each spot that may be a well near the farm, and the owner says yes or no | Neighbours to ask, where no register is public; each yes is a known well | When the program that proposes them fits the mini PC (4 minutes per 9 km² on 4 cores), or is run elsewhere | decision 0074 |
 | Sharing wells between installations, with consent and withdrawal | More data for everybody | Only if other people use Subphora | w02, w03, w04 |
 
 ## For using it on a phone

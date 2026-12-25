@@ -819,6 +819,22 @@ services:
       params: {SERVICE: WMS, VERSION: 1.3.0, REQUEST: GetMap, LAYERS: "redescontrol:Piezometria", STYLES: "", CRS: "EPSG:3857", BBOX: "-412000,4722000,-392000,4742000", WIDTH: "256", HEIGHT: "256", FORMAT: image/png, TRANSPARENT: "true"}
       expect_content_type: image/png
 
+  - id: chguadiana-wfs
+    name: Guadiana register of wells with a water right (WFS)
+    publisher: Confederación Hidrográfica del Guadiana
+    kind: wfs
+    coverage: [ES-CM, ES-AN]
+    base_url: https://geoguadiana.chguadiana.es/geoserver/usos/ows
+    layers: ["usos:captaciones"]
+    crs: [EPSG:25830, EPSG:4326]
+    web_mercator: true
+    cors: true
+    licence: "Not stated in the WFS capabilities; the same server's WMS: AccessConstraints none, Fees none"
+    attribution: "Confederación Hidrográfica del Guadiana"
+    terms_url: https://geoguadiana.chguadiana.es/geoserver/usos/ows?service=WFS&request=GetCapabilities
+    knowledge: docs/knowledge/water-authorities.md
+    politeness: {max_concurrent: 2, min_interval_s: 0.5, cache_lifetime_s: 2592000}
+
   - id: chguadiana-piezometry
     name: Guadiana official piezometric network, monthly levels (spreadsheet)
     publisher: Confederación Hidrográfica del Guadiana
@@ -853,6 +869,22 @@ services:
     terms_url: https://mirame.chduero.es/geoserver/mirame/wms?service=WMS&version=1.3.0&request=GetCapabilities
     knowledge: docs/knowledge/water-authorities.md
     politeness: {max_concurrent: 2, min_interval_s: 0.5, cache_lifetime_s: 604800}
+
+  - id: chduero-wfs
+    name: Duero register of groundwater abstractions (MÍRAME-IDEDuero WFS)
+    publisher: Confederación Hidrográfica del Duero
+    kind: wfs
+    coverage: [ES-CL, ES-GA, ES-CB, ES-RI, ES-CM, ES-EX, ES-MD]
+    base_url: https://mirame.chduero.es/geoserver/mirame/ows
+    layers: ["mirame:Extracciones_Aguas_Subterraneas"]
+    crs: [EPSG:25830, EPSG:4326]
+    web_mercator: true
+    cors: true
+    licence: "CH Duero WFS: AccessConstraints NONE, Fees NONE"
+    attribution: "Confederación Hidrográfica del Duero"
+    terms_url: https://mirame.chduero.es/geoserver/mirame/ows?service=WFS&request=GetCapabilities
+    knowledge: docs/knowledge/water-authorities.md
+    politeness: {max_concurrent: 2, min_interval_s: 0.5, cache_lifetime_s: 2592000}
 
   - id: chebro-piezometry
     name: Ebro official piezometric network, data per piezometer (spreadsheets)

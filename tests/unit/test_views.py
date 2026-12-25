@@ -12,7 +12,17 @@ from pydantic import ValidationError
 
 from subphora.config import Settings, load_settings
 from subphora.config.views import DepthView, MeasuredShare, ScaleLayer, ViewsSettings
-from subphora.domain.views import AreaChance, Chance, ChanceKind, DepthRange, KnownKind, KnownWater
+from subphora.domain.registered_wells import RegisteredWell
+from subphora.domain.views import (
+    AreaChance,
+    Chance,
+    ChanceKind,
+    DepthRange,
+    KnownKind,
+    KnownPlace,
+    KnownWater,
+)
+from subphora.geo.grid import transform_xy
 from subphora.geo.raster import Geometry
 from subphora.model.depth import DepthGrid, PiezometerPoint
 from subphora.model.section import BoreholePoint
@@ -188,7 +198,7 @@ def test_the_places_are_told_nearest_first_wet_or_dry(settings: Settings) -> Non
         _bore("iryda-3", X - 100, _sheet(cased=True)),
         _bore("iryda-4", X - 100, None),
     )
-    found = known_water([piezometer, far], None, read, LAND, CRS, settings)
+    found = known_water([piezometer, far], None, read, [], LAND, CRS, settings)
     assert [(p.kind, p.water, round(p.distance_m)) for p in found.places] == [
         (KnownKind.PIEZOMETER, True, 0),
         (KnownKind.BOREHOLE, True, 200),
@@ -198,7 +208,7 @@ def test_the_places_are_told_nearest_first_wet_or_dry(settings: Settings) -> Non
     assert (inside.level_m, inside.year) == (10, None)
     assert (wet.flow_l_s, wet.level_m, wet.depth_m, wet.year) == (12, 7, 80, 1962)
     assert dry.flow_l_s is None
-    assert known_water([], None, IrydaRead(), LAND, CRS, settings).places == ()
+    assert known_water([], None, IrydaRead(), [], LAND, CRS, settings).places == ()
 
 
 def test_places_out_of_order_or_beyond_the_search_are_refused(settings: Settings) -> None:
@@ -206,11 +216,22 @@ def test_places_out_of_order_or_beyond_the_search_are_refused(settings: Settings
         _bore("iryda-1", X - 400, _sheet()),
         _bore("iryda-2", X - 200, _sheet()),
     )
-    found = known_water([], None, read, LAND, CRS, settings)
+    found = known_water([], None, read, [], LAND, CRS, settings)
     with pytest.raises(ValidationError, match="from the nearest"):
         KnownWater(within_m=found.within_m, places=found.places[::-1])
     with pytest.raises(ValidationError, match="within the search"):
         KnownWater(within_m=300, places=found.places)
+
+
+def test_a_well_known_by_its_right_says_nothing_of_its_water(settings: Settings) -> None:
+    lon, lat = transform_xy(X - 300, Y + 50, CRS, "EPSG:4326")
+    right = RegisteredWell(longitude=lon, latitude=lat, distance_m=300, depth_m=80, volume_m3=9000)
+    [place] = known_water([], None, IrydaRead(), [right], LAND, CRS, settings).places
+    assert (place.kind, place.water, place.depth_m) == (KnownKind.REGISTERED, None, 80)
+    assert round(place.distance_m) == 300
+    for change in ({"water": True}, {"kind": KnownKind.BOREHOLE}):
+        with pytest.raises(ValidationError, match="only a well known by its right"):
+            KnownPlace.model_validate(place.model_dump() | change)
 
 
 # ── In a finished map ──────────────────────────────────────────────────────────────────

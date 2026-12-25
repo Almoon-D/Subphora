@@ -620,6 +620,11 @@ button.row > .icon {
   border-radius: 50%;
 }
 
+.known-mark.right {
+  background: var(--paper);
+  border: 3px solid #e6007e;
+}
+
 .known-mark.dry {
   background: var(--paper);
   border: 3px solid #1a1a1a;

@@ -30,6 +30,10 @@ httpx.MockTransport, answering any window with made-up but well-formed data.
   sheet is the fixture ``iryda/sheet_1202.html``; 2,500 m, a sheet with neither layers nor
   tests), one too shallow to use and one outside the box asked; without it,
   none.
+- With ``registers``, the basin authorities' registers have eight wells in force east of the
+  box's centre, every 100 m, 40 to 90 m deep and two of unknown depth, one of them twice;
+  and records that do not count: a refused one, one of river water, one far outside the
+  box. Without it, none.
 - Earth Search: one Sentinel-2 scene of tile MGRS-30TVK per summer searched, 5 % cloud.
   Its bands (``read_band``, in place of GDAL's range reader) cover the region in EPSG:25830:
   NDVI 0.5 within ``green_m`` of the valley floor (0.2 elsewhere), clear sky everywhere.
@@ -217,6 +221,7 @@ class FakeSpain:
         logs: bool = True,
         old_levels: bool = False,
         iryda: bool = False,
+        registers: bool = False,
     ) -> None:
         self.fail = fail or {}
         self.bedding = bedding
@@ -227,6 +232,7 @@ class FakeSpain:
         # Whether three old wells of the inventory near the area have dated levels.
         self.old_levels = old_levels
         self.iryda = iryda
+        self.registers = registers
         self.whole_body = whole_body
         self.green_m = green_m
         self.no_soil_x = no_soil_x
@@ -281,6 +287,8 @@ class FakeSpain:
             return self._feature_info(request)
         if host == "gis.miteco.gob.es":
             return self._bodies(request)
+        if host in ("geoguadiana.chguadiana.es", "mirame.chduero.es"):
+            return self._registers(request)
         if host == "earth-search.aws.element84.com":
             return self._scenes(request)
         if host == "sigpac-hubcloud.es" and path.startswith("/mvt/"):
@@ -416,6 +424,46 @@ class FakeSpain:
         if request.url.path.endswith("/1202"):
             return httpx.Response(200, content=IRYDA_SHEET.read_bytes())
         return httpx.Response(200, content="<h4>Datos técnicos del sondeo</h4>".encode())
+
+    def _registers(self, request: httpx.Request) -> httpx.Response:
+        if not self.registers:
+            return _collection([], numberMatched=0)
+        west, south, east, north = _box(request, "bbox")
+        x, y = (west + east) / 2, (south + north) / 2
+        guadiana = request.url.host == "geoguadiana.chguadiana.es"
+
+        def record(
+            dx: float, depth: float | None, *, river: bool = False, refused: bool = False
+        ) -> dict[str, Any]:
+            point = {"type": "Point", "coordinates": [x + dx, y]}
+            if guadiana:
+                fields = {
+                    "situacion": "Resuelto",
+                    "origen agua": "Sup." if river else "Sub.",
+                    "estado": "Con Resolución denegatoria de Explotación" if refused else "",
+                    "profundidad_m": depth,
+                    "volumen_uso-captacion_m3": 9000,
+                }
+            else:
+                fields = {
+                    "situacion": "Sin derecho" if refused else "Con concesión/con derecho",
+                    "subtipo": "Río" if river else "Pozo",
+                    "profundidad": depth,
+                    "vol_anual": 9000,
+                }
+            return _feature(point, **fields)
+
+        records = [
+            *(record(100 * i, 30 + 10 * i) for i in range(1, 7)),
+            record(700, 0),
+            # The well at 300 m, once more for another use.
+            record(300, None),
+            record(150, 5000),
+            record(250, 20, river=True),
+            record(350, 20, refused=True),
+            record(1e5, 20),
+        ]
+        return _collection(records, numberMatched=len(records))
 
     def _old_levels(self, request: httpx.Request) -> httpx.Response:
         """Three old wells with the water 20, 22 and 24 m deep, each with an older reading

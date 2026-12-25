@@ -7,6 +7,19 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.38.0] - 2026-12-25
+
+- In the Guadiana and Duero basins, the detailed map and the PDF report say how many wells with a
+  water right lie within 3 km of the land, how deep they go and what the nearest ones may take a
+  year. Elsewhere they say that no public register can be read.
+- The depth comes with how often it was right: in a test on some 2,750 wells left out, 8 of 10 fell
+  within the range shown.
+- The map marks up to 200 of them with a white dot with a pink edge, apart from the pink dots where
+  water was measured: a right says that taking water was allowed, not that there is any left.
+- A program that looks for wells on the aerial photo was built and tested. It was right 43 % of the
+  time, so the app does not show what it finds.
+- Maps already computed must be computed again to get the new parts.
+
 ## [0.37.0] - 2026-12-25
 
 - The answer for a land, and for any spot tapped in it, says whether its water lasts through a

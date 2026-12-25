@@ -192,6 +192,8 @@ materials.
 
 <!-- Out-of-scope findings: one line each, with the session that found it. -->
 
+- BOE notices of groundwater concessions give coordinates and yearly volume in the basins without
+  a public register (some 240 candidates a month). They name the applicant: read, never stored. (0073)
 - The rain each piezometer follows was measured with levels and recharge up to September 2024:
   measure it again when MITECO publishes more months (`subphora piezometry rain-memory`). (0072)
 - IGME's old electrical soundings (its SIGEOF service): 11,849 positions are public, the
@@ -368,6 +370,18 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — Wells and pumps around the farm (2026-12-25, version 0.38.0)
+
+- The owner asked to find neighbouring pumps on the aerial photo, as signs of lasting water.
+- Landed (decision 0073): the wells with a water right of the Guadiana's and the Duero's public
+  registers: how many within 3 km, how deep they go, the nearest ones, and a mark of their own on
+  the map. Report too. Elsewhere it says that there is no register to read.
+- Measured: depth from the 20 nearest, median error 16.5 m (Guadiana) and 24.9 m (Duero), half of
+  what the basin's median gives; the range held 8 of 10.
+- Measured and left out (decision 0074): marks guessed from the photo; right in 43 % of cases.
+- Live (cloud): 0.8 s around Daimiel (692 wells), 0.6 s around Medina del Campo (61).
+- Deferred: BOE notices for the other basins (Follow-ups). VERIFY-LIVE: none.
 
 ### Owner request — Whether the water lasts (2026-12-25, version 0.37.0)
 

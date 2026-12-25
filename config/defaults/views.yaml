@@ -63,3 +63,5 @@ known:
     old_well: 100
     # IRYDA's lie 100-300 m from the same borehole's place in the inventory.
     borehole: 300
+    # The registers' wells looked at on the aerial photo stood 2 to 12 m away (decision 0073).
+    registered: 25

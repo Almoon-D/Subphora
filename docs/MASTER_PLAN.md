@@ -239,6 +239,8 @@ order of the grounds comes with how it did on old boreholes: it tells which of t
 other found water, and does not prove which gave more (`subphora comparison check`, decisions 0069
 and 0070). Beside the zones, the nearest old public boreholes are listed
 with what they gave, as facts of their places and never as an estimate for the farm (0068).
+So are the wells with a water right within 3 km, where the basin's register is public: how many,
+how deep they go with how often that range held, and the nearest (0073).
 
 **Views of an area.** The zones' colours mean something only inside their farm, so they are the
 third of three views (decision 0070). The first two keep one scale for every farm, with the part

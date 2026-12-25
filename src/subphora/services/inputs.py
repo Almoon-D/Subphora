@@ -148,16 +148,36 @@ class InputFetcher:
         self, dataset: GroundwaterBodiesDataset, bounds: Bounds, crs: str
     ) -> tuple[Features, list[Fetched]]:
         """The groundwater bodies over ``bounds`` (in ``crs``), in the dataset's ``srs``."""
-        service = self.service(dataset.service)
-        box = transform_bounds(bounds, crs, dataset.srs)
+        return await self.wfs(
+            dataset.service,
+            dataset.type_name,
+            dataset.srs,
+            dataset.code_field,
+            dataset.page_size,
+            bounds,
+            crs,
+        )
+
+    async def wfs(
+        self,
+        service_id: str,
+        type_name: str,
+        srs: str,
+        sort_by: str,
+        page_size: int,
+        bounds: Bounds,
+        crs: str,
+        fields: Sequence[str] = (),
+    ) -> tuple[Features, list[Fetched]]:
+        """The features of a WFS type over ``bounds`` (in ``crs``), in ``srs``."""
+        service = self.service(service_id)
+        box = transform_bounds(bounds, crs, srs)
         return await self.pages(
             service,
             service.base_url,
-            lambda start: wfs_page_params(
-                dataset.type_name, dataset.srs, box, dataset.code_field, start, dataset.page_size
-            ),
-            lambda content: parse_wfs_page(content, dataset.page_size),
-            dataset.page_size,
+            lambda start: wfs_page_params(type_name, srs, box, sort_by, start, page_size, fields),
+            lambda content: parse_wfs_page(content, page_size),
+            page_size,
         )
 
     async def terrain(

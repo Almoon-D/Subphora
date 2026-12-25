@@ -350,6 +350,68 @@ class _Writer:
             )
         return _section("old-boreholes", c.t("report.section.oldBoreholes"), "".join(parts))
 
+    def registered_wells(self) -> str:
+        """How many wells with a water right are around, how deep they go and the nearest
+        (decision 0073); nothing on a map made before they were read."""
+        c, found = self.c, self.analysis.registered_wells
+        if found is None:
+            return ""
+        title = c.t("report.section.registeredWells")
+        if not found.published:
+            text = c.t("registeredWells.unpublished")
+            body = _p(text, "missing", missing="registered-wells")
+            return _section("registered-wells", title, body)
+        km, blank = c.number(found.searched_m / 1000), c.t("report.missing")
+        parts = []
+        if found.count:
+            depth = found.depth
+            parts = [
+                _p(c.t("registeredWells.count", count=c.number(found.count), km=km)),
+                _p(
+                    c.t("registeredWells.noDepth")
+                    if depth is None
+                    else c.t(
+                        "registeredWells.depth",
+                        wells=c.number(depth.wells),
+                        low=c.number(depth.low_m),
+                        central=c.number(depth.central_m),
+                        high=c.number(depth.high_m),
+                        right=c.number(depth.holds * 10),
+                    )
+                ),
+                _p(c.t("registeredWells.hint"), "note"),
+                _table(
+                    [
+                        c.t("report.column.distance"),
+                        c.t("report.column.drilled"),
+                        c.t("report.column.allowed"),
+                    ],
+                    [
+                        (
+                            c.metres(w.distance_m),
+                            blank if w.depth_m is None else c.metres(w.depth_m),
+                            blank if w.volume_m3 is None else f"{c.number(w.volume_m3)} m³",
+                        )
+                        for w in found.wells
+                    ],
+                    "registered-wells",
+                ),
+            ]
+        elif found.complete:
+            parts.append(
+                _p(c.t("registeredWells.none", km=km), "missing", missing="registered-wells")
+            )
+        if not found.complete:
+            parts.append(
+                _p(c.t("registeredWells.incomplete"), "missing", missing="registered-wells")
+            )
+        for source in found.provenance:
+            date = c.day(source.retrieved_at)
+            parts.append(
+                _p(c.t("registeredWells.source", attribution=source.attribution, date=date), "note")
+            )
+        return _section("registered-wells", title, "".join(parts))
+
     def _gave(self, borehole: OldBorehole) -> str:
         c, test = self.c, borehole.test
         gave = (
@@ -1243,6 +1305,7 @@ def report_html(data: ReportData, catalogue: Catalogue, settings: ReportSettings
         w.summary(),
         w.maps(),
         w.candidates(),
+        w.registered_wells(),
         w.old_boreholes(),
         w.soil(),
         w.validation(),

@@ -76,7 +76,7 @@ describe("the places where water is known", () => {
   it("say how far they are, and whether they were wet", () => {
     expect(knownDistance(PLACE)).toBe("dentro de la finca");
     expect(knownDistance({ ...PLACE, distance_m: 2340 })).toBe("a 2,3 km");
-    const { features } = knownFeatures({ within_m: 5000, places: [PLACE, { ...PLACE, water: false }] });
-    expect(features.map((f) => f.properties)).toEqual([{ water: true }, { water: false }]);
+    const { features } = knownFeatures({ within_m: 5000, places: [PLACE, { ...PLACE, water: false }, { ...PLACE, water: null }] });
+    expect(features.map((f) => f.properties)).toEqual([{ mark: "wet" }, { mark: "dry" }, { mark: "right" }]);
   });
 });

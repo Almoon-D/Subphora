@@ -19,6 +19,7 @@ Observed behaviour:
 """
 
 import json
+from collections.abc import Sequence
 from dataclasses import dataclass
 from typing import Any
 
@@ -109,9 +110,16 @@ def parse_arcgis_page(content: bytes) -> Page:
 
 
 def wfs_page_params(
-    type_name: str, srs: str, bounds: Bounds, sort_by: str, start: int, count: int
+    type_name: str,
+    srs: str,
+    bounds: Bounds,
+    sort_by: str,
+    start: int,
+    count: int,
+    fields: Sequence[str] = (),
 ) -> dict[str, str]:
-    """One page of the features intersecting ``bounds`` (in ``srs``), answered in ``srs``."""
+    """One page of the features intersecting ``bounds`` (in ``srs``), answered in ``srs``
+    with only the ``fields`` named (all of them when none is)."""
     box = ",".join(f"{value:.1f}" for value in bounds)
     return {
         "service": "WFS",
@@ -124,7 +132,7 @@ def wfs_page_params(
         "sortBy": sort_by,
         "startIndex": str(start),
         "count": str(count),
-    }
+    } | ({"propertyName": ",".join(fields)} if fields else {})
 
 
 def parse_wfs_page(content: bytes, count: int) -> Page:

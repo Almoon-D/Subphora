@@ -54,7 +54,9 @@ el ordenador, a la izquierda), una hoja que dice siempre el siguiente paso:
    más oscuro es más bajo, donde el agua suele estar menos honda (no dice cuánta hay). Toca
    cualquier sitio para compararlo.
    Debajo están los **sondeos antiguos cerca**: qué hondura tienen y qué agua dieron. Cuentan lo
-   que pasó allí, no lo que pasará en tu terreno.
+   que pasó allí, no lo que pasará en tu terreno. En las cuencas del Guadiana y del Duero salen
+   también los **pozos con permiso alrededor**: cuántos hay, qué hondura tienen y cuáles son los más
+   cercanos (en el mapa, puntos blancos con borde rosa).
 5. Si los datos públicos no distinguen unos sitios de otros, lo dice en vez de pintar
    diferencias, y cuenta qué medición en el terreno los distinguiría.
 

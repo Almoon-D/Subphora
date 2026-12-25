@@ -120,6 +120,7 @@ class PositionError(Section):
     piezometer: PositiveFloat
     old_well: PositiveFloat
     borehole: PositiveFloat
+    registered: PositiveFloat
 
 
 class KnownWaterSettings(Section):

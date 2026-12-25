@@ -78,6 +78,7 @@ from subphora.services.parcel_compute import (
 )
 from subphora.services.past_water import read_past_water
 from subphora.services.piezometry import piezometer_points
+from subphora.services.registered_wells import RegisteredWellReader
 from subphora.services.soil import SoilDownload, SoilFetcher, profile_at
 from subphora.services.vegetation import BandReader, VegetationFetcher, VegetationInput
 from subphora.sources import CatalogueClient
@@ -164,6 +165,7 @@ class ParcelMapService:
         self._soil = SoilFetcher(client, self._inputs, settings, band_reader)
         self._old_wells = OldWellReader(client, settings, cache, clock)
         self._iryda = IrydaReader(client, settings, cache, clock)
+        self._registered = RegisteredWellReader(self._inputs, settings)
         self._legal = legal
         self._settings = settings
         self._parcel = settings.parcel
@@ -430,9 +432,10 @@ class ParcelMapService:
             if levels is None
             else await asyncio.to_thread(piezometer_points, levels, crs, area_bounds, piezometry)
         )
-        (old_wells, _), institute = await asyncio.gather(
+        (old_wells, _), institute, registered = await asyncio.gather(
             self._old_wells.near(points[0], area_bounds, crs),
             self._iryda.near(area_bounds, crs, self._settings.composition.iryda.asked),
+            self._registered.near(plan.area, area_bounds, crs),
         )
         sources = {
             "permeability": inputs.source(
@@ -496,8 +499,15 @@ class ParcelMapService:
             levels=None if levels is None else levels.source_map(),
             old_wells=old_wells,
             old_boreholes=old_boreholes(institute, plan.area, self._settings),
+            registered_wells=registered.facts,
             known_water=known_water(
-                piezometers, old_wells, institute, plan.area, crs, self._settings
+                piezometers,
+                old_wells,
+                institute,
+                registered.wells,
+                plan.area,
+                crs,
+                self._settings,
             ),
             soil=self._settings.soil,
             comparison=self._settings.comparison,

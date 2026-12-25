@@ -79,10 +79,13 @@ class KnownKind(StrEnum):
     PIEZOMETER = "piezometer"
     OLD_WELL = "old_well"
     BOREHOLE = "borehole"
+    # A well with a water right (decision 0073): nobody told whether there is water.
+    REGISTERED = "registered"
 
 
 class KnownPlace(DomainModel):
-    """A place where someone has seen whether there is water below. It says so of itself."""
+    """A place where someone has seen whether there is water below, or holds a right to
+    take it. It says so of itself."""
 
     kind: KnownKind
     longitude: float = Field(ge=-180, le=180)
@@ -91,7 +94,8 @@ class KnownPlace(DomainModel):
     distance_m: float = Field(ge=0)
     # Its position may be this far off.
     position_m: float = Field(gt=0)
-    water: bool
+    # None where nobody told: a right to take water, and nothing seen.
+    water: bool | None
     # The year of the last level, or of the drilling; None where the source gives none.
     year: int | None = Field(default=None, ge=1800, le=2200)
     # Metres down to the water, and the most litres per second pumped, where they are known.
@@ -99,6 +103,12 @@ class KnownPlace(DomainModel):
     flow_l_s: float | None = Field(default=None, gt=0)
     # How deep the borehole went, where its source says.
     depth_m: float | None = Field(default=None, gt=0)
+
+    @model_validator(mode="after")
+    def _seen_or_only_a_right(self) -> Self:
+        if (self.water is None) != (self.kind is KnownKind.REGISTERED):
+            raise ValueError("only a well known by its right says nothing of its water")
+        return self
 
 
 class KnownWater(DomainModel):

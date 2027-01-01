@@ -89,9 +89,10 @@ function boxes(drawn: Piece[], material: THREE.Material, size: { x: number; y: n
   return mesh;
 }
 
-/** The lines of a hatch, in CSS pixels: from one to the next, and how wide. They lie on the
- * screen, not on the ground, so that they stay as legible near, far or aslant. */
-const HATCH = { every: 7, wide: 2.6 } as const;
+/** The lines of a hatch, in CSS pixels: from one to the next, and how wide, thin where the
+ * estimate is doubtful and thicker in the net. They lie on the screen, not on the ground, so
+ * that they stay as legible, and as wide, near, far or aslant. */
+const HATCH = { every: 7, thin: 1.5, thick: 3 } as const;
 /** How much of the colour is left between the lines. */
 const HATCH_GAP = 0.42;
 
@@ -100,7 +101,7 @@ function hatch(mesh: THREE.InstancedMesh, drawn: Piece[], material: THREE.Materi
   const level = (sureness: Sureness) => SURENESS.indexOf(sureness);
   mesh.geometry.setAttribute("sureness", new THREE.InstancedBufferAttribute(new Float32Array(drawn.map((p) => level(p.sureness))), 1));
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.hatch = { value: new THREE.Vector3(HATCH.every * pixelRatio, HATCH.wide * pixelRatio, HATCH_GAP) };
+    shader.uniforms.hatch = { value: new THREE.Vector4(HATCH.every * pixelRatio, HATCH.thin * pixelRatio, HATCH.thick * pixelRatio, HATCH_GAP) };
     shader.vertexShader = shader.vertexShader
       .replace("#include <common>", "#include <common>\nattribute float sureness;\nflat varying float vSureness;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSureness = sureness;");
@@ -109,10 +110,10 @@ function hatch(mesh: THREE.InstancedMesh, drawn: Piece[], material: THREE.Materi
         "#include <common>",
         `#include <common>
 flat varying float vSureness;
-uniform vec3 hatch;
-float hatchLine(float along) {
+uniform vec4 hatch;
+float hatchLine(float along, float wide) {
   float off = abs(mod(along, hatch.x) - hatch.x * 0.5);
-  return 1.0 - smoothstep(hatch.y * 0.5 - 0.5, hatch.y * 0.5 + 0.5, off);
+  return 1.0 - smoothstep(wide * 0.5 - 0.5, wide * 0.5 + 0.5, off);
 }`,
       )
       .replace(
@@ -120,10 +121,11 @@ float hatchLine(float along) {
         `#include <color_fragment>
 float drawnWhole = step(${(level("sure") - 0.5).toFixed(1)}, vSureness);
 float net = step(${(level("between") - 0.5).toFixed(1)}, vSureness);
-float oneWay = hatchLine((gl_FragCoord.x + gl_FragCoord.y) * 0.70710678);
-float otherWay = hatchLine((gl_FragCoord.x - gl_FragCoord.y) * 0.70710678) * net;
+float wide = mix(hatch.y, hatch.z, net);
+float oneWay = hatchLine((gl_FragCoord.x + gl_FragCoord.y) * 0.70710678, wide);
+float otherWay = hatchLine((gl_FragCoord.x - gl_FragCoord.y) * 0.70710678, wide) * net;
 float ink = max(drawnWhole, max(oneWay, otherWay));
-diffuseColor.rgb = mix(mix(vec3(1.0), diffuseColor.rgb, hatch.z), diffuseColor.rgb, ink);`,
+diffuseColor.rgb = mix(mix(vec3(1.0), diffuseColor.rgb, hatch.w), diffuseColor.rgb, ink);`,
       );
   };
 }

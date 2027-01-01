@@ -1658,7 +1658,7 @@ th .value {
   --hatch-ink: #4a5560;
   --hatch-gap: #d5d9dc;
 
-  background: repeating-linear-gradient(45deg, var(--hatch-ink) 0 2px, transparent 2px 5px), var(--hatch-gap);
+  background: repeating-linear-gradient(45deg, var(--hatch-ink) 0 1.2px, transparent 1.2px 5px), var(--hatch-gap);
 }
 
 .hatch[data-sureness="between"] {

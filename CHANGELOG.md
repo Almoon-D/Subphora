@@ -9,8 +9,8 @@ A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0
 
 ## [0.41.0] - 2027-01-01
 
-- The 3D block shows how far each part can be trusted, in the same colours: lines one way where the
-  estimate is right less than half the time, a net of lines up to 75 %, and no lines above that.
+- The 3D block shows how far each part can be trusted, in the same colours: thin lines one way where
+  the estimate is right less than half the time, a net of thicker ones up to 75 %, none above that.
 - "Ocultar lo dudoso" leaves in sight only what is right at least half the time.
 - Checked on 2,735 real boreholes the estimate had not seen: the three are right 47 %, 66 % and 82 %
   of the time, and much the same at every depth.

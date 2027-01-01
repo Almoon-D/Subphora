@@ -7,6 +7,15 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.41.0] - 2027-01-01
+
+- The 3D block shows how far each part can be trusted, in the same colours: thin lines one way where
+  the estimate is right less than half the time, a net of thicker ones up to 75 %, none above that.
+- "Ocultar lo dudoso" leaves in sight only what is right at least half the time.
+- Checked on 2,735 real boreholes the estimate had not seen: the three are right 47 %, 66 % and 82 %
+  of the time, and much the same at every depth.
+- Maps already computed must be computed again.
+
 ## [0.40.0] - 2027-01-01
 
 - The answer for a land, and its PDF report, say how much rain soaks down to the water under it: the

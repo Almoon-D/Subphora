@@ -1498,6 +1498,8 @@ export interface Composition {
   groups: CompositionGroup[];
   /** Below this `right`, a row is said to be unclear. */
   min_right: number;
+  /** From this frequency up the estimate is drawn as sure. */
+  sure_right: number;
   logs_used: number;
   logs_asked: number;
   check: { wells: number; rows: number; right: number; map_right: number; surface_right: number; commonest_right: number };

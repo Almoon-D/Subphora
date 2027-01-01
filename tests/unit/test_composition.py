@@ -348,6 +348,7 @@ def test_the_printed_figures_are_the_configuration_s(
         {"bands_m": [10, 20]},
         {"water_from": {"usual": 0.3, "variable": 0.4}},
         {"table": {}},
+        {"min_right": 0.8, "sure_right": 0.75},
         {"reliability": [{"from_share": 0.4, "right": 0.5, "rows": 10}]},
         {"regions": [{"east_m": 0, "north_m": 0, "crossed": {"lava": [1, 1, 1, 1, 1]}}]},
         {"regions": [{"east_m": 0, "north_m": 0, "crossed": {"fine": [1, 1]}}]},
@@ -419,6 +420,7 @@ def _composition(**figures: Any) -> dict[str, Any]:
             {"index": 1, "id": "fine", "water": "rare"},
         ],
         "min_right": 0.5,
+        "sure_right": 0.75,
         "logs_used": 1,
         "logs_asked": 2,
         "check": {
@@ -450,6 +452,7 @@ def test_a_composition_is_whole_and_says_what_it_rests_on() -> None:
         _composition(columns=[_column(first=[5, 1])]),
         _composition(groups=[{"index": i, "id": "x", "water": "rare"} for i in (1, 0)]),
         _composition(label="measured"),
+        _composition(sure_right=0.4),
     ):
         with pytest.raises(ValidationError):
             Composition.model_validate(wrong)

@@ -130,6 +130,7 @@ def _composition(**figures: Any) -> dict[str, Any]:
             {"index": 1, "id": "fine", "water": "rare"},
         ],
         "min_right": 0.5,
+        "sure_right": 0.75,
         "logs_used": 0,
         "logs_asked": 0,
         "check": {

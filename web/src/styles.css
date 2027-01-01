@@ -1633,6 +1633,44 @@ th .value {
   border-radius: 6px;
 }
 
+/* The textures' meaning, over the top of the drawing (decision 0077). */
+.block-sureness {
+  position: absolute;
+  top: 0.5rem;
+  left: 0.5rem;
+  display: flex;
+  gap: 0.75rem;
+  margin: 0;
+  padding: 0.25rem 0.6rem;
+  font-size: 0.85rem;
+  list-style: none;
+  pointer-events: none;
+  background: rgb(255 255 255 / 85%);
+  border-radius: 6px;
+}
+
+.block-sureness li {
+  display: inline-flex;
+  align-items: center;
+}
+
+.hatch {
+  --hatch-ink: #4a5560;
+  --hatch-gap: #d5d9dc;
+
+  background: repeating-linear-gradient(45deg, var(--hatch-ink) 0 1.2px, transparent 1.2px 5px), var(--hatch-gap);
+}
+
+.hatch[data-sureness="between"] {
+  background:
+    repeating-linear-gradient(45deg, var(--hatch-ink) 0 2px, transparent 2px 5px),
+    repeating-linear-gradient(-45deg, var(--hatch-ink) 0 2px, transparent 2px 5px), var(--hatch-gap);
+}
+
+.hatch[data-sureness="sure"] {
+  background: var(--hatch-ink);
+}
+
 .block-side {
   width: 24rem;
   max-width: 40%;

@@ -330,7 +330,8 @@ column its own section column, nothing interpolated between them, with the water
 its trend as a scenario, or in a drought. It opens on the most probable composition, with the interpretation
 one choice away, each under its label. One chooses what to look at (decision 0075): the water, which
 is the part under its level of the ground that gives it, or one material, and the rest turns faint;
-wells and the constructions of the IGN's map stay whole. How sure it is, is the section's to say.
+wells and the constructions of the IGN's map stay whole. Lines one way, a net of lines or
+no lines say how well the estimate holds there (decision 0077), and what is doubtful can be set aside.
 
 ### 4.5 Legal filter (session 09)
 

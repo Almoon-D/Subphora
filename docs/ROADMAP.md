@@ -87,7 +87,7 @@ materials.
   real farm's whole map from being computed; its figures were checked alone. Queued by 0.40.0.
 
 - VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts,
-  sets the water or a material apart (0.39.0) and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
+  sets the water or a material apart (0.39.0), the three textures are told apart (0.41.0) and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
   cut, scenario). Queued by 22.
 
 - VERIFY-LIVE(relief-phone): on a real phone, "Ver en 3D" tilts the detailed map with its
@@ -374,6 +374,16 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — Lines on what is doubtful in the 3D block (2027-01-01, version 0.41.0)
+
+- The owner asked for lines one way under 50 %, a net to 75 % and no lines above, and whether to
+  move the limits.
+- Landed (decision 0077): the three textures, their legend over the drawing, "Ocultar lo dudoso".
+- Measured (`composition check`'s sample, IGME, cloud): right 47, 66 and 82 %, so both limits stay.
+- Seen on a real farm's block, emulated phone: the three are told apart. Of its cells 81 % are
+  doubtful, of the water's about half, nearly all of them deep.
+- VERIFY-LIVE: block-phone.
 
 ### Owner request — How much rain refills the aquifer (2027-01-01, version 0.40.0)
 

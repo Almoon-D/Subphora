@@ -4,7 +4,7 @@
 // then the block (loaded on demand, 2D notice without WebGL2), what to look at (everything,
 // the water or one material: decision 0075), what a tap picked, the cuts, the water table now
 // or "if the trend continues", what the block lacks, the soil at the centre and the sources.
-// How often the estimate is right is not repeated here: the section says it.
+// How often the estimate is right is a texture (decision 0077); the section has the figures.
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 
 import type { BlockResult, SubsurfaceBlock } from "../api.ts";
@@ -19,6 +19,7 @@ import {
   COLOURINGS,
   CONSTRUCTION_COLOURS,
   SCARCE_WATER_COLOUR,
+  SURENESS,
   WATER_COLOUR,
   WELL_COLOUR,
   defaultExaggeration,
@@ -38,6 +39,20 @@ const nameOf = (block: SubsurfaceBlock, by: ColourBy, index: number): string =>
   by === "composition" ? groupName(block.composition, index) : (block.units[index]?.label ?? t("block.noUnit"));
 
 const swatch = (colour: string) => <span className="swatch" style={{ background: colour }} aria-hidden="true" />;
+
+/** What the textures mean, in one line over the drawing. */
+function SurenessLegend() {
+  return (
+    <ul className="block-sureness" aria-label={t("block.surenessHeading")}>
+      {SURENESS.map((sureness) => (
+        <li key={sureness}>
+          <span className="swatch hatch" data-sureness={sureness} aria-hidden="true" />
+          {t(`block.sureness.${sureness}`)}
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 /** What to look at: everything, the water, or one of the block's materials. */
 function FocusPicker({ block, found, colourBy, focus, onFocus }: { block: SubsurfaceBlock; found: Material[]; colourBy: ColourBy; focus: Focus; onFocus: (focus: Focus) => void }) {
@@ -66,10 +81,10 @@ function FocusPicker({ block, found, colourBy, focus, onFocus }: { block: Subsur
 }
 
 /** What the chosen thing is, in a line or two. */
-function FocusNote({ block, found, cut, colourBy, focus, when }: { block: SubsurfaceBlock; found: Material[]; cut: Cut; colourBy: ColourBy; focus: Focus; when: When }) {
+function FocusNote({ block, found, cut, colourBy, focus, hideDoubtful, when }: { block: SubsurfaceBlock; found: Material[]; cut: Cut; colourBy: ColourBy; focus: Focus; hideDoubtful: boolean; when: When }) {
   const held = useMemo(
-    () => new Set(focus === "water" ? pieces(block, visibleCells(block, cut), focus, colourBy, when).chosen.map((p) => p.colour) : []),
-    [block, cut, colourBy, focus, when],
+    () => new Set(focus === "water" ? pieces(block, visibleCells(block, cut), focus, colourBy, when, hideDoubtful).chosen.map((p) => p.colour) : []),
+    [block, cut, colourBy, focus, hideDoubtful, when],
   );
   if (focus === "all") {
     return <p className="note">{t("block.focusHint")}</p>;
@@ -79,7 +94,7 @@ function FocusNote({ block, found, cut, colourBy, focus, when }: { block: Subsur
       return <p data-water="unknown">{t(when === 0 ? "block.focusWaterUnknown" : when === "drought" ? "block.noDrought" : "block.noTrend")}</p>;
     }
     if (held.size === 0) {
-      return <p data-water="none">{t("block.focusWaterNone")}</p>;
+      return <p data-water="none">{t(hideDoubtful ? "block.focusWaterDoubtful" : "block.focusWaterNone")}</p>;
     }
     return (
       <div data-water="drawn">
@@ -382,6 +397,9 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
   const [showWells, setShowWells] = useState(true);
   const [showConstructions, setShowConstructions] = useState(true);
   const [focus, setFocus] = useState<Focus>("all");
+  const [hideDoubtful, setHideDoubtful] = useState(false);
+  // The geological map's units are no such estimate: only the water drawn among them is.
+  const estimated = colourBy === "composition" || focus === "water";
   const found = useMemo(() => materials(block, colourBy), [block, colourBy]);
   const [picked, setPicked] = useState<Cell | null>(null);
   const webGl = useMemo(() => hasWebGl2(), []);
@@ -396,6 +414,7 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
               cut={cut}
               colourBy={colourBy}
               focus={focus}
+              hideDoubtful={hideDoubtful}
               exaggeration={exaggeration}
               when={when}
               showWater={showWater}
@@ -409,12 +428,30 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
             {t("block.noWebGl")}
           </p>
         )}
+        {webGl && estimated && <SurenessLegend />}
         <p className="block-hint">{t("block.gesture")}</p>
       </div>
       <div className="block-side">
         <h3>{t("block.focusHeading")}</h3>
         <FocusPicker block={block} found={found} colourBy={colourBy} focus={focus} onFocus={setFocus} />
-        <FocusNote block={block} found={found} cut={cut} colourBy={colourBy} focus={focus} when={when} />
+        <FocusNote block={block} found={found} cut={cut} colourBy={colourBy} focus={focus} hideDoubtful={hideDoubtful} when={when} />
+        {estimated && (
+          <div className="block-controls">
+            <label>
+              <input
+                type="checkbox"
+                checked={hideDoubtful}
+                onChange={(e) => {
+                  setHideDoubtful(e.target.checked);
+                }}
+              />
+              {t("block.hideDoubtful")}
+            </label>
+            <p className="note">
+              {t("block.surenessNote", { sure: formatNumber(block.composition.sure_right * 100, 0), least: formatNumber(block.composition.min_right * 100, 0) })}
+            </p>
+          </div>
+        )}
         <Picked block={block} cell={picked} when={when} colourBy={colourBy} />
         <Controls
           block={block}
@@ -439,7 +476,6 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
           onShowConstructions={setShowConstructions}
         />
         <Legend block={block} />
-        <p className="note">{t("block.howOften")}</p>
         <h3>{t("block.gapsHeading")}</h3>
         <ul className="block-gaps">
           {block.gaps.map((gap) => (

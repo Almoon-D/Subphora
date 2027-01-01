@@ -2,7 +2,8 @@
 // The block of ground drawn in 3D with three.js (decision 0051), loaded only when it is
 // opened. What was chosen (everything, the water or one material) is drawn nearly solid; the
 // ground around it as one faint veil, however many cells lie behind each other (decision
-// 0075). The water table is a blue plate per column seen through the rock, now or "if the
+// 0075). What was chosen is whole where the estimate holds well, a net of lines where it does
+// so-so, lines one way where it is doubtful (decision 0077). The water table is a blue plate per column seen through the rock, now or "if the
 // trend continues"; wells, public boreholes (what they crossed in colour) and constructions
 // are always whole, drawn over everything once something is chosen; the area's outline lies on
 // the ground. One finger (or the mouse) turns it, two pinch and move it; a tap picks a cell,
@@ -13,8 +14,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 import type { SubsurfaceBlock } from "../api.ts";
-import { CHOSEN_OPACITY, CONSTRUCTION_COLOURS, REST_OPACITY, WATER_COLOUR, WELL_COLOUR, BOREHOLE_COLOUR, columnAt, elevationRange, outlineAtGround, pieces, visibleCells, waterLevel } from "./block.ts";
-import type { Cell, ColourBy, Cut, Focus, Piece, When } from "./block.ts";
+import { CHOSEN_OPACITY, CONSTRUCTION_COLOURS, REST_OPACITY, SURENESS, WATER_COLOUR, WELL_COLOUR, BOREHOLE_COLOUR, columnAt, elevationRange, outlineAtGround, pieces, visibleCells, waterLevel } from "./block.ts";
+import type { Cell, ColourBy, Cut, Focus, Piece, Sureness, When } from "./block.ts";
 import { groupColour } from "../section/composition.ts";
 
 export interface BlockViewProps {
@@ -22,6 +23,7 @@ export interface BlockViewProps {
   cut: Cut;
   colourBy: ColourBy;
   focus: Focus;
+  hideDoubtful: boolean;
   exaggeration: number;
   /** Which water table is drawn. */
   when: When;
@@ -85,6 +87,47 @@ function boxes(drawn: Piece[], material: THREE.Material, size: { x: number; y: n
     mesh.instanceColor.needsUpdate = true;
   }
   return mesh;
+}
+
+/** The lines of a hatch, in CSS pixels: from one to the next, and how wide, thin where the
+ * estimate is doubtful and thicker in the net. They lie on the screen, not on the ground, so
+ * that they stay as legible, and as wide, near, far or aslant. */
+const HATCH = { every: 7, thin: 1.5, thick: 3 } as const;
+/** How much of the colour is left between the lines. */
+const HATCH_GAP = 0.42;
+
+/** Makes a mesh of boxes draw each piece whole, as a net or as lines, by its sureness. */
+function hatch(mesh: THREE.InstancedMesh, drawn: Piece[], material: THREE.Material, pixelRatio: number): void {
+  const level = (sureness: Sureness) => SURENESS.indexOf(sureness);
+  mesh.geometry.setAttribute("sureness", new THREE.InstancedBufferAttribute(new Float32Array(drawn.map((p) => level(p.sureness))), 1));
+  material.onBeforeCompile = (shader) => {
+    shader.uniforms.hatch = { value: new THREE.Vector4(HATCH.every * pixelRatio, HATCH.thin * pixelRatio, HATCH.thick * pixelRatio, HATCH_GAP) };
+    shader.vertexShader = shader.vertexShader
+      .replace("#include <common>", "#include <common>\nattribute float sureness;\nflat varying float vSureness;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSureness = sureness;");
+    shader.fragmentShader = shader.fragmentShader
+      .replace(
+        "#include <common>",
+        `#include <common>
+flat varying float vSureness;
+uniform vec4 hatch;
+float hatchLine(float along, float wide) {
+  float off = abs(mod(along, hatch.x) - hatch.x * 0.5);
+  return 1.0 - smoothstep(wide * 0.5 - 0.5, wide * 0.5 + 0.5, off);
+}`,
+      )
+      .replace(
+        "#include <color_fragment>",
+        `#include <color_fragment>
+float drawnWhole = step(${(level("sure") - 0.5).toFixed(1)}, vSureness);
+float net = step(${(level("between") - 0.5).toFixed(1)}, vSureness);
+float wide = mix(hatch.y, hatch.z, net);
+float oneWay = hatchLine((gl_FragCoord.x + gl_FragCoord.y) * 0.70710678, wide);
+float otherWay = hatchLine((gl_FragCoord.x - gl_FragCoord.y) * 0.70710678, wide) * net;
+float ink = max(drawnWhole, max(oneWay, otherWay));
+diffuseColor.rgb = mix(mix(vec3(1.0), diffuseColor.rgb, hatch.w), diffuseColor.rgb, ink);`,
+      );
+  };
 }
 
 /** The order things are drawn in: what was chosen, the faint ground over it, then the rest. */
@@ -152,15 +195,17 @@ function standing(props: BlockViewProps, at: ReturnType<typeof placer>, width: n
 
 /** Draws the block; how many pieces were chosen and how many are the rest. */
 function build(stage: Stage, props: BlockViewProps): { chosen: number; rest: number } {
-  const { block, cut, colourBy, focus, exaggeration, when, showWater } = props;
+  const { block, cut, colourBy, focus, hideDoubtful, exaggeration, when, showWater } = props;
   dispose(stage.content);
   const at = placer(block, exaggeration);
   const [, south, , north] = block.bounds;
   const size = { x: block.spacing_m, y: (north - south) / block.rows_y };
   const cells = visibleCells(block, cut);
-  const { chosen, rest } = pieces(block, cells, focus, colourBy, when);
-  const whole = focus === "all";
-  const solid = boxes(chosen, new THREE.MeshLambertMaterial({ transparent: !whole, opacity: whole ? 1 : CHOSEN_OPACITY }), size, at, exaggeration);
+  const { chosen, rest } = pieces(block, cells, focus, colourBy, when, hideDoubtful);
+  const whole = focus === "all" && !hideDoubtful;
+  const solidMaterial = new THREE.MeshLambertMaterial({ transparent: !whole, opacity: whole ? 1 : CHOSEN_OPACITY });
+  const solid = boxes(chosen, solidMaterial, size, at, exaggeration);
+  hatch(solid, chosen, solidMaterial, stage.renderer.getPixelRatio());
   solid.renderOrder = ORDER.chosen;
   // The rest as one veil: first only its depth, then only its nearest faces, so cells behind
   // each other do not add up to something solid.
@@ -172,7 +217,7 @@ function build(stage: Stage, props: BlockViewProps): { chosen: number; rest: num
   stage.picked = { meshes: [solid, veil], cells: [chosen.map((p) => p.cell), rest.map((p) => p.cell)] };
 
   // Over one material it would only tint it; the water chosen has its own surface.
-  if (showWater && whole) {
+  if (showWater && focus === "all") {
     const columns = block.columns.filter(
       (c) => c.row <= cut.north && c.column <= cut.east && c.ground_m !== null && (!cut.insideOnly || c.inside),
     );
@@ -328,15 +373,15 @@ export default function BlockView(props: BlockViewProps) {
     }
   }, [block, exaggeration]);
 
-  const { cut, colourBy, focus, when, showWater, showWells, showConstructions } = props;
+  const { cut, colourBy, focus, hideDoubtful, when, showWater, showWells, showConstructions } = props;
   useEffect(() => {
     const current = stage.current;
     if (current && host.current) {
-      const count = build(current, { ...latest.current, block, cut, colourBy, focus, exaggeration, when, showWater, showWells, showConstructions });
+      const count = build(current, { ...latest.current, block, cut, colourBy, focus, hideDoubtful, exaggeration, when, showWater, showWells, showConstructions });
       host.current.dataset.blockCells = String(count.chosen);
       host.current.dataset.blockRest = String(count.rest);
     }
-  }, [block, cut, colourBy, focus, exaggeration, when, showWater, showWells, showConstructions]);
+  }, [block, cut, colourBy, focus, hideDoubtful, exaggeration, when, showWater, showWells, showConstructions]);
 
   return <div ref={host} className="block-canvas" data-block-view="drawn" />;
 }

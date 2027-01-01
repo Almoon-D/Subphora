@@ -196,6 +196,7 @@ class Composer:
                 for i, g in enumerate(settings.groups)
             ),
             min_right=settings.min_right,
+            sure_right=settings.sure_right,
             logs_used=self.wells,
             logs_asked=self._asked,
             check=CompositionCheck.model_validate(settings.check.model_dump()),

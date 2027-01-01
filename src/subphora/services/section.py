@@ -14,6 +14,7 @@
 
 import asyncio
 import math
+from collections.abc import Sequence
 from dataclasses import dataclass, replace
 from pathlib import Path
 from typing import Any
@@ -47,6 +48,8 @@ from subphora.domain.section import (
     WaterTablePoint,
 )
 from subphora.domain.soil import SoilProfile
+from subphora.domain.views import KnownWater
+from subphora.domain.wells import WellRecord
 from subphora.geo.grid import (
     Bounds,
     GridWindow,
@@ -72,6 +75,11 @@ from subphora.model.section import (
 )
 from subphora.model.trend import depth_scenario
 from subphora.services.composition import Composer, LogReader, Logs, stretches, well_id
+from subphora.services.ground_cover import (
+    Constructions,
+    block_wells,
+    read_constructions,
+)
 from subphora.services.inputs import Features, InputFailure, InputFetcher
 from subphora.services.iryda import IrydaReader, joined
 from subphora.services.national_compute import body_grid, warped
@@ -110,6 +118,9 @@ class _BlockPlan:
     spacing_y: float
     rings: list[tuple[tuple[tuple[float, float], ...], ...]]
     soil: SoilProfile | None
+    known: KnownWater | None
+    own_wells: Sequence[WellRecord]
+    constructions: Constructions
 
 
 @dataclass(frozen=True, slots=True)
@@ -298,10 +309,13 @@ class SectionService:
         bbox: tuple[float, float, float, float],
         outline: list[dict[str, Any]] | None,
         soil: SoilProfile | None,
+        known: KnownWater | None = None,
+        own_wells: Sequence[WellRecord] = (),
     ) -> SubsurfaceBlock:
         """The interpretive block under a finished detailed map (decision 0051): its
         outline (polygons in ``crs``; None: the grid's box ``bbox`` in degrees) cut by
-        west-to-east sections; raises BlockError."""
+        west-to-east sections, with the ``known`` and the owner's wells inside it; raises
+        BlockError."""
         settings = self._settings
         section, block = settings.section, settings.section.block
         rings = [
@@ -340,7 +354,10 @@ class SectionService:
         box = (west, south, east, north)
         window = window_around(crs, section.sample_m, buffered(box, 2 * section.sample_m))
         try:
-            downloaded, sources = await self._download(window, box, crs, coverage)
+            (downloaded, sources), constructions = await asyncio.gather(
+                self._download(window, box, crs, coverage),
+                read_constructions(self._inputs, block.constructions, box, crs),
+            )
         except InputFailure as exc:
             failure = BlockFailure.UPSTREAM_TIMEOUT if exc.timeout else BlockFailure.UPSTREAM_ERROR
             raise BlockError(failure, exc.detail) from exc
@@ -350,7 +367,23 @@ class SectionService:
             if levels is None
             else await asyncio.to_thread(piezometer_points, levels, crs, box, settings.piezometry)
         )
-        plan = _BlockPlan(area_id, box, columns_x, rows_y, spacing_x, spacing_y, rings, soil)
+        if constructions.fetched:
+            sources["constructions"] = self._inputs.source(
+                block.constructions.service, block.constructions.detail, constructions.fetched
+            )
+        plan = _BlockPlan(
+            area_id,
+            box,
+            columns_x,
+            rows_y,
+            spacing_x,
+            spacing_y,
+            rings,
+            soil,
+            known,
+            own_wells,
+            constructions,
+        )
         return await asyncio.to_thread(
             self._compute_block,
             plan,
@@ -465,6 +498,8 @@ class SectionService:
             gaps.add(SectionGap.NO_BOREHOLES)
         if all(c.water.state == "unknown" for c in columns):
             gaps.add(SectionGap.NO_WATER_TABLE)
+        if not plan.constructions.complete:
+            gaps.add(SectionGap.CONSTRUCTIONS_INCOMPLETE)
         thresholds = settings.model.confidence.thresholds
         trend = settings.piezometry.trend
         return SubsurfaceBlock(
@@ -480,6 +515,10 @@ class SectionService:
             units=tuple(BlockUnit(index=i, label=label) for label, i in labels.items()),
             columns=tuple(columns),
             boreholes=tuple(boreholes),
+            wells=block_wells(
+                plan.known, plan.own_wells, boreholes, plan.box, window.crs, settings
+            ),
+            constructions=plan.constructions.found,
             outline=tuple(ring for rings in plan.rings for ring in rings),
             thresholds=(thresholds.medium, thresholds.high),
             horizons_years=tuple(trend.horizons_years),

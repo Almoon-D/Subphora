@@ -531,11 +531,23 @@ def create_app(
         return await parcel(request).soil(area_id, lon, lat)
 
     @app.get("/api/parcel/{area_id}/block")
-    async def parcel_block(area_id: Annotated[str, _AREA_ID], request: Request) -> SubsurfaceBlock:
+    async def parcel_block(
+        area_id: Annotated[str, _AREA_ID], request: Request, response: Response
+    ) -> SubsurfaceBlock:
         analysis = await parcel(request).analysis(area_id)
         outline = await parcel(request).outline(area_id)
         service: SectionService = request.app.state.section
-        return await service.block(area_id, analysis.crs, analysis.bbox, outline, analysis.soil)
+        # It holds the owner's wells: never kept (the registry is private and changes).
+        response.headers["Cache-Control"] = "no-store"
+        return await service.block(
+            area_id,
+            analysis.crs,
+            analysis.bbox,
+            outline,
+            analysis.soil,
+            analysis.known_water,
+            await wells(request).records_within(analysis.bbox),
+        )
 
     @app.exception_handler(BlockError)
     async def block_failed(_request: Request, exc: BlockError) -> JSONResponse:

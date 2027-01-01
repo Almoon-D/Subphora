@@ -11,6 +11,7 @@ from typing import Self
 from pydantic import Field, PositiveFloat, PositiveInt, model_validator
 
 from subphora.config.base import Section
+from subphora.domain.block import ConstructionKind
 from subphora.domain.layers import LayerDetail
 
 _REST_QUERY = r"^/.+/MapServer/\d+/query$"
@@ -44,10 +45,28 @@ class SectionConfidence(Section):
     dip_reach_m: float = Field(ge=0)
 
 
+class ConstructionSettings(Section):
+    """The national map's vector tiles (docs/knowledge/ign-cnig.md)."""
+
+    service: str
+    # The tile path under the service, with {z}, {x} and {y}.
+    path: str = Field(pattern=r"^/.*\{z\}.*\{x\}.*\{y\}.*$")
+    zoom: int = Field(ge=0, le=17)
+    # How the service says it holds no tile there.
+    empty_statuses: list[int] = Field(min_length=1)
+    class_field: str = Field(min_length=1)
+    # Per layer of the tile, the classes drawn and what each one is.
+    layers: dict[str, dict[str, ConstructionKind]] = Field(min_length=1)
+    max_count: PositiveInt
+    detail: LayerDetail
+
+
 class BlockSettings(Section):
     min_side_m: PositiveFloat
     max_side_m: PositiveFloat
     max_columns: PositiveInt = Field(ge=2)
+    same_well_m: PositiveFloat
+    constructions: ConstructionSettings
 
     @model_validator(mode="after")
     def _consistent(self) -> Self:

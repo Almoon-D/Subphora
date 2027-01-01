@@ -81,11 +81,11 @@ def _number(value: Any) -> float | None:
     return None if np.isnan(number) else number
 
 
-def polygons_at_least(
-    content: bytes, tile: tuple[int, int, int], layer: str, field: str, minimum: float
-) -> list[Geometry]:
-    """The polygons of ``layer`` whose numeric ``field`` is at least ``minimum``, in
-    EPSG:3857; an empty tile (no bytes) has none. Raises VectorTileError."""
+def _read(
+    content: bytes, tile: tuple[int, int, int], layer: str, field: str
+) -> list[tuple[Any, Any]]:
+    """Each feature of ``layer`` as its ``field`` (None: the tile has none) and its WKB, in
+    EPSG:3857; an empty tile (no bytes), or one without the layer, has none."""
     if not content:
         return []
     z, x, y = tile
@@ -98,15 +98,31 @@ def polygons_at_least(
         )
     except Exception as exc:  # GDAL raises its own errors for unreadable bytes
         raise VectorTileError(f"not a readable vector tile: {exc}") from exc
-    values = [_number(v) for v in fields[0]] if fields else [None] * len(geometries)
-    chosen: list[Any] = [
-        g
-        for g, v in zip(geometries, values, strict=True)
-        if g is not None and v is not None and v >= minimum
-    ]
+    values = list(fields[0]) if fields else [None] * len(geometries)
+    return [(v, g) for v, g in zip(values, geometries, strict=True) if g is not None]
+
+
+def _areas(geometries: list[Any]) -> list[Geometry]:
     # A tile may hold a point or a line among the enclosures (seen at 12/2012/1588): it has
-    # no area to burn, so it is left out; a polygon that cannot be read still fails.
-    return [wkb_polygon(bytes(g)) for g in chosen if _kind(bytes(g)) in _AREAS]
+    # no area, so it is left out; a polygon that cannot be read still fails.
+    return [wkb_polygon(bytes(g)) for g in geometries if _kind(bytes(g)) in _AREAS]
+
+
+def polygons_at_least(
+    content: bytes, tile: tuple[int, int, int], layer: str, field: str, minimum: float
+) -> list[Geometry]:
+    """The polygons of ``layer`` whose numeric ``field`` is at least ``minimum``, in
+    EPSG:3857; an empty tile (no bytes) has none. Raises VectorTileError."""
+    found = [(_number(v), g) for v, g in _read(content, tile, layer, field)]
+    return _areas([g for v, g in found if v is not None and v >= minimum])
+
+
+def polygons_named(
+    content: bytes, tile: tuple[int, int, int], layer: str, field: str, value: str
+) -> list[Geometry]:
+    """The polygons of ``layer`` whose ``field`` is ``value``, in EPSG:3857; an empty tile
+    (no bytes) has none. Raises VectorTileError."""
+    return _areas([g for v, g in _read(content, tile, layer, field) if v == value])
 
 
 def _kind(data: bytes) -> int | None:
@@ -116,4 +132,4 @@ def _kind(data: bytes) -> int | None:
         return None
 
 
-__all__ = ["VectorTileError", "polygons_at_least", "wkb_polygon"]
+__all__ = ["VectorTileError", "polygons_at_least", "polygons_named", "wkb_polygon"]

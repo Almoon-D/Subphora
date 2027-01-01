@@ -1526,6 +1526,23 @@ export interface BlockBorehole {
   log: LogStretch[];
 }
 
+/** What stands on the block's ground on the IGN's map: its outer ring, then its holes. The map
+ * gives no height. */
+export interface BlockConstruction {
+  kind: "building" | "tank" | "pond";
+  rings: [number, number][][];
+}
+
+/** A well in the block that is not among its public boreholes. */
+export interface BlockWell {
+  kind: "own" | "piezometer" | "registered" | "old_well";
+  x: number;
+  y: number;
+  /** How deep it goes, and how deep its water was, where its source says. */
+  depth_m: number | null;
+  level_m: number | null;
+}
+
 /** The interpretive block under a detailed map: its cross-sections on west-to-east lines,
  * column by column (row-major, south-west first). */
 export interface SubsurfaceBlock {
@@ -1542,6 +1559,8 @@ export interface SubsurfaceBlock {
   units: { index: number; label: string | null }[];
   columns: BlockColumn[];
   boreholes: BlockBorehole[];
+  wells: BlockWell[];
+  constructions: BlockConstruction[];
   outline: [number, number][][];
   /** Confidence labels: medium from the first, high from the second. */
   thresholds: [number, number];

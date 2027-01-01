@@ -2,7 +2,8 @@
 """The interpretive block under a detailed map (decision 0051): the point-in-outline test,
 the model's consistency rules, and the API on the synthetic Spain: a block across the
 synthetic fault, its water table and trend from the imported levels, and every way an
-area gets no block."""
+area gets no block; and what stands on its ground (decision 0075): the constructions of the
+national map's tiles and the wells known there."""
 
 from datetime import UTC, datetime
 from pathlib import Path
@@ -13,10 +14,21 @@ import pytest
 from pydantic import ValidationError
 
 from subphora.config import Settings
-from subphora.domain.block import BlockColumn, BlockWater, SubsurfaceBlock
+from subphora.domain.block import (
+    BlockBorehole,
+    BlockColumn,
+    BlockWater,
+    ConstructionKind,
+    SubsurfaceBlock,
+    WellKind,
+)
 from subphora.domain.section import SectionGap
+from subphora.domain.views import KnownWater
+from subphora.domain.wells import Well, WellOutcome, WellRecord
+from subphora.geo.grid import transform_xy
 from subphora.model.section import inside_rings
-from tests.national_support import FakeSpain
+from subphora.services.ground_cover import block_wells, read_tile
+from tests.national_support import BASE_TILE, FakeSpain
 from tests.parcel_support import parcel_settings, point_area, polygon_area, serve, write_levels
 from tests.unit.test_parcel_jobs import analyse, square_m2
 
@@ -305,3 +317,107 @@ async def test_a_slow_service_times_the_block_out(settings: Settings, tmp_path: 
         answer = await client.get(f"/api/parcel/{body['job']['id']}/block")
     assert answer.status_code == 504
     assert answer.json()["code"] == "upstream_timeout"
+
+
+# ── What stands on the ground ──────────────────────────────────────────────────────────
+
+
+def test_a_tile_gives_its_buildings_and_ponds(settings: Settings) -> None:
+    constructions = settings.section.block.constructions
+    tile = (15, 16054, 12510)
+    found = read_tile(BASE_TILE.read_bytes(), tile, constructions, "EPSG:25830")
+    kinds = [kind for kind, _ in found]
+    assert kinds.count(ConstructionKind.BUILDING) == 24
+    assert kinds.count(ConstructionKind.POND) == 5
+    assert all(polygon["type"] == "Polygon" for _, polygon in found)
+    assert read_tile(b"", tile, constructions, "EPSG:25830") == []
+
+
+async def test_a_block_has_the_constructions_inside_it(settings: Settings, tmp_path: Path) -> None:
+    async with serve(settings, tmp_path) as client:
+        answer = await _block_of(client, point_area())
+    assert answer.headers["cache-control"] == "no-store"  # it may hold the owner's wells
+    block = SubsurfaceBlock.model_validate(answer.json())
+    west, south, east, north = block.bounds
+    assert sorted(c.kind for c in block.constructions) == ["building", "building", "pond"]
+    for construction in block.constructions:
+        xs, ys = zip(*construction.rings[0], strict=True)
+        assert west <= (min(xs) + max(xs)) / 2 <= east
+        assert south <= (min(ys) + max(ys)) / 2 <= north
+    assert block.sources["constructions"].service_id == "ign-base-tiles"
+    assert SectionGap.CONSTRUCTIONS_INCOMPLETE not in block.gaps
+
+
+@pytest.mark.parametrize("status", [403, 500])
+async def test_a_block_does_without_the_constructions(
+    settings: Settings, tmp_path: Path, status: int
+) -> None:
+    spain = FakeSpain(fail={"vt-mapabase.idee.es": status})
+    async with serve(settings, tmp_path, spain) as client:
+        answer = await _block_of(client, point_area())
+    assert answer.status_code == 200
+    block = SubsurfaceBlock.model_validate(answer.json())
+    assert block.constructions == ()
+    # 403 is how the service says it has no tile there; anything else is a failure, said so.
+    assert (SectionGap.CONSTRUCTIONS_INCOMPLETE in block.gaps) == (status == 500)
+
+
+async def test_too_many_constructions_leave_the_largest(settings: Settings, tmp_path: Path) -> None:
+    section = settings.section
+    fewer = section.block.constructions.model_copy(update={"max_count": 1})
+    block_settings = section.block.model_copy(update={"constructions": fewer})
+    small = section.model_copy(update={"block": block_settings})
+    async with serve(settings.model_copy(update={"section": small}), tmp_path) as client:
+        answer = await _block_of(client, point_area())
+    block = SubsurfaceBlock.model_validate(answer.json())
+    assert len(block.constructions) == 1
+    assert SectionGap.CONSTRUCTIONS_INCOMPLETE in block.gaps
+
+
+def test_the_wells_of_a_block_are_the_owners_and_the_known_ones(settings: Settings) -> None:
+    crs = "EPSG:25830"
+    x, y = transform_xy(-3.70, 40.42, "EPSG:4326", crs)
+    box = (x - 100, y - 100, x + 100, y + 100)
+
+    def at(east: float) -> dict[str, float]:
+        lon, lat = transform_xy(x + east, y, crs, "EPSG:4326")
+        return {"longitude": lon, "latitude": lat}
+
+    def place(kind: str, east: float, water: bool | None, **told: float) -> dict[str, Any]:
+        figures = {"distance_m": 0.0, "position_m": 10.0, "water": water}
+        return {"kind": kind, **figures, **at(east), **told}
+
+    known = KnownWater.model_validate(
+        {
+            "within_m": 5000,
+            "places": [
+                place("piezometer", 10, True, level_m=12.0),
+                place("registered", 20, None, depth_m=80.0),
+                place("old_well", 30, True, level_m=5.0),
+                place("old_well", 40, True, level_m=6.0),
+                place("borehole", 50, True, depth_m=90.0),
+                place("piezometer", 500, True, level_m=12.0),
+            ],
+        }
+    )
+    own = WellRecord(
+        well=Well(
+            id="5d3c2b1a-0f9e-4d8c-8b7a-6f5e4d3c2b1a",
+            name="Pozo de prueba",
+            depth_m=0,
+            outcome=WellOutcome.UNKNOWN,
+            **at(0),
+        ),
+        readings=(),
+    )
+    boreholes = [BlockBorehole(x=x + 40, y=y, kind="Sondeo", depth_m=60, ground_m=None)]
+    wells = block_wells(known, [own], boreholes, box, crs, settings)
+    # Left out: the old well that is the public borehole, the State's borehole (drawn among
+    # them) and the piezometer outside the box. A depth of 0 is no depth.
+    assert [(w.kind, w.depth_m, w.level_m) for w in wells] == [
+        (WellKind.OWN, None, None),
+        (WellKind.PIEZOMETER, None, 12.0),
+        (WellKind.REGISTERED, 80.0, None),
+        (WellKind.OLD_WELL, None, 5.0),
+    ]
+    assert block_wells(None, [], boreholes, box, crs, settings) == ()

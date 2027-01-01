@@ -62,6 +62,8 @@ from tests.support import fast_settings
 type Handler = Callable[[httpx.Request], httpx.Response]
 
 IRYDA_SHEET = Path(__file__).parent / "fixtures" / "iryda" / "sheet_1202.html"
+# A real tile of the IGN's base map near Daimiel, answered for every tile asked.
+BASE_TILE = Path(__file__).parent / "fixtures" / "sources" / "ign_mapabase_15_16054_12510.pbf"
 # The valley floor of the synthetic terrain: a north-south line at this easting.
 _VALLEY_CRS = "EPSG:25830"
 _VALLEY_X = 440_000.0
@@ -293,6 +295,8 @@ class FakeSpain:
             return self._scenes(request)
         if host == "sigpac-hubcloud.es" and path.startswith("/mvt/"):
             return httpx.Response(404, content=b"<html>404 - File or directory not found.</html>")
+        if host == "vt-mapabase.idee.es":
+            return httpx.Response(200, content=BASE_TILE.read_bytes())
         if host == "www.ign.es" and path == "/wfs-inspire/ngbe":
             return self._named_places(request)
         if host == "www.ign.es":

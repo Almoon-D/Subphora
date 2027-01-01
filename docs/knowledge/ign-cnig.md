@@ -1,6 +1,7 @@
 # IGN / CNIG
 
-Hosts `www.ign.es`, `servicios.idee.es`, `www.cartociudad.es`, `centrodedescargas.cnig.es`.
+Hosts `www.ign.es`, `servicios.idee.es`, `www.cartociudad.es`, `centrodedescargas.cnig.es`,
+`vt-mapabase.idee.es`.
 Catalogue ids: `ign-pnoa-wmts`, `ign-pnoa-wms`, `ign-base-wmts`, `ign-mdt-wcs`,
 `cartociudad`, `cnig-downloads`, and for evidence of past water `ign-ngbe-wfs`,
 `ign-historical-ortho-wms`, `ign-first-edition-wms`, `ign-drafts-wms`. Findings observed on
@@ -150,6 +151,23 @@ Catalogue ids: `ign-pnoa-wmts`, `ign-pnoa-wms`, `ign-base-wmts`, `ign-mdt-wcs`,
   CC BY: "access in any case provided the authorship and ownership of the IGN are
   mentioned: «© Instituto Geográfico Nacional de España»". Not stored offline.
   `(GetCapabilities, GetMap, GetFeatureInfo, 2026-12-08)`
+
+## Base map as vector tiles — `https://vt-mapabase.idee.es/1.0.0/mapabase/{z}/{x}/{y}.pbf`
+
+- Mapbox vector tiles in EPSG:3857, zoom 0 to 17, x before y, gzip, CORS `*`, content type
+  `binary/octet-stream`. The style that lists its layers and classes:
+  `https://vt-mapabase.idee.es/files/styles/mapaBase_scn_color1_CNIG.json`. A zoom-15 tile near
+  Daimiel was 6 KB. `(GET, 2027-01-01)`
+- A tile it does not hold (0/0 at zoom 15) answers **403** with an S3 "AccessDenied" XML, not 404.
+  `(HEAD /15/0/0.pbf, 2027-01-01)`
+- Every feature has `clase`. Constructions: layer `edificio_pol` (`edificio`), `construccion_pol`
+  (`construccion`, `construccion_ligera`, `deposito`, `torre`, and `muro`, `puente`, `presa`,
+  `escollera`), `lamina_agua_pol` (`balsa_alberca_estanque`, `abrevadero`, `piscina`, and natural
+  waters). Buildings are there from zoom 15, not at 14. No feature has a height. `(GET, 2027-01-01)`
+- `proveedor` names who drew it (`ign-btn`, or a region's institute such as `ieca`). Not every
+  construction is there: a farm tank seen on photographs since 2016 was missing. `(GET, 2027-01-01)`
+- `tests/fixtures/sources/ign_mapabase_15_16054_12510.pbf` is one real tile near Daimiel: 24
+  buildings and 5 ponds or pools. `(GET, 2027-01-01)`
 
 ## Licence and attribution
 

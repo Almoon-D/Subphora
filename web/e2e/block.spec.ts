@@ -1,8 +1,9 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The block of ground under an area (decision 0051) in a real browser against a mocked API:
 // it opens over the whole screen saying it is an estimate, draws its cells in 3D (software
-// WebGL) by their most probable composition or by their unit, cuts from the north, shows the water table "if the trend continues"
-// as a scenario, explains a tapped cell, fits a phone, and says why when it is refused.
+// WebGL) by their most probable composition or by their unit, sets the water or one material
+// apart from the rest (decision 0075), cuts from the north, shows the water table "if the trend
+// continues" as a scenario, explains a tapped cell, fits a phone, and says why when refused.
 import { readFileSync } from "node:fs";
 
 import { expect, test, type Page } from "@playwright/test";
@@ -55,10 +56,12 @@ test("the block opens as an estimate, cuts, shows the water scenario and explain
   expect(new Set(asked)).toEqual(new Set([`/api/parcel/${PARSED.area_id}/block`]));
   await expect(dialog(page).getByRole("note")).toContainText("Estimación, no una medida");
   await expect(dialog(page)).toContainText("entre columnas no se rellena nada");
-  const legend = dialog(page).locator(".block-legend");
-  await expect(legend).toContainText("Gravas y arenas");
-  await expect(legend).toContainText("suele dar agua");
-  await expect(dialog(page).locator(".foundation")).toContainText("sondeos reales de la zona");
+  await expect(dialog(page).getByRole("button", { name: "Gravas y arenas" })).toBeVisible();
+  const legend = dialog(page).locator(".block-legend").last();
+  await expect(legend).toContainText("Otros pozos");
+  await expect(legend).toContainText("Edificio");
+  // How often it is right is the section's to say.
+  await expect(dialog(page)).not.toContainText(/Acierta unas|confianza/);
   const view = dialog(page).locator("[data-block-view]");
   if ((await view.getAttribute("data-block-view")) === "unavailable") {
     await expect(view).toContainText("3D no disponible");
@@ -82,7 +85,7 @@ test("the block opens as an estimate, cuts, shows the water scenario and explain
   await dialog(page).getByLabel("En una sequía fuerte").check();
   await expect(water).toContainText("peor momento registrado");
 
-  // A tap on the block picks a cell and says what it is, how deep and how sure.
+  // A tap on the block picks a cell and says what it is and how deep.
   const box = await view.boundingBox();
   if (!box) {
     throw new Error("the view has no box");
@@ -92,18 +95,52 @@ test("the block opens as an estimate, cuts, shows the water scenario and explain
   await expect(picked).toBeVisible();
   await expect(picked).toContainText("bajo el suelo");
   await expect(picked).toContainText("En una sequía fuerte: agua a unos");
-  await expect(picked).toContainText(/Acierta unas \d de cada 10 veces/);
 
-  // Only what is known: the same cell by its unit and the evidence behind it.
+  // Only what is known: the same cell by its unit, and the units to choose from.
   await dialog(page).getByLabel("Solo lo conocido (mapa geológico)").check();
-  await expect(picked).toContainText(/confianza|los datos solo llegan/);
+  await expect(picked).not.toHaveAttribute("data-block-picked", "composition");
   for (const unit of PARSED.units) {
-    await expect(legend).toContainText(unit.label ?? "");
+    await expect(dialog(page).getByRole("button", { name: unit.label ?? "", exact: true })).toBeVisible();
   }
-  await expect(view).toHaveAttribute("data-block-cells", String((PARSED.columns.length / 2) * rows));
+  const cellsOf = async (name: string) => Number(await view.getAttribute(name));
+  expect((await cellsOf("data-block-cells")) + (await cellsOf("data-block-rest"))).toBe((PARSED.columns.length / 2) * rows);
 
   await dialog(page).getByRole("button", { name: "Cerrar" }).click();
   await expect(dialog(page)).toHaveCount(0);
+});
+
+test("the water or one material is set apart from the rest", async ({ page }) => {
+  await mockApi(page, { status: 200, body: BLOCK });
+  await openBlock(page);
+  const view = dialog(page).locator("[data-block-view]");
+  const choose = (name: string) => dialog(page).getByRole("button", { name, exact: true });
+  await choose("Gravas y arenas").click();
+  await expect(choose("Gravas y arenas")).toHaveAttribute("aria-pressed", "true");
+  await expect(dialog(page).locator("[data-material]")).toContainText(/suele dar agua.*Aparece entre 0\sm y \d+\sm bajo el suelo/);
+  await choose("Agua").click();
+  await expect(dialog(page).locator('[data-water="drawn"]')).toContainText("El agua no es una capa aparte");
+  if ((await view.getAttribute("data-block-view")) === "unavailable") {
+    return;
+  }
+  const count = async (name: string) => Number(await view.getAttribute(name));
+  const now = await count("data-block-cells");
+  expect(now).toBeGreaterThan(0);
+  expect(await count("data-block-rest")).toBeGreaterThan(0);
+  // In a drought there is less of it.
+  await dialog(page).getByLabel("En una sequía fuerte").check();
+  await expect.poll(() => count("data-block-cells")).toBeLessThan(now);
+  // And by the map's units a material of the other list is no longer the one chosen.
+  await choose("Gravas y arenas").click();
+  await dialog(page).getByLabel("Solo lo conocido (mapa geológico)").check();
+  await expect(choose("Todo")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("without a water level the water is said to be unknown", async ({ page }) => {
+  const dry = { ...PARSED, columns: PARSED.columns.map((c) => ({ ...c, water: { ...c.water, state: "unknown", reason: "not_imported", elevation_m: null, low_m: null, high_m: null } })) };
+  await mockApi(page, { status: 200, body: JSON.stringify(dry) });
+  await openBlock(page);
+  await dialog(page).getByRole("button", { name: "Agua", exact: true }).click();
+  await expect(dialog(page).locator('[data-water="unknown"]')).toContainText("no se sabe a qué profundidad está el agua");
 });
 
 test("on a phone the block sits above its controls", async ({ browser }) => {

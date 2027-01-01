@@ -158,6 +158,8 @@ class Settings(Section):
         self._catalogued("section.lithology", lithology.service, "rest")
         if lithology.ageing not in self.model.confidence.ageing:
             raise ValueError(f"section.lithology: no ageing profile {lithology.ageing!r}")
+        constructions = self.section.block.constructions
+        self._catalogued("section.block.constructions", constructions.service, "rest")
         return self
 
     @model_validator(mode="after")

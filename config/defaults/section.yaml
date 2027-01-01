@@ -94,3 +94,20 @@ block:
   min_side_m: 200
   max_side_m: 5000
   max_columns: 40
+  # An old well this near a public borehole of the block is that borehole (one inventory).
+  same_well_m: 1
+  # What stands on the ground, from the national map's vector tiles (decision 0075): only
+  # to find one's way, no estimate reads it. Buildings are in the tiles from zoom 15. With
+  # more than max_count (a town) the largest are drawn and the block says some are missing.
+  constructions:
+    service: ign-base-tiles
+    path: "/{z}/{x}/{y}.pbf"
+    zoom: 15
+    empty_statuses: [403, 404]
+    class_field: clase
+    layers:
+      edificio_pol: {edificio: building}
+      construccion_pol: {construccion: building, construccion_ligera: building, torre: building, deposito: tank}
+      lamina_agua_pol: {balsa_alberca_estanque: pond, abrevadero: pond, piscina: pond}
+    max_count: 1000
+    detail: {}

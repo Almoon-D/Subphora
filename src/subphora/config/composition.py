@@ -164,6 +164,8 @@ class CompositionSettings(Section):
     kernel: Kernel
     # An estimate right less often than this is shown as unclear.
     min_right: float = _UNIT
+    # One right at least this often is drawn whole in the block.
+    sure_right: float = _UNIT
     # The depth bands' lower ends (metres below the ground), the first 0.
     bands_m: list[float] = Field(min_length=1)
     # surface group (or "unnamed") -> per band -> the share of each group, in groups' order.
@@ -182,6 +184,8 @@ class CompositionSettings(Section):
             raise ValueError(f"group ids are unique and none is {UNNAMED!r}")
         if self.water_from.variable > self.water_from.usual:
             raise ValueError("water_from.variable must not exceed water_from.usual")
+        if self.min_right > self.sure_right:
+            raise ValueError("min_right must not exceed sure_right")
         if self.bands_m[0] != 0 or sorted(set(self.bands_m)) != self.bands_m:
             raise ValueError("bands_m rise from 0")
         if sorted(self.table) != sorted([*ids, UNNAMED]):

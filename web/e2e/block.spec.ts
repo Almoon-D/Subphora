@@ -2,7 +2,7 @@
 // The block of ground under an area (decision 0051) in a real browser against a mocked API:
 // it opens over the whole screen saying it is an estimate, draws its cells in 3D (software
 // WebGL) by their most probable composition or by their unit, sets the water or one material
-// apart from the rest (decision 0075), cuts from the north, shows the water table "if the trend
+// apart from the rest (decision 0075) with textures for how well the estimate holds (0077), cuts from the north, shows the water table "if the trend
 // continues" as a scenario, explains a tapped cell, fits a phone, and says why when refused.
 import { readFileSync } from "node:fs";
 
@@ -60,8 +60,6 @@ test("the block opens as an estimate, cuts, shows the water scenario and explain
   const legend = dialog(page).locator(".block-legend").last();
   await expect(legend).toContainText("Otros pozos");
   await expect(legend).toContainText("Edificio");
-  // How often it is right is the section's to say.
-  await expect(dialog(page)).not.toContainText(/Acierta unas|confianza/);
   const view = dialog(page).locator("[data-block-view]");
   if ((await view.getAttribute("data-block-view")) === "unavailable") {
     await expect(view).toContainText("3D no disponible");
@@ -133,6 +131,28 @@ test("the water or one material is set apart from the rest", async ({ page }) =>
   await choose("Gravas y arenas").click();
   await dialog(page).getByLabel("Solo lo conocido (mapa geológico)").check();
   await expect(choose("Todo")).toHaveAttribute("aria-pressed", "true");
+});
+
+test("what is doubtful looks so, and can be hidden", async ({ page }) => {
+  await mockApi(page, { status: 200, body: BLOCK });
+  await openBlock(page);
+  await expect(dialog(page)).toContainText("lo liso acierta al menos el 75 % de las veces; la red, entre el 50 % y el 75 %; las rayas, menos del 50 %");
+  const view = dialog(page).locator("[data-block-view]");
+  const hide = dialog(page).getByLabel("Ocultar lo dudoso");
+  if ((await view.getAttribute("data-block-view")) !== "unavailable") {
+    const legend = dialog(page).getByRole("list", { name: "Cómo de fiable es la estimación" });
+    await expect(legend).toHaveText(/Dudoso\s*Intermedio\s*Fiable/);
+    const { columns, min_right } = PARSED.composition;
+    const doubtful = columns.flatMap((c) => c?.right ?? []).filter((right) => right < min_right).length;
+    expect(doubtful).toBeGreaterThan(0);
+    await hide.check();
+    await expect(view).toHaveAttribute("data-block-rest", String(doubtful));
+    await hide.uncheck();
+    await expect(view).toHaveAttribute("data-block-rest", "0");
+  }
+  // The map's units are no such estimate: no texture to explain and nothing doubtful to hide.
+  await dialog(page).getByLabel("Solo lo conocido (mapa geológico)").check();
+  await expect(hide).toHaveCount(0);
 });
 
 test("without a water level the water is said to be unknown", async ({ page }) => {

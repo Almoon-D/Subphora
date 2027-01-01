@@ -86,6 +86,8 @@ class Composition(DomainModel):
     groups: tuple[CompositionGroup, ...] = Field(min_length=2)
     # Below this ``right`` the first group is more a guess than an answer: said unclear.
     min_right: float = _UNIT
+    # From this ``right`` up it is drawn as sure; between the two, as in between.
+    sure_right: float = _UNIT
     # Boreholes with a log used, and boreholes near whose log was asked for.
     logs_used: int = Field(ge=0)
     logs_asked: int = Field(ge=0)
@@ -97,6 +99,8 @@ class Composition(DomainModel):
     def _consistent(self) -> Self:
         if [g.index for g in self.groups] != list(range(len(self.groups))):
             raise ValueError("groups are numbered from 0")
+        if self.min_right > self.sure_right:
+            raise ValueError("what is sure is clear too")
         if self.logs_used > self.logs_asked:
             raise ValueError("no more logs are used than were asked for")
         count = len(self.groups)

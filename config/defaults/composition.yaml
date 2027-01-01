@@ -95,6 +95,9 @@ kernel:
   table_rows: 10
 # A row whose estimate is right less often than this is shown as "not clear".
 min_right: 0.5
+# Right at least this often is drawn whole in the block; from min_right to here, as a net of
+# lines; under min_right, as lines one way (decision 0077).
+sure_right: 0.75
 # The depth bands of `table` (where each starts, metres below the ground).
 bands_m: [0, 10, 30, 60, 100]
 # From here to `check`: the output of `subphora composition check`, measured on 2026-12-25

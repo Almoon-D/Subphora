@@ -1,6 +1,6 @@
 # 0075 — The 3D block shows one thing at a time, without how sure it is
 
-- Date: 2027-01-01 · Status: accepted · owner request; amends 0051 and 0061 (their confidence in the block)
+- Date: 2027-01-01 · Status: accepted, amended by 0077 · owner request; amends 0051 and 0061 (their confidence in the block)
 - Decision: in the block one chooses the water or a material: it is drawn at 95 %, the rest at 20 %
   as one veil, wells and constructions always whole. Water is no material: it is the part below its
   level of the ground that usually or sometimes gives it (0061's groups); wet clay is not marked.

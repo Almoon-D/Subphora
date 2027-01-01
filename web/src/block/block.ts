@@ -132,24 +132,41 @@ export type Focus = "all" | "water" | number;
 export const CHOSEN_OPACITY = 0.95;
 export const REST_OPACITY = 0.2;
 
+/** How well the estimate of a cell holds (decision 0077), by how often ones like it were
+ * right: drawn as lines one way, as a net of lines, or whole. */
+export const SURENESS = ["doubtful", "between", "sure"] as const;
+export type Sureness = (typeof SURENESS)[number];
+
+export function surenessOf(cell: Cell, composition: SubsurfaceBlock["composition"]): Sureness {
+  return cell.right >= composition.sure_right ? "sure" : cell.right >= composition.min_right ? "between" : "doubtful";
+}
+
 /** A box to draw: a cell, or the part of it above or below the water. */
 export interface Piece {
   cell: Cell;
   top: number;
   bottom: number;
   colour: string;
+  sureness: Sureness;
 }
 
 /** The cells as the pieces chosen and the rest. Water is no material of its own: it fills the
  * pores and cracks of the others. So "water" is the part under the water table of the ground
- * that gives it, and wet clay, which hardly does, stays with the rest. */
-export function pieces(block: SubsurfaceBlock, cells: Cell[], focus: Focus, by: ColourBy, when: When): { chosen: Piece[]; rest: Piece[] } {
+ * that gives it, and wet clay, which hardly does, stays with the rest. With `hideDoubtful`
+ * what is doubtful joins the rest too. */
+export function pieces(block: SubsurfaceBlock, cells: Cell[], focus: Focus, by: ColourBy, when: When, hideDoubtful = false): { chosen: Piece[]; rest: Piece[] } {
   const chosen: Piece[] = [];
   const rest: Piece[] = [];
   const levels = focus === "water" ? block.columns.map((column) => waterLevel(column, when)?.elevation ?? null) : [];
   for (const cell of cells) {
     const { top, bottom } = cell;
-    const whole = { cell, top, bottom, colour: cellColour(cell, by, block) };
+    // The map's units are no such estimate; which ground gives water is, whatever is shown.
+    const sureness = focus === "water" || by === "composition" ? surenessOf(cell, block.composition) : "sure";
+    const whole = { cell, top, bottom, colour: cellColour(cell, by, block), sureness };
+    if (hideDoubtful && sureness === "doubtful") {
+      rest.push(whole);
+      continue;
+    }
     if (focus !== "water") {
       const material = materialOf(cell, by);
       (material !== null && (focus === "all" || material === focus) ? chosen : rest).push(whole);

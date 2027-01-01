@@ -14,10 +14,12 @@ import {
   materials,
   outlineAtGround,
   pieces,
+  surenessOf,
   visibleCells,
   waterCount,
   waterLevel,
 } from "./block.ts";
+import type { Cell } from "./block.ts";
 import { groupColour } from "../section/composition.ts";
 import { unitColour } from "../section/section.ts";
 
@@ -107,6 +109,7 @@ function block(extra: Partial<SubsurfaceBlock> = {}): SubsurfaceBlock {
         { index: 1, id: "fine", water: "rare" },
       ],
       min_right: 0.5,
+      sure_right: 0.75,
       logs_used: 0,
       logs_asked: 0,
       check: { wells: 10, rows: 100, right: 0.7, map_right: 0.5, surface_right: 0.4, commonest_right: 0.3 },
@@ -167,6 +170,28 @@ group("the materials", () => {
     expect(fine.rest).toHaveLength(6);
     // By the map's units the unknown is never chosen, not even among everything.
     expect(pieces(block(), cellsOf(block()), "all", "unit", 0).rest.every((p) => p.cell.unit === null)).toBe(true);
+  });
+});
+
+group("how well the estimate holds", () => {
+  const cellsOf = (b: SubsurfaceBlock) => visibleCells(b, fullCut(b));
+  const at = (right: number) => surenessOf({ ...(cellsOf(block())[0] as Cell), right }, block().composition);
+
+  it("is sure, between or doubtful by how often ones like it were right, each limit in the better one", () => {
+    expect([1, 0.75, 0.74, 0.5, 0.49, 0].map(at)).toEqual(["sure", "sure", "between", "between", "doubtful", "doubtful"]);
+  });
+
+  it("is told of the estimate, not of the geological map's units", () => {
+    expect(pieces(block(), cellsOf(block()), 1, "composition", 0).chosen.map((p) => p.sureness)).toEqual(["doubtful", "doubtful", "doubtful"]);
+    expect(pieces(block(), cellsOf(block()), "all", "unit", 0).chosen.every((p) => p.sureness === "sure")).toBe(true);
+  });
+
+  it("sends what is doubtful to the rest when asked, and nothing else", () => {
+    const { chosen, rest } = pieces(block(), cellsOf(block()), "all", "composition", 0, true);
+    expect(chosen.map((p) => p.cell.k)).toEqual([0, 1, 0, 1, 0, 1]);
+    expect(rest.map((p) => p.cell.k)).toEqual([2, 2, 2]);
+    // The units are as known as before.
+    expect(pieces(block(), cellsOf(block()), "all", "unit", 0, true).chosen).toHaveLength(6);
   });
 });
 

@@ -82,7 +82,8 @@ atravesaron los sondeos públicos cercanos y en el mapa geológico. **Solo lo co
 únicamente lo que dicen el mapa y las medidas. Con el mapa detallado terminado, **Ver el
 subsuelo en 3D** enseña lo mismo como un bloque que se gira y se corta: eliges ver el agua o
 un material, y el resto se vuelve casi transparente; los pozos y las construcciones se ven
-siempre. El lugar elegido
+siempre. Las rayas dicen de qué fiarse: liso es fiable, la red es intermedio y las rayas
+sueltas, dudoso. El lugar elegido
 aparece en amarillo sobre la ortofoto PNOA, con su ficha (provincia, superficie, fuente y
 fecha); las áreas de la sesión quedan en una lista para volver a ellas (solo en esa
 pestaña del navegador).

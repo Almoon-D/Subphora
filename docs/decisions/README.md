@@ -6,8 +6,9 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
+| [0077](0077-doubtful-ground-is-hatched.md) | In the 3D block, lines say how well the estimate holds | accepted |
 | [0076](0076-how-much-rain-refills-the-aquifer.md) | How much rain refills the aquifer under a land | accepted |
-| [0075](0075-the-block-shows-one-thing-at-a-time.md) | The 3D block shows one thing at a time, without how sure it is | accepted |
+| [0075](0075-the-block-shows-one-thing-at-a-time.md) | The 3D block shows one thing at a time, without how sure it is | accepted; amended by 0077 |
 | [0074](0074-wells-on-the-photo-are-looked-for-by-farm.md) | Wells on the aerial photo are looked for farm by farm, not marked by the app | accepted |
 | [0073](0073-wells-with-a-right-around.md) | The wells with a water right around the land, from the public registers | accepted |
 | [0072](0072-which-rain-the-water-remembers.md) | Which rain the water remembers | accepted |

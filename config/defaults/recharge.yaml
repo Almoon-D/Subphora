@@ -24,4 +24,4 @@ files:
 # model's previous version (1940-2006, MITECO's map service) between 1/`factor` and `factor` times
 # what this one gives (1940-2024); in the Canaries, 105 places, the same share. It is how much two
 # official estimates differ, not an error measured on the ground.
-margin: {factor: 2, holds: 0.59, places: 427, measured_on: 2027-01-01}
+margin: {factor: 2, holds: 0.59, measured_on: 2027-01-01}

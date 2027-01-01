@@ -21,7 +21,6 @@ class RechargeMargin(Section):
 
     factor: float = Field(gt=1)
     holds: float = Field(gt=0, lt=1)
-    places: PositiveInt
     measured_on: date
 
 

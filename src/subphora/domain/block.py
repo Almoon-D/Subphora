@@ -142,6 +142,42 @@ class BlockBorehole(DomainModel):
     log: tuple[LogStretch, ...] = ()
 
 
+class ConstructionKind(StrEnum):
+    BUILDING = "building"
+    TANK = "tank"
+    # A pond, a drinking trough or a swimming pool.
+    POND = "pond"
+
+
+class BlockConstruction(DomainModel):
+    """What stands on the block's ground, as the national map draws it: its outline in the
+    block's CRS (the outer ring, then its holes). The map gives no height."""
+
+    kind: ConstructionKind
+    rings: tuple[tuple[tuple[float, float], ...], ...] = Field(min_length=1)
+
+
+class WellKind(StrEnum):
+    # The owner's registry.
+    OWN = "own"
+    PIEZOMETER = "piezometer"
+    # A well with a water right (decision 0073).
+    REGISTERED = "registered"
+    # An old well of the inventory with a dated level, and no depth.
+    OLD_WELL = "old_well"
+
+
+class BlockWell(DomainModel):
+    """A well within the block that is not among its public boreholes."""
+
+    kind: WellKind
+    x: float
+    y: float
+    # How deep it goes, and how deep its water was, where its source says.
+    depth_m: float | None = Field(default=None, gt=0)
+    level_m: float | None = None
+
+
 class SubsurfaceBlock(DomainModel):
     """``GET /api/parcel/{id}/block``: the interpretive block under a detailed map."""
 
@@ -161,6 +197,8 @@ class SubsurfaceBlock(DomainModel):
     # Row-major: south row first, west column first.
     columns: tuple[BlockColumn, ...] = Field(min_length=1)
     boreholes: tuple[BlockBorehole, ...]
+    wells: tuple[BlockWell, ...] = ()
+    constructions: tuple[BlockConstruction, ...] = ()
     # The area's outline in the block's CRS: each ring's (x, y) vertices.
     outline: tuple[tuple[tuple[float, float], ...], ...]
     # Confidence labels: "high" from high, "medium" from medium (model.yaml).
@@ -174,7 +212,7 @@ class SubsurfaceBlock(DomainModel):
     # The soil at the area's centre (decision 0047); None when it was not read.
     soil: SoilProfile | None
     # Per dataset: terrain, lithology, bedding, faults, boreholes, groundwater_bodies,
-    # borehole_logs, iryda.
+    # borehole_logs, iryda, constructions.
     sources: dict[str, InputSource]
     levels: tuple[LevelsSource, ...]
     gaps: tuple[SectionGap, ...]
@@ -209,9 +247,13 @@ class SubsurfaceBlock(DomainModel):
 __all__ = [
     "BlockBorehole",
     "BlockColumn",
+    "BlockConstruction",
     "BlockError",
     "BlockFailure",
     "BlockUnit",
     "BlockWater",
+    "BlockWell",
+    "ConstructionKind",
     "SubsurfaceBlock",
+    "WellKind",
 ]

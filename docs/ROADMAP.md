@@ -82,9 +82,13 @@ materials.
 - VERIFY-LIVE(drought-phone): on the owner's iPhone, "¿Aguanta la sequía?" reads well in the
   answer and at a tapped spot, and the dotted level is told apart in the section. Queued by 0.37.0.
 
-- VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts
-  and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
+- VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts,
+  sets the water or a material apart (0.39.0) and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
   cut, scenario). Queued by 22.
+
+- VERIFY-LIVE(block-focus-live): on a real farm, the 3D block sets the water and each material
+  apart, with its wells and constructions in place. Blocked by IGME's outage of 2027-01-01
+  (HTTP 500 on every route); unblocked when it answers again. Queued by 0.39.0.
 
 - VERIFY-LIVE(relief-phone): on a real phone, "Ver en 3D" tilts the detailed map with its
   layers draped, a tap stands the soil column, and pinch-tilt works. A Pixel 7 emulation
@@ -370,6 +374,20 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — Choosing what to see in the 3D block (2027-01-01, version 0.39.0)
+
+- The owner asked to choose one material, water among them, and see the rest faint; wells and
+  constructions whole; no probabilities there.
+- Landed (decision 0075): that choice, the block's other wells (the owner's, control wells, water
+  rights, old wells with a level) and the IGN's constructions (new service `ign-base-tiles`).
+- Changed from the request, said to the owner: water is not one more layer but the part under its
+  level of the ground that gives it.
+- Idea kept in `docs/IDEAS.md`: the farmer's own soil samples.
+- Live (cloud): the tiles of a 5 km box around Daimiel in 2.4 s (42 tiles; over 1,000 constructions,
+  the largest drawn and the block says so), of a farm in 0.5 s. IGME answered HTTP 500 to everything
+  that day, so the choice was seen only on the synthetic block: VERIFY-LIVE(block-focus-live).
+- VERIFY-LIVE: block-phone, block-focus-live.
 
 ### Owner request — Wells and pumps around the farm (2026-12-25, version 0.38.0)
 

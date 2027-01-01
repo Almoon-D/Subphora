@@ -63,6 +63,8 @@ class SectionGap(StrEnum):
     NO_WATER_TABLE = "no_water_table"
     # The terrain model has no elevation somewhere along the line.
     GROUND_INCOMPLETE = "ground_incomplete"
+    # A block only: some of the constructions on its ground were not read, or are too many.
+    CONSTRUCTIONS_INCOMPLETE = "constructions_incomplete"
 
 
 class ProfilePoint(DomainModel):

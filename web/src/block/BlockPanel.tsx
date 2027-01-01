@@ -1,9 +1,10 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // "Subsuelo en 3D": the block of ground under a finished detailed map (decision 0051), over
-// the whole screen so a phone has room. It says first and always that it is an
-// interpretation; then the block (loaded on demand, 2D notice without WebGL2), the cuts,
-// the colouring, the water table now or "if the trend continues", what a tap picked, the
-// legend, what the block lacks, the soil at the centre and the sources.
+// the whole screen so a phone has room. It says first and always that it is an estimate;
+// then the block (loaded on demand, 2D notice without WebGL2), what to look at (everything,
+// the water or one material: decision 0075), what a tap picked, the cuts, the water table now
+// or "if the trend continues", what the block lacks, the soil at the centre and the sources.
+// How often the estimate is right is not repeated here: the section says it.
 import { Suspense, lazy, useEffect, useMemo, useState } from "react";
 
 import type { BlockResult, SubsurfaceBlock } from "../api.ts";
@@ -11,73 +12,149 @@ import { fetchBlock } from "../api.ts";
 import { formatDate, formatNumber, lookup, t } from "../i18n/index.ts";
 import { SoilProfileView } from "../parcel/SoilProfileView.tsx";
 import { hasWebGl2 } from "../parcel/soil.ts";
-import { CompositionLegend, Foundation, groupName } from "../section/Composition.tsx";
-import { outOfTen } from "../section/composition.ts";
-import type { Cell, ColourBy, Cut, When } from "./block.ts";
-import { COLOURINGS, CONFIDENCE_COLOURS, UNKNOWN_COLOUR, WATER_COLOUR, defaultExaggeration, describe, fullCut, legend, waterCount, waterLevel } from "./block.ts";
+import { groupName } from "../section/Composition.tsx";
+import type { Cell, ColourBy, Cut, Focus, Material, When } from "./block.ts";
+import {
+  BOREHOLE_COLOUR,
+  COLOURINGS,
+  CONSTRUCTION_COLOURS,
+  SCARCE_WATER_COLOUR,
+  WATER_COLOUR,
+  WELL_COLOUR,
+  defaultExaggeration,
+  fullCut,
+  materials,
+  pieces,
+  visibleCells,
+  waterCount,
+  waterLevel,
+} from "./block.ts";
 
 const BlockView = lazy(() => import("./BlockView.tsx"));
 
 const metres = (value: number, digits = 0) => `${formatNumber(value, digits)}\u00a0m`;
 
-/** The most probable composition of a tapped cell, and how often such an estimate is right. */
-function Probable({ block, cell, from, to }: { block: SubsurfaceBlock; cell: Cell; from: number; to: number }) {
-  const { composition } = block;
-  const names = { first: groupName(composition, cell.group), second: groupName(composition, cell.second) };
-  const group = composition.groups[cell.group];
-  const clear = cell.right >= composition.min_right;
+const nameOf = (block: SubsurfaceBlock, by: ColourBy, index: number): string =>
+  by === "composition" ? groupName(block.composition, index) : (block.units[index]?.label ?? t("block.noUnit"));
+
+const swatch = (colour: string) => <span className="swatch" style={{ background: colour }} aria-hidden="true" />;
+
+/** What to look at: everything, the water, or one of the block's materials. */
+function FocusPicker({ block, found, colourBy, focus, onFocus }: { block: SubsurfaceBlock; found: Material[]; colourBy: ColourBy; focus: Focus; onFocus: (focus: Focus) => void }) {
+  const option = (value: Focus, label: string, colour: string | null) => (
+    <button
+      key={value}
+      type="button"
+      className="block-focus"
+      aria-pressed={focus === value}
+      data-focus={value}
+      onClick={() => {
+        onFocus(value);
+      }}
+    >
+      {colour !== null && swatch(colour)}
+      {label}
+    </button>
+  );
   return (
-    <p>
-      <strong>{clear ? names.first : t("composition.unclear")}</strong>
-      {" · "}
-      {t("block.depthRange", { from: metres(from), to: metres(to) })}
-      {clear && group && ` · ${t(`composition.water.${group.water}`)}`}
-      <br />
-      {t("composition.right", { count: outOfTen(cell.right) })}{" "}
-      {clear ? t("composition.else", { second: names.second }) : t("composition.unclearBetween", names)}
-    </p>
+    <div className="block-focuses" role="group" aria-label={t("block.focusHeading")}>
+      {option("all", t("block.focusAll"), null)}
+      {option("water", t("block.focusWater"), WATER_COLOUR)}
+      {found.map((m) => option(m.index, nameOf(block, colourBy, m.index), m.colour))}
+    </div>
+  );
+}
+
+/** What the chosen thing is, in a line or two. */
+function FocusNote({ block, found, cut, colourBy, focus, when }: { block: SubsurfaceBlock; found: Material[]; cut: Cut; colourBy: ColourBy; focus: Focus; when: When }) {
+  const held = useMemo(
+    () => new Set(focus === "water" ? pieces(block, visibleCells(block, cut), focus, colourBy, when).chosen.map((p) => p.colour) : []),
+    [block, cut, colourBy, focus, when],
+  );
+  if (focus === "all") {
+    return <p className="note">{t("block.focusHint")}</p>;
+  }
+  if (focus === "water") {
+    if (waterCount(block, cut, when).drawn === 0) {
+      return <p data-water="unknown">{t(when === 0 ? "block.focusWaterUnknown" : when === "drought" ? "block.noDrought" : "block.noTrend")}</p>;
+    }
+    if (held.size === 0) {
+      return <p data-water="none">{t("block.focusWaterNone")}</p>;
+    }
+    return (
+      <div data-water="drawn">
+        <ul className="legend block-legend">
+          {held.has(WATER_COLOUR) && (
+            <li>
+              {swatch(WATER_COLOUR)} {t("block.waterUsual")}
+            </li>
+          )}
+          {held.has(SCARCE_WATER_COLOUR) && (
+            <li>
+              {swatch(SCARCE_WATER_COLOUR)} {t("block.waterVariable")}
+            </li>
+          )}
+        </ul>
+        <p className="note">{t("block.focusWaterNote")}</p>
+      </div>
+    );
+  }
+  const material = found.find((m) => m.index === focus);
+  const group = colourBy === "composition" ? block.composition.groups[focus] : undefined;
+  return (
+    material && (
+      <p data-material={focus}>
+        <strong>{nameOf(block, colourBy, focus)}</strong>
+        {group && ` · ${t(`composition.water.${group.water}`)}`}
+        <br />
+        {t("block.focusRange", { from: metres(material.from), to: metres(material.to) })}
+      </p>
+    )
   );
 }
 
 function Picked({ block, cell, when, colourBy }: { block: SubsurfaceBlock; cell: Cell | null; when: When; colourBy: ColourBy }) {
-  if (cell === null) {
+  const column = cell && block.columns[cell.index];
+  if (!cell || !column) {
     return <p className="note">{t("block.tapHint")}</p>;
   }
-  const found = describe(block, cell);
-  if (found === null) {
-    return null;
-  }
-  const water = waterLevel(found.column, when);
-  const ground = found.column.ground_m;
+  const from = cell.k * block.row_m;
+  const range = t("block.depthRange", { from: metres(from), to: metres(from + block.row_m) });
+  const { composition } = block;
+  const group = composition.groups[cell.group];
+  const clear = cell.right >= composition.min_right;
+  const water = waterLevel(column, when);
+  const ground = column.ground_m;
   return (
-    <div className="block-picked" data-block-picked={colourBy === "composition" ? "composition" : found.kind}>
+    <div className="block-picked" data-block-picked={colourBy === "composition" ? "composition" : cell.unit === null ? "unknown" : "interpreted"}>
       {colourBy === "composition" ? (
-        <Probable block={block} cell={cell} from={found.from} to={found.to} />
-      ) : found.kind === "interpreted" ? (
         <p>
-          <strong>{found.unit ?? t("block.noUnit")}</strong>
+          <strong>{clear ? groupName(composition, cell.group) : t("composition.unclear")}</strong>
           {" · "}
-          {t("block.depthRange", { from: metres(found.from), to: metres(found.to) })}
+          {range}
+          {clear && group && ` · ${t(`composition.water.${group.water}`)}`}
+          {!clear && (
+            <>
+              <br />
+              {t("composition.unclearBetween", { first: groupName(composition, cell.group), second: groupName(composition, cell.second) })}
+            </>
+          )}
+        </p>
+      ) : cell.unit !== null ? (
+        <p>
+          <strong>{nameOf(block, colourBy, cell.unit)}</strong>
           {" · "}
-          {t("block.confidence", {
-            value: formatNumber(found.confidence * 100, 0),
-            label: t(`block.confidenceClass.${found.confidenceClass}`),
-          })}
+          {range}
         </p>
       ) : (
         <p>
           <strong>{t("block.unknown")}</strong>
           {" · "}
-          {t("block.depthRange", { from: metres(found.from), to: metres(found.to) })}
+          {range}
           {" · "}
-          {found.from < found.reach ? t("block.unknownUnit") : t("block.unknownWhy", { reach: metres(found.reach) })}
+          {from < column.reach_m ? t("block.unknownUnit") : t("block.unknownWhy", { reach: metres(column.reach_m) })}
         </p>
       )}
-      {colourBy !== "composition" && <p className="note">
-        {found.column.evidence === null || found.column.evidence_m === null
-          ? t("block.noEvidence")
-          : t("block.evidence", { kind: t(`block.evidenceKind.${found.column.evidence}`), distance: metres(found.column.evidence_m) })}
-      </p>}
       {ground !== null && water !== null ? (
         <p>
           {t(when === 0 ? "block.waterNow" : when === "drought" ? "block.waterDrought" : "block.waterScenario", {
@@ -89,8 +166,8 @@ function Picked({ block, cell, when, colourBy }: { block: SubsurfaceBlock; cell:
         </p>
       ) : (
         <p className="note">
-          {found.column.water.state === "unknown"
-            ? lookup(`detailed.depthUnknown.${found.column.water.reason ?? ""}`, t("block.waterUnknown"))
+          {column.water.state === "unknown"
+            ? lookup(`detailed.depthUnknown.${column.water.reason ?? ""}`, t("block.waterUnknown"))
             : t(when === "drought" ? "block.noDrought" : "block.noTrend")}
         </p>
       )}
@@ -98,41 +175,33 @@ function Picked({ block, cell, when, colourBy }: { block: SubsurfaceBlock; cell:
   );
 }
 
-function Legend({ block, colourBy }: { block: SubsurfaceBlock; colourBy: ColourBy }) {
-  const swatch = (colour: string) => <span className="swatch" style={{ background: colour }} aria-hidden="true" />;
+/** What is not a material: the water's level, the wells, the constructions, the outline. */
+function Legend({ block }: { block: SubsurfaceBlock }) {
+  const kinds = (["building", "tank", "pond"] as const).filter((kind) => block.constructions.some((c) => c.kind === kind));
   return (
     <ul className="legend block-legend">
-      {colourBy === "composition" && <CompositionLegend composition={block.composition} />}
-      {colourBy === "unit" &&
-        legend(block).map((u) => (
-          <li key={u.index}>
-            {swatch(u.colour)} {u.label ?? t("block.noUnit")}
-          </li>
-        ))}
-      {colourBy === "confidence" &&
-        (["high", "medium", "low"] as const).map((c) => (
-          <li key={c}>
-            {swatch(CONFIDENCE_COLOURS[c])} {t(`block.confidenceClass.${c}`)}
-          </li>
-        ))}
-      {colourBy === "composition" ? (
-        <li className="note">{t("composition.legendPale")}</li>
-      ) : (
-        <li>
-          {swatch(UNKNOWN_COLOUR)} {t("block.unknown")}
-        </li>
-      )}
       <li>
         {swatch(WATER_COLOUR)} {t("block.waterLegend")}
       </li>
       {block.boreholes.length > 0 && (
         <li>
-          {swatch("#222222")} {t("block.boreholeLegend")}
+          {swatch(BOREHOLE_COLOUR)} {t("block.boreholeLegend")}
         </li>
       )}
+      {block.wells.length > 0 && (
+        <li>
+          {swatch(WELL_COLOUR)} {t("block.wellLegend")}
+        </li>
+      )}
+      {kinds.map((kind) => (
+        <li key={kind}>
+          {swatch(CONSTRUCTION_COLOURS[kind])} {t(`block.construction.${kind}`)}
+        </li>
+      ))}
       <li>
         {swatch("#e53935")} {t("block.outlineLegend")}
       </li>
+      {kinds.length > 0 && <li className="note">{t("block.constructionNote")}</li>}
     </ul>
   );
 }
@@ -141,6 +210,7 @@ function Controls(props: {
   block: SubsurfaceBlock;
   cut: Cut;
   onCut: (cut: Cut) => void;
+  focus: Focus;
   colourBy: ColourBy;
   onColourBy: (by: ColourBy) => void;
   exaggeration: number;
@@ -149,11 +219,14 @@ function Controls(props: {
   onWhen: (value: When) => void;
   showWater: boolean;
   onShowWater: (value: boolean) => void;
-  showBoreholes: boolean;
-  onShowBoreholes: (value: boolean) => void;
+  showWells: boolean;
+  onShowWells: (value: boolean) => void;
+  showConstructions: boolean;
+  onShowConstructions: (value: boolean) => void;
 }) {
-  const { block, cut, onCut } = props;
+  const { block, cut, onCut, focus } = props;
   const count = waterCount(block, cut, props.when);
+  const wells = block.boreholes.length + block.wells.length;
   return (
     <div className="block-controls">
       <label>
@@ -221,43 +294,47 @@ function Controls(props: {
           </label>
         ))}
       </fieldset>
-      <fieldset>
-        <legend>{t("block.waterHeading")}</legend>
-        <label>
-          <input
-            type="checkbox"
-            checked={props.showWater}
-            onChange={(e) => {
-              props.onShowWater(e.target.checked);
-            }}
-          />
-          {t("block.showWater")}
-        </label>
-        {([0, "drought", ...block.horizons_years] as const).map((when) => (
-          <label key={when}>
-            <input
-              type="radio"
-              name="block-years"
-              checked={props.when === when}
-              disabled={!props.showWater}
-              onChange={() => {
-                props.onWhen(when);
-              }}
-            />
-            {when === 0 ? t("block.now") : when === "drought" ? t("block.inDrought") : t("block.inYears", { years: when })}
-          </label>
-        ))}
-        <p className="note" data-block-water={count.drawn}>
-          {props.when === 0 || props.when === "drought"
-            ? t(props.when === 0 ? "block.waterCount" : "block.droughtNote", { drawn: count.drawn, columns: count.columns })
-            : t("block.scenarioNote", {
-                drawn: count.drawn,
-                columns: count.columns,
-                window: formatNumber(block.window_years, 0),
-                interval: formatNumber(block.trend_interval * 100, 0),
-              })}
-        </p>
-      </fieldset>
+      {(focus === "all" || focus === "water") && (
+        <fieldset>
+          <legend>{t("block.waterHeading")}</legend>
+          {focus === "all" && (
+            <label>
+              <input
+                type="checkbox"
+                checked={props.showWater}
+                onChange={(e) => {
+                  props.onShowWater(e.target.checked);
+                }}
+              />
+              {t("block.showWater")}
+            </label>
+          )}
+          {([0, "drought", ...block.horizons_years] as const).map((when) => (
+            <label key={when}>
+              <input
+                type="radio"
+                name="block-years"
+                checked={props.when === when}
+                disabled={focus === "all" && !props.showWater}
+                onChange={() => {
+                  props.onWhen(when);
+                }}
+              />
+              {when === 0 ? t("block.now") : when === "drought" ? t("block.inDrought") : t("block.inYears", { years: when })}
+            </label>
+          ))}
+          <p className="note" data-block-water={count.drawn}>
+            {props.when === 0 || props.when === "drought"
+              ? t(props.when === 0 ? "block.waterCount" : "block.droughtNote", { drawn: count.drawn, columns: count.columns })
+              : t("block.scenarioNote", {
+                  drawn: count.drawn,
+                  columns: count.columns,
+                  window: formatNumber(block.window_years, 0),
+                  interval: formatNumber(block.trend_interval * 100, 0),
+                })}
+          </p>
+        </fieldset>
+      )}
       <label>
         <input
           type="checkbox"
@@ -268,16 +345,28 @@ function Controls(props: {
         />
         {t("block.insideOnly")}
       </label>
-      {block.boreholes.length > 0 && (
+      {wells > 0 && (
         <label>
           <input
             type="checkbox"
-            checked={props.showBoreholes}
+            checked={props.showWells}
             onChange={(e) => {
-              props.onShowBoreholes(e.target.checked);
+              props.onShowWells(e.target.checked);
             }}
           />
-          {t("block.showBoreholes", { count: block.boreholes.length })}
+          {t("block.showWells", { count: wells })}
+        </label>
+      )}
+      {block.constructions.length > 0 && (
+        <label>
+          <input
+            type="checkbox"
+            checked={props.showConstructions}
+            onChange={(e) => {
+              props.onShowConstructions(e.target.checked);
+            }}
+          />
+          {t("block.showConstructions", { count: block.constructions.length })}
         </label>
       )}
     </div>
@@ -290,7 +379,10 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
   const [exaggeration, setExaggeration] = useState(() => defaultExaggeration(block));
   const [when, setWhen] = useState<When>(0);
   const [showWater, setShowWater] = useState(true);
-  const [showBoreholes, setShowBoreholes] = useState(true);
+  const [showWells, setShowWells] = useState(true);
+  const [showConstructions, setShowConstructions] = useState(true);
+  const [focus, setFocus] = useState<Focus>("all");
+  const found = useMemo(() => materials(block, colourBy), [block, colourBy]);
   const [picked, setPicked] = useState<Cell | null>(null);
   const webGl = useMemo(() => hasWebGl2(), []);
   const sources = Object.values(block.sources);
@@ -303,10 +395,12 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
               block={block}
               cut={cut}
               colourBy={colourBy}
+              focus={focus}
               exaggeration={exaggeration}
               when={when}
               showWater={showWater}
-              showBoreholes={showBoreholes}
+              showWells={showWells}
+              showConstructions={showConstructions}
               onPick={setPicked}
             />
           </Suspense>
@@ -318,24 +412,34 @@ function Loaded({ block }: { block: SubsurfaceBlock }) {
         <p className="block-hint">{t("block.gesture")}</p>
       </div>
       <div className="block-side">
+        <h3>{t("block.focusHeading")}</h3>
+        <FocusPicker block={block} found={found} colourBy={colourBy} focus={focus} onFocus={setFocus} />
+        <FocusNote block={block} found={found} cut={cut} colourBy={colourBy} focus={focus} when={when} />
         <Picked block={block} cell={picked} when={when} colourBy={colourBy} />
         <Controls
           block={block}
           cut={cut}
           onCut={setCut}
+          focus={focus}
           colourBy={colourBy}
-          onColourBy={setColourBy}
+          onColourBy={(by) => {
+            setColourBy(by);
+            // A material's number means another one in the other list; the water stays.
+            setFocus(focus === "water" ? focus : "all");
+          }}
           exaggeration={exaggeration}
           onExaggeration={setExaggeration}
           when={when}
           onWhen={setWhen}
           showWater={showWater}
           onShowWater={setShowWater}
-          showBoreholes={showBoreholes}
-          onShowBoreholes={setShowBoreholes}
+          showWells={showWells}
+          onShowWells={setShowWells}
+          showConstructions={showConstructions}
+          onShowConstructions={setShowConstructions}
         />
-        <Legend block={block} colourBy={colourBy} />
-        {colourBy === "composition" && <Foundation composition={block.composition} />}
+        <Legend block={block} />
+        <p className="note">{t("block.howOften")}</p>
         <h3>{t("block.gapsHeading")}</h3>
         <ul className="block-gaps">
           {block.gaps.map((gap) => (

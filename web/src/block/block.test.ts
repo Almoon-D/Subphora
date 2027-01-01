@@ -3,22 +3,22 @@ import { describe as group, expect, it } from "vitest";
 
 import type { BlockColumn, BlockWater, CompositionColumn, SubsurfaceBlock } from "../api.ts";
 import {
-  CONFIDENCE_COLOURS,
+  SCARCE_WATER_COLOUR,
   UNKNOWN_COLOUR,
+  WATER_COLOUR,
   cellColour,
-  confidenceClass,
+  columnAt,
   defaultExaggeration,
-  describe,
   elevationRange,
   fullCut,
-  isSolid,
-  legend,
+  materials,
   outlineAtGround,
+  pieces,
   visibleCells,
   waterCount,
   waterLevel,
 } from "./block.ts";
-import { faded, groupColour } from "../section/composition.ts";
+import { groupColour } from "../section/composition.ts";
 import { unitColour } from "../section/section.ts";
 
 const UNKNOWN_WATER: BlockWater = {
@@ -81,6 +81,8 @@ function block(extra: Partial<SubsurfaceBlock> = {}): SubsurfaceBlock {
     ],
     columns: [column(0, 0), column(0, 1), column(1, 0), column(1, 1, { ground_m: null, units: [null, null, null], confidence: [null, null, null] })],
     boreholes: [],
+    wells: [],
+    constructions: [],
     outline: [
       [
         [0, 0],
@@ -120,7 +122,7 @@ group("the cut", () => {
     expect(cells).toHaveLength(9); // three columns with ground × three rows
     expect(cells.filter((c) => c.unit === null)).toHaveLength(3);
     const first = cells[0];
-    expect(first).toMatchObject({ index: 0, k: 0, top: 600, bottom: 590, unit: 0, confidence: 0.8 });
+    expect(first).toMatchObject({ index: 0, k: 0, top: 600, bottom: 590, unit: 0 });
   });
 
   it("cuts from the north, from the east, by depth and to the outline", () => {
@@ -132,41 +134,89 @@ group("the cut", () => {
   });
 });
 
-group("colours and confidence", () => {
-  it("classes a confidence by the block's thresholds", () => {
-    expect(confidenceClass(0.39, [0.4, 0.7])).toBe("low");
-    expect(confidenceClass(0.4, [0.4, 0.7])).toBe("medium");
-    expect(confidenceClass(0.7, [0.4, 0.7])).toBe("high");
-  });
+group("the materials", () => {
+  const cellsOf = (b: SubsurfaceBlock) => visibleCells(b, fullCut(b));
 
-  it("colours a cell by its unit or its confidence, and unknown in grey either way", () => {
-    const [first, second, third] = visibleCells(block(), fullCut(block()));
-    if (!first || !second || !third) {
-      throw new Error("cells expected");
-    }
-    expect(cellColour(first, "unit", block())).toBe(unitColour(0));
-    expect(cellColour(first, "confidence", block())).toBe(CONFIDENCE_COLOURS.high);
-    expect(cellColour(second, "confidence", block())).toBe(CONFIDENCE_COLOURS.medium);
-    expect(cellColour(third, "unit", block())).toBe(UNKNOWN_COLOUR);
-  });
-
-  it("colours a cell by its most probable composition, paler where it is right less often", () => {
-    const [first, second, third] = visibleCells(block(), fullCut(block()));
+  it("colours a cell by its material, as plain where the estimate is less often right", () => {
+    const [first, second, third] = cellsOf(block());
     if (!first || !second || !third) {
       throw new Error("cells expected");
     }
     expect(first).toMatchObject({ group: 0, second: 1, right: 1 });
     expect(cellColour(first, "composition", block())).toBe(groupColour("coarse"));
-    expect(cellColour(second, "composition", block())).toBe(faded(groupColour("coarse"), 0.8));
-    // Estimated and drawn solid where the units are unknown.
-    expect(third.unit).toBeNull();
-    expect(cellColour(third, "composition", block())).toBe(faded(groupColour("fine"), 0.4));
-    expect(isSolid(third, "composition")).toBe(true);
-    expect(isSolid(third, "unit")).toBe(false);
+    expect(cellColour(second, "composition", block())).toBe(groupColour("coarse"));
+    expect(cellColour(third, "composition", block())).toBe(groupColour("fine"));
+    expect(cellColour(first, "unit", block())).toBe(unitColour(0));
+    expect(cellColour(third, "unit", block())).toBe(UNKNOWN_COLOUR);
   });
 
-  it("lists only the units the block uses", () => {
-    expect(legend(block()).map((u) => u.label)).toEqual(["Calizas", "Margas"]);
+  it("lists those the block holds with the depths they are found at, the shallowest first", () => {
+    expect(materials(block(), "composition")).toEqual([
+      { index: 0, colour: groupColour("coarse"), from: 0, to: 20 },
+      { index: 1, colour: groupColour("fine"), from: 20, to: 30 },
+    ]);
+    // Of the map's units, only those the block uses; the unknown is no material.
+    expect(materials(block(), "unit").map((m) => m.index)).toEqual([0, 1]);
+  });
+
+  it("sets the one chosen apart from the rest", () => {
+    const all = pieces(block(), cellsOf(block()), "all", "composition", 0);
+    expect([all.chosen.length, all.rest.length]).toEqual([9, 0]);
+    const fine = pieces(block(), cellsOf(block()), 1, "composition", 0);
+    expect(fine.chosen.map((p) => p.cell.k)).toEqual([2, 2, 2]);
+    expect(fine.rest).toHaveLength(6);
+    // By the map's units the unknown is never chosen, not even among everything.
+    expect(pieces(block(), cellsOf(block()), "all", "unit", 0).rest.every((p) => p.cell.unit === null)).toBe(true);
+  });
+});
+
+group("the water chosen", () => {
+  // Ground at 600 m with coarse ground to 20 m deep and fine below; the water at 588 m, which
+  // falls 4 m in a drought.
+  const wet: BlockWater = { ...UNKNOWN_WATER, state: "estimated", reason: null, elevation_m: 588, low_m: 585, high_m: 591, drought_drop_m: 4, drought_drop_low_m: 1, drought_drop_high_m: 6 };
+  const one = (water: BlockWater, gives: "usual" | "variable" | "rare" = "usual") => {
+    const base = block();
+    return block({
+      columns: [column(0, 0, { water }), ...base.columns.slice(1)],
+      composition: { ...base.composition, groups: [{ index: 0, id: "coarse", water: gives }, { index: 1, id: "fine", water: "rare" }] },
+    });
+  };
+  const waterIn = (b: SubsurfaceBlock, when: 0 | "drought" = 0) => pieces(b, visibleCells(b, fullCut(b)), "water", "composition", when);
+
+  it("is the part below its level of the ground that gives it, cut at the level", () => {
+    const { chosen, rest } = waterIn(one(wet));
+    expect(chosen).toHaveLength(1);
+    expect(chosen[0]).toMatchObject({ top: 588, bottom: 580, colour: WATER_COLOUR });
+    // The dry top of that cell stays with the rest; so does the wet clay under it.
+    expect(rest).toContainEqual(expect.objectContaining({ top: 590, bottom: 588 }));
+    expect(rest).toContainEqual(expect.objectContaining({ top: 580, bottom: 570 }));
+    expect(rest).toHaveLength(9);
+  });
+
+  it("is less in a drought, and paler in ground that gives it only sometimes", () => {
+    expect(waterIn(one(wet), "drought").chosen[0]).toMatchObject({ top: 584, bottom: 580 });
+    expect(waterIn(one(wet, "variable")).chosen[0]).toMatchObject({ colour: SCARCE_WATER_COLOUR });
+  });
+
+  it("fills a cell to its top at most, where the water stands above the ground", () => {
+    expect(waterIn(one({ ...wet, elevation_m: 604, high_m: 606 })).chosen.map((p) => p.top)).toEqual([600, 590]);
+  });
+
+  it("is nowhere when its level is unknown or only clay lies below", () => {
+    expect(waterIn(one(UNKNOWN_WATER)).chosen).toEqual([]);
+    expect(waterIn(one(wet, "rare")).chosen).toEqual([]);
+  });
+});
+
+group("what stands on the ground", () => {
+  it("stands on the column under it, if the cut leaves it", () => {
+    const whole = fullCut(block());
+    expect(columnAt(block(), whole, 30, 10)).toMatchObject({ row: 0, column: 1, ground_m: 601 });
+    expect(columnAt(block(), { ...whole, east: 0 }, 30, 10)).toBeNull();
+    expect(columnAt(block(), { ...whole, insideOnly: true }, 10, 30)).toBeNull();
+    expect(columnAt(block(), whole, 30, 30)).toBeNull(); // no ground there
+    expect(columnAt(block(), whole, -1, 10)).toBeNull();
+    expect(columnAt(block(), whole, 51, 10)).toBeNull();
   });
 });
 
@@ -198,16 +248,7 @@ group("the water table", () => {
   });
 });
 
-group("a tap and the drawing's scale", () => {
-  it("describes an interpreted cell and an unknown one", () => {
-    const [, second, third] = visibleCells(block(), fullCut(block()));
-    if (!second || !third) {
-      throw new Error("cells expected");
-    }
-    expect(describe(block(), second)).toMatchObject({ kind: "interpreted", unit: "Margas", from: 10, to: 20, confidenceClass: "medium" });
-    expect(describe(block(), third)).toMatchObject({ kind: "unknown", from: 20, to: 30, reach: 20 });
-  });
-
+group("the drawing's scale", () => {
   it("spans the deepest bottom to the highest ground, exaggerated to stay readable", () => {
     expect(elevationRange(block())).toEqual({ bottom: 570, top: 601 });
     expect(defaultExaggeration(block())).toBe(1); // 50 m wide, 31 m tall: true scale

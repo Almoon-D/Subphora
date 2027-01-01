@@ -323,7 +323,9 @@ The same section, repeated on parallel west-to-east lines across a finished deta
 makes the block of ground under the area (decision 0051): drawn in 3D to turn and cut, each
 column its own section column, nothing interpolated between them, with the water table and
 its trend as a scenario, or in a drought. It opens on the most probable composition, with the interpretation
-one choice away, each under its label.
+one choice away, each under its label. One chooses what to look at (decision 0075): the water, which
+is the part under its level of the ground that gives it, or one material, and the rest turns faint;
+wells and the constructions of the IGN's map stay whole. How sure it is, is the section's to say.
 
 ### 4.5 Legal filter (session 09)
 

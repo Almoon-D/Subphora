@@ -1,8 +1,8 @@
 {
   "label": "interpretation",
-  "area_id": "24b505a241dbe090",
+  "area_id": "d0b695379bd45dc1",
   "crs": "EPSG:25830",
-  "built_at": "2026-12-25T18:23:57.059952Z",
+  "built_at": "2027-01-01T01:35:02.936690Z",
   "bounds": [
     446849.2813349949,
     4324195.091109874,
@@ -36027,6 +36027,557 @@
     }
   ],
   "boreholes": [],
+  "wells": [
+    {
+      "kind": "own",
+      "x": 447192.7338681543,
+      "y": 4324392.225389832,
+      "depth_m": null,
+      "level_m": null
+    },
+    {
+      "kind": "registered",
+      "x": 447199.3,
+      "y": 4324445.100000001,
+      "depth_m": 40.0,
+      "level_m": null
+    },
+    {
+      "kind": "registered",
+      "x": 447249.3,
+      "y": 4324445.1,
+      "depth_m": null,
+      "level_m": null
+    },
+    {
+      "kind": "registered",
+      "x": 447299.3,
+      "y": 4324445.1,
+      "depth_m": 50.0,
+      "level_m": null
+    }
+  ],
+  "constructions": [
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446965.82,
+            4324688.32
+          ],
+          [
+            446942.59,
+            4324684.55
+          ],
+          [
+            446940.59,
+            4324697.05
+          ],
+          [
+            446963.82,
+            4324700.82
+          ],
+          [
+            446965.82,
+            4324688.32
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446923.19,
+            4324285.79
+          ],
+          [
+            446926.69,
+            4324287.61
+          ],
+          [
+            446928.74,
+            4324283.21
+          ],
+          [
+            446921.53,
+            4324279.79
+          ],
+          [
+            446919.47,
+            4324284.2
+          ],
+          [
+            446915.98,
+            4324282.37
+          ],
+          [
+            446911.17,
+            4324292.34
+          ],
+          [
+            446918.39,
+            4324295.76
+          ],
+          [
+            446923.19,
+            4324285.79
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446885.07,
+            4324378.49
+          ],
+          [
+            446874.36,
+            4324373.94
+          ],
+          [
+            446869.79,
+            4324385.07
+          ],
+          [
+            446880.5,
+            4324389.62
+          ],
+          [
+            446885.07,
+            4324378.49
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "pond",
+      "rings": [
+        [
+          [
+            446892.66,
+            4324368.5
+          ],
+          [
+            446884.74,
+            4324364.16
+          ],
+          [
+            446883.82,
+            4324365.79
+          ],
+          [
+            446882.65,
+            4324365.1
+          ],
+          [
+            446881.96,
+            4324365.11
+          ],
+          [
+            446881.96,
+            4324366.03
+          ],
+          [
+            446883.36,
+            4324366.95
+          ],
+          [
+            446882.45,
+            4324368.57
+          ],
+          [
+            446890.13,
+            4324372.91
+          ],
+          [
+            446892.66,
+            4324368.5
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446865.63,
+            4324455.35
+          ],
+          [
+            446863.31,
+            4324455.37
+          ],
+          [
+            446863.51,
+            4324450.28
+          ],
+          [
+            446857.7,
+            4324449.86
+          ],
+          [
+            446857.27,
+            4324454.95
+          ],
+          [
+            446859.83,
+            4324455.16
+          ],
+          [
+            446859.39,
+            4324460.02
+          ],
+          [
+            446865.43,
+            4324460.44
+          ],
+          [
+            446865.63,
+            4324455.35
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446987.21,
+            4324556.68
+          ],
+          [
+            446983.96,
+            4324556.01
+          ],
+          [
+            446983.74,
+            4324558.32
+          ],
+          [
+            446982.11,
+            4324558.1
+          ],
+          [
+            446980.79,
+            4324568.28
+          ],
+          [
+            446985.44,
+            4324568.94
+          ],
+          [
+            446987.21,
+            4324556.68
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446897.81,
+            4324444.04
+          ],
+          [
+            446885.97,
+            4324443.43
+          ],
+          [
+            446885.54,
+            4324449.21
+          ],
+          [
+            446897.38,
+            4324450.05
+          ],
+          [
+            446897.81,
+            4324444.04
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            447167.27,
+            4324210.19
+          ],
+          [
+            447160.51,
+            4324205.84
+          ],
+          [
+            447157.99,
+            4324210.02
+          ],
+          [
+            447164.98,
+            4324214.13
+          ],
+          [
+            447167.27,
+            4324210.19
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "pond",
+      "rings": [
+        [
+          [
+            446881.04,
+            4324435.83
+          ],
+          [
+            446876.17,
+            4324435.64
+          ],
+          [
+            446875.31,
+            4324446.5
+          ],
+          [
+            446880.42,
+            4324446.93
+          ],
+          [
+            446881.04,
+            4324435.83
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446957.45,
+            4324341.95
+          ],
+          [
+            446953.73,
+            4324340.59
+          ],
+          [
+            446951.0,
+            4324348.69
+          ],
+          [
+            446954.72,
+            4324349.82
+          ],
+          [
+            446957.45,
+            4324341.95
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446873.21,
+            4324512.15
+          ],
+          [
+            446871.31,
+            4324506.16
+          ],
+          [
+            446866.91,
+            4324507.8
+          ],
+          [
+            446869.04,
+            4324513.8
+          ],
+          [
+            446873.21,
+            4324512.15
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "pond",
+      "rings": [
+        [
+          [
+            446911.69,
+            4324300.66
+          ],
+          [
+            446908.43,
+            4324299.29
+          ],
+          [
+            446905.92,
+            4324304.62
+          ],
+          [
+            446909.17,
+            4324306.22
+          ],
+          [
+            446911.69,
+            4324300.66
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "pond",
+      "rings": [
+        [
+          [
+            446979.13,
+            4324563.44
+          ],
+          [
+            446974.49,
+            4324562.78
+          ],
+          [
+            446973.83,
+            4324568.33
+          ],
+          [
+            446978.47,
+            4324568.99
+          ],
+          [
+            446979.13,
+            4324563.44
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446940.99,
+            4324275.96
+          ],
+          [
+            446937.27,
+            4324274.83
+          ],
+          [
+            446936.36,
+            4324277.61
+          ],
+          [
+            446940.08,
+            4324278.74
+          ],
+          [
+            446940.99,
+            4324275.96
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446943.25,
+            4324679.69
+          ],
+          [
+            446940.46,
+            4324678.79
+          ],
+          [
+            446939.33,
+            4324682.26
+          ],
+          [
+            446942.12,
+            4324683.17
+          ],
+          [
+            446943.25,
+            4324679.69
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446983.14,
+            4324572.19
+          ],
+          [
+            446983.58,
+            4324569.19
+          ],
+          [
+            446981.03,
+            4324568.97
+          ],
+          [
+            446980.58,
+            4324571.98
+          ],
+          [
+            446983.14,
+            4324572.19
+          ]
+        ]
+      ]
+    },
+    {
+      "kind": "building",
+      "rings": [
+        [
+          [
+            446884.35,
+            4324444.82
+          ],
+          [
+            446881.8,
+            4324444.84
+          ],
+          [
+            446881.82,
+            4324447.15
+          ],
+          [
+            446884.14,
+            4324447.37
+          ],
+          [
+            446884.35,
+            4324444.82
+          ]
+        ]
+      ]
+    }
+  ],
   "outline": [
     [
       [
@@ -36588,7 +37139,7 @@
       "service_id": "soilgrids-wcs",
       "publisher": "ISRIC World Soil Information",
       "attribution": "SoilGrids 2.0, ISRIC World Soil Information, CC BY 4.0",
-      "retrieved_at": "2026-12-25T18:23:54.130591Z",
+      "retrieved_at": "2027-01-01T01:35:00.596758Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": 250.0,
@@ -36604,7 +37155,7 @@
       "service_id": "ign-mdt-wcs",
       "publisher": "Instituto Geográfico Nacional (IGN)",
       "attribution": "MDT CC-BY 4.0 scne.es",
-      "retrieved_at": "2026-12-25T18:23:54.077336Z",
+      "retrieved_at": "2027-01-01T01:35:00.509130Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": 5.0,
@@ -36616,7 +37167,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T18:23:56.748559Z",
+      "retrieved_at": "2027-01-01T01:35:02.649612Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -36628,7 +37179,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T18:23:56.751203Z",
+      "retrieved_at": "2027-01-01T01:35:02.650542Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -36640,7 +37191,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T18:23:56.749701Z",
+      "retrieved_at": "2027-01-01T01:35:02.650113Z",
       "detail": {
         "scale_denominator": 50000,
         "cell_m": null,
@@ -36652,7 +37203,7 @@
       "service_id": "igme-rest",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T18:23:56.749179Z",
+      "retrieved_at": "2027-01-01T01:35:02.650930Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -36664,7 +37215,7 @@
       "service_id": "miteco-gw-status",
       "publisher": "Ministerio para la Transición Ecológica y el Reto Demográfico (MITECO)",
       "attribution": "© Ministerio para la Transición Ecológica y el Reto Demográfico",
-      "retrieved_at": "2026-12-25T18:23:56.752916Z",
+      "retrieved_at": "2027-01-01T01:35:02.651452Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -36676,7 +37227,7 @@
       "service_id": "igme-boreholes",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T18:23:56.757408Z",
+      "retrieved_at": "2027-01-01T01:35:02.657399Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,
@@ -36688,7 +37239,19 @@
       "service_id": "igme-iryda",
       "publisher": "Instituto Geológico y Minero de España (IGME-CSIC)",
       "attribution": "Origen de los datos: © CN Instituto Geológico y Minero de España (IGME)",
-      "retrieved_at": "2026-12-25T18:23:54.673309Z",
+      "retrieved_at": "2027-01-01T01:35:01.064239Z",
+      "detail": {
+        "scale_denominator": null,
+        "cell_m": null,
+        "edition": null
+      },
+      "resolution_m": null
+    },
+    "constructions": {
+      "service_id": "ign-base-tiles",
+      "publisher": "Instituto Geográfico Nacional (IGN)",
+      "attribution": "IGN Base CC-BY 4.0 scne.es",
+      "retrieved_at": "2027-01-01T01:35:02.653651Z",
       "detail": {
         "scale_denominator": null,
         "cell_m": null,

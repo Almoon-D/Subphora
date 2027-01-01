@@ -7,6 +7,20 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.39.0] - 2027-01-01
+
+- In the 3D block you choose what to see: everything, the water or one of its materials. What you
+  choose stays in sight and the rest of the ground turns almost transparent.
+- "Water" marks the ground that gives it (gravel, sand, cracked rock) below the water's level, now,
+  in a drought or if the trend goes on; paler where such ground gives it only sometimes. Clay is wet
+  there too but hardly gives any, so it is not marked.
+- Wells, boreholes and constructions are always whole, seen through the ground. The block now has
+  your own wells, control wells, wells with a water right and old ones, not only public boreholes;
+  and the buildings, tanks and ponds of the IGN's map.
+- The block no longer shows how often the estimate is right: the section still does. It keeps saying
+  that it is an estimate.
+- Maps already computed must be computed again.
+
 ## [0.38.0] - 2026-12-25
 
 - In the Guadiana and Duero basins, the detailed map and the PDF report say how many wells with a

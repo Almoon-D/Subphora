@@ -17,5 +17,6 @@ capabilities). Third-party data: exempt from the copyright notice.
 | `ign_mdt_wcs_capabilities.xml` | `https://servicios.idee.es/wcs-inspire/mdt?request=GetCapabilities&service=WCS` | no |
 | `igme_lithostrat_wms_capabilities.xml` | `https://mapas.igme.es/gis/services/Cartografia_Tematica/IGME_Litoestratigrafico_200/MapServer/WMSServer?request=GetCapabilities&service=WMS` (offers no EPSG:3857) | `Style` |
 | `miteco_wfs_capabilities.xml` | `https://gis.miteco.gob.es/geoserver/agua/estado_masas_aguasub_2027/ows?SERVICE=WFS&REQUEST=GetCapabilities` | operations metadata, filter capabilities |
+| `ign_mapabase_15_16054_12510.pbf` | `https://vt-mapabase.idee.es/1.0.0/mapabase/15/16054/12510.pbf` (near Daimiel, fetched on 2027-01-01) | no |
 | `sigpac_ogcapi_collections.json` | `https://sigpac-hubcloud.es/ogcapi/collections?f=json` | no |
 | `sigpac_recinfo.json` | `https://sigpac-hubcloud.es/servicioconsultassigpac/query/recinfo/34/48/0/0/13/12/1.json` (an enclosure in Tierra de Campos) | no |

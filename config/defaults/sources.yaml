@@ -238,6 +238,23 @@ services:
       params: {service: WMTS, request: GetTile, version: 1.0.0, layer: IGNBaseTodo, style: default, format: image/png, tilematrixset: GoogleMapsCompatible, tilematrix: "12", tilerow: "1525", tilecol: "2037"}
       expect_content_type: image/png
 
+  - id: ign-base-tiles
+    name: IGN base map (vector tiles)
+    publisher: Instituto Geográfico Nacional (IGN)
+    kind: rest
+    coverage: [ES]
+    base_url: https://vt-mapabase.idee.es/1.0.0/mapabase
+    cors: true
+    licence: CC BY 4.0
+    attribution: "IGN Base CC-BY 4.0 scne.es"
+    terms_url: https://www.ign.es/resources/licencia/Condiciones_licenciaUso_IGN.pdf
+    knowledge: docs/knowledge/ign-cnig.md
+    politeness: {max_concurrent: 6, min_interval_s: 0.0, cache_lifetime_s: 2592000}
+    sample:
+      description: one zoom-15 tile (Daimiel)
+      path: /15/16054/12510.pbf
+      expect_content_type: binary/octet-stream
+
   - id: ign-mdt-wcs
     name: Digital terrain models MDT05 and MDT25 (WCS)
     publisher: Instituto Geográfico Nacional (IGN)

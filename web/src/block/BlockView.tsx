@@ -1,29 +1,33 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The block of ground drawn in 3D with three.js (decision 0051), loaded only when it is
-// opened. One box per visible cell (instanced): coloured by its most probable composition, by unit or by
-// confidence, grey and see-through where a unit's evidence does not reach ("unknown"); the water table as a blue
-// plate per column seen through the rock, now or "if the trend continues"; public boreholes as dark sticks, what they
-// crossed in colour; the
-// area's outline on the ground. One finger (or the mouse) turns it, two pinch and move it;
-// a tap on a cell picks it. It draws on demand, not in a loop, to spare the phone.
+// opened. What was chosen (everything, the water or one material) is drawn nearly solid; the
+// ground around it as one faint veil, however many cells lie behind each other (decision
+// 0075). The water table is a blue plate per column seen through the rock, now or "if the
+// trend continues"; wells, public boreholes (what they crossed in colour) and constructions
+// are always whole, drawn over everything once something is chosen; the area's outline lies on
+// the ground. One finger (or the mouse) turns it, two pinch and move it; a tap picks a cell,
+// first of what was chosen. It draws on demand, not in a loop, to spare the phone.
 import { useEffect, useRef } from "react";
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 import type { SubsurfaceBlock } from "../api.ts";
-import { UNKNOWN_COLOUR, WATER_COLOUR, cellColour, elevationRange, isSolid, outlineAtGround, visibleCells, waterLevel } from "./block.ts";
-import type { Cell, ColourBy, Cut, When } from "./block.ts";
+import { CHOSEN_OPACITY, CONSTRUCTION_COLOURS, REST_OPACITY, WATER_COLOUR, WELL_COLOUR, BOREHOLE_COLOUR, columnAt, elevationRange, outlineAtGround, pieces, visibleCells, waterLevel } from "./block.ts";
+import type { Cell, ColourBy, Cut, Focus, Piece, When } from "./block.ts";
 import { groupColour } from "../section/composition.ts";
 
 export interface BlockViewProps {
   block: SubsurfaceBlock;
   cut: Cut;
   colourBy: ColourBy;
+  focus: Focus;
   exaggeration: number;
   /** Which water table is drawn. */
   when: When;
   showWater: boolean;
-  showBoreholes: boolean;
+  showWells: boolean;
+  showConstructions: boolean;
   onPick: (cell: Cell | null) => void;
 }
 
@@ -38,6 +42,10 @@ interface Stage {
 }
 
 const TAP_PX = 6;
+/** The map gives no heights: every construction stands this tall, in metres. */
+const CONSTRUCTION_M = { building: 5, tank: 5, pond: 1 } as const;
+/** How far a well's head stands out of the ground, in column widths. */
+const HEAD = 0.4;
 
 function dispose(group: THREE.Group): void {
   group.traverse((object) => {
@@ -62,16 +70,15 @@ function placer(block: SubsurfaceBlock, exaggeration: number) {
   return (x: number, y: number, z: number) => new THREE.Vector3(x - cx, (z - top) * exaggeration, -(y - cy));
 }
 
-function boxes(cells: Cell[], colour: (cell: Cell) => string, material: THREE.Material, size: { x: number; y: number }, at: ReturnType<typeof placer>, exaggeration: number): THREE.InstancedMesh {
-  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, Math.max(1, cells.length));
-  mesh.count = cells.length;
+function boxes(drawn: Piece[], material: THREE.Material, size: { x: number; y: number }, at: ReturnType<typeof placer>, exaggeration: number): THREE.InstancedMesh {
+  const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, Math.max(1, drawn.length));
+  mesh.count = drawn.length;
   const matrix = new THREE.Matrix4();
   const colourValue = new THREE.Color();
-  cells.forEach((cell, i) => {
-    const centre = at(cell.x, cell.y, (cell.top + cell.bottom) / 2);
-    matrix.compose(centre, new THREE.Quaternion(), new THREE.Vector3(size.x, (cell.top - cell.bottom) * exaggeration, size.y));
+  drawn.forEach(({ cell, top, bottom, colour }, i) => {
+    matrix.compose(at(cell.x, cell.y, (top + bottom) / 2), new THREE.Quaternion(), new THREE.Vector3(size.x, (top - bottom) * exaggeration, size.y));
     mesh.setMatrixAt(i, matrix);
-    mesh.setColorAt(i, colourValue.set(colour(cell)));
+    mesh.setColorAt(i, colourValue.set(colour));
   });
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) {
@@ -80,28 +87,92 @@ function boxes(cells: Cell[], colour: (cell: Cell) => string, material: THREE.Ma
   return mesh;
 }
 
-function build(stage: Stage, props: BlockViewProps): number {
-  const { block, cut, colourBy, exaggeration, when, showWater, showBoreholes } = props;
+/** The order things are drawn in: what was chosen, the faint ground over it, then the rest. */
+const ORDER = { chosen: 0, veilDepth: 1, veil: 2, plate: 3, standing: 4 } as const;
+
+/** The wells, boreholes and constructions the cut leaves: whole, but of the see-through kind
+ * so that they are drawn after the veil. */
+function standing(props: BlockViewProps, at: ReturnType<typeof placer>, width: number): THREE.Group {
+  const { block, cut, exaggeration, showWells, showConstructions } = props;
+  const group = new THREE.Group();
+  const stick = (x: number, y: number, top: number, bottom: number, radius: number, colour: string) => {
+    const height = top - bottom;
+    const mesh = new THREE.Mesh(new THREE.CylinderGeometry(width * radius, width * radius, height, 8), new THREE.MeshLambertMaterial({ color: colour, transparent: true }));
+    mesh.position.copy(at(x, y, 0)).setY(bottom + height / 2);
+    group.add(mesh);
+  };
+  if (showWells) {
+    const well = (place: { x: number; y: number }, depth: number, colour: string) => {
+      const column = columnAt(block, cut, place.x, place.y);
+      if (column === null) {
+        return null;
+      }
+      const ground = at(0, 0, column.ground_m).y;
+      stick(place.x, place.y, ground + HEAD * width, ground - depth * exaggeration, 0.08, colour);
+      return ground;
+    };
+    for (const hole of block.boreholes) {
+      const ground = well(hole, hole.depth_m, BOREHOLE_COLOUR);
+      for (const crossed of ground === null ? [] : hole.log) {
+        if (ground !== null && crossed.groups[0] !== undefined) {
+          const colour = groupColour(block.composition.groups[crossed.groups[0]]?.id);
+          stick(hole.x, hole.y, ground - crossed.top_m * exaggeration, ground - crossed.bottom_m * exaggeration, 0.16, colour);
+        }
+      }
+    }
+    for (const place of block.wells) {
+      well(place, Math.max(0, place.depth_m ?? place.level_m ?? 0), WELL_COLOUR);
+    }
+  }
+  if (showConstructions) {
+    for (const kind of ["building", "tank", "pond"] as const) {
+      const solids = block.constructions.flatMap((c) => {
+        const [outer, ...holes] = c.rings;
+        const first = outer?.[0];
+        const column = c.kind === kind && first ? columnAt(block, cut, first[0], first[1]) : null;
+        if (!outer || column === null) {
+          return [];
+        }
+        const ring = (points: [number, number][]) => points.map(([x, y]) => { const p = at(x, y, 0); return new THREE.Vector2(p.x, -p.z); });
+        const shape = new THREE.Shape(ring(outer));
+        shape.holes = holes.map((hole) => new THREE.Path(ring(hole)));
+        const solid = new THREE.ExtrudeGeometry(shape, { depth: CONSTRUCTION_M[kind] * exaggeration, bevelEnabled: false });
+        return [solid.rotateX(-Math.PI / 2).translate(0, at(0, 0, column.ground_m).y, 0)];
+      });
+      if (solids.length > 0) {
+        group.add(new THREE.Mesh(mergeGeometries(solids), new THREE.MeshLambertMaterial({ color: CONSTRUCTION_COLOURS[kind], transparent: true })));
+        solids.forEach((solid) => {
+          solid.dispose();
+        });
+      }
+    }
+  }
+  return group;
+}
+
+/** Draws the block; how many pieces were chosen and how many are the rest. */
+function build(stage: Stage, props: BlockViewProps): { chosen: number; rest: number } {
+  const { block, cut, colourBy, focus, exaggeration, when, showWater } = props;
   dispose(stage.content);
   const at = placer(block, exaggeration);
   const [, south, , north] = block.bounds;
   const size = { x: block.spacing_m, y: (north - south) / block.rows_y };
   const cells = visibleCells(block, cut);
-  const known = cells.filter((c) => isSolid(c, colourBy));
-  const unknown = cells.filter((c) => !isSolid(c, colourBy));
-  const solid = boxes(known, (c) => cellColour(c, colourBy, block), new THREE.MeshLambertMaterial(), size, at, exaggeration);
-  const ghost = boxes(
-    unknown,
-    () => UNKNOWN_COLOUR,
-    new THREE.MeshLambertMaterial({ transparent: true, opacity: 0.22, depthWrite: false }),
-    size,
-    at,
-    exaggeration,
-  );
-  stage.content.add(solid, ghost);
-  stage.picked = { meshes: [solid, ghost], cells: [known, unknown] };
+  const { chosen, rest } = pieces(block, cells, focus, colourBy, when);
+  const whole = focus === "all";
+  const solid = boxes(chosen, new THREE.MeshLambertMaterial({ transparent: !whole, opacity: whole ? 1 : CHOSEN_OPACITY }), size, at, exaggeration);
+  solid.renderOrder = ORDER.chosen;
+  // The rest as one veil: first only its depth, then only its nearest faces, so cells behind
+  // each other do not add up to something solid.
+  const veilDepth = boxes(rest, new THREE.MeshLambertMaterial({ colorWrite: false, transparent: true }), size, at, exaggeration);
+  veilDepth.renderOrder = ORDER.veilDepth;
+  const veil = boxes(rest, new THREE.MeshLambertMaterial({ transparent: true, opacity: REST_OPACITY, depthWrite: false }), size, at, exaggeration);
+  veil.renderOrder = ORDER.veil;
+  stage.content.add(solid, veilDepth, veil);
+  stage.picked = { meshes: [solid, veil], cells: [chosen.map((p) => p.cell), rest.map((p) => p.cell)] };
 
-  if (showWater) {
+  // Over one material it would only tint it; the water chosen has its own surface.
+  if (showWater && whole) {
     const columns = block.columns.filter(
       (c) => c.row <= cut.north && c.column <= cut.east && c.ground_m !== null && (!cut.insideOnly || c.inside),
     );
@@ -122,39 +193,29 @@ function build(stage: Stage, props: BlockViewProps): number {
       plate.setMatrixAt(i, matrix);
     });
     plate.instanceMatrix.needsUpdate = true;
-    plate.renderOrder = 2;
+    plate.renderOrder = ORDER.plate;
     stage.content.add(plate);
   }
 
-  if (showBoreholes) {
-    for (const hole of block.boreholes) {
-      if (hole.ground_m === null) {
-        continue;
-      }
-      const stick = (top: number, bottom: number, radius: number, colour: string) => {
-        const height = (bottom - top) * exaggeration;
-        const mesh = new THREE.Mesh(
-          new THREE.CylinderGeometry(size.x * radius, size.x * radius, height, 8),
-          new THREE.MeshLambertMaterial({ color: colour }),
-        );
-        mesh.position.copy(at(hole.x, hole.y, hole.ground_m ?? 0)).add(new THREE.Vector3(0, 1 - top * exaggeration - height / 2, 0));
-        stage.content.add(mesh);
+  const stands = standing(props, at, size.x);
+  stands.children.forEach((child, i) => {
+    // The first one alone, so that what it does to the depth comes before all the others.
+    child.renderOrder = i === 0 ? ORDER.standing : ORDER.standing + 1;
+    if (i === 0 && !whole) {
+      // Whole over all the ground, near or far, and still one before another.
+      child.onBeforeRender = (renderer) => {
+        renderer.clearDepth();
       };
-      stick(0, hole.depth_m, 0.08, "#222222");
-      for (const crossed of hole.log) {
-        if (crossed.groups[0] !== undefined) {
-          stick(crossed.top_m, crossed.bottom_m, 0.16, groupColour(block.composition.groups[crossed.groups[0]]?.id));
-        }
-      }
     }
-  }
+  });
+  stage.content.add(stands);
 
   const edges = outlineAtGround(block, cut).flatMap((edge) => edge.map(([x, y, z]) => at(x, y, z).add(new THREE.Vector3(0, 1.5, 0))));
   if (edges.length > 0) {
     stage.content.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges), new THREE.LineBasicMaterial({ color: "#e53935" })));
   }
   stage.render();
-  return cells.length;
+  return { chosen: chosen.length, rest: rest.length };
 }
 
 function frame(stage: Stage, block: SubsurfaceBlock, exaggeration: number): void {
@@ -239,10 +300,12 @@ export default function BlockView(props: BlockViewProps) {
       const pointer = new THREE.Vector2(((event.clientX - box.left) / box.width) * 2 - 1, -((event.clientY - box.top) / box.height) * 2 + 1);
       const ray = new THREE.Raycaster();
       ray.setFromCamera(pointer, camera);
-      const [hit] = ray.intersectObjects(current.picked.meshes, false);
-      const which = hit ? current.picked.meshes.findIndex((mesh) => mesh === hit.object) : -1;
-      const cell = hit?.instanceId !== undefined && which >= 0 ? current.picked.cells[which]?.[hit.instanceId] : undefined;
-      latest.current.onPick(cell ?? null);
+      // What was chosen is picked through the faint ground before it.
+      const cell = current.picked.meshes.reduce<Cell | null>((found, mesh, which) => {
+        const [hit] = found ? [] : ray.intersectObject(mesh, false);
+        return found ?? (hit?.instanceId === undefined ? null : (current.picked.cells[which]?.[hit.instanceId] ?? null));
+      }, null);
+      latest.current.onPick(cell);
     };
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointerup", onUp);
@@ -265,14 +328,15 @@ export default function BlockView(props: BlockViewProps) {
     }
   }, [block, exaggeration]);
 
-  const { cut, colourBy, when, showWater, showBoreholes } = props;
+  const { cut, colourBy, focus, when, showWater, showWells, showConstructions } = props;
   useEffect(() => {
     const current = stage.current;
     if (current && host.current) {
-      const count = build(current, { ...latest.current, block, cut, colourBy, exaggeration, when, showWater, showBoreholes });
-      host.current.dataset.blockCells = String(count);
+      const count = build(current, { ...latest.current, block, cut, colourBy, focus, exaggeration, when, showWater, showWells, showConstructions });
+      host.current.dataset.blockCells = String(count.chosen);
+      host.current.dataset.blockRest = String(count.rest);
     }
-  }, [block, cut, colourBy, exaggeration, when, showWater, showBoreholes]);
+  }, [block, cut, colourBy, focus, exaggeration, when, showWater, showWells, showConstructions]);
 
   return <div ref={host} className="block-canvas" data-block-view="drawn" />;
 }

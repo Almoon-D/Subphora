@@ -1,12 +1,12 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The block of ground under an area (decision 0051), as arithmetic kept out of the 3D
-// component so it is tested: which cells a cut leaves visible and where each one lies, the
-// colour of a cell by its most probable composition, by unit or by confidence, the water table now or "if the trend
-// continues", a cell's description for a tap, and the vertical exaggeration that keeps a
+// component so it is tested: which cells a cut leaves visible and where each one lies, which
+// of them are the material or the water looked at (decision 0075), the colour of each, the
+// water table now or "if the trend continues", and the vertical exaggeration that keeps a
 // block readable. Coordinates: x east and y north in the block's CRS (metres), z up
 // (metres above sea level); the 3D component places them in its own scene.
 import type { BlockColumn, SubsurfaceBlock } from "../api.ts";
-import { faded, groupColour } from "../section/composition.ts";
+import { groupColour } from "../section/composition.ts";
 import { unitColour } from "../section/section.ts";
 
 /** What a cut leaves: rows up to `north` (south to north), columns up to `east` (west to
@@ -34,7 +34,6 @@ export interface Cell {
   top: number;
   bottom: number;
   unit: number | null;
-  confidence: number | null;
   /** The most probable composition's first and second groups there, and how often such an
    * estimate is right. */
   group: number;
@@ -64,7 +63,6 @@ export function visibleCells(block: SubsurfaceBlock, cut: Cut): Cell[] {
         top: column.ground_m - k * block.row_m,
         bottom: column.ground_m - (k + 1) * block.row_m,
         unit: column.units[k] ?? null,
-        confidence: column.confidence[k] ?? null,
         group: estimated?.first[k] ?? 0,
         second: estimated?.second[k] ?? 0,
         right: estimated?.right[k] ?? 0,
@@ -96,47 +94,124 @@ export function defaultExaggeration(block: SubsurfaceBlock, most = 5): number {
   return Math.min(most, Math.max(1, Math.round((width * 0.5) / height)));
 }
 
-export type ConfidenceClass = "low" | "medium" | "high";
-
-export function confidenceClass(value: number, thresholds: readonly [number, number]): ConfidenceClass {
-  if (value >= thresholds[1]) {
-    return "high";
-  }
-  return value >= thresholds[0] ? "medium" : "low";
-}
-
-/** Confidence classes in one hue, darker where surer; never a unit's or water's colour. */
-export const CONFIDENCE_COLOURS: Readonly<Record<ConfidenceClass, string>> = {
-  low: "#f3e0c7",
-  medium: "#d9a25f",
-  high: "#8c4f12",
-};
 export const UNKNOWN_COLOUR = "#9e9e9e";
 export const WATER_COLOUR = "#2b7bd6";
+/** Water in ground that gives it only sometimes. */
+export const SCARCE_WATER_COLOUR = "#8fc1f0";
 
-export const COLOURINGS = ["composition", "unit", "confidence"] as const;
+export const BOREHOLE_COLOUR = "#222222";
+/** The pink the map gives to known water. */
+export const WELL_COLOUR = "#e6007e";
+export const CONSTRUCTION_COLOURS = { building: "#f7f3ea", tank: "#b8c4cc", pond: "#3fc1c9" } as const;
+
+/** What the materials are: the most probable composition, or only the geological map's units
+ * where its evidence reaches. */
+export const COLOURINGS = ["composition", "unit"] as const;
 export type ColourBy = (typeof COLOURINGS)[number];
 
-/** Whether a cell is drawn solid: the composition is estimated everywhere, the units only
- * as deep as their evidence. */
-export function isSolid(cell: Cell, by: ColourBy): boolean {
-  return by === "composition" || cell.unit !== null;
+/** A cell's material (its index), or null where it is unknown: the composition is estimated
+ * everywhere, the units only as deep as their evidence. */
+export function materialOf(cell: Cell, by: ColourBy): number | null {
+  return by === "composition" ? cell.group : cell.unit;
 }
 
+/** The plain colour of a cell's material. How sure it is, is not drawn here (decision 0075):
+ * the section and the other maps say it. */
 export function cellColour(cell: Cell, by: ColourBy, block: SubsurfaceBlock): string {
-  if (by === "composition") {
-    return faded(groupColour(block.composition.groups[cell.group]?.id), cell.right);
-  }
-  if (cell.unit === null || cell.confidence === null) {
+  const material = materialOf(cell, by);
+  if (material === null) {
     return UNKNOWN_COLOUR;
   }
-  return by === "unit" ? unitColour(cell.unit) : CONFIDENCE_COLOURS[confidenceClass(cell.confidence, block.thresholds)];
+  return by === "unit" ? unitColour(material) : groupColour(block.composition.groups[material]?.id);
 }
 
-/** The units the block holds, in order, each with its colour (as cellColour gives it). */
-export function legend(block: SubsurfaceBlock): { index: number; label: string | null; colour: string }[] {
-  const used = new Set(block.columns.flatMap((c) => c.units.filter((u): u is number => u !== null)));
-  return block.units.filter((u) => used.has(u.index)).map((u) => ({ ...u, colour: unitColour(u.index) }));
+/** What is looked at: everything alike, the water, or one material (its index). */
+export type Focus = "all" | "water" | number;
+
+/** How much is seen of what was chosen, and of the ground around it. */
+export const CHOSEN_OPACITY = 0.95;
+export const REST_OPACITY = 0.2;
+
+/** A box to draw: a cell, or the part of it above or below the water. */
+export interface Piece {
+  cell: Cell;
+  top: number;
+  bottom: number;
+  colour: string;
+}
+
+/** The cells as the pieces chosen and the rest. Water is no material of its own: it fills the
+ * pores and cracks of the others. So "water" is the part under the water table of the ground
+ * that gives it, and wet clay, which hardly does, stays with the rest. */
+export function pieces(block: SubsurfaceBlock, cells: Cell[], focus: Focus, by: ColourBy, when: When): { chosen: Piece[]; rest: Piece[] } {
+  const chosen: Piece[] = [];
+  const rest: Piece[] = [];
+  const levels = focus === "water" ? block.columns.map((column) => waterLevel(column, when)?.elevation ?? null) : [];
+  for (const cell of cells) {
+    const { top, bottom } = cell;
+    const whole = { cell, top, bottom, colour: cellColour(cell, by, block) };
+    if (focus !== "water") {
+      const material = materialOf(cell, by);
+      (material !== null && (focus === "all" || material === focus) ? chosen : rest).push(whole);
+      continue;
+    }
+    const level = levels[cell.index] ?? null;
+    const gives = block.composition.groups[cell.group]?.water ?? "rare";
+    if (level === null || gives === "rare" || level <= bottom) {
+      rest.push(whole);
+      continue;
+    }
+    const surface = Math.min(top, level);
+    chosen.push({ ...whole, top: surface, colour: gives === "usual" ? WATER_COLOUR : SCARCE_WATER_COLOUR });
+    if (surface < top) {
+      rest.push({ ...whole, bottom: surface });
+    }
+  }
+  return { chosen, rest };
+}
+
+export interface Material {
+  index: number;
+  colour: string;
+  /** The depths below the ground between which it is found somewhere in the block. */
+  from: number;
+  to: number;
+}
+
+/** The materials found in the block, the shallowest first. */
+export function materials(block: SubsurfaceBlock, by: ColourBy): Material[] {
+  const found = new Map<number, Material>();
+  for (const cell of visibleCells(block, fullCut(block))) {
+    const index = materialOf(cell, by);
+    if (index === null) {
+      continue;
+    }
+    const from = cell.k * block.row_m;
+    const known = found.get(index);
+    found.set(index, {
+      index,
+      colour: cellColour(cell, by, block),
+      from: Math.min(known?.from ?? from, from),
+      to: Math.max(known?.to ?? 0, from + block.row_m),
+    });
+  }
+  return [...found.values()].sort((a, b) => a.from - b.from || a.index - b.index);
+}
+
+/** The column of the block at a place, if the cut leaves it: what stands there is drawn on
+ * its ground. */
+export function columnAt(block: SubsurfaceBlock, cut: Cut, x: number, y: number): (BlockColumn & { ground_m: number }) | null {
+  const [west, south, , north] = block.bounds;
+  const east = Math.floor((x - west) / block.spacing_m);
+  const up = Math.floor(((y - south) * block.rows_y) / (north - south));
+  if (east < 0 || up < 0 || east > cut.east || up > cut.north) {
+    return null;
+  }
+  const column = block.columns[up * block.columns_x + east];
+  if (!column || column.ground_m === null || (cut.insideOnly && !column.inside)) {
+    return null;
+  }
+  return { ...column, ground_m: column.ground_m };
 }
 
 export interface WaterLevel {
@@ -181,41 +256,6 @@ export function waterCount(block: SubsurfaceBlock, cut: Cut, when: When): { draw
     (c) => c.row <= cut.north && c.column <= cut.east && c.ground_m !== null && (!cut.insideOnly || c.inside),
   );
   return { drawn: shown.filter((c) => waterLevel(c, when) !== null).length, columns: shown.length };
-}
-
-export type Described =
-  | {
-      kind: "interpreted";
-      unit: string | null;
-      from: number;
-      to: number;
-      confidence: number;
-      confidenceClass: ConfidenceClass;
-      column: BlockColumn;
-    }
-  | { kind: "unknown"; from: number; to: number; reach: number; column: BlockColumn };
-
-/** What a tapped cell is: its unit, its depths below the ground and its confidence, or
- * "unknown" below the reach of the evidence. */
-export function describe(block: SubsurfaceBlock, cell: Cell): Described | null {
-  const column = block.columns[cell.index];
-  if (!column) {
-    return null;
-  }
-  const from = cell.k * block.row_m;
-  const to = from + block.row_m;
-  if (cell.unit === null || cell.confidence === null) {
-    return { kind: "unknown", from, to, reach: column.reach_m, column };
-  }
-  return {
-    kind: "interpreted",
-    unit: block.units[cell.unit]?.label ?? null,
-    from,
-    to,
-    confidence: cell.confidence,
-    confidenceClass: confidenceClass(cell.confidence, block.thresholds),
-    column,
-  };
 }
 
 type Point3 = [number, number, number];

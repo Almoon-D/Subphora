@@ -1,6 +1,6 @@
 # 0061 — The most probable composition: near borehole logs and the map, checked on boreholes held out
 
-- Date: 2026-12-24 · Status: accepted · owner request; amends 0033, 0051 and 0054
+- Date: 2026-12-24 · Status: accepted, amended by 0075 · owner request; amends 0033, 0051 and 0054
 - Decision: sections and blocks open on an estimate of the material every 10 m to 300 m: IGME's
   logs near the place weighted by distance, plus what Spain's logs usually cross under the
   mapped material. Each row carries how often such an estimate was right on 612 boreholes held

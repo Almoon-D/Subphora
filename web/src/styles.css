@@ -1650,6 +1650,38 @@ th .value {
   min-height: 36px;
 }
 
+.block-side h3:first-child {
+  margin-top: 0;
+}
+
+.block-focuses {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.block-focus {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.4rem 0.8rem;
+  font-weight: 600;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+}
+
+.block-focus .swatch {
+  margin: 0 0.4rem 0 0;
+}
+
+.block-focus[aria-pressed="true"] {
+  background: var(--water-soft);
+  border-color: var(--water-dark);
+  box-shadow: inset 0 0 0 1px var(--water-dark);
+}
+
 .block-picked {
   padding: 0.5rem 0.75rem;
   background: var(--paper);

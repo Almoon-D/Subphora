@@ -187,6 +187,31 @@ export function pieces(block: SubsurfaceBlock, cells: Cell[], focus: Focus, by: 
   return { chosen, rest };
 }
 
+/** The sides of a cell, each a bit: east, west, up, down, south and north. */
+const SIDES = [
+  { east: 1, north: 0, down: 0 },
+  { east: -1, north: 0, down: 0 },
+  { east: 0, north: 0, down: -1 },
+  { east: 0, north: 0, down: 1 },
+  { east: 0, north: -1, down: 0 },
+  { east: 0, north: 1, down: 0 },
+] as const;
+
+/** On which sides of each piece a sure one lies: seen through the gaps of a doubtful piece it
+ * would pass for it, so it is drawn paler there. */
+export function sureAround(block: SubsurfaceBlock, drawn: Piece[]): number[] {
+  const key = (column: number, row: number, k: number) => `${String(column)} ${String(row)} ${String(k)}`;
+  const place = (cell: Cell) => [cell.index % block.columns_x, Math.floor(cell.index / block.columns_x), cell.k] as const;
+  const sure = new Set(drawn.filter((p) => p.sureness === "sure").map((p) => key(...place(p.cell))));
+  return drawn.map((p) => {
+    if (p.sureness === "sure") {
+      return 0;
+    }
+    const [column, row, k] = place(p.cell);
+    return SIDES.reduce((bits, side, i) => (sure.has(key(column + side.east, row + side.north, k + side.down)) ? bits | (1 << i) : bits), 0);
+  });
+}
+
 export interface Material {
   index: number;
   colour: string;

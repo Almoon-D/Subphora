@@ -93,8 +93,19 @@ WFS at `…/<service>/ows`). Catalogue ids: `miteco-gw-bodies`, `miteco-gw-statu
   `https://ceh.cedex.es/Descargas/ERH/PYB/Infiltracion_1940_50.rar` … `_2010_20.rar` and
   `_2020_24.rar`, 180 to 500 MB each, linked from MITECO's page on resources in natural regime.
   Inside, one `infilYYYY_M.asc` a month: 2,920 x 2,230 cells of 500 m, EPSG:25830, mm, -9999 for no
-  data; mainland and Balearics. No licence is stated on the page. Used once, to measure which rain
-  each piezometer follows (decision 0072). `(download, 2026-12-25)`
+  data; mainland and Balearics. No licence is stated on the page; the ministry's legal notice
+  (`/es/atencion-al-ciudadano/aviso-legal.html`) lets its information be reused citing the source,
+  third parties' rights apart. Used to measure which rain each piezometer follows (decision 0072)
+  and for the yearly recharge of a land (0076). `(download, 2026-12-25 and 2027-01-01)`
+- The Canaries have their own, `…/ERH/CAN/Infiltracion_1940_24.rar` (65 MB, 1,007 x 449 cells of
+  500 m, EPSG:4083), with the same file names: unpack it in another folder. `_promedios.rar` holds
+  the means of 1940-2023 and 1980-2023. libarchive 3.7 fails on `infil2022_3.asc`; `unar` reads it.
+  The server gives some 0.5 to 2 MB/s. `(download, 2027-01-01)`
+- The model only lets rain reach the aquifer inside the groundwater bodies (CEDEX's report of 2019,
+  2.3.1.3): 23 % of the mainland's cells have no recharge in any year, which is "not counted", not "none".
+- The 1940-2006 map service and these grids (mean 1940-2023) at 322 random cells with recharge: from
+  half to double in 59 %, a third to triple in 71 %; the same shares at 105 cells of the Canaries.
+  `(GetFeatureInfo, 2027-01-01)`
 - Recharge and climate grids of the hydrological evaluation (`rechid_recarga`,
   `rechid_precipitacion`…), drainage directions `MDD25` and accumulation `Sup25x25` (25 m)
   are also served. `(GET agua.html, 2026-11-24)`

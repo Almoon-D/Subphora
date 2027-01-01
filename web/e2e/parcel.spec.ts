@@ -181,6 +181,11 @@ test("an area's detailed map runs, then shows its mean, layer and candidates", a
     await expect(drought).toContainText("Probablemente sí, con un pozo de más de");
     await expect(drought).toContainText("Es una reserva de años");
   }
+  // The rain that soaks down under the land, with its margin and never as a permit.
+  const recharge = answer.locator('[data-recharge="estimated"]');
+  await expect(recharge).toContainText("se filtran unos 12.000 m³ de lluvia al año de media");
+  await expect(recharge).toContainText("entre 6.200 y 25.000 m³");
+  await expect(recharge).toContainText("no un permiso ni una garantía");
   await expect(panel(page).locator('[data-validation="validated"]').first()).toContainText("AUC");
   await expect(page.locator(".candidate-marker")).toHaveCount(5);
   // The report and the pack are downloads; the pack takes the photos only when ticked.

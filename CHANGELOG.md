@@ -7,6 +7,19 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.40.0] - 2027-01-01
+
+- The answer for a land, and its PDF report, say how much rain soaks down to the water under it: the
+  cubic metres of a mean year and of a dry one (one year in five is as dry or drier), and how many
+  years in ten are good, those that reach the mean. Where they are few, a handful of wet years bring
+  most of the water.
+- It is the official model's figure for the area, from October 1994 to September 2024, with the range
+  it can be trusted to: half to double, which held at 6 of 10 places between two versions of it.
+- It says that it is a reference, not a permit nor a promise of what can be taken. It is not a map:
+  it cannot tell one spot of the land from another.
+- Where the model counts no aquifer it says "unknown", never zero.
+- Maps already computed must be computed again.
+
 ## [0.39.0] - 2027-01-01
 
 - In the 3D block you choose what to see: everything, the water or one of its materials. What you

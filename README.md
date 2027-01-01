@@ -169,6 +169,8 @@ están en `config/defaults/drilling.yaml`; pon el presupuesto de tu pocero en
 sale de pozos antiguos del inventario del IGME (casi todos medidos en los años 70) y la app lo
 dice. Junto a la profundidad dice si el agua aguanta una sequía: cuánto bajaría, qué profundidad
 de pozo sigue en el agua y si depende de la lluvia reciente o es una reserva de años.
+También dice cuánta lluvia se filtra en la finca: los m³ de un año medio, los de un año seco y
+cuántos años son buenos. Es una referencia, no un permiso para sacar esa agua.
 `uv run subphora piezometry check`, `check-old-wells` y `check-drought` miden cuánto se acercan a niveles
 reales; `composition check`, cuánto acierta lo que hay debajo; y `comparison check`, si el terreno
 que la app pone primero dio más agua en sondeos antiguos (hoy no está demostrado).

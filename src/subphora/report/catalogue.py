@@ -83,6 +83,10 @@ class Catalogue:
         sign = "-" if value < 0 and float(text) != 0 else ""
         return f"{sign}{whole}{',' + fraction if fraction else ''}"
 
+    def roughly(self, value: float) -> str:
+        """A number with two figures that count, as the app's screens write a rough one."""
+        return self.number(float(f"{value:.2g}"))
+
     def percent(self, share: float) -> str:
         return f"{self.number(share * 100)}\u00a0%"
 

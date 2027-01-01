@@ -82,6 +82,10 @@ materials.
 - VERIFY-LIVE(drought-phone): on the owner's iPhone, "¿Aguanta la sequía?" reads well in the
   answer and at a tapped spot, and the dotted level is told apart in the section. Queued by 0.37.0.
 
+- VERIFY-LIVE(recharge-phone): on the owner's iPhone, "¿Cuánta lluvia se filtra?" reads well in
+  the answer of a real farm, and is not taken for a permit. IGME's outage of 2027-01-01 kept a
+  real farm's whole map from being computed; its figures were checked alone. Queued by 0.40.0.
+
 - VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts,
   sets the water or a material apart (0.39.0) and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
   cut, scenario). Queued by 22.
@@ -374,6 +378,17 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — How much rain refills the aquifer (2027-01-01, version 0.40.0)
+
+- The owner asked whether the water of the rain can be told apart from the lasting one, how often
+  and how much; and agreed to one line in each land's answer, not another map.
+- Landed (decision 0076): m³ a year that soak down, in a dry year, and how many years are good; the
+  range it can be trusted to; that it is no permit. Report too. Mainland and both archipelagos.
+- Measured: two versions of the official model agree within half and double at 59 % of 427 places.
+  Cells averaged instead of added year by year: the good years change by 0.4 of 10 at most in 95 %.
+- Live (cloud): SIGPAC answered; IGME still HTTP 500, so no real farm's whole map was computed.
+- VERIFY-LIVE: recharge-phone.
 
 ### Owner request — Choosing what to see in the 3D block (2027-01-01, version 0.39.0)
 

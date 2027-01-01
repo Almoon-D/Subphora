@@ -1,0 +1,27 @@
+# Copyright (c) 2026 Almoon-D. All rights reserved.
+# How much rain soaks down to the aquifer under a land, a year on average, in a dry year, and how
+# many years are good (decision 0076).
+#
+# From the yearly recharge of the national water-resources model (SIMPA, CEDEX:
+# docs/knowledge/miteco-basins.md). `files` keep three figures per cell of the model over the
+# `years` hydrological years from October of `first_year`: the mean and the dry year (mm), and how
+# many years reached the mean. `subphora recharge build GRID FOLDER` writes one of them again from
+# the monthly grids, downloaded and unpacked by hand.
+service: miteco-simpa-monthly
+detail: {cell_m: 500, edition: 2024}
+read_on: 2027-01-01
+first_year: 1994
+years: 30
+# A dry year: this share of the years were as dry or drier (0.2: one in five).
+dry_share: 0.2
+# A good year reaches the mean: no value of its own.
+# In the folder config/defaults/recharge/; the first one with a value at the land is used.
+files:
+  # The mainland and the Balearic Islands.
+  mainland: {name: mainland.tif, crs: EPSG:25830}
+  canaries: {name: canaries.tif, crs: EPSG:4083}
+# How far the mean can be trusted: at 322 places drawn at random, `holds` of them had in the
+# model's previous version (1940-2006, MITECO's map service) between 1/`factor` and `factor` times
+# what this one gives (1940-2024); in the Canaries, 105 places, the same share. It is how much two
+# official estimates differ, not an error measured on the ground.
+margin: {factor: 2, holds: 0.59, measured_on: 2027-01-01}

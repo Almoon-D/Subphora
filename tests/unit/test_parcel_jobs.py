@@ -128,6 +128,12 @@ async def test_a_point_gets_its_map_candidates_and_layers(
     for i, a in enumerate(xy):
         for b in xy[i + 1 :]:
             assert math.dist(a, b) >= candidate_settings.min_separation_m
+    # The rain that soaks down, over the whole disc around the point.
+    recharge = analysis["recharge"]
+    assert recharge["state"] == "estimated"
+    litres = recharge["mean_mm"] * recharge["counted_share"]
+    assert recharge["mean_m3"] == pytest.approx(litres * analysis["area_m2"] / 1000)
+    assert 0 <= recharge["dry_m3"] < recharge["mean_m3"]
     # Every criterion with a detailed input is present; the summary adds up.
     summary = analysis["summary"]
     present = {c["criterion"] for c in summary["contributions"]}

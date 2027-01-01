@@ -976,7 +976,8 @@ button.row > .icon {
   box-shadow: 0 0 0 1px var(--danger);
 }
 
-.drought ul {
+.drought ul,
+.recharge ul {
   display: grid;
   gap: 0.35rem;
   margin: 0;

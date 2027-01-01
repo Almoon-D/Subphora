@@ -291,6 +291,11 @@ it; and which rain it follows, that of the last months, that of several years or
 0072). Every figure carries how often it held on piezometers left out; "unknown" says why.
 It never says what a pump would draw down, nor how much water there is.
 
+**Recharge.** A land's answer says how much rain soaks down under it in a year, in a dry year, and
+how many years are good (decision 0076), from the national water-resources model on 500 m cells:
+of the area, not of a spot. It comes with the range two versions of the model agree on and how
+often, and as a reference, not a permit. Where the model counts none, "unknown".
+
 **Learning (14).** The owner's well results (depth, flow, dry or productive) and field
 observations update the probabilities locally: a Bayesian update of the calibrated prior with
 a spatially decaying likelihood whose range is in `config/`. A machine-learning model is

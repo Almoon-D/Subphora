@@ -31,7 +31,7 @@ from pathlib import Path
 from typing import Any
 
 from subphora import __version__
-from subphora.config import Settings
+from subphora.config import CONFIG_DIR, Settings
 from subphora.config.national import TerrainCoverage, VegetationDataset
 from subphora.domain.aoi import AreaOfInterest, PointGeometry
 from subphora.domain.parcel_map import (
@@ -78,6 +78,7 @@ from subphora.services.parcel_compute import (
 )
 from subphora.services.past_water import read_past_water
 from subphora.services.piezometry import piezometer_points
+from subphora.services.recharge import recharge_source
 from subphora.services.registered_wells import RegisteredWellReader
 from subphora.services.soil import SoilDownload, SoilFetcher, profile_at
 from subphora.services.vegetation import BandReader, VegetationFetcher, VegetationInput
@@ -185,6 +186,7 @@ class ParcelMapService:
                 settings.national.datasets.model_dump_json(),
                 settings.piezometry.model_dump_json(),
                 settings.rain_memory.model_dump_json(),
+                settings.recharge.model_dump_json(),
                 settings.drilling.model_dump_json(),
                 settings.soil.model_dump_json(),
                 settings.comparison.model_dump_json(),
@@ -514,6 +516,9 @@ class ParcelMapService:
             materials=self._settings.materials,
             lithology=self._settings.section.lithology,
             views=self._settings.views,
+            recharge=self._settings.recharge,
+            recharge_source=recharge_source(self._settings),
+            config_dir=CONFIG_DIR,
             context_failures=failures,
             inputs=ParcelInputs(
                 permeability=permeability[0],

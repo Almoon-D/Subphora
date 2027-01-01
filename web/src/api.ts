@@ -1091,6 +1091,31 @@ export interface AreaAnalysis {
   depth_range?: DepthRange | null;
   chance?: AreaChance | null;
   known_water?: KnownWater | null;
+  /** Absent on a map made before it was counted. */
+  recharge?: AreaRecharge;
+}
+
+export type RechargeUnknown = "not_computed" | "outside_aquifers" | "no_data";
+
+/** The rain that soaks down to the aquifer under the area (decision 0076), in cubic metres a
+ * year; or why it is unknown, and then every figure is null. */
+export interface AreaRecharge {
+  state: "estimated" | "unknown";
+  reason: RechargeUnknown | null;
+  mean_m3: number | null;
+  /** In a dry year: `dry_share` of the years were as dry or drier. */
+  dry_m3: number | null;
+  dry_share: number | null;
+  /** The share of the years that reach the mean. */
+  good_share: number | null;
+  /** The mean over the part of the area the model counts, and that part. */
+  mean_mm: number | null;
+  counted_share: number | null;
+  from_year: number | null;
+  to_year: number | null;
+  /** Two versions of the model agree within `factor` times at `holds` of the places. */
+  margin: { factor: number; holds: number } | null;
+  source: InputSource | null;
 }
 
 /** A well with a water right, from the basin authority's public register. */

@@ -27,11 +27,9 @@ _MONTHS = 12
 _WIDTH = 96
 
 
-def read_recharge(
-    folder: Path, points: list[tuple[float, float]], settings: Settings
-) -> tuple[int, NDArray[np.float64]]:
-    """The first month (counted from year 0) and the recharge of every month at each point
-    (lon, lat); raises ValueError when the folder's grids are none or miss a month."""
+def monthly_files(folder: Path, settings: Settings) -> dict[int, Path]:
+    """The unpacked monthly grids by month (counted from year 0); raises ValueError when the
+    folder holds none or misses a month between its first and its last."""
     grids = settings.rain_memory.grids
     named = re.compile(grids.name)
     found = {
@@ -44,7 +42,17 @@ def read_recharge(
     first, last = min(found), max(found)
     if len(found) != last - first + 1:
         raise ValueError(f"{last - first + 1 - len(found)} months are missing in {folder}")
-    placed = transform_points(points, _LON_LAT, grids.crs)
+    return found
+
+
+def read_recharge(
+    folder: Path, points: list[tuple[float, float]], settings: Settings
+) -> tuple[int, NDArray[np.float64]]:
+    """The first month (counted from year 0) and the recharge of every month at each point
+    (lon, lat); raises ValueError when the folder's grids are none or miss a month."""
+    found = monthly_files(folder, settings)
+    first, last = min(found), max(found)
+    placed = transform_points(points, _LON_LAT, settings.rain_memory.grids.crs)
     return first, np.array([sample_file(found[month], placed) for month in range(first, last + 1)])
 
 

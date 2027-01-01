@@ -90,10 +90,6 @@ materials.
   sets the water or a material apart (0.39.0) and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
   cut, scenario). Queued by 22.
 
-- VERIFY-LIVE(block-focus-live): on a real farm, the 3D block sets the water and each material
-  apart, with its wells and constructions in place. Blocked by IGME's outage of 2027-01-01
-  (HTTP 500 on every route); unblocked when it answers again. Queued by 0.39.0.
-
 - VERIFY-LIVE(relief-phone): on a real phone, "Ver en 3D" tilts the detailed map with its
   layers draped, a tap stands the soil column, and pinch-tilt works. A Pixel 7 emulation
   with touch passed on 2026-12-08 (tap, column, tilt, back to 2D); pinch and a real GPU
@@ -401,8 +397,12 @@ materials.
 - Idea kept in `docs/IDEAS.md`: the farmer's own soil samples.
 - Live (cloud): the tiles of a 5 km box around Daimiel in 2.4 s (42 tiles; over 1,000 constructions,
   the largest drawn and the block says so), of a farm in 0.5 s. IGME answered HTTP 500 to everything
-  that day, so the choice was seen only on the synthetic block: VERIFY-LIVE(block-focus-live).
-- VERIFY-LIVE: block-phone, block-focus-live.
+  that day, so the choice was first seen on the synthetic block.
+- Live, later that day, IGME back: a real farm in 35 s, its block in 15 s; the water and
+  each material stand apart, wells and constructions in place (emulated phone). Of the water's
+  cells, 3 % are "not clear" in the top 30 m, 45 % from 30 to 60 m and about 75 % deeper, and the
+  block draws them all alike: whether to say so there is the owner's choice (0075).
+- VERIFY-LIVE: block-phone.
 
 ### Owner request — Wells and pumps around the farm (2026-12-25, version 0.38.0)
 

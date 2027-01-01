@@ -39,6 +39,7 @@ from subphora.config.model import Criterion, ModelSettings
 from subphora.config.national import NationalSettings, VegetationDataset
 from subphora.config.parcel import CandidateSettings, ParcelSettings
 from subphora.config.rain_memory import RainMemorySettings
+from subphora.config.recharge import RechargeSettings
 from subphora.config.section import LithologyDataset
 from subphora.config.soil import SoilSettings
 from subphora.config.views import DrawnLayer, ViewsSettings
@@ -127,6 +128,7 @@ from subphora.services.national_compute import (
     warped,
     water_point_positions,
 )
+from subphora.services.recharge import recharge_of
 from subphora.services.validation import (
     admitted_grids,
     domain_codes,
@@ -242,6 +244,10 @@ class ParcelJobSpec:
     lithology: LithologyDataset
     # The views on one scale for every area.
     views: ViewsSettings
+    # The rain that soaks down under the area, its source and the folder of its files.
+    recharge: RechargeSettings
+    recharge_source: InputSource
+    config_dir: Path
     # Per context dataset not read (SOIL_PROFILE, SURFACE_WATER, PAST_WATER, LITHOLOGY): why.
     context_failures: dict[str, str]
 
@@ -633,6 +639,9 @@ def compute_parcel(spec: ParcelJobSpec) -> AreaAnalysis:
         depth_range=depths,
         chance=chance,
         known_water=spec.known_water,
+        recharge=recharge_of(
+            window, inside, spec.area_m2, spec.recharge, spec.recharge_source, spec.config_dir
+        ),
     )
     write_analysis(spec.root, analysis)
     return analysis

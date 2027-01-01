@@ -24,6 +24,7 @@ EXEMPT = (
     "*/py.typed",
     "tests/fixtures/*",
     "*.png",
+    "*.tif",
     "*.jpg",
     "*.jpeg",
     "*.gif",

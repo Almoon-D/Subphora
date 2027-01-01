@@ -28,6 +28,8 @@ from subphora.domain.potential import (
     PotentialEstimate,
     Variable,
 )
+from subphora.domain.recharge import NOT_COMPUTED as RECHARGE_NOT_COMPUTED
+from subphora.domain.recharge import AreaRecharge
 from subphora.domain.registered_wells import RegisteredWells
 from subphora.domain.soil import SoilProfile
 from subphora.domain.trend import NOT_COMPUTED, DepthScenario
@@ -226,6 +228,9 @@ class AreaAnalysis(DomainModel):
     depth_range: DepthRange | None = None
     chance: AreaChance | None = None
     known_water: KnownWater | None = None
+    # The rain that soaks down under the area in a year (decision 0076); an analysis made
+    # before it says so.
+    recharge: AreaRecharge = RECHARGE_NOT_COMPUTED
 
     @model_validator(mode="after")
     def _candidates(self) -> Self:

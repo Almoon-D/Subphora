@@ -27,6 +27,7 @@ from subphora.config.national import NationalSettings
 from subphora.config.packs import PacksSettings
 from subphora.config.parcel import ParcelSettings
 from subphora.config.rain_memory import RainMemorySettings
+from subphora.config.recharge import RechargeSettings
 from subphora.config.regional import RegionalSettings, qualification_failures
 from subphora.config.registers import RegistersSettings
 from subphora.config.report import ReportSettings
@@ -64,6 +65,7 @@ __all__ = [
     "ParcelSettings",
     "PiezometrySettings",
     "RainMemorySettings",
+    "RechargeSettings",
     "RegionalSettings",
     "RegistersSettings",
     "ReportSettings",
@@ -104,6 +106,7 @@ class Settings(Section):
     validation: ValidationSettings
     piezometry: PiezometrySettings
     rain_memory: RainMemorySettings
+    recharge: RechargeSettings
     drilling: DrillingSettings
     section: SectionSettings
     legal: LegalSettings
@@ -136,6 +139,7 @@ class Settings(Section):
         old = self.piezometry.old_wells
         self._catalogued("piezometry.old_wells.service", old.service, "rest")
         self._catalogued("rain_memory.grids.service", self.rain_memory.grids.service, "download")
+        self._catalogued("recharge.service", self.recharge.service, "download")
         return self
 
     @model_validator(mode="after")

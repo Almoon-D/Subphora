@@ -59,6 +59,25 @@ def read_geotiff(content: bytes) -> Raster:
         raise RasterReadError(f"not a readable raster: {exc}") from exc
 
 
+def read_bands(path: Path, crs: str | None = None) -> list[Raster]:
+    """Every band of a raster file, whose CRS is ``crs`` where the file states none; raises
+    RasterReadError."""
+    try:
+        with rasterio.open(path) as dataset:
+            stated = crs or (None if dataset.crs is None else str(dataset.crs))
+            if stated is None:
+                raise RasterReadError(f"{path.name} has no CRS")
+            nodata = None if dataset.nodata is None else float(dataset.nodata)
+            return [
+                Raster(
+                    data=np.asarray(band), transform=dataset.transform, crs=stated, nodata=nodata
+                )
+                for band in dataset.read()
+            ]
+    except RasterioIOError as exc:
+        raise RasterReadError(f"{path.name} is not a readable raster: {exc}") from exc
+
+
 def empty(window: GridWindow) -> FloatGrid:
     return np.full(window.shape, np.nan, dtype=np.float32)
 
@@ -116,6 +135,31 @@ def write_geotiff(data: NDArray[np.float32], transform: Affine, crs: str) -> byt
     with MemoryFile() as memory:
         with memory.open(**profile) as dataset:
             dataset.write(np.asarray(data, dtype=np.float32), 1)
+        return bytes(memory.read())
+
+
+def write_counts(bands: Sequence[NDArray[Any]], transform: Affine, crs: str) -> bytes:
+    """A GeoTIFF of whole numbers in memory, one band each, small: NaN as its nodata."""
+    nodata = np.iinfo(np.uint16).max
+    profile = {
+        "driver": "GTiff",
+        "height": bands[0].shape[0],
+        "width": bands[0].shape[1],
+        "count": len(bands),
+        "dtype": "uint16",
+        "crs": crs,
+        "transform": transform,
+        "nodata": nodata,
+        "compress": "deflate",
+        "zlevel": 9,
+        "predictor": 2,
+        "tiled": True,
+        "interleave": "band",
+    }
+    with MemoryFile() as memory:
+        with memory.open(**profile) as dataset:
+            for index, band in enumerate(bands, start=1):
+                dataset.write(np.where(np.isnan(band), nodata, band).astype(np.uint16), index)
         return bytes(memory.read())
 
 
@@ -257,8 +301,10 @@ __all__ = [
     "line_density",
     "nearest_value",
     "points_mask",
+    "read_bands",
     "read_geotiff",
     "warp_into",
+    "write_counts",
     "write_geotiff",
 ]
 

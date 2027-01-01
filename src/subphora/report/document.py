@@ -37,6 +37,8 @@ from subphora.services.export import FieldRecord, MapFigure, ReportData
 
 # Scale-bar lengths tried, in metres: the longest under a quarter of the map's width.
 _SCALE_STEPS = (5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 2500, 5000, 10000)
+# From this share of the area, it is said to be all of it.
+_WHOLE = 0.995
 _OUTCOME_ORDER = ("blocks", "authorisation", "check", "notice", "clear", "not_applicable")
 
 
@@ -626,6 +628,51 @@ class _Writer:
             f'y2="{y0:.1f}" stroke="#000" stroke-width="{stroke:.1f}"/>'
             f'<text x="{x0 + stroke * 2:.1f}" y="{y0 - stroke * 2:.1f}" '
             f'font-size="{stroke * 6:.1f}">{_e(self.c.metres(length))}</text>'
+        )
+
+    def recharge(self) -> str:
+        """The rain that soaks down under the area in a year (decision 0076), in the app's own
+        sentences."""
+        c, found = self.c, self.analysis.recharge
+        title = c.t("report.section.recharge")
+        if found.state == "unknown" or found.margin is None or found.source is None:
+            reason = "" if found.reason is None else found.reason.value
+            text = c.lookup(f"recharge.unknown.{reason}", c.t("report.unknown"))
+            return _section("recharge", title, _p(text, "missing", missing="recharge"))
+        mean, dry, counted = found.mean_m3 or 0, found.dry_m3 or 0, found.counted_share or 1
+        factor = found.margin.factor
+        lead = c.t(
+            "recharge.lead",
+            area=self._area(self.analysis.area_m2),
+            mean=c.roughly(mean),
+            dry=c.t("recharge.dryNone") if dry < 1 else c.t("recharge.dry", dry=c.roughly(dry)),
+            good=c.out_of_ten(found.good_share or 0),
+        )
+        facts = [
+            c.t(
+                "recharge.range",
+                low=c.roughly(mean / factor),
+                high=c.roughly(mean * factor),
+                right=c.out_of_ten(found.margin.holds),
+            ),
+            c.t("recharge.notPermit"),
+        ]
+        if counted < _WHOLE:
+            facts.insert(1, c.t("recharge.part", share=c.percent(counted)))
+        notes = (
+            c.t("recharge.words", every=c.number(1 / (found.dry_share or 1))),
+            c.t(
+                "recharge.basis",
+                **{"from": str(found.from_year), "to": str(found.to_year)},
+                cell=c.number(found.source.detail.cell_m or 0),
+                mm=c.number(found.mean_mm or 0),
+            ),
+            c.t("recharge.source", attribution=found.source.attribution),
+        )
+        return _section(
+            "recharge",
+            title,
+            _p(lead) + _ul(facts) + "".join(_p(note, "note") for note in notes),
         )
 
     def soil(self) -> str:
@@ -1307,6 +1354,7 @@ def report_html(data: ReportData, catalogue: Catalogue, settings: ReportSettings
         w.candidates(),
         w.registered_wells(),
         w.old_boreholes(),
+        w.recharge(),
         w.soil(),
         w.validation(),
         w.observations(),

@@ -127,6 +127,14 @@ def main(argv: Sequence[str] | None = None) -> int:
         "downloaded and unpacked by hand (config/defaults/rain_memory.yaml)",
     )
     rain_memory.add_argument("folder", help="the folder with the unpacked .asc grids")
+    recharge = sub.add_parser("recharge", help="the rain that soaks down to the aquifers")
+    recharge_build = recharge.add_subparsers(dest="recharge_command", required=True).add_parser(
+        "build",
+        help="write a grid's yearly figures again from the monthly grids you downloaded and "
+        "unpacked by hand (config/defaults/recharge.yaml)",
+    )
+    recharge_build.add_argument("grid", help="one of recharge.yaml's files, e.g. mainland")
+    recharge_build.add_argument("folder", help="the folder with the unpacked .asc grids")
     old_wells = piezometry_sub.add_parser(
         "check-old-wells",
         help="estimate a sample of the imported piezometers from the inventory's old wells "
@@ -201,6 +209,8 @@ def main(argv: Sequence[str] | None = None) -> int:
         return _piezometry_relief(settings)
     if args.command == "piezometry":
         return _piezometry_import(settings, args.file)
+    if args.command == "recharge":
+        return _recharge_build(settings, args.grid, args.folder)
     if args.command == "composition":
         return _composition_check(settings, args.wells)
     if args.command == "comparison":
@@ -639,6 +649,26 @@ def _rain_memory(settings: Settings, folder: str) -> int:
         print(f"FAILED: {exc}")
         return EXIT_FAILED_CHECK
     print(as_config(kinds))
+    return 0
+
+
+def _recharge_build(settings: Settings, grid: str, folder: str) -> int:
+    from pathlib import Path
+
+    from subphora.config import CONFIG_DIR
+    from subphora.services.recharge import build
+
+    if grid not in settings.recharge.files:
+        print(f"unknown grid: {grid} (one of {', '.join(settings.recharge.files)})")
+        return EXIT_USAGE
+    try:
+        path = build(
+            Path(folder), grid, settings, CONFIG_DIR, lambda text: print(text, file=sys.stderr)
+        )
+    except ValueError as exc:
+        print(f"FAILED: {exc}")
+        return EXIT_FAILED_CHECK
+    print(f"{path} written")
     return 0
 
 

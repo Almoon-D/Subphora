@@ -1,8 +1,8 @@
 // Copyright (c) 2026 Almoon-D. All rights reserved.
 // The answer about the land, first and in plain words: where in it to look first and why, or
 // that nothing tells its spots apart (then its index, always with its confidence); its first
-// spot with the depth of the water drawn to scale, the cost and the permits; and the same of
-// a spot that was tapped.
+// spot with the depth of the water drawn to scale, the cost and the permits; the rain that
+// soaks down under the land in a year; and the same of a spot that was tapped.
 import type {
   AreaAnalysis,
   Candidate,
@@ -16,6 +16,7 @@ import { LegalChip } from "../legal/LegalPanel.tsx";
 import { ScoreWithConfidence } from "../map/Explanation.tsx";
 import { Drought } from "../parcel/Drought.tsx";
 import { euros, MeanScore } from "../parcel/ParcelPanel.tsx";
+import { Recharge } from "../parcel/Recharge.tsx";
 import { WellGauge } from "../parcel/WellGauge.tsx";
 import { KnownWaterKey, ScaleMeaning, SpotChance } from "../parcel/Views.tsx";
 import { SpotZone, ZonesBrief, ZonesKey } from "../parcel/Zones.tsx";
@@ -127,6 +128,7 @@ export function AreaAnswer({
           </button>
         </section>
       )}
+      {analysis.recharge && <Recharge recharge={analysis.recharge} areaM2={analysis.area_m2} />}
       {analysis.known_water && <KnownWaterKey known={analysis.known_water} />}
     </div>
   );

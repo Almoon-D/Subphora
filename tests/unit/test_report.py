@@ -30,12 +30,14 @@ from subphora.domain.legal import LegalState
 from subphora.domain.old_boreholes import OldBorehole, OldBoreholes, PumpingTest
 from subphora.domain.parcel_map import AreaAnalysis
 from subphora.domain.provenance import Provenance
+from subphora.domain.recharge import AreaRecharge, RechargeUnknown
 from subphora.domain.registered_wells import DepthAround, RegisteredWell, RegisteredWells
 from subphora.domain.validation import NO_BODY
 from subphora.model.validation import not_validated
 from subphora.report.catalogue import Catalogue, CatalogueError
 from subphora.report.document import _Writer, fetcher
 from subphora.services.export import Missing
+from subphora.services.recharge import recharge_source
 from tests.national_support import FakeSpain
 from tests.parcel_support import (
     local,
@@ -511,6 +513,47 @@ def test_the_report_says_why_it_cannot_tell_of_a_drought_nor_how_deep_to_drill()
     assert "2012, 2023" in text
 
 
+def recharge_section(recharge: AreaRecharge) -> str:
+    writer = _Writer.__new__(_Writer)
+    writer.c = catalogue()
+    writer.analysis = AreaAnalysis.model_construct(recharge=recharge, area_m2=1_000_000.0)
+    return writer.recharge()
+
+
+def test_the_report_says_how_much_rain_soaks_down_and_that_it_is_no_permit() -> None:
+    found = AreaRecharge(
+        state="estimated",
+        mean_m3=51_234,
+        dry_m3=2_890,
+        dry_share=0.2,
+        good_share=0.3,
+        mean_mm=51.2,
+        counted_share=1,
+        from_year=1994,
+        to_year=2024,
+        margin={"factor": 2, "holds": 0.59},
+        source=recharge_source(load_settings()),
+    )
+    text = recharge_section(found)
+    assert "se filtran unos 51.000 m³" in text
+    assert "En año seco, 2900 m³ o menos. Años buenos: unos 3 de cada 10." in text
+    assert "entre 26.000 y 100.000 m³" in text
+    assert "en 6 de cada 10 sitios" in text
+    assert "no un permiso ni una garantía" in text
+    assert "uno de cada 5" in text
+    assert "de octubre de 1994 a septiembre de 2024, en cuadros de 500 m: 51 litros" in text
+    assert "SIMPA" in text
+    assert "de la superficie" not in text
+    part = found.model_copy(update={"counted_share": 0.42, "dry_m3": 0.0})
+    text = recharge_section(part)
+    assert "42\u00a0% de la superficie" in text
+    assert "En año seco, casi nada." in text
+    for reason in RechargeUnknown:
+        text = recharge_section(AreaRecharge(state="unknown", reason=reason))
+        assert "No se sabe:" in text
+        assert 'data-missing="recharge"' in text
+
+
 def zones_legend(comparison: AreaComparison | None) -> str:
     writer = _Writer.__new__(_Writer)
     writer.c = catalogue()
@@ -543,6 +586,7 @@ def test_every_message_the_report_names_is_in_the_catalogue() -> None:
     built = (
         [f"report.limit.{n}" for n in range(1, 7)]
         + [f"drought.unknown.{reason}" for reason in DroughtUnknown]
+        + [f"recharge.unknown.{reason}" for reason in RechargeUnknown]
         + [f"drought.rain.{kind}" for kind in RainMemory]
         + [f"drought.course.{course}" for course in LevelCourse]
         + [f"zones.ground.{state}" for state in GroundState]

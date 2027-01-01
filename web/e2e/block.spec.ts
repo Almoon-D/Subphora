@@ -134,6 +134,13 @@ test("the water or one material is set apart from the rest", async ({ page }) =>
 });
 
 test("what is doubtful looks so, and can be hidden", async ({ page }) => {
+  // A drawing that the graphics card refuses only says so in the console.
+  const refused: string[] = [];
+  page.on("console", (message) => {
+    if (/THREE|shader/i.test(message.text()) && message.type() === "error") {
+      refused.push(message.text());
+    }
+  });
   await mockApi(page, { status: 200, body: BLOCK });
   await openBlock(page);
   await expect(dialog(page)).toContainText("lo liso acierta al menos el 75 % de las veces; la red, entre el 50 % y el 75 %; las rayas, menos del 50 %");
@@ -150,6 +157,7 @@ test("what is doubtful looks so, and can be hidden", async ({ page }) => {
     await hide.uncheck();
     await expect(view).toHaveAttribute("data-block-rest", "0");
   }
+  expect(refused).toEqual([]);
   // The map's units are no such estimate: no texture to explain and nothing doubtful to hide.
   await dialog(page).getByLabel("Solo lo conocido (mapa geológico)").check();
   await expect(hide).toHaveCount(0);

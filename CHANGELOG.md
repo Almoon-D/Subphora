@@ -7,6 +7,12 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.42.0] - 2027-01-01
+
+- In the 3D block the lines on what is doubtful are now solid: thin sheets that cross the ground from
+  side to side, with a gap between them, and turn with it. Where the estimate is so-so, thicker ones
+  cross in a net; where it is good the ground is whole, as before.
+
 ## [0.41.0] - 2027-01-01
 
 - The 3D block shows how far each part can be trusted, in the same colours: thin lines one way where

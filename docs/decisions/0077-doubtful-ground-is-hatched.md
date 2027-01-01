@@ -1,6 +1,6 @@
 # 0077 — In the 3D block, lines say how well the estimate holds
 
-- Date: 2027-01-01 · Status: accepted · owner request; amends 0075 (which showed it nowhere there)
+- Date: 2027-01-01 · Status: accepted, amended by 0078 · owner request; amends 0075 (which showed it nowhere there)
 - Decision: same colour and opacity, three textures: lines one way where such estimates are right
   less than half the time (`min_right`, the section's "not clear"), a net of thicker ones up to
   75 % (`sure_right`), whole from there. The more colour, the surer. A tick sends the doubtful to the rest.

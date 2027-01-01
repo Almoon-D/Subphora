@@ -14,6 +14,7 @@ import {
   materials,
   outlineAtGround,
   pieces,
+  sureAround,
   surenessOf,
   visibleCells,
   waterCount,
@@ -184,6 +185,17 @@ group("how well the estimate holds", () => {
   it("is told of the estimate, not of the geological map's units", () => {
     expect(pieces(block(), cellsOf(block()), 1, "composition", 0).chosen.map((p) => p.sureness)).toEqual(["doubtful", "doubtful", "doubtful"]);
     expect(pieces(block(), cellsOf(block()), "all", "unit", 0).chosen.every((p) => p.sureness === "sure")).toBe(true);
+  });
+
+  it("knows on which sides of a doubtful piece a sure one lies", () => {
+    const { chosen } = pieces(block(), cellsOf(block()), "all", "composition", 0);
+    const up = 4;
+    // Two sure rows over a doubtful one in every column: only above it.
+    expect(sureAround(block(), chosen)).toEqual([0, 0, up, 0, 0, up, 0, 0, up]);
+    // With the first column sure to its bottom, its neighbours to the east and north see it.
+    const deep = chosen.map((p) => (p.cell.index === 0 ? { ...p, sureness: "sure" as const } : p));
+    const [west, south] = [2, 16];
+    expect(sureAround(block(), deep)).toEqual([0, 0, 0, 0, 0, up | west, 0, 0, up | south]);
   });
 
   it("sends what is doubtful to the rest when asked, and nothing else", () => {

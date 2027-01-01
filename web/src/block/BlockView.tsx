@@ -3,7 +3,7 @@
 // opened. What was chosen (everything, the water or one material) is drawn nearly solid; the
 // ground around it as one faint veil, however many cells lie behind each other (decision
 // 0075). What was chosen is whole where the estimate holds well, a net of lines where it does
-// so-so, lines one way where it is doubtful (decision 0077). The water table is a blue plate per column seen through the rock, now or "if the
+// so-so, lines one way where it is doubtful (decision 0077): sheets that cross the ground. The water table is a blue plate per column seen through the rock, now or "if the
 // trend continues"; wells, public boreholes (what they crossed in colour) and constructions
 // are always whole, drawn over everything once something is chosen; the area's outline lies on
 // the ground. One finger (or the mouse) turns it, two pinch and move it; a tap picks a cell,
@@ -14,7 +14,7 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 import type { SubsurfaceBlock } from "../api.ts";
-import { CHOSEN_OPACITY, CONSTRUCTION_COLOURS, REST_OPACITY, SURENESS, WATER_COLOUR, WELL_COLOUR, BOREHOLE_COLOUR, columnAt, elevationRange, outlineAtGround, pieces, visibleCells, waterLevel } from "./block.ts";
+import { CHOSEN_OPACITY, CONSTRUCTION_COLOURS, REST_OPACITY, SURENESS, WATER_COLOUR, WELL_COLOUR, BOREHOLE_COLOUR, columnAt, elevationRange, outlineAtGround, pieces, sureAround, visibleCells, waterLevel } from "./block.ts";
 import type { Cell, ColourBy, Cut, Focus, Piece, Sureness, When } from "./block.ts";
 import { groupColour } from "../section/composition.ts";
 
@@ -89,43 +89,107 @@ function boxes(drawn: Piece[], material: THREE.Material, size: { x: number; y: n
   return mesh;
 }
 
-/** The lines of a hatch, in CSS pixels: from one to the next, and how wide, thin where the
- * estimate is doubtful and thicker in the net. They lie on the screen, not on the ground, so
- * that they stay as legible, and as wide, near, far or aslant. */
-const HATCH = { every: 7, thin: 1.5, thick: 3 } as const;
-/** How much of the colour is left between the lines. */
-const HATCH_GAP = 0.42;
+/** The sheets that cross what is not sure, one family of them where it is doubtful and two,
+ * thicker, in between. They lie in the ground, as wide as so many across the block: where
+ * one is not, one sees on to the next. Their directions draw slanted lines on every face. */
+const SHEETS = { across: 48, thin: 0.26, thick: 0.42 } as const;
+const SHEET_NORMALS = [new THREE.Vector3(1, 0.6, -1).normalize(), new THREE.Vector3(0.8, -1, 0.35).normalize()] as const;
+/** How much of its colour keeps a sheet seen inside the ground: paler than its edge, which is
+ * the line seen on a face. */
+const INSIDE_COLOUR = 0.4;
 
-/** Makes a mesh of boxes draw each piece whole, as a net or as lines, by its sureness. */
-function hatch(mesh: THREE.InstancedMesh, drawn: Piece[], material: THREE.Material, pixelRatio: number): void {
+/** Makes a mesh of boxes draw each piece whole or as the sheets that cross it, by its
+ * sureness. Each box works out where the line of sight meets its first sheet; where it meets
+ * none the box is not there, and what lies behind is seen (a sure one, paler). */
+function sheets(mesh: THREE.InstancedMesh, block: SubsurfaceBlock, drawn: Piece[], material: THREE.Material, width: number): void {
   const level = (sureness: Sureness) => SURENESS.indexOf(sureness);
   mesh.geometry.setAttribute("sureness", new THREE.InstancedBufferAttribute(new Float32Array(drawn.map((p) => level(p.sureness))), 1));
+  mesh.geometry.setAttribute("around", new THREE.InstancedBufferAttribute(new Float32Array(sureAround(block, drawn)), 1));
   material.onBeforeCompile = (shader) => {
-    shader.uniforms.hatch = { value: new THREE.Vector4(HATCH.every * pixelRatio, HATCH.thin * pixelRatio, HATCH.thick * pixelRatio, HATCH_GAP) };
+    shader.uniforms.sheet = { value: new THREE.Vector4(width / SHEETS.across, SHEETS.thin, SHEETS.thick, INSIDE_COLOUR) };
+    shader.uniforms.sheetNormals = { value: SHEET_NORMALS };
     shader.vertexShader = shader.vertexShader
-      .replace("#include <common>", "#include <common>\nattribute float sureness;\nflat varying float vSureness;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvSureness = sureness;");
+      .replace(
+        "#include <common>",
+        `#include <common>
+attribute float sureness;
+attribute float around;
+flat varying float vSureness;
+flat varying float vAround;
+flat varying vec3 vCentre;
+flat varying vec3 vHalf;
+varying vec3 vPlace;`,
+      )
+      .replace(
+        "#include <begin_vertex>",
+        `#include <begin_vertex>
+vSureness = sureness;
+vAround = around;
+vCentre = instanceMatrix[3].xyz;
+vHalf = 0.5 * vec3(instanceMatrix[0][0], instanceMatrix[1][1], instanceMatrix[2][2]);
+vPlace = (instanceMatrix * vec4(position, 1.0)).xyz;`,
+      );
     shader.fragmentShader = shader.fragmentShader
       .replace(
         "#include <common>",
         `#include <common>
 flat varying float vSureness;
-uniform vec4 hatch;
-float hatchLine(float along, float wide) {
-  float off = abs(mod(along, hatch.x) - hatch.x * 0.5);
-  return 1.0 - smoothstep(wide * 0.5 - 0.5, wide * 0.5 + 0.5, off);
+flat varying float vAround;
+flat varying vec3 vCentre;
+flat varying vec3 vHalf;
+varying vec3 vPlace;
+uniform vec4 sheet;
+uniform vec3 sheetNormals[2];
+// How far along the sight the next sheet of a family is, 0 inside one.
+float toSheet(vec3 across, vec3 sight, float wide) {
+  float at = fract(dot(across, vPlace) / sheet.x);
+  float pace = dot(across, sight) / sheet.x;
+  return at < wide ? 0.0 : (pace > 0.0 ? 1.0 - at : at - wide) / max(abs(pace), 1e-6);
 }`,
       )
       .replace(
         "#include <color_fragment>",
         `#include <color_fragment>
-float drawnWhole = step(${(level("sure") - 0.5).toFixed(1)}, vSureness);
-float net = step(${(level("between") - 0.5).toFixed(1)}, vSureness);
-float wide = mix(hatch.y, hatch.z, net);
-float oneWay = hatchLine((gl_FragCoord.x + gl_FragCoord.y) * 0.70710678, wide);
-float otherWay = hatchLine((gl_FragCoord.x - gl_FragCoord.y) * 0.70710678, wide) * net;
-float ink = max(drawnWhole, max(oneWay, otherWay));
-diffuseColor.rgb = mix(mix(vec3(1.0), diffuseColor.rgb, hatch.w), diffuseColor.rgb, ink);`,
+vec3 sheetFace = vec3(0.0);
+if (vSureness < ${(level("sure") - 0.5).toFixed(1)}) {
+  bool net = vSureness > ${(level("between") - 0.5).toFixed(1)};
+  vec3 sight = normalize(vPlace - cameraPosition);
+  vec3 sideways = step(0.0, sight) * 2.0 - 1.0;
+  vec3 out3 = (vCentre + sideways * vHalf - vPlace) * sideways / max(abs(sight), vec3(1e-6));
+  float wide = net ? sheet.z : sheet.y;
+  float hit = toSheet(sheetNormals[0], sight, wide);
+  vec3 across = sheetNormals[0];
+  if (net) {
+    float other = toSheet(sheetNormals[1], sight, wide);
+    if (other < hit) {
+      hit = other;
+      across = sheetNormals[1];
+    }
+  }
+  float leaves = min(out3.x, min(out3.y, out3.z));
+  if (hit > leaves) {
+    // Out through a side: another piece is drawn there, unless it is a sure one.
+    int axis = out3.x == leaves ? 0 : out3.y == leaves ? 1 : 2;
+    vec3 side = vec3(axis == 0, axis == 1, axis == 2) * sideways;
+    int bit = axis * 2 + (sideways[axis] > 0.0 ? 0 : 1);
+    if (((int(vAround + 0.5) >> bit) & 1) == 0) {
+      discard;
+    }
+    across = side;
+  }
+  if (hit > 0.0) {
+    sheetFace = dot(across, sight) > 0.0 ? -across : across;
+    diffuseColor.rgb = mix(vec3(1.0), diffuseColor.rgb, sheet.w);
+  }
+}`,
+      )
+      .replace(
+        "#include <normal_fragment_begin>",
+        `#include <normal_fragment_begin>
+if (dot(sheetFace, sheetFace) > 0.0) {
+  // Lit half from above too: one turned from the sun would look like another colour.
+  normal = normalize((viewMatrix * vec4(sheetFace + vec3(0.0, 1.5, 0.0), 0.0)).xyz);
+}`,
       );
   };
 }
@@ -205,7 +269,8 @@ function build(stage: Stage, props: BlockViewProps): { chosen: number; rest: num
   const whole = focus === "all" && !hideDoubtful;
   const solidMaterial = new THREE.MeshLambertMaterial({ transparent: !whole, opacity: whole ? 1 : CHOSEN_OPACITY });
   const solid = boxes(chosen, solidMaterial, size, at, exaggeration);
-  hatch(solid, chosen, solidMaterial, stage.renderer.getPixelRatio());
+  const [west, , east] = block.bounds;
+  sheets(solid, block, chosen, solidMaterial, Math.max(east - west, north - south));
   solid.renderOrder = ORDER.chosen;
   // The rest as one veil: first only its depth, then only its nearest faces, so cells behind
   // each other do not add up to something solid.

@@ -6,14 +6,17 @@ import {
   SCARCE_WATER_COLOUR,
   UNKNOWN_COLOUR,
   WATER_COLOUR,
+  cellAt,
   cellColour,
   columnAt,
   defaultExaggeration,
   elevationRange,
+  footprint,
   fullCut,
   materials,
   outlineAtGround,
   pieces,
+  runs,
   sureAround,
   surenessOf,
   visibleCells,
@@ -134,7 +137,49 @@ group("the cut", () => {
     expect(visibleCells(block(), { ...whole, north: 0 }).map((c) => c.index)).not.toContain(2);
     expect(visibleCells(block(), { ...whole, east: 0 }).map((c) => c.index)).not.toContain(1);
     expect(visibleCells(block(), { ...whole, depth: 15 }).map((c) => c.k)).toEqual([0, 1, 0, 1, 0, 1]);
-    expect(new Set(visibleCells(block(), { ...whole, insideOnly: true }).map((c) => c.index))).toEqual(new Set([0, 1]));
+    expect(new Set(visibleCells(block(), { ...whole, insideOnly: true }).map((c) => c.index))).toEqual(new Set([0, 1, 2]));
+  });
+});
+
+group("the ground drawn", () => {
+  const inside = (b: SubsurfaceBlock) => footprint(b, { ...fullCut(b), insideOnly: true });
+
+  it("is each whole column, or what the outline leaves of it", () => {
+    expect(footprint(block(), fullCut(block())).get(1)).toEqual([{ x: 37.5, y: 12.5, width: 25, height: 25 }]);
+    const cut = inside(block());
+    // The first column lies whole inside; the one to its east narrows northwards.
+    expect(cut.get(0)).toEqual([{ x: 12.5, y: 12.5, width: 25, height: 25 }]);
+    const widths = (cut.get(1) ?? []).map((p) => p.width);
+    expect(widths).toEqual([21.875, 15.625, 9.375, 3.125]);
+    expect(widths.reduce((sum, w) => sum + w * 6.25, 0)).toBeCloseTo((25 * 25) / 2);
+    expect(cut.has(3)).toBe(false); // no ground there
+  });
+
+  it("leaves out a hole and joins two parcels at their seam", () => {
+    const ring = (x0: number, x1: number): [number, number][] => [[x0, 0], [x1, 0], [x1, 50], [x0, 50], [x0, 0]];
+    const width = (outline: [number, number][][]) => (inside(block({ outline })).get(0) ?? []).map((p) => p.width);
+    expect(width([ring(0, 25), ring(5, 15)])).toEqual([5, 10, 5, 10, 5, 10, 5, 10]);
+    expect(width([ring(0, 10), ring(14, 50)])).toEqual([25]);
+  });
+
+  it("is everything without an outline", () => {
+    expect(inside(block({ outline: [] })).size).toBe(3);
+  });
+});
+
+group("the boxes drawn", () => {
+  const all = (b: SubsurfaceBlock) => pieces(b, visibleCells(b, fullCut(b)), "all", "composition", 0).chosen;
+
+  it("join the cells of a column that look the same, and give each one back", () => {
+    const found = runs(block(), all(block()));
+    expect(found).toHaveLength(6); // three columns: twenty metres sure, then ten doubtful
+    const [sure, doubtful] = found;
+    expect(sure).toMatchObject({ top: 600, bottom: 580, sureness: "sure", around: 0 });
+    expect(doubtful).toMatchObject({ top: 580, bottom: 570, sureness: "doubtful", around: 4 });
+    if (!sure) {
+      throw new Error("a run expected");
+    }
+    expect([600, 591, 589, 580, 579].map((z) => cellAt(sure, z)?.k)).toEqual([0, 0, 1, 1, 1]);
   });
 });
 
@@ -250,7 +295,9 @@ group("what stands on the ground", () => {
     const whole = fullCut(block());
     expect(columnAt(block(), whole, 30, 10)).toMatchObject({ row: 0, column: 1, ground_m: 601 });
     expect(columnAt(block(), { ...whole, east: 0 }, 30, 10)).toBeNull();
-    expect(columnAt(block(), { ...whole, insideOnly: true }, 10, 30)).toBeNull();
+    // The outline runs from (50, 0) to (0, 50).
+    expect(columnAt(block(), { ...whole, insideOnly: true }, 10, 30)).not.toBeNull();
+    expect(columnAt(block(), { ...whole, insideOnly: true }, 24, 30)).toBeNull();
     expect(columnAt(block(), whole, 30, 30)).toBeNull(); // no ground there
     expect(columnAt(block(), whole, -1, 10)).toBeNull();
     expect(columnAt(block(), whole, 51, 10)).toBeNull();

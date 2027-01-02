@@ -14,8 +14,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 import type { SubsurfaceBlock } from "../api.ts";
-import { CHOSEN_OPACITY, CONSTRUCTION_COLOURS, REST_OPACITY, SURENESS, WATER_COLOUR, WELL_COLOUR, BOREHOLE_COLOUR, columnAt, elevationRange, outlineAtGround, pieces, sureAround, visibleCells, waterLevel } from "./block.ts";
-import type { Cell, ColourBy, Cut, Focus, Piece, Sureness, When } from "./block.ts";
+import { CHOSEN_OPACITY, CONSTRUCTION_COLOURS, REST_OPACITY, SURENESS, WATER_COLOUR, WELL_COLOUR, BOREHOLE_COLOUR, cellAt, columnAt, elevationRange, footprint, outlineAtGround, pieces, runs, visibleCells, waterLevel } from "./block.ts";
+import type { Cell, ColourBy, Cut, Focus, Patch, Piece, Run, Sureness, When } from "./block.ts";
 import { groupColour } from "../section/composition.ts";
 
 export interface BlockViewProps {
@@ -39,7 +39,9 @@ interface Stage {
   camera: THREE.PerspectiveCamera;
   controls: OrbitControls;
   content: THREE.Group;
-  picked: { meshes: THREE.InstancedMesh[]; cells: Cell[][] };
+  picked: { meshes: THREE.InstancedMesh[]; runs: Run[][]; elevation: (y: number) => number };
+  /** Draws the nearest boxes first, so that the hidden ones cost nothing. */
+  arrange: (force?: boolean) => void;
   render: () => void;
 }
 
@@ -72,21 +74,49 @@ function placer(block: SubsurfaceBlock, exaggeration: number) {
   return (x: number, y: number, z: number) => new THREE.Vector3(x - cx, (z - top) * exaggeration, -(y - cy));
 }
 
-function boxes(drawn: Piece[], material: THREE.Material, size: { x: number; y: number }, at: ReturnType<typeof placer>, exaggeration: number): THREE.InstancedMesh {
+/** What one box draws: a run of cells over a patch of their column's ground. */
+interface Box {
+  run: Run;
+  patch: Patch;
+}
+
+function boxes(drawn: Box[], material: THREE.Material, at: ReturnType<typeof placer>, exaggeration: number): THREE.InstancedMesh {
   const mesh = new THREE.InstancedMesh(new THREE.BoxGeometry(1, 1, 1), material, Math.max(1, drawn.length));
   mesh.count = drawn.length;
   const matrix = new THREE.Matrix4();
+  const turn = new THREE.Quaternion();
   const colourValue = new THREE.Color();
-  drawn.forEach(({ cell, top, bottom, colour }, i) => {
-    matrix.compose(at(cell.x, cell.y, (top + bottom) / 2), new THREE.Quaternion(), new THREE.Vector3(size.x, (top - bottom) * exaggeration, size.y));
+  drawn.forEach(({ run, patch }, i) => {
+    matrix.compose(at(patch.x, patch.y, (run.top + run.bottom) / 2), turn, new THREE.Vector3(patch.width, (run.top - run.bottom) * exaggeration, patch.height));
     mesh.setMatrixAt(i, matrix);
-    mesh.setColorAt(i, colourValue.set(colour));
+    mesh.setColorAt(i, colourValue.set(run.colour));
   });
   mesh.instanceMatrix.needsUpdate = true;
   if (mesh.instanceColor) {
     mesh.instanceColor.needsUpdate = true;
   }
   return mesh;
+}
+
+/** How many directions around the block the boxes are put in order for. */
+const SECTORS = 8;
+
+/** Puts a mesh's boxes, and the runs they draw, in the order of `order`. */
+function reorder(mesh: THREE.InstancedMesh, runsDrawn: Run[], order: number[]): Run[] {
+  const attributes = [mesh.instanceMatrix, mesh.instanceColor, mesh.geometry.getAttribute("sureness"), mesh.geometry.getAttribute("around")];
+  for (const attribute of attributes) {
+    if (attribute instanceof THREE.InstancedBufferAttribute) {
+      const { itemSize } = attribute;
+      const before = attribute.array.slice();
+      order.forEach((from, to) => {
+        for (let i = 0; i < itemSize; i++) {
+          attribute.array[to * itemSize + i] = before[from * itemSize + i] ?? 0;
+        }
+      });
+      attribute.needsUpdate = true;
+    }
+  }
+  return order.flatMap((from) => runsDrawn[from] ?? []);
 }
 
 /** The sheets that cross what is not sure, one family of them where it is doubtful and two,
@@ -98,13 +128,13 @@ const SHEET_NORMALS = [new THREE.Vector3(1, 0.6, -1).normalize(), new THREE.Vect
  * the line seen on a face. */
 const INSIDE_COLOUR = 0.4;
 
-/** Makes a mesh of boxes draw each piece whole or as the sheets that cross it, by its
+/** Makes a mesh of boxes draw each one whole or as the sheets that cross it, by its
  * sureness. Each box works out where the line of sight meets its first sheet; where it meets
  * none the box is not there, and what lies behind is seen (a sure one, paler). */
-function sheets(mesh: THREE.InstancedMesh, block: SubsurfaceBlock, drawn: Piece[], material: THREE.Material, width: number): void {
+function sheets(mesh: THREE.InstancedMesh, drawn: Box[], material: THREE.Material, width: number): void {
   const level = (sureness: Sureness) => SURENESS.indexOf(sureness);
-  mesh.geometry.setAttribute("sureness", new THREE.InstancedBufferAttribute(new Float32Array(drawn.map((p) => level(p.sureness))), 1));
-  mesh.geometry.setAttribute("around", new THREE.InstancedBufferAttribute(new Float32Array(sureAround(block, drawn)), 1));
+  mesh.geometry.setAttribute("sureness", new THREE.InstancedBufferAttribute(new Float32Array(drawn.map(({ run }) => level(run.sureness))), 1));
+  mesh.geometry.setAttribute("around", new THREE.InstancedBufferAttribute(new Float32Array(drawn.map(({ run }) => run.around)), 1));
   material.onBeforeCompile = (shader) => {
     shader.uniforms.sheet = { value: new THREE.Vector4(width / SHEETS.across, SHEETS.thin, SHEETS.thick, INSIDE_COLOUR) };
     shader.uniforms.sheetNormals = { value: SHEET_NORMALS };
@@ -267,28 +297,33 @@ function build(stage: Stage, props: BlockViewProps): { chosen: number; rest: num
   const cells = visibleCells(block, cut);
   const { chosen, rest } = pieces(block, cells, focus, colourBy, when, hideDoubtful);
   const whole = focus === "all" && !hideDoubtful;
+  const ground = footprint(block, cut);
+  const boxed = (drawn: Piece[]): Box[] => runs(block, drawn).flatMap((run) => (ground.get(run.pieces[0]?.cell.index ?? -1) ?? []).map((patch) => ({ run, patch })));
+  const [chosenBoxes, restBoxes] = [boxed(chosen), boxed(rest)];
   const solidMaterial = new THREE.MeshLambertMaterial({ transparent: !whole, opacity: whole ? 1 : CHOSEN_OPACITY });
-  const solid = boxes(chosen, solidMaterial, size, at, exaggeration);
+  const solid = boxes(chosenBoxes, solidMaterial, at, exaggeration);
   const [west, , east] = block.bounds;
-  sheets(solid, block, chosen, solidMaterial, Math.max(east - west, north - south));
+  sheets(solid, chosenBoxes, solidMaterial, Math.max(east - west, north - south));
   solid.renderOrder = ORDER.chosen;
   // The rest as one veil: first only its depth, then only its nearest faces, so cells behind
   // each other do not add up to something solid.
-  const veilDepth = boxes(rest, new THREE.MeshLambertMaterial({ colorWrite: false, transparent: true }), size, at, exaggeration);
+  const veilDepth = boxes(restBoxes, new THREE.MeshLambertMaterial({ colorWrite: false, transparent: true }), at, exaggeration);
   veilDepth.renderOrder = ORDER.veilDepth;
-  const veil = boxes(rest, new THREE.MeshLambertMaterial({ transparent: true, opacity: REST_OPACITY, depthWrite: false }), size, at, exaggeration);
+  const veil = boxes(restBoxes, new THREE.MeshLambertMaterial({ transparent: true, opacity: REST_OPACITY, depthWrite: false }), at, exaggeration);
   veil.renderOrder = ORDER.veil;
   stage.content.add(solid, veilDepth, veil);
-  stage.picked = { meshes: [solid, veil], cells: [chosen.map((p) => p.cell), rest.map((p) => p.cell)] };
+  stage.picked = {
+    meshes: [solid, veilDepth, veil],
+    runs: [chosenBoxes.map((b) => b.run), restBoxes.map((b) => b.run), restBoxes.map((b) => b.run)],
+    elevation: (y) => elevationRange(block).top + y / exaggeration,
+  };
 
   // Over one material it would only tint it; the water chosen has its own surface.
   if (showWater && focus === "all") {
-    const columns = block.columns.filter(
-      (c) => c.row <= cut.north && c.column <= cut.east && c.ground_m !== null && (!cut.insideOnly || c.inside),
-    );
-    const levels = columns.flatMap((c) => {
-      const level = waterLevel(c, when);
-      return level === null ? [] : [{ c, level }];
+    const levels = [...ground].flatMap(([index, patches]) => {
+      const column = block.columns[index];
+      const level = column ? waterLevel(column, when) : null;
+      return level === null ? [] : patches.map((patch) => ({ patch, level }));
     });
     const plate = new THREE.InstancedMesh(
       new THREE.BoxGeometry(1, 1, 1),
@@ -298,8 +333,8 @@ function build(stage: Stage, props: BlockViewProps): { chosen: number; rest: num
     );
     plate.count = levels.length;
     const matrix = new THREE.Matrix4();
-    levels.forEach(({ c, level }, i) => {
-      matrix.compose(at(c.x, c.y, level.elevation), new THREE.Quaternion(), new THREE.Vector3(size.x, 0.6, size.y));
+    levels.forEach(({ patch, level }, i) => {
+      matrix.compose(at(patch.x, patch.y, level.elevation), new THREE.Quaternion(), new THREE.Vector3(patch.width, 0.6, patch.height));
       plate.setMatrixAt(i, matrix);
     });
     plate.instanceMatrix.needsUpdate = true;
@@ -324,6 +359,7 @@ function build(stage: Stage, props: BlockViewProps): { chosen: number; rest: num
   if (edges.length > 0) {
     stage.content.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(edges), new THREE.LineBasicMaterial({ color: "#e53935" })));
   }
+  stage.arrange(true);
   stage.render();
   return { chosen: chosen.length, rest: rest.length };
 }
@@ -371,14 +407,32 @@ export default function BlockView(props: BlockViewProps) {
     controls.maxPolarAngle = Math.PI * 0.95;
     const content = new THREE.Group();
     scene.add(content);
+    let sector = 0;
     const current: Stage = {
       renderer,
       scene,
       camera,
       controls,
       content,
-      picked: { meshes: [], cells: [] },
+      picked: { meshes: [], runs: [], elevation: (y) => y },
+      arrange: (force = false) => {
+        const { x, z } = camera.position.clone().sub(controls.target);
+        const turn = (Math.PI * 2) / SECTORS;
+        const now = Math.round(Math.atan2(z, x) / turn);
+        if (now === sector && !force) {
+          return;
+        }
+        sector = now;
+        const [east, south] = [Math.cos(now * turn), Math.sin(now * turn)];
+        current.picked.meshes.forEach((mesh, which) => {
+          const matrices = mesh.instanceMatrix.array;
+          const near = Array.from({ length: mesh.count }, (_, i) => (matrices[i * 16 + 12] ?? 0) * east + (matrices[i * 16 + 14] ?? 0) * south);
+          const order = near.map((_, i) => i).sort((a, b) => (near[b] ?? 0) - (near[a] ?? 0));
+          current.picked.runs[which] = reorder(mesh, current.picked.runs[which] ?? [], order);
+        });
+      },
       render: () => {
+        current.arrange();
         renderer.render(scene, camera);
       },
     };
@@ -413,7 +467,8 @@ export default function BlockView(props: BlockViewProps) {
       // What was chosen is picked through the faint ground before it.
       const cell = current.picked.meshes.reduce<Cell | null>((found, mesh, which) => {
         const [hit] = found ? [] : ray.intersectObject(mesh, false);
-        return found ?? (hit?.instanceId === undefined ? null : (current.picked.cells[which]?.[hit.instanceId] ?? null));
+        const run = hit?.instanceId === undefined ? undefined : current.picked.runs[which]?.[hit.instanceId];
+        return found ?? (hit && run ? cellAt(run, current.picked.elevation(hit.point.y)) : null);
       }, null);
       latest.current.onPick(cell);
     };

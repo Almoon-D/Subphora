@@ -1176,7 +1176,7 @@
   "block.gap.no_water_table": "No se puede estimar el nivel del agua en ninguna columna.",
   "block.gap.ground_incomplete": "Al modelo del terreno le faltan cotas en parte del bloque.",
   "block.gap.constructions_incomplete": "No están dibujadas todas las construcciones: no se pudo leer entero el mapa del IGN, o hay demasiadas.",
-  "block.notInterpolated": "Cada columna de {spacing} es su propio corte: entre columnas no se rellena nada.",
+  "block.notInterpolated": "Cada columna de {spacing} es su propio corte: entre columnas no se rellena nada. Cuanto más pequeñas, mejor siguen el relieve y los mapas, pero no hay más sondeos que antes.",
   "block.soilHeading": "Suelo en el centro (0-2 m)",
   "block.noSoil": "El suelo de esta área no se pudo leer al calcular el mapa.",
   "block.sources": "Fuentes: {sources}. Calculado el {date}.",

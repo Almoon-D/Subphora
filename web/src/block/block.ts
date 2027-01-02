@@ -10,8 +10,8 @@ import { groupColour } from "../section/composition.ts";
 import { unitColour } from "../section/section.ts";
 
 /** What a cut leaves: rows up to `north` (south to north), columns up to `east` (west to
- * east), rows below the ground down to `depth` metres, and, with `insideOnly`, only the
- * columns whose centre lies inside the area's outline. */
+ * east), rows below the ground down to `depth` metres, and, with `insideOnly`, only what
+ * lies inside the area's outline, cut along it. */
 export interface Cut {
   north: number;
   east: number;
@@ -22,6 +22,78 @@ export interface Cut {
 /** The whole block. */
 export function fullCut(block: SubsurfaceBlock): Cut {
   return { north: block.rows_y - 1, east: block.columns_x - 1, depth: block.depth_m, insideOnly: false };
+}
+
+/** A rectangle of a column's ground: its middle and its sides, in metres. */
+export interface Patch {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+/** How many strips a column that the outline crosses is cut into: each ends where the outline
+ * passes, so the edge follows it to a few metres. */
+const STRIPS = 4;
+/** A gap between two parcels narrower than this, in metres, is a seam of their drawing. */
+const SEAM_M = 5;
+
+/** Where a west-to-east line at `y` lies inside the rings, as [from, to] from west to east. */
+function crossings(rings: SubsurfaceBlock["outline"], y: number): [number, number][] {
+  const at: number[] = [];
+  for (const ring of rings) {
+    ring.slice(1).forEach(([x1, y1], i) => {
+      const [x0, y0] = ring[i] ?? [x1, y1];
+      if (y0 > y !== y1 > y) {
+        at.push(x0 + ((y - y0) / (y1 - y0)) * (x1 - x0));
+      }
+    });
+  }
+  at.sort((a, b) => a - b);
+  const spans: [number, number][] = [];
+  for (let i = 0; i + 1 < at.length; i += 2) {
+    const [from, to] = [at[i] ?? 0, at[i + 1] ?? 0];
+    const last = spans.at(-1);
+    if (last && from - last[1] < SEAM_M) {
+      last[1] = to;
+    } else {
+      spans.push([from, to]);
+    }
+  }
+  return spans;
+}
+
+/** The ground of each column a cut leaves, by its position in block.columns: the whole column,
+ * or with `insideOnly` the patches of it inside the outline (none for a column outside). */
+export function footprint(block: SubsurfaceBlock, cut: Cut): Map<number, Patch[]> {
+  const [west, south, , north] = block.bounds;
+  const width = block.spacing_m;
+  const height = (north - south) / block.rows_y;
+  const found = new Map<number, Patch[]>();
+  for (let row = 0; row <= cut.north; row++) {
+    const strips = cut.insideOnly && block.outline.length > 0 ? STRIPS : 1;
+    const tall = height / strips;
+    const middles = Array.from({ length: strips }, (_, i) => south + row * height + (i + 0.5) * tall);
+    const spans = middles.map((y): [number, number][] => (strips === 1 ? [[west, west + width * block.columns_x]] : crossings(block.outline, y)));
+    for (let column = 0; column <= cut.east; column++) {
+      const index = row * block.columns_x + column;
+      if (block.columns[index]?.ground_m == null) {
+        continue;
+      }
+      const left = west + column * width;
+      const patches = middles.flatMap((y, i) =>
+        (spans[i] ?? []).flatMap(([from, to]) => {
+          const [a, b] = [Math.max(from, left), Math.min(to, left + width)];
+          return b - a > 1e-6 ? [{ x: (a + b) / 2, y, width: b - a, height: tall }] : [];
+        }),
+      );
+      const whole = patches.length === strips && patches.every((p) => p.width > width - 1e-6);
+      if (patches.length > 0) {
+        found.set(index, whole ? [{ x: left + width / 2, y: south + (row + 0.5) * height, width, height }] : patches);
+      }
+    }
+  }
+  return found;
 }
 
 export interface Cell {
@@ -46,11 +118,9 @@ export interface Cell {
 export function visibleCells(block: SubsurfaceBlock, cut: Cut): Cell[] {
   const cells: Cell[] = [];
   const rows = Math.min(block.columns[0]?.units.length ?? 0, Math.ceil(cut.depth / block.row_m - 1e-9));
+  const ground = footprint(block, cut);
   block.columns.forEach((column, index) => {
-    if (column.row > cut.north || column.column > cut.east || column.ground_m === null) {
-      return;
-    }
-    if (cut.insideOnly && !column.inside) {
+    if (column.ground_m === null || !ground.has(index)) {
       return;
     }
     const estimated = block.composition.columns[index];
@@ -200,7 +270,9 @@ const SIDES = [
 /** On which sides of each piece a sure one lies: seen through the gaps of a doubtful piece it
  * would pass for it, so it is drawn paler there. */
 export function sureAround(block: SubsurfaceBlock, drawn: Piece[]): number[] {
-  const key = (column: number, row: number, k: number) => `${String(column)} ${String(row)} ${String(k)}`;
+  const rows = (block.columns[0]?.units.length ?? 0) + 2;
+  // One number per cell, its neighbours past the edges included.
+  const key = (column: number, row: number, k: number) => ((row + 1) * (block.columns_x + 2) + column + 1) * rows + k + 1;
   const place = (cell: Cell) => [cell.index % block.columns_x, Math.floor(cell.index / block.columns_x), cell.k] as const;
   const sure = new Set(drawn.filter((p) => p.sureness === "sure").map((p) => key(...place(p.cell))));
   return drawn.map((p) => {
@@ -210,6 +282,41 @@ export function sureAround(block: SubsurfaceBlock, drawn: Piece[]): number[] {
     const [column, row, k] = place(p.cell);
     return SIDES.reduce((bits, side, i) => (sure.has(key(column + side.east, row + side.north, k + side.down)) ? bits | (1 << i) : bits), 0);
   });
+}
+
+/** Pieces of a column drawn as one box: the cells one under another that look the same. */
+export interface Run {
+  /** From the top down. */
+  pieces: Piece[];
+  top: number;
+  bottom: number;
+  colour: string;
+  sureness: Sureness;
+  /** The sides on which a sure piece touches any of them (`sureAround`). */
+  around: number;
+}
+
+/** The fewest boxes that draw the pieces alike: what a phone has to turn. */
+export function runs(block: SubsurfaceBlock, drawn: Piece[]): Run[] {
+  const around = sureAround(block, drawn);
+  const found: Run[] = [];
+  drawn.forEach((piece, i) => {
+    const last = found.at(-1);
+    const sides = around[i] ?? 0;
+    if (last?.pieces[0]?.cell.index === piece.cell.index && last.bottom === piece.top && last.colour === piece.colour && last.sureness === piece.sureness) {
+      last.pieces.push(piece);
+      last.bottom = piece.bottom;
+      last.around |= sides;
+    } else {
+      found.push({ pieces: [piece], top: piece.top, bottom: piece.bottom, colour: piece.colour, sureness: piece.sureness, around: sides });
+    }
+  });
+  return found;
+}
+
+/** The cell of a run at an elevation. */
+export function cellAt(run: Run, elevation: number): Cell | null {
+  return (run.pieces.find((p) => elevation >= p.bottom) ?? run.pieces.at(-1))?.cell ?? null;
 }
 
 export interface Material {
@@ -250,7 +357,8 @@ export function columnAt(block: SubsurfaceBlock, cut: Cut, x: number, y: number)
     return null;
   }
   const column = block.columns[up * block.columns_x + east];
-  if (!column || column.ground_m === null || (cut.insideOnly && !column.inside)) {
+  const inside = !cut.insideOnly || block.outline.length === 0 || crossings(block.outline, y).some(([from, to]) => x >= from && x <= to);
+  if (!column || column.ground_m === null || !inside) {
     return null;
   }
   return { ...column, ground_m: column.ground_m };
@@ -294,9 +402,7 @@ export function waterLevel(column: BlockColumn, when: When): WaterLevel | null {
 
 /** How many columns have a water level then (and of how many shown). */
 export function waterCount(block: SubsurfaceBlock, cut: Cut, when: When): { drawn: number; columns: number } {
-  const shown = block.columns.filter(
-    (c) => c.row <= cut.north && c.column <= cut.east && c.ground_m !== null && (!cut.insideOnly || c.inside),
-  );
+  const shown = [...footprint(block, cut).keys()].flatMap((index) => block.columns[index] ?? []);
   return { drawn: shown.filter((c) => waterLevel(c, when) !== null).length, columns: shown.length };
 }
 

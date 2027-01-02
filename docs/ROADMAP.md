@@ -87,7 +87,7 @@ materials.
   real farm's whole map from being computed; its figures were checked alone. Queued by 0.40.0.
 
 - VERIFY-LIVE(block-phone): on a real phone, the block turns with one finger, pinches, cuts,
-  sets the water or a material apart (0.39.0), the three textures are told apart and it turns smoothly (0.42.0) and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
+  sets the water or a material apart (0.39.0), the three textures are told apart and it turns smoothly (0.43.0) and a tap explains a cell; a Pixel 7 emulation on live data passed on 2026-12-09 (tap,
   cut, scenario). Queued by 22.
 
 - VERIFY-LIVE(relief-phone): on a real phone, "Ver en 3D" tilts the detailed map with its
@@ -374,6 +374,13 @@ materials.
 
 <!-- Newest first. At most 15 lines per entry: landed, deferred, live findings, VERIFY-LIVE.
      When this section passes ~300 lines, move the oldest entries to docs/archive/. -->
+
+### Owner request — Smaller columns in the 3D block (2027-01-01, version 0.43.0)
+
+- The owner asked for smaller squares in the block's image, read as the steps at the farm's edge.
+- Landed (decision 0079): up to 80 columns a side, the edge cut along the outline, fewer boxes drawn.
+- Live (cloud): a real farm's block at 40, 80 and 120 columns a side, in 3, 8 and 18 s.
+- VERIFY-LIVE: block-phone.
 
 ### Owner request — Lines with volume in the 3D block (2027-01-01, version 0.42.0)
 

@@ -7,6 +7,14 @@ the release notes. At most 8 bullets per section, in plain English: what changed
 not a file list.
 A new project starts at 0.0.0 with no section; its first session adds `## [0.1.0] - <date>`.
 
+## [0.43.0] - 2027-01-01
+
+- The 3D block of a large farm is made of columns half as wide, so it follows the relief better. They
+  are no more certain than before: there are as many boreholes behind them.
+- "Solo dentro de la parcela" cuts the block along the farm's boundary, no longer in steps.
+- It opens some seconds later on a large farm; turning it weighs about the same.
+- Maps already computed must be computed again.
+
 ## [0.42.0] - 2027-01-01
 
 - In the 3D block the lines on what is doubtful are now solid: thin sheets that cross the ground from

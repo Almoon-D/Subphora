@@ -6,6 +6,7 @@ later one supersedes it and both say so. This index lists every decision, newest
 
 | # | Decision | Status |
 |---|---|---|
+| [0079](0079-smaller-columns-cut-along-the-outline.md) | The 3D block has smaller columns, cut along the outline | accepted |
 | [0078](0078-the-lines-are-sheets-in-the-ground.md) | The lines of the 3D block are sheets that cross the ground | accepted |
 | [0077](0077-doubtful-ground-is-hatched.md) | In the 3D block, lines say how well the estimate holds | accepted; amended by 0078 |
 | [0076](0076-how-much-rain-refills-the-aquifer.md) | How much rain refills the aquifer under a land | accepted |
@@ -33,7 +34,7 @@ later one supersedes it and both say so. This index lists every decision, newest
 | [0054](0054-only-usable-dips-are-evidence.md) | In the section, only a usable dip is evidence of what lies below | accepted; amended by 0061 |
 | [0053](0053-depth-range-from-held-out-piezometers.md) | The depth's range is set by piezometers held out, not by judgement | accepted; amended by 0063 |
 | [0052](0052-outside-review-verdict.md) | An outside review (PR 51): fix the faults it proved, not its 13-session plan | accepted; ideas kept by 0058 |
-| [0051](0051-subsurface-block.md) | The block under an area: the cross-section repeated, never interpolated | accepted; evidence amended by 0054; amended by 0061 and 0075 |
+| [0051](0051-subsurface-block.md) | The block under an area: the cross-section repeated, never interpolated | accepted; evidence amended by 0054; amended by 0061, 0075 and 0079 |
 | [0050](0050-farms-from-adjacent-parcels.md) | Farms: named groups of parcels, proposed by adjacency, never by owner | accepted |
 | [0049](0049-trends-not-forecasts.md) | Water-table trends as scenarios, never forecasts | accepted |
 | [0048](0048-evidence-of-past-water.md) | Evidence of past water: names as a tried criterion, old maps to look at | accepted |
